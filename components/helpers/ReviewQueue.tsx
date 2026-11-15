@@ -1,8 +1,9 @@
 "use client";
 
+import { TextBox } from "@/components/TextBox";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { btnPrimary, btnQuiet, card, field, link } from "@/components/ui";
+import { btnPrimary, btnQuiet, card, link } from "@/components/ui";
 import { formatDate } from "@/lib/case";
 import type { ReviewItem } from "@/lib/helpers/store";
 import { jurisdictionLabel } from "@/lib/jurisdictions";
@@ -64,10 +65,13 @@ export function ReviewQueue() {
               </>
             )}
           </dl>
-          <label className="grid gap-1 text-sm">
-            <span>{t("noteLabel")}</span>
-            <input value={notes[i.id] ?? ""} onChange={(e) => setNotes((n) => ({ ...n, [i.id]: e.target.value }))} className={field} maxLength={1000} />
-          </label>
+          <TextBox
+            label={t("noteLabel")}
+            value={notes[i.id] ?? ""}
+            onValueChange={(v) => setNotes((n) => ({ ...n, [i.id]: v }))}
+            rows={2}
+            maxLength={1000}
+          />
           {errors[i.id] && (
             <p role="alert" className="text-sm text-accent">
               {t(`errors.${errors[i.id]}`)}

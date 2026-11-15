@@ -1,5 +1,6 @@
 "use client";
 
+import { TextBox } from "@/components/TextBox";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { btnPrimary, chip, field, label as labelClass, link } from "@/components/ui";
@@ -69,14 +70,8 @@ export function ProfileForm({ helper, onSaved }: { helper: OwnHelper | null; onS
         <input value={d.name} onChange={(e) => set("name", e.target.value)} className={field} required minLength={2} maxLength={80} />
         <span className="text-xs text-fg-tertiary">{t("nameHint")}</span>
       </label>
-      <label className="grid gap-1">
-        <span className={labelClass}>{t("headline")}</span>
-        <input value={d.headline} onChange={(e) => set("headline", e.target.value)} className={field} maxLength={160} />
-      </label>
-      <label className="grid gap-1">
-        <span className={labelClass}>{t("bio")}</span>
-        <textarea value={d.bio} onChange={(e) => set("bio", e.target.value)} className={field} rows={4} maxLength={2000} />
-      </label>
+      <TextBox label={t("headline")} multiline={false} value={d.headline} onValueChange={(v) => set("headline", v)} maxLength={160} />
+      <TextBox label={t("bio")} value={d.bio} onValueChange={(v) => set("bio", v)} rows={4} maxLength={2000} />
       <div className="grid gap-1">
         <PlacePicker label={t("places")} value={d.jurisdictions} onChange={(v) => set("jurisdictions", v)} />
         {d.kind === "lawyer" && <span className="text-xs text-fg-tertiary">{t("placesHint")}</span>}

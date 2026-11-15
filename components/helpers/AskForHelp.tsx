@@ -1,5 +1,6 @@
 "use client";
 
+import { TextBox } from "@/components/TextBox";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { btnPrimary, btnQuiet, field, link } from "@/components/ui";
@@ -121,18 +122,15 @@ export function AskForHelp({ helperId, preselect }: { helperId: string; preselec
           ))}
         </select>
       </label>
-      <label className="grid gap-1 text-sm">
-        <span className="font-medium">{t("message")}</span>
-        <textarea
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder={t("placeholder")}
-          rows={4}
-          maxLength={4000}
-          required
-          className={field}
-        />
-      </label>
+      <TextBox
+        label={t("message")}
+        value={message}
+        onValueChange={setMessage}
+        placeholder={t("placeholder")}
+        rows={4}
+        maxLength={4000}
+        required
+      />
       <fieldset className="grid gap-2 text-sm">
         <legend className="mb-1 font-medium">{t("sees")}</legend>
         {(["anonymised", "full"] as const).map((v) => (

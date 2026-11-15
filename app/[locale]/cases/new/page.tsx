@@ -1,5 +1,6 @@
 "use client";
 
+import { TextBox } from "@/components/TextBox";
 import { byokLabel } from "@bitbaum/ai-kit/byok";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
@@ -237,19 +238,14 @@ export default function NewCasePage() {
       </div>
 
       <form onSubmit={analyse} className="mt-8 grid max-w-3xl gap-6">
-        <div>
-          <label htmlFor="text" className="block text-sm font-medium">
-            {t("textLabel")}
-          </label>
-          <textarea
-            id="text"
-            rows={10}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={t("textPlaceholder")}
-            className={`${field} mt-2`}
-          />
-        </div>
+        <TextBox
+          id="text"
+          label={t("textLabel")}
+          rows={10}
+          value={text}
+          onValueChange={setText}
+          placeholder={t("textPlaceholder")}
+        />
 
         <div>
           <label htmlFor="image" className="block text-sm font-medium">
@@ -467,18 +463,14 @@ export default function NewCasePage() {
               {t("byHand.import")}
             </Link>
           </p>
-          <div>
-            <label htmlFor="title" className="block text-sm font-medium">
-              {t("byHand.about")}
-            </label>
-            <input
-              id="title"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className={`${field} mt-2`}
-            />
-          </div>
+          <TextBox
+            id="title"
+            label={t("byHand.about")}
+            multiline={false}
+            required
+            value={title}
+            onValueChange={setTitle}
+          />
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="authority" className="block text-sm font-medium">
