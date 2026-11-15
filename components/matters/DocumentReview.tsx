@@ -1,8 +1,9 @@
 "use client";
 
+import { TextBox, VoiceNote } from "@/components/TextBox";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { btnPrimary, card, chip, field } from "@/components/ui";
+import { btnPrimary, card, chip } from "@/components/ui";
 import type { MatterView } from "@/lib/matters/store";
 import { MAX_QUESTIONS, type ReviewTable } from "@/lib/matters/review-shape";
 import { API } from "@/lib/routes";
@@ -72,17 +73,19 @@ export function DocumentReview({ matter, onDone }: { matter: MatterView; onDone:
         </div>
         <div className="grid gap-2 md:grid-cols-3">
           {questions.map((q, i) => (
-            <input
+            <TextBox
               key={i}
+              multiline={false}
+              voiceNote={false}
               value={q}
               maxLength={300}
-              aria-label={t("question", { n: i + 1 })}
+              ariaLabel={t("question", { n: i + 1 })}
               placeholder={t("question", { n: i + 1 })}
-              onChange={(e) => setQuestions((qs) => qs.map((x, j) => (j === i ? e.target.value : x)))}
-              className={field}
+              onValueChange={(v) => setQuestions((qs) => qs.map((x, j) => (j === i ? v : x)))}
             />
           ))}
         </div>
+        <VoiceNote />
         <p className="flex flex-wrap items-center gap-4">
           <button type="submit" className={btnPrimary} disabled={busy || asked.length === 0}>
             {busy ? t("asking", { count: uploads.length }) : t("ask")}
