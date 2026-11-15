@@ -18,8 +18,8 @@ importers:
         specifier: ^1.29.0
         version: 1.29.0(react@19.2.4)
       '@bitbaum/bip-kit':
-        specifier: ^0.9.1
-        version: 0.9.1(react@19.2.4)
+        specifier: ^0.10.0
+        version: 0.10.0(react@19.2.4)
       '@bitbaum/chatkit':
         specifier: ^0.37.0
         version: 0.37.0(react@19.2.4)
@@ -297,8 +297,8 @@ packages:
       react:
         optional: true
 
-  '@bitbaum/bip-kit@0.9.1':
-    resolution: {integrity: sha512-WJd55zZxuFA7HyLQOHhY7daubcgZjxnXp/cSz7QZhBb7/yCbXMyD2CKvX3gBNffnFngfP+McZyERUg95erInJg==}
+  '@bitbaum/bip-kit@0.10.0':
+    resolution: {integrity: sha512-FpU0+kC5byboj/KOga/JxaBTj8+OzIyADlAVZBlBENUEmdjL2XILdOeEMDW41BRcH5JkJq4yIg/JfkTSpqLLHA==}
     engines: {node: '>=20'}
     peerDependencies:
       katex: '>=0.16'
@@ -4056,7 +4056,7 @@ snapshots:
     transitivePeerDependencies:
       - canvas
 
-  '@bitbaum/bip-kit@0.9.1(react@19.2.4)':
+  '@bitbaum/bip-kit@0.10.0(react@19.2.4)':
     dependencies:
       react: 19.2.4
 
