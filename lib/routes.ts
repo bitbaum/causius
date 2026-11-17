@@ -58,6 +58,7 @@ export const API = {
   matterDocuments: (id: string) => `/api/matters/${id}/documents`,
   matterDocument: (id: string, doc: string) => `/api/matters/${id}/documents/${doc}`,
   matterItem: (id: string, item: string) => `/api/matters/${id}/items/${item}`,
+  matterItems: (id: string) => `/api/matters/${id}/items`,
   matterApproval: (id: string, approval: string) => `/api/matters/${id}/approvals/${approval}`,
   matterEngagements: (id: string) => `/api/matters/${id}/engagements`,
   matterEngagement: (id: string, engagement: string) => `/api/matters/${id}/engagements/${engagement}`,

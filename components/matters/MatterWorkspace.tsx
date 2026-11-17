@@ -39,6 +39,8 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [sending, setSending] = useState(false);
   const [turnError, setTurnError] = useState<string | null>(null);
+  const [calendarMonth, setCalendarMonth] = useState(() => new Date());
+  const [selectedDate, setSelectedDate] = useState(() => dateKey(new Date()));
   // When the running turn started, and a clock that ticks while it runs.
   const [startedAt, setStartedAt] = useState(0);
   const [now, setNow] = useState(0);
@@ -176,14 +178,29 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
   const m = load.matter;
   const isOwner = m.role === "owner";
   const messages = toChat(m.events, t, m, me);
-  const openItems = m.items.filter((i) => i.status === "open");
-  const doneItems = m.items.filter((i) => i.status === "done");
+  const calendarDays = monthDays(calendarMonth);
+  const weekDays = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2024, 0, i + 1)));
+  const datedItems = m.items.filter((i) => i.due === selectedDate);
+  const undatedItems = m.items.filter((i) => !i.due);
+  const shiftMonth = (amount: number) => {
+    const next = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + amount, 1);
+    setCalendarMonth(next);
+    setSelectedDate(dateKey(next));
+  };
   const pending = m.approvals.filter((a) => a.status === "pending");
   const workingLines = [t("working.reading"), t("working.researching"), t("working.drafting"), t("working.checking")];
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <section aria-labelledby="matter-title" className="min-w-0">
+        <nav aria-label={t("workNavigation")} className="mb-5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <Link href={ROUTES.matters} className={`${link} inline-flex min-h-11 items-center`}>
+            {t("allMatters")}
+          </Link>
+          <Link href={ROUTES.cases} className={`${link} inline-flex min-h-11 items-center`}>
+            {t("myCases")}
+          </Link>
+        </nav>
         <p className={eyebrow}>{[m.core.area, jurisdictionLabel(m.jurisdiction, locale)].filter(Boolean).join(" · ") || t("newMatter")}</p>
         <h1 id="matter-title" className="mt-2 headline text-3xl sm:text-4xl">
           {m.core.title}
@@ -227,9 +244,31 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
 
       <aside className="grid content-start gap-5" aria-label={t("panel")}>
         <Panel title={t("due")}>
-          {openItems.length === 0 && <p className="text-sm text-fg-secondary">{t("nothingDue")}</p>}
+          <div className="flex items-center justify-between gap-2">
+            <button type="button" className={btnQuiet} aria-label={t("previousMonth")} onClick={() => shiftMonth(-1)}>‹</button>
+            <h3 className="text-sm font-semibold capitalize">{new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(calendarMonth)}</h3>
+            <button type="button" className={btnQuiet} aria-label={t("nextMonth")} onClick={() => shiftMonth(1)}>›</button>
+          </div>
+          <div className="grid grid-cols-7 gap-1 text-center" role="group" aria-label={t("calendar")}>
+            {weekDays.map((day, i) => <span key={`${day}-${i}`} className="py-1 text-xs text-fg-secondary">{day}</span>)}
+            {calendarDays.map((day, i) => day ? (
+              <button
+                key={day}
+                type="button"
+                aria-pressed={day === selectedDate}
+                aria-label={new Intl.DateTimeFormat(locale, { dateStyle: "full" }).format(new Date(`${day}T12:00:00`))}
+                onClick={() => setSelectedDate(day)}
+                className={`relative min-h-10 rounded-control text-sm ${day === selectedDate ? "bg-accent text-on-accent" : "hover:bg-surface-hover"}`}
+              >
+                {Number(day.slice(-2))}
+                {m.items.some((item) => item.due === day && item.status === "open") && <span aria-hidden="true" className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent" />}
+              </button>
+            ) : <span key={`blank-${i}`} aria-hidden="true" />)}
+          </div>
+          <h3 className="border-t border-border-subtle pt-3 text-sm font-semibold">{t("dateItems", { date: formatDate(selectedDate, locale) })}</h3>
+          {datedItems.length === 0 && <p className="text-sm text-fg-secondary">{t("nothingOnDate")}</p>}
           <ul className="grid gap-2">
-            {[...openItems, ...doneItems].map((i) => {
+            {datedItems.map((i) => {
               const days = i.due && today ? daysUntil(i.due, today) : null;
               return (
                 <li key={i.id}>
@@ -263,6 +302,21 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
               );
             })}
           </ul>
+          {undatedItems.length > 0 && <h3 className="border-t border-border-subtle pt-3 text-sm font-semibold">{t("withoutDate")}</h3>}
+          <ul className="grid gap-2">
+            {undatedItems.map((i) => (
+              <li key={i.id}>
+                <label className="flex min-h-11 items-start gap-3">
+                  <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-accent)]" checked={i.status === "done"} disabled={m.role === "observer"} onChange={async (e) => {
+                    await fetch(API.matterItem(id, i.id), { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: e.target.checked ? "done" : "open" }) });
+                    await refresh();
+                  }} />
+                  <span className="text-sm">{i.label}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          {m.role !== "observer" && <AddTask id={id} defaultDate={selectedDate} onDone={refresh} />}
         </Panel>
 
         <Panel title={t("decisions")}>
@@ -459,44 +513,123 @@ function DecideButton(props: {
 function Upload({ id, onDone }: { id: string; onDone: () => Promise<void> }) {
   const t = useTranslations("Matter");
   const [error, setError] = useState<string | null>(null);
+  const [failedFile, setFailedFile] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   return (
     <div className="grid gap-1">
       <label className={`${btnQuiet} cursor-pointer justify-self-start focus-within:outline-2`}>
-        {busy ? t("uploading") : t("upload")}
+        {busy && progress ? t("uploadingBatch", progress) : busy ? t("uploading") : t("upload")}
         <input
           type="file"
           accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"
+          multiple
           className="sr-only"
           disabled={busy}
           onChange={async (e) => {
-            const file = e.target.files?.[0];
+            const files = Array.from(e.target.files ?? []);
             e.target.value = "";
-            if (!file) return;
+            if (!files.length) return;
+            if (files.length > 20) {
+              setFailedFile(null);
+              setError("too_many_files");
+              return;
+            }
             setBusy(true);
             setError(null);
-            const form = new FormData();
-            form.set("file", file);
-            const r = await fetch(API.matterDocuments(id), { method: "POST", body: form }).catch(() => null);
-            if (!r?.ok) {
-              const body = (await r?.json().catch(() => ({}))) as { error?: string } | undefined;
-              setError(body?.error ?? "offline");
+            setFailedFile(null);
+            let done = 0;
+            for (let i = 0; i < files.length; i++) {
+              setProgress({ done: i + 1, total: files.length });
+              const form = new FormData();
+              form.set("file", files[i]!);
+              const r = await fetch(API.matterDocuments(id), { method: "POST", body: form }).catch(() => null);
+              if (!r?.ok) {
+                const body = (await r?.json().catch(() => ({}))) as { error?: string } | undefined;
+                setError(body?.error ?? "offline");
+                setFailedFile(files[i]!.name);
+                break;
+              }
+              done++;
             }
-            await onDone();
+            if (done) await onDone();
             setBusy(false);
+            setProgress(null);
           }}
         />
       </label>
       <p className="text-xs text-fg-secondary">{t("uploadHint")}</p>
       {error && (
         <p role="alert" className="text-xs text-accent">
+          {failedFile && t("uploadFileFailed", { name: failedFile })}{" "}
           {t(`uploadErrors.${UPLOAD_ERRORS.has(error) ? error : "unknown"}`)}
         </p>
       )}
     </div>
   );
 }
-const UPLOAD_ERRORS = new Set(["too_large", "unsupported_type", "scanned_pdf", "unreadable", "rate_limited"]);
+const UPLOAD_ERRORS = new Set(["too_large", "unsupported_type", "scanned_pdf", "unreadable", "rate_limited", "too_many_files"]);
+
+function AddTask({ id, defaultDate, onDone }: { id: string; defaultDate: string; onDone: () => Promise<void> }) {
+  const t = useTranslations("Matter");
+  const [label, setLabel] = useState("");
+  const [dateOverride, setDateOverride] = useState<{ day: string; value: string }>();
+  const due = dateOverride?.day === defaultDate ? dateOverride.value : defaultDate;
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <form
+      className="grid gap-2 border-t border-border-subtle pt-3"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!label.trim()) return;
+        setBusy(true);
+        setError(false);
+        try {
+          const response = await fetch(API.matterItems(id), {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ label: label.trim(), due: due || null }),
+          });
+          if (!response.ok) throw new Error("task_add_failed");
+          setLabel("");
+          setDateOverride(undefined);
+          await onDone();
+        } catch {
+          setError(true);
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <label className="grid gap-1 text-sm font-medium">
+        {t("taskLabel")}
+        <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={200} required className={field} />
+      </label>
+      <label className="grid gap-1 text-sm font-medium">
+        {t("taskDate")}
+        <input type="date" value={due} onChange={(e) => setDateOverride({ day: defaultDate, value: e.target.value })} className={field} />
+      </label>
+      <p className="text-xs leading-relaxed text-fg-secondary">{t("taskHint")}</p>
+      <button type="submit" disabled={busy || !label.trim()} className={`${btnQuiet} justify-self-start`}>
+        {busy ? t("addingTask") : t("addTask")}
+      </button>
+      {error && <p role="alert" className="text-xs text-accent">{t("taskError")}</p>}
+    </form>
+  );
+}
+
+function dateKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function monthDays(month: Date): (string | null)[] {
+  const first = new Date(month.getFullYear(), month.getMonth(), 1);
+  const offset = (first.getDay() + 6) % 7;
+  const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  return [...Array.from({ length: offset }, () => null), ...Array.from({ length: count }, (_, i) => dateKey(new Date(month.getFullYear(), month.getMonth(), i + 1)))];
+}
 
 function PrivacyPanel({ id, hide, onDone }: { id: string; hide: string[]; onDone: () => Promise<void> }) {
   const t = useTranslations("Matter");
