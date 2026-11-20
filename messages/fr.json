@@ -1,7 +1,7 @@
 {
   "Meta": {
-    "title": "Causius — comprendre un courrier officiel et y répondre",
-    "description": "Causius lit un courrier officiel avec vous : ce qu'il dit, ce qu'il demande et pour quand. Si vous avez besoin d'une personne, le dossier passe à une assistante ou un assistant juridique, ou à une avocate ou un avocat inscrit au barreau."
+    "title": "Causius — aide à la résolution des différends",
+    "description": "Une aide pour contester une facture, préparer une conversation difficile ou aborder une question juridique. Rassemblez vos pièces et choisissez la suite."
   },
   "Nav": {
     "main": "Navigation principale",
@@ -22,7 +22,7 @@
     "helperDesk": "Aider les autres"
   },
   "Footer": {
-    "tagline": "La couche juridique de la flotte : un agent qui fait le travail juridique, et une personne qui décide.",
+    "tagline": "Une aide concrète pour les différends et les questions juridiques.",
     "sections": {
       "product": "Produit",
       "platform": "Plateforme",
@@ -49,9 +49,9 @@
   },
   "Home": {
     "hero": {
-      "title": "Votre dossier juridique,",
-      "titleEm": "pris en main.",
-      "lede": "Apportez la lettre ou dites ce qui s'est passé. Causius trouve la règle et sa source, tient le délai et rédige la réponse. Rien ne part sans votre accord.",
+      "title": "Comprendre le problème.",
+      "titleEm": "Trouver une issue.",
+      "lede": "Racontez à Causius ce qui s’est passé ou apportez un document. Mettez les faits au clair, explorez vos options et préparez la suite. Vous choisissez ce qui est partagé.",
       "quick": "Lire ma lettre, gratuitement",
       "open": "Ouvrir un dossier",
       "noAccount": "Pas besoin de compte pour lire une lettre."
@@ -448,14 +448,14 @@
   },
   "Matters": {
     "title": "Dossiers",
-    "lead": "Un dossier, c'est tout ce qui est juridique et doit être réglé. Causius le traite avec vous, tient chaque délai et demande avant que quoi que ce soit parte.",
+    "lead": "Avancez sur un différend ou une question juridique. Causius vous aide à organiser les faits, suivre les échéances et préparer la suite.",
     "signInTitle": "Se connecter pour garder ses dossiers",
     "signInLead": "Les dossiers sont conservés scellés, chacun avec sa propre clé, pour que vous puissiez revenir depuis n'importe quel appareil. Un pseudonyme suffit.",
     "quickCheckSignedOut": "Ou vérifier un courrier sans compte",
     "newTitle": "Ouvrir un dossier",
     "newLead": "Dites ce qui se passe, avec vos mots. Causius demandera ce dont il a besoin.",
     "situation": "Que se passe-t-il ?",
-    "situationPlaceholder": "Par exemple : une taxation fiscale que je veux contester, ou un bailleur qui garde ma garantie.",
+    "situationPlaceholder": "Par exemple : une facture inattendue, un remboursement en attente ou un courrier auquel répondre.",
     "where": "Où",
     "whereUnknown": "Je ne sais pas / Causius trouvera",
     "open": "Ouvrir",
@@ -484,6 +484,9 @@
       "failed": "Le dossier n'a pas pu être ouvert."
     },
     "backToMatters": "Retour à vos dossiers",
+    "workNavigation": "Votre travail",
+    "allMatters": "Tous les dossiers",
+    "myCases": "Mes vérifications rapides",
     "newMatter": "Nouveau dossier",
     "agentName": "Causius",
     "tool": {
@@ -528,14 +531,26 @@
       "stopped": "Arrêté. Rien de ce tour n'a été enregistré. Renvoyez-le pour réessayer."
     },
     "panel": "Le dossier",
-    "due": "Échéances",
-    "nothingDue": "Rien à échéance pour le moment.",
+    "due": "Tâches et dates",
+    "taskLabel": "Que souhaitez-vous faire ?",
+    "taskDate": "Date cible (facultative)",
+    "taskHint": "Un délai que Causius relève d'une source reste distinct de votre propre date cible.",
+    "addTask": "Ajouter au plan",
+    "addingTask": "Ajout…",
+    "uploadingBatch": "Ajout de {done} sur {total}…",
+    "taskError": "La tâche n'a pas pu être ajoutée. Réessayez.",
+    "calendar": "Calendrier du dossier",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "dateItems": "Plan du {date}",
+    "nothingOnDate": "Rien n'est prévu à cette date.",
+    "withoutDate": "Sans date",
     "daysLeft": "{days, plural, one {encore # jour} other {encore # jours}}",
     "tomorrow": "demain",
     "today": "aujourd'hui",
     "overdue": "{days, plural, one {# jour de retard} other {# jours de retard}}",
     "decisions": "En attente de vous",
-    "noDecisions": "Rien n'attend votre décision.",
+    "noDecisions": "Aucune approbation n'est nécessaire pour le moment. Si Causius propose une action en dehors du dossier, elle attendra ici.",
     "action": {
       "send": "Envoyer",
       "file": "Déposer",
@@ -550,15 +565,17 @@
     "documents": "Documents",
     "draft": "projet",
     "uploaded": "à vous",
-    "upload": "Ajouter un document",
+    "upload": "Ajouter des documents",
     "uploading": "Ajout…",
-    "uploadHint": "PDF ou texte, 10 Mo maximum. Seul le texte est conservé, chiffré.",
+    "uploadHint": "Sélectionnez jusqu'à 20 PDF ou fichiers texte, 10 Mo chacun. Ils sont envoyés un par un ; seul le texte extrait est conservé, chiffré.",
+    "uploadFileFailed": "Impossible d'ajouter {name} :",
     "uploadErrors": {
       "too_large": "Ce fichier dépasse 10 Mo.",
       "unsupported_type": "Uniquement des fichiers PDF et texte pour le moment.",
       "scanned_pdf": "Ce PDF est un scan sans texte. Lisez-en une photo avec la vérification rapide.",
       "unreadable": "Ce PDF n'a pas pu être lu.",
       "rate_limited": "Trop d'ajouts en peu de temps.",
+      "too_many_files": "Choisissez au maximum 20 fichiers à la fois.",
       "unknown": "Le document n'a pas pu être ajouté."
     },
     "privacy": "Confidentialité",
@@ -817,15 +834,15 @@
   },
   "Ecosystem": {
     "metaTitle": "Écosystème",
-    "metaDescription": "Causius est la couche juridique d'une flotte de produits — OrangeCat, Loki et Solon — qu'un seul compte OrangeCat ouvre.",
+    "metaDescription": "La place de Causius aux côtés d’OrangeCat, Loki et Solon.",
     "kicker": "Écosystème",
     "title": "Une personne, toute une flotte",
     "lede": "Causius est un produit d'une flotte conçue pour donner à une seule personne ce qui demandait autrefois une institution. Chaque produit fait une seule chose, et un compte OrangeCat les ouvre tous.",
     "layer": "{layer, select, economic {Économie} execution {Exécution} governance {Gouvernance} other {{layer}}}",
     "open": "Ouvrir {name}",
     "unavailable": "La liste des produits n'a pas pu être chargée pour l'instant. Réessayez dans une minute.",
-    "layerTitle": "La couche juridique",
-    "layerBody": "OrangeCat fait circuler la valeur, Loki fait le travail et Solon gouverne. Causius est la couche juridique par-dessus : les dossiers, inscriptions et contrats par lesquels une personne ou une organisation existe en droit et tient parole. Solon détient le droit en données ; Causius fait le travail juridique avec.",
+    "layerTitle": "Différends et questions juridiques",
+    "layerBody": "Causius conserve le dossier privé et aide à trouver une issue. OrangeCat met en relation personnes et services, Loki coordonne le travail et Solon fournit des règles et des sources juridiques.",
     "seams": {
       "account": {
         "title": "Se connecter une fois",
@@ -1203,9 +1220,9 @@
     }
   },
   "MatterHelpers": {
-    "title": "Aidants",
-    "find": "Trouver un aidant",
-    "none": "Seuls vous et Causius travaillez sur ce dossier.",
+    "title": "Personnes et services",
+    "find": "Trouver une assistance juridique, un avocat ou un service",
+    "none": "Seuls vous et Causius participez à ce dossier. Vous pouvez inviter une assistance juridique, un avocat ou un service d'IA si vous le souhaitez.",
     "status": {
       "requested": "Demandé",
       "accepted": "Y travaille",

@@ -1,7 +1,7 @@
 {
   "Meta": {
-    "title": "Causius — understand and answer legal letters",
-    "description": "Causius reads an official letter with you: what it says, what it asks for and by when. When you need a person, it hands the case to a legal assistant or a licensed lawyer."
+    "title": "Causius — help resolving disputes",
+    "description": "Get help with a disputed bill, a difficult conversation or a legal matter. Organise the evidence, find your options and decide what to do next."
   },
   "Nav": {
     "main": "Main",
@@ -22,7 +22,7 @@
     "helperDesk": "Help others"
   },
   "Footer": {
-    "tagline": "The legal layer of the fleet: an agent that does the legal work, and a person who decides.",
+    "tagline": "Practical help with disputes and legal matters.",
     "sections": {
       "product": "Product",
       "platform": "Platform",
@@ -49,11 +49,11 @@
   },
   "Home": {
     "hero": {
-      "title": "Your legal matter,",
-      "titleEm": "handled.",
-      "lede": "Bring the letter or say what happened. Causius finds the rule and its source, keeps the deadline and drafts the reply. Nothing leaves without your yes.",
+      "title": "Understand the problem.",
+      "titleEm": "Find a way forward.",
+      "lede": "Tell Causius what happened or bring a document. Get your facts in order, see your options and draft your next step. You decide what gets shared.",
       "quick": "Read my letter, free",
-      "open": "Open a matter",
+      "open": "Start a matter",
       "noAccount": "No account needed to read a letter."
     },
     "demo": {
@@ -448,14 +448,14 @@
   },
   "Matters": {
     "title": "Matters",
-    "lead": "A matter is anything legal you need handled. Causius works it with you, keeps every deadline and asks before anything leaves.",
+    "lead": "Work through a dispute or legal matter. Causius helps you organise the facts, track dates and prepare the next step.",
     "signInTitle": "Sign in to keep matters",
     "signInLead": "Matters are kept sealed, each with its own key, so you can come back from any device. A pseudonym is fine.",
     "quickCheckSignedOut": "Or check a letter without an account",
     "newTitle": "Start a matter",
     "newLead": "Say what is going on, in your own words. Causius will ask what it needs.",
     "situation": "What's going on?",
-    "situationPlaceholder": "For example: a tax assessment I want to object to, or a landlord keeping my deposit.",
+    "situationPlaceholder": "For example: an unexpected bill, a missing refund or a letter you need to answer.",
     "where": "Where",
     "whereUnknown": "Not sure / let Causius find out",
     "open": "Start",
@@ -484,6 +484,9 @@
       "failed": "The matter could not be opened."
     },
     "backToMatters": "Back to your matters",
+    "workNavigation": "Your work",
+    "allMatters": "All matters",
+    "myCases": "My quick cases",
     "newMatter": "New matter",
     "agentName": "Causius",
     "tool": {
@@ -504,10 +507,10 @@
       "from_case": "letter",
       "read_law": "law"
     },
-    "emptyThread": "Write what is going on. Causius will start working.",
+    "emptyThread": "Start with what happened.",
     "composer": "Write to Causius…",
-    "modelOwn": "Working with your own model, {model}.",
-    "modelFree": "Working with free shared models.",
+    "modelOwn": "Your model: {model}",
+    "modelFree": "Free shared models",
     "change": "Change",
     "openSettings": "Model settings",
     "working": {
@@ -517,25 +520,37 @@
       "checking": "Checking the details…"
     },
     "errors": {
-      "not_configured": "No model is switched on for this site. Connect your own model to continue.",
-      "busy": "No model answered. The free shared budget may be used up; your own model is not affected.",
-      "busy_own": "Your model did not answer. Check its key in the settings.",
-      "rate_limited": "That is a lot in a short time. Wait a little, or use your own model.",
-      "bad_own_model": "Your saved model settings could not be used.",
-      "offline": "Causius could not be reached. Your message was not lost: send it again.",
+      "not_configured": "Connect a model to continue.",
+      "busy": "No model answered. Try again or use your own model.",
+      "busy_own": "No response. Check your model key in settings.",
+      "rate_limited": "Slow down and retry.",
+      "bad_own_model": "Check your saved model settings.",
+      "offline": "Connection lost. Send again to retry.",
       "not_allowed": "You can read this matter but not write to it.",
       "unknown": "That turn did not complete. Try again.",
-      "stopped": "Stopped. Nothing from that turn was saved. Send it again to retry."
+      "stopped": "Stopped before saving. Send again to retry."
     },
     "panel": "The matter",
-    "due": "Due",
-    "nothingDue": "Nothing due yet.",
+    "due": "Tasks and dates",
+    "taskLabel": "What would you like to do?",
+    "taskDate": "Target date (optional)",
+    "taskHint": "Target dates are separate from verified deadlines.",
+    "addTask": "Add to plan",
+    "addingTask": "Adding…",
+    "uploadingBatch": "Adding {done} of {total}…",
+    "taskError": "The task could not be added. Try again.",
+    "calendar": "Matter calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "dateItems": "Plan for {date}",
+    "nothingOnDate": "Nothing planned for this date.",
+    "withoutDate": "Without a date",
     "daysLeft": "{days, plural, one {# day left} other {# days left}}",
     "tomorrow": "tomorrow",
     "today": "today",
     "overdue": "{days, plural, one {# day overdue} other {# days overdue}}",
     "decisions": "Waiting for you",
-    "noDecisions": "Nothing waits for your decision.",
+    "noDecisions": "No approvals pending. Requests to act outside this matter appear here.",
     "action": {
       "send": "Send",
       "file": "File",
@@ -546,23 +561,25 @@
     },
     "approve": "Approve",
     "decline": "Decline",
-    "approveNote": "Approving records your decision. Sending or filing is still done by you, with the document.",
+    "approveNote": "Approval records your decision. You handle sending or filing.",
     "documents": "Documents",
     "draft": "draft",
     "uploaded": "yours",
-    "upload": "Add a document",
+    "upload": "Add documents",
     "uploading": "Adding…",
-    "uploadHint": "PDF or text, up to 10 MB. Only the text is kept, encrypted.",
+    "uploadHint": "Up to 20 PDFs or text files, 10 MB each. Only extracted text is kept, encrypted.",
+    "uploadFileFailed": "Could not add {name}:",
     "uploadErrors": {
       "too_large": "That file is larger than 10 MB.",
       "unsupported_type": "Only PDF and text files for now.",
-      "scanned_pdf": "That PDF is a scan without text. Use the quick check to read a photo of it.",
+      "scanned_pdf": "No text in this scan. Try a photo in Quick check.",
       "unreadable": "That PDF could not be read.",
-      "rate_limited": "Too many uploads in a short time.",
+      "rate_limited": "Slow down and retry.",
+      "too_many_files": "Choose up to 20 files at a time.",
       "unknown": "The document could not be added."
     },
     "privacy": "Privacy",
-    "privacyLead": "Before anything goes to a model, names, addresses and numbers are replaced with placeholders. Add any other words to keep out.",
+    "privacyLead": "Models receive placeholders for names, addresses and numbers. Add other words to hide.",
     "hideWords": "Words to keep from models",
     "hidePlaceholder": "Your name, your employer…",
     "save": "Save",
@@ -817,15 +834,15 @@
   },
   "Ecosystem": {
     "metaTitle": "Ecosystem",
-    "metaDescription": "Causius is the legal layer of a fleet of products — OrangeCat, Loki and Solon — that one OrangeCat account opens.",
+    "metaDescription": "How Causius fits with OrangeCat, Loki and Solon.",
     "kicker": "Ecosystem",
     "title": "One person, a whole fleet",
     "lede": "Causius is one product in a fleet built to give a single person what used to take an institution. Each product does one job, and one OrangeCat account opens them all.",
     "layer": "{layer, select, economic {Economy} execution {Execution} governance {Governance} other {{layer}}}",
     "open": "Open {name}",
     "unavailable": "The list of products could not be loaded just now. Try again in a minute.",
-    "layerTitle": "The legal layer",
-    "layerBody": "OrangeCat moves value, Loki gets the work done and Solon governs. Causius is the legal layer on top: the matters, registrations and contracts through which a person or an organisation exists in law and keeps its word. Solon holds the law as data; Causius does the legal work with it.",
+    "layerTitle": "Disputes and legal matters",
+    "layerBody": "Causius holds the private matter and helps people work toward a resolution. OrangeCat connects people and services, Loki coordinates work, and Solon provides governance and legal sources.",
     "seams": {
       "account": {
         "title": "Sign in once",
@@ -1203,9 +1220,9 @@
     }
   },
   "MatterHelpers": {
-    "title": "Helpers",
-    "find": "Find a helper",
-    "none": "Only you and Causius work on this matter.",
+    "title": "People and services",
+    "find": "Find a legal assistant, lawyer, or service",
+    "none": "Only you and Causius are in this matter. Invite a legal assistant, lawyer, or AI service when you want help.",
     "status": {
       "requested": "Asked",
       "accepted": "Working on it",

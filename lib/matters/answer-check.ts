@@ -33,7 +33,7 @@
  */
 import { stripToolCallLines } from "@bitbaum/ai-kit";
 
-export type AnswerProblem = "narrated" | "unsourced" | "unrecorded" | "language";
+export type AnswerProblem = "narrated" | "unsourced" | "unsupported" | "unrecorded" | "language";
 
 /** A statement of law: an article, a paragraph sign, a Swiss/Liechtenstein code or collection number. */
 const CITES_LAW =
@@ -47,6 +47,9 @@ const DATE = new RegExp(
   "i",
 );
 const DEADLINE_WORD = /\b(?:deadline|Frist|délai|termine|scadenza)/i;
+/** Operational instructions also need a source; legal citations are only one kind of factual claim. */
+const OPERATIONAL_CLAIM = /\b(?:click|select|open|go to|navigate|in the (?:Google|Cloud|AI Studio|billing|console)|export|audit log|API key|spend cap|monthly cap|quota|usage dashboard|billing account|support case)\b/i;
+const SOURCE_CITATION = /\[(\d+)\]/g;
 
 /** Words common in running text of each interface language, and rare in the others. */
 const FUNCTION_WORDS: Record<string, readonly string[]> = {
@@ -86,6 +89,10 @@ export function answerProblems(
   );
   if ((names && narrated.test(text)) || /^\s*\(called [\w, ]+\)\s*$/.test(text)) problems.push("narrated");
   if (turn.sources === 0 && CITES_LAW.test(text)) problems.push("unsourced");
+  const citesAvailableSource = [...text.matchAll(SOURCE_CITATION)].some(
+    (match) => Number(match[1]) >= 1 && Number(match[1]) <= turn.sources,
+  );
+  if (OPERATIONAL_CLAIM.test(text) && !citesAvailableSource) problems.push("unsupported");
   if (turn.deadlines === 0 && DEADLINE_WORD.test(text) && DATE.test(text)) problems.push("unrecorded");
   if (turn.locale) {
     const lang = answerLanguage(text);
@@ -103,6 +110,8 @@ export function repairPrompt(problems: readonly AnswerProblem[], reader?: { lang
       ? "Your answer describes tool calls instead of making them. Nothing you described has happened. Call the tools now (natively, or with the TOOL/ARGS lines), then answer."
       : p === "unrecorded"
         ? "Your answer gives a deadline, but none is recorded in the matter. Call record_deadline now for each deadline, quoting the text it comes from, then answer."
+        : p === "unsupported"
+          ? "Your answer gives operational or technical instructions without citing a source. Use web_search and read_page to find and read current, authoritative documentation for each instruction, cite the supporting source as [n], and remove or mark as unverified anything you cannot confirm. Do not invent console paths, audit history, export fields, or support capabilities."
         : "Your answer states rules of law, but this turn consulted no source. Read each one now: read_law for a Swiss federal, cantonal or Liechtenstein act (act and article), web_search and read_page for anything else. Cite each as [n], and drop or mark as unverified any rule you cannot source.",
   );
   return `${lines.join("\n")}\nDo not apologise or mention this message; just do it.`;

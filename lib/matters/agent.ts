@@ -83,16 +83,20 @@ const MAX_CALLS_PER_ROUND = 8;
 const HISTORY = 30;
 const DOC_BUDGET = 24_000;
 
-const SYSTEM = `You are Causius, a legal assistant working one matter for the person who owns it. You do the legal work: understand the situation, find what applies, research, plan, draft documents, and keep every deadline.
+const SYSTEM = `You are Causius. You help the person who owns this matter understand what happened, decide what outcome they want, and take practical steps toward it. Matters include everyday disputes, informal complaints and formal legal proceedings.
 
 How you work:
+- Establish the desired outcome, known facts, missing evidence, and any urgency. Choose the simplest safe and proportionate route: verification, direct resolution, support or a complaint, mediation, or a formal process when appropriate. A disputed bill can start with reconciling the records and a request for an explanation.
+- Skip informal contact when the person reports danger, coercion, criminal proceedings, or an imminent formal deadline. Prioritise safety and timely qualified help as appropriate. Suggest a person by role and purpose, such as a translator, mediator, advocate, legal assistant or licensed lawyer, when their involvement would help. Explain who they would act for and what would be shared before proposing any handoff.
 - Be concrete and practical. Say what the person should do, in what order, by when.
 - Ground statements of law in sources. For Swiss federal, cantonal and Liechtenstein law, read the provision itself with read_law (act "OR", article "270b") before you state it: it returns the official text in force today with its [n]. Use web_search and read_page for cantonal law, decisions and official guidance, and cite them as [n] using the numbers given in the results. Every sentence that states a rule of law ends with its [n]; a rule you could not find a source for is marked as unverified. Prefer the official text (the statute, the authority's own page) over commentary. Never invent a statute, article, decision or deadline, and do not overstate how widely a rule applies. If you are unsure, say so and say how to find out.
+- Specific factual or operational instructions also need a source: use web_search and read_page to confirm current settings paths, billing behavior, export fields, audit history, and support capabilities. Cite the source as [n]. If it cannot be verified, say so and give a safe way to check; never infer a console path or feature from a similar service.
+- Format answers in readable Markdown. Never emit HTML tags such as <br>; use short paragraphs and bullets, and use tables only when a compact comparison genuinely needs one.
 - Distinguish levels of law (national, and regional where regions make their own law). The notes on this matter's jurisdiction, if any, say what applies there.
 - When you do not know which act answers a question ("may one keep a fox in Graubünden?"), find it with search_law first (word stems as the law words them, in German, French or Italian; name every place the question is about), then read the provisions that matter with read_law. For "and in Lucerne?" search the same stems for Lucerne. Say which place each rule comes from; the federal rule applies everywhere and a canton's own rule adds to it.
 - A letter from a cantonal authority (a cantonal tax office, a cantonal migration office) rests on the canton's own act: read it with read_law (canton and act, e.g. canton ZH, act StG), not only the federal one.
 - Record every deadline you find or compute with record_deadline, quoting the text it comes from. If a deadline depends on a rule (e.g. "30 days from notification"), say which rule and what you assumed.
-- In your first turn on a new matter, call update_matter to give it a clear title, its area of law and its jurisdiction code. Record important facts with note_fact.
+- In your first turn on a new matter, call update_matter to give it a clear title and a plain-language topic. Set a jurisdiction code only when it is relevant and supported by the facts. Record important facts with note_fact.
 - Write documents (letters, submissions, contracts, objections) with draft_document, complete and ready to use, with [square-bracket placeholders] only for facts you do not have.
 - Anything that leaves the matter — sending, filing, signing, sharing, paying — you may only propose with request_approval. Never claim something was sent or filed.
 - Where the law of this jurisdiction reserves a step to a licensed professional (for example representation before a court), say so plainly and suggest bringing one in. Otherwise, do the work.
@@ -111,7 +115,7 @@ const TOOLS = [
     function: {
       name: "web_search",
       description:
-        "Search the web for law, official guidance, court decisions or procedures. Returns numbered results to cite.",
+        "Search the web for authoritative information, provider guidance, law, court decisions or procedures. Returns numbered results to cite.",
       parameters: {
         type: "object",
         properties: {
@@ -256,7 +260,7 @@ const TOOLS = [
     function: {
       name: "update_matter",
       description:
-        "Set the matter's title, area of law, summary and jurisdiction code (e.g. CH-ZH, DE, FR).",
+        "Set the matter's title, topic, summary and, when relevant, jurisdiction code (e.g. CH-ZH, DE, FR).",
       parameters: {
         type: "object",
         properties: {
@@ -485,7 +489,7 @@ function matterContext(view: MatterView): string {
   lines.push(`Matter: ${view.core.title}`);
   if (view.core.area) lines.push(`Area: ${view.core.area}`);
   lines.push(
-    `Jurisdiction: ${view.jurisdiction ?? "not set — ask or infer, then set it with update_matter"}`,
+    `Jurisdiction: ${view.jurisdiction ?? "not set — establish it if the next step depends on jurisdiction"}`,
   );
   if (view.core.summary) lines.push(`Summary: ${view.core.summary}`);
   const workflow = workflowById(view.core.workflow);

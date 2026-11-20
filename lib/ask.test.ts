@@ -72,17 +72,17 @@ describe("buildAskMessages", () => {
     expect(text).not.toContain("<document>");
   });
 
-  it("keeps to the law in a group: the medical part is handed to its member", () => {
+  it("stays within its role in a group: the medical part is handed to its member", () => {
     // Live, 2026-10-31, twice: in a room with Diplodoctor, Causius answered
     // "do I even need to see a doctor for a cold?" itself.
     const system = buildAskMessages(
       ask({ scene: "## The room\n- @Diplodoctor — health" }),
     )[0]!.content as string;
     expect(system).toContain(
-      "answer only the part of the question that is law",
+      "answer only the dispute, correspondence or legal part of the question",
     );
     expect(system).toContain("@handle");
-    expect(system.indexOf("answer only the part")).toBeLessThan(
+    expect(system.indexOf("answer only the dispute")).toBeLessThan(
       system.indexOf("## The room"),
     );
   });
