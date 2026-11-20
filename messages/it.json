@@ -1,7 +1,7 @@
 {
   "Meta": {
-    "title": "Causius — capire le lettere giuridiche e rispondere",
-    "description": "Causius legge con lei una lettera ufficiale: che cosa dice, che cosa chiede e entro quando. Se le serve una persona, affida il caso a un'assistente o un assistente legale, oppure a un'avvocata o un avvocato abilitato."
+    "title": "Causius — aiuto per risolvere le controversie",
+    "description": "Un aiuto per contestare una fattura, preparare una conversazione difficile o affrontare una questione legale. Raccolga i documenti e scelga come procedere."
   },
   "Nav": {
     "main": "Principale",
@@ -22,7 +22,7 @@
     "helperDesk": "Aiutare altri"
   },
   "Footer": {
-    "tagline": "Il livello giuridico della flotta: un agente che svolge il lavoro giuridico, e una persona che decide.",
+    "tagline": "Aiuto pratico per controversie e questioni legali.",
     "sections": {
       "product": "Prodotto",
       "platform": "Piattaforma",
@@ -49,11 +49,11 @@
   },
   "Home": {
     "hero": {
-      "title": "La sua pratica giuridica,",
-      "titleEm": "sbrigata.",
-      "lede": "Porti la lettera o racconti che cosa è successo. Causius trova la norma e la sua fonte, tiene d'occhio il termine e redige la risposta. Nulla parte senza il suo sì.",
+      "title": "Capire il problema.",
+      "titleEm": "Trovare una via d’uscita.",
+      "lede": "Racconti a Causius che cosa è successo o porti un documento. Metta in ordine i fatti, valuti le opzioni e prepari il prossimo passo. Decide lei che cosa condividere.",
       "quick": "Leggere la mia lettera, gratis",
-      "open": "Aprire una pratica",
+      "open": "Aprire un caso",
       "noAccount": "Per leggere una lettera non serve un account."
     },
     "demo": {
@@ -448,14 +448,14 @@
   },
   "Matters": {
     "title": "Pratiche",
-    "lead": "Una pratica è qualsiasi questione giuridica che le serve sbrigare. Causius la porta avanti con lei, sorveglia ogni termine e chiede prima che qualcosa parta.",
+    "lead": "Affronti una controversia o una questione legale. Causius l’aiuta a ordinare i fatti, seguire le scadenze e preparare il prossimo passo.",
     "signInTitle": "Accedere per conservare le pratiche",
     "signInLead": "Le pratiche sono conservate sigillate, ognuna con la propria chiave, così può riprenderle da qualsiasi dispositivo. Va bene anche uno pseudonimo.",
     "quickCheckSignedOut": "Oppure verificare una lettera senza account",
     "newTitle": "Aprire una pratica",
     "newLead": "Dica che cosa succede, con parole sue. Causius chiederà ciò di cui ha bisogno.",
     "situation": "Che cosa succede?",
-    "situationPlaceholder": "Per esempio: una decisione di tassazione contro cui voglio presentare reclamo, o un locatore che trattiene il mio deposito di garanzia.",
+    "situationPlaceholder": "Per esempio: una fattura inattesa, un rimborso in sospeso o una lettera a cui rispondere.",
     "where": "Dove",
     "whereUnknown": "Non so / lascio che lo scopra Causius",
     "open": "Iniziare",
@@ -484,6 +484,9 @@
       "failed": "Non è stato possibile aprire la pratica."
     },
     "backToMatters": "Tornare alle sue pratiche",
+    "workNavigation": "Il suo lavoro",
+    "allMatters": "Tutte le pratiche",
+    "myCases": "I miei controlli rapidi",
     "newMatter": "Nuova pratica",
     "agentName": "Causius",
     "tool": {
@@ -528,14 +531,26 @@
       "stopped": "Interrotto. Di questo passaggio non è stato salvato nulla. Lo invii di nuovo per riprovare."
     },
     "panel": "La pratica",
-    "due": "Scadenze",
-    "nothingDue": "Ancora nessuna scadenza.",
+    "due": "Attività e date",
+    "taskLabel": "Che cosa desidera fare?",
+    "taskDate": "Data obiettivo (facoltativa)",
+    "taskHint": "Una scadenza che Causius ricava da una fonte resta distinta dalla sua data obiettivo.",
+    "addTask": "Aggiungere al piano",
+    "addingTask": "Aggiunta…",
+    "uploadingBatch": "Aggiunta di {done} su {total}…",
+    "taskError": "Non è stato possibile aggiungere l'attività. Riprovi.",
+    "calendar": "Calendario della pratica",
+    "previousMonth": "Mese precedente",
+    "nextMonth": "Mese successivo",
+    "dateItems": "Piano per il {date}",
+    "nothingOnDate": "Nessuna attività prevista per questa data.",
+    "withoutDate": "Senza data",
     "daysLeft": "{days, plural, one {manca # giorno} other {mancano # giorni}}",
     "tomorrow": "domani",
     "today": "oggi",
     "overdue": "{days, plural, one {scaduto da # giorno} other {scaduto da # giorni}}",
     "decisions": "In attesa di lei",
-    "noDecisions": "Nulla attende una sua decisione.",
+    "noDecisions": "Al momento non serve alcuna approvazione. Se Causius propone un'azione esterna alla pratica, resterà in attesa qui.",
     "action": {
       "send": "Invio",
       "file": "Deposito",
@@ -550,15 +565,17 @@
     "documents": "Documenti",
     "draft": "bozza",
     "uploaded": "suo",
-    "upload": "Aggiungere un documento",
+    "upload": "Aggiungere documenti",
     "uploading": "Aggiunta…",
-    "uploadHint": "PDF o testo, fino a 10 MB. Viene conservato solo il testo, cifrato.",
+    "uploadHint": "Selezioni fino a 20 PDF o file di testo, massimo 10 MB ciascuno. Saranno caricati uno alla volta; viene conservato solo il testo estratto e cifrato.",
+    "uploadFileFailed": "Impossibile aggiungere {name}:",
     "uploadErrors": {
       "too_large": "Il file supera i 10 MB.",
       "unsupported_type": "Per ora solo file PDF e di testo.",
       "scanned_pdf": "Questo PDF è una scansione senza testo. Usi la verifica rapida per leggerne una foto.",
       "unreadable": "Non è stato possibile leggere questo PDF.",
       "rate_limited": "Troppi caricamenti in poco tempo.",
+      "too_many_files": "Scelga al massimo 20 file alla volta.",
       "unknown": "Non è stato possibile aggiungere il documento."
     },
     "privacy": "Riservatezza",
@@ -817,15 +834,15 @@
   },
   "Ecosystem": {
     "metaTitle": "Ecosistema",
-    "metaDescription": "Causius è il livello giuridico di una flotta di prodotti — OrangeCat, Loki e Solon — che un solo account OrangeCat apre.",
+    "metaDescription": "Il ruolo di Causius accanto a OrangeCat, Loki e Solon.",
     "kicker": "Ecosistema",
     "title": "Una persona, un'intera flotta",
     "lede": "Causius è un prodotto di una flotta costruita per dare a una singola persona ciò che prima richiedeva un'istituzione. Ogni prodotto svolge un solo compito, e un solo account OrangeCat li apre tutti.",
     "layer": "{layer, select, economic {Economia} execution {Esecuzione} governance {Governance} other {{layer}}}",
     "open": "Aprire {name}",
     "unavailable": "Al momento non è stato possibile caricare l'elenco dei prodotti. Riprovi tra un minuto.",
-    "layerTitle": "Il livello giuridico",
-    "layerBody": "OrangeCat muove valore, Loki porta a termine il lavoro e Solon governa. Causius è il livello giuridico al di sopra: le pratiche, le iscrizioni e i contratti con cui una persona o un'organizzazione esiste nel diritto e mantiene la parola data. Solon custodisce il diritto come dati; Causius ci svolge il lavoro giuridico.",
+    "layerTitle": "Controversie e questioni legali",
+    "layerBody": "Causius custodisce il fascicolo privato e aiuta a trovare una soluzione. OrangeCat mette in contatto persone e servizi, Loki coordina il lavoro e Solon fornisce regole e fonti giuridiche.",
     "seams": {
       "account": {
         "title": "Un solo accesso",
@@ -1203,9 +1220,9 @@
     }
   },
   "MatterHelpers": {
-    "title": "Aiutanti",
-    "find": "Trovare un aiutante",
-    "none": "A questa pratica lavorate solo lei e Causius.",
+    "title": "Persone e servizi",
+    "find": "Trovare un assistente legale, un avvocato o un servizio",
+    "none": "Per ora, solo lei e Causius partecipate a questa pratica. Può invitare un assistente legale, un avvocato o un servizio di IA quando desidera aiuto.",
     "status": {
       "requested": "Richiesto",
       "accepted": "Al lavoro",
