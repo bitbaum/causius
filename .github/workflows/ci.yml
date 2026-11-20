@@ -13,8 +13,6 @@ name: CI
 # Runs the same bundle as `pnpm run verify` locally — one definition of verified.
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch: {}
