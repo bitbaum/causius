@@ -1,13 +1,18 @@
 # Causius
 
-The legal layer of the fleet: an agent that does legal work on a sealed case file,
-a person who decides what leaves it, and licensed lawyers where the law reserves the
-work for them. Read a letter without an account, or open a matter and let the agent
-research, keep the deadlines and draft.
+Causius helps people understand a conflict and take the next step. Start with
+what happened or bring a document. Organise the evidence, check the facts,
+prepare a reply, and keep track of what happens next. Ask for human help when
+it would move the matter forward. The person who owns the matter decides what
+gets shared.
 
-Served at [causius.orangecat.ch](https://causius.orangecat.ch). Beta: running, not released. The idea descends from the Lex legal assistant sketched in
-Botsmann: AI for the routine work, and a marketplace of humans for the rest, for any legal
-issue in any jurisdiction.
+A billing dispute might take one clear question to support. Formal proceedings
+can require source-backed legal research, deadline tracking, and a licensed
+lawyer. Read an official letter without an account or open a matter to keep
+working on it. See [Help people resolve disputes](docs/product/dispute-resolution.md)
+for the product direction.
+
+Served at [causius.orangecat.ch](https://causius.orangecat.ch).
 
 ## Three kinds of help
 

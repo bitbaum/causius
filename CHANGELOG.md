@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Causius starts with the facts, desired outcome and next step for everyday disputes, complaints and formal proceedings. See [the product direction](docs/product/dispute-resolution.md).
+
+- Matter work now has a month calendar, a task and target-date form, and direct links back to all matters and quick cases. Source-backed legal deadlines remain separate from personal target dates.
+- Add up to twenty PDF or text files from one selection; Causius uploads them one at a time and reports file errors. The existing document review can ask up to three questions across twenty documents.
+- The matter now explains who may join as a legal assistant, lawyer, or AI service, and what an empty approval panel means.
+- The product direction for specialist legal, medical and financial workspaces, bounded agent handoffs, and shared infrastructure is documented in `docs/product/specialist-workspaces.md`.
+
+- Technical instructions about settings, usage, billing and other operational steps now need a source, not only statements of law.
+
 - Every other place you write words now has the microphone too: the letter text and a matter's title when adding a case, the document-review questions, a request to a helper, a helper's headline and bio, and the reviewer's note on a credential. Each says before the first take that a voice goes to a speech service.
 
 - In a group chat with other bots, Causius answers only the part that is law and hands a medical or other part over to the bot whose job it is, instead of answering it briefly itself (seen twice on OrangeCat's bots list, 2026-10-31).

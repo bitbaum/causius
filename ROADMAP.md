@@ -1,11 +1,11 @@
 # Roadmap
 
-Where Causius is going, in the order it is going there. Causius is the legal
-layer of the fleet: an agent that does legal work on a sealed case file, a person
-who decides what leaves it, and lawyers where the law reserves the work for them.
-Causius holds legal work (matters, founding and registering, keeping contracts);
-the law itself belongs in Solon, as data. Nothing below is dated on purpose, and nothing is
-described as built unless it is.
+See [the dispute resolution direction](docs/product/dispute-resolution.md) for consumer intake, institutional workspaces and forum governance.
+
+Causius helps people resolve disputes, from a billing complaint to formal
+proceedings. It keeps the private matter, prepares the next step and asks before
+sharing. Qualified people join when their role is needed. Solon is the source
+for law and governance records.
 
 ## Now
 
@@ -69,6 +69,17 @@ deadlines, drafts, and proposes anything outward for the owner to approve.
 - [ ] Deadline reminders by e-mail
 - [x] Bring a quick-check letter into a matter in one step {#letter-to-matter}
 - [ ] Keys only the owner holds, so the operator cannot open a matter
+- [ ] A matter calendar with source-backed legal deadlines kept distinct from the person's own target dates
+- [ ] People and services described by what they can do: legal assistant, admitted lawyer, or AI service
+- [ ] A visible route from a matter back to all matters and quick cases
+- [ ] Bounded, permissioned work handoffs to other services, with the request and result kept in the matter
+- [ ] The shared-workspace direction and package boundary are described in [Specialist assistants belong inside a workspace](https://github.com/bitbaum/causius/blob/main/docs/product/specialist-workspaces.md)
+
+The intended product direction is a specialist interface for each domain over
+shared workspace infrastructure. The current matter engine is domain-neutral
+and becomes a package when a second specialist product adopts it; Causius stays
+responsible for legal rules and safety. Cross-agent dispatch through Loki is
+not implemented yet.
 
 ### The fleet's design and a technical narrative {#site}
 
