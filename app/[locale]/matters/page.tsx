@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { MattersHome } from "@/components/matters/MattersHome";
 import { workflowById } from "@/lib/workflows";
+import { JURISDICTION_GROUPS } from "@/lib/jurisdictions";
 import { card, link, shell } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
@@ -10,7 +11,7 @@ import { EntryLinks } from "@/components/site/EntryLinks";
 import { ROUTES } from "@/lib/routes";
 
 type Params = { params: Promise<{ locale: string }> };
-type Props = Params & { searchParams: Promise<{ workflow?: string }> };
+type Props = Params & { searchParams: Promise<{ workflow?: string; in?: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const t = await getTranslations({ locale: toLocale((await params).locale), namespace: "Matters" });
@@ -22,9 +23,15 @@ export default async function MattersPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("Matters");
   const session = await auth();
-  const { workflow } = await searchParams;
-  // A problem chosen before signing in is still chosen after it.
-  const from = workflowById(workflow) ? `${ROUTES.matters}?workflow=${workflow}` : ROUTES.matters;
+  const { workflow, in: place } = await searchParams;
+  // A place named in the link (Solon's place pages send `in=CH-ZH`); only one the picker offers.
+  const where = place && JURISDICTION_GROUPS.some((g) => g.codes.includes(place)) ? place : undefined;
+  // A problem and a place chosen before signing in are still chosen after it.
+  const query = new URLSearchParams({
+    ...(workflowById(workflow) ? { workflow: workflow! } : {}),
+    ...(where ? { in: where } : {}),
+  }).toString();
+  const from = query ? `${ROUTES.matters}?${query}` : ROUTES.matters;
 
   return (
     <main className={`${shell} py-section-tight`}>
@@ -33,7 +40,7 @@ export default async function MattersPage({ params, searchParams }: Props) {
       <p className="mt-6 max-w-2xl text-lg text-fg-secondary">{t("lead")}</p>
       <div className="mt-10">
         {session?.actorId ? (
-          <MattersHome workflow={workflow} />
+          <MattersHome workflow={workflow} jurisdiction={where} />
         ) : (
           <div className={`${card} grid gap-4 sm:p-8`}>
             <h2 className="text-2xl font-semibold tracking-tight">{t("signInTitle")}</h2>

@@ -1266,6 +1266,10 @@
         "name": "Rifiuto dell'assicurazione",
         "ready": "Alleghi la decisione dell'assicuratore e indichi che cosa aveva chiesto."
       },
+      "own-account": {
+        "name": "Lavorare in proprio, con qualsiasi permesso",
+        "ready": "Dite dove vivete, lo statuto di soggiorno indicato sul vostro permesso e che cosa volete fare: offrire un servizio, fatturare ai clienti, fondare una società."
+      },
       "association": {
         "name": "Fondare un'associazione",
         "ready": "Indichi il nome, lo scopo, la sede e chi la fonda."

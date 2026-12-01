@@ -1266,6 +1266,10 @@
         "name": "Insurance refused",
         "ready": "Attach the insurer's decision and say what you asked for."
       },
+      "own-account": {
+        "name": "Work for yourself, whatever your permit",
+        "ready": "Say where you live, the residence status on your permit, and what you want to do: sell a service, invoice clients, start a company."
+      },
       "association": {
         "name": "Found an association",
         "ready": "Say its name, what it is for, where it is based and who founds it."

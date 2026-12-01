@@ -1266,6 +1266,10 @@
         "name": "Refus d'assurance",
         "ready": "Joignez la décision de l'assureur et dites ce que vous aviez demandé."
       },
+      "own-account": {
+        "name": "Travailler à son compte, quel que soit son permis",
+        "ready": "Dites où vous vivez, le statut de séjour inscrit sur votre permis et ce que vous voulez faire : vendre un service, facturer des clients, fonder une société."
+      },
       "association": {
         "name": "Fonder une association",
         "ready": "Donnez son nom, son but, son siège et ses membres fondateurs."

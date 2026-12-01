@@ -1266,6 +1266,10 @@
         "name": "Versicherung lehnt ab",
         "ready": "Hängen Sie den Entscheid der Versicherung an und sagen Sie, was Sie beantragt hatten."
       },
+      "own-account": {
+        "name": "Selbständig arbeiten, mit jeder Bewilligung",
+        "ready": "Sagen Sie, wo Sie wohnen, welchen Aufenthaltsstatus Ihr Ausweis nennt und was Sie tun möchten: eine Dienstleistung anbieten, Kunden Rechnungen stellen, eine Firma gründen."
+      },
       "association": {
         "name": "Verein gründen",
         "ready": "Nennen Sie Name, Zweck, Sitz und die Gründungsmitglieder."

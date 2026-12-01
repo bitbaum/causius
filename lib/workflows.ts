@@ -41,6 +41,12 @@ export const WORKFLOWS = [
       "An insurer refused or cut a payment. Ask for the decision and the policy or the relevant social-insurance law. Identify whether it is private insurance or social insurance and research the remedy and its deadline accordingly, with a cited source. Record the deadline. Draft the objection or complaint with the facts and reasons; propose sending with request_approval.",
   },
   {
+    id: "own-account",
+    area: "migration",
+    brief:
+      "The person wants to work for themselves, invoice clients or start a business, and their residence status may limit what they may do (for example an asylum seeker, a provisionally admitted person, a short-term permit, a cross-border commuter, or no permit yet). Ask for the country and region, their residence status as written on their permit, and what they want to do; ask nothing more about them than the answer needs. Research from the official sources, each with a cited provision: whether this status may work self-employed, found a company, hold shares in one, manage one, or be employed; which authorisation each needs, from which authority, on which form, at what cost and how long it usually takes. Then set out every lawful way to reach the person's actual goal (earning, invoicing, paying tax and social contributions, complying with the rules of the trade), and for each say whether it is open to this status and on which provision that rests. Never propose a way that breaks the law or keeps the activity from the authorities. Where no lawful way is open, say so plainly, name the provision that closes it and what would have to change, so the person can support changing it. Draft the application for the route the person chooses and record every deadline with its source; propose filing with request_approval.",
+  },
+  {
     id: "association",
     area: "company",
     brief:
