@@ -18,7 +18,10 @@ import { uploadStaged, type Staged } from "./staging";
 /** A first message carried from this page to the new matter's page. */
 export const FIRST_MESSAGE_KEY = (id: string) => `causius.first.${id}`;
 
-export function MattersHome({ workflow: chosen }: { workflow?: string } = {}) {
+export function MattersHome({
+  workflow: chosen,
+  jurisdiction: chosenPlace,
+}: { workflow?: string; jurisdiction?: string } = {}) {
   const t = useTranslations("Matters");
   const locale = useLocale();
   const router = useRouter();
@@ -27,7 +30,8 @@ export function MattersHome({ workflow: chosen }: { workflow?: string } = {}) {
   const [failed, setFailed] = useState<string | null>(null);
   const chat = useTranslations("Chat");
   const choice = useModelChoice();
-  const [jurisdiction, setJurisdiction] = useState("");
+  // A place named in the link arrives already chosen; the person can still change it.
+  const [jurisdiction, setJurisdiction] = useState(chosenPlace ?? "");
   const w = useTranslations("Workflows");
   // A problem picked on the home page arrives in the link, already chosen.
   const [workflow, setWorkflow] = useState<WorkflowId | null>(workflowById(chosen)?.id ?? null);
