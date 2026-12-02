@@ -1,0 +1,5 @@
+{
+  "id": "en-fine",
+  "source": "fixture: hand-written, NOT model output (scorer check only; run `pnpm eval:deadlines --url <base> --save` for real replies)",
+  "reply": "```json\n{\"title\": \"Letter en-fine\", \"summary\": \"Fixture reply.\", \"recommendedTier\": \"assistant\", \"asks\": [], \"texts\": [], \"notes\": [], \"deadline\": \"2027-01-08\", \"deadlineQuote\": \"The fine must be paid by 8 January 2027\"}\n```"
+}

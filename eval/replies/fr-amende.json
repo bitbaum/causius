@@ -1,0 +1,5 @@
+{
+  "id": "fr-amende",
+  "source": "fixture: hand-written, NOT model output (scorer check only; run `pnpm eval:deadlines --url <base> --save` for real replies)",
+  "reply": "```json\n{\"title\": \"Letter fr-amende\", \"summary\": \"Fixture reply.\", \"recommendedTier\": \"assistant\", \"asks\": [], \"texts\": [], \"notes\": [], \"deadline\": \"2026-12-21\", \"deadlineQuote\": \"L'amende doit être payée au plus tard le 21 décembre 2026\"}\n```"
+}

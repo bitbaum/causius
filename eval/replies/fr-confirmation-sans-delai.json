@@ -1,0 +1,5 @@
+{
+  "id": "fr-confirmation-sans-delai",
+  "source": "fixture: hand-written, NOT model output (scorer check only; run `pnpm eval:deadlines --url <base> --save` for real replies)",
+  "reply": "```json\n{\"title\": \"Letter fr-confirmation-sans-delai\", \"summary\": \"Fixture reply.\", \"recommendedTier\": \"assistant\", \"asks\": [], \"texts\": [], \"notes\": []}\n```"
+}

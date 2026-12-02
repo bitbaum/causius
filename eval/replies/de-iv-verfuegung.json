@@ -1,0 +1,5 @@
+{
+  "id": "de-iv-verfuegung",
+  "source": "fixture: hand-written, NOT model output (scorer check only; run `pnpm eval:deadlines --url <base> --save` for real replies)",
+  "reply": "```json\n{\"title\": \"Letter de-iv-verfuegung\", \"summary\": \"Fixture reply.\", \"recommendedTier\": \"assistant\", \"asks\": [], \"texts\": [], \"notes\": [], \"deadline\": \"2026-12-14\", \"deadlineQuote\": \"innert 30 Tagen nach Zustellung der Verfügung schriftlich Einsprache bei der IV-Stelle erhoben werden\"}\n```"
+}

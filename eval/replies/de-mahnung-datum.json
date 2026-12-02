@@ -1,0 +1,5 @@
+{
+  "id": "de-mahnung-datum",
+  "source": "fixture: hand-written, NOT model output (scorer check only; run `pnpm eval:deadlines --url <base> --save` for real replies)",
+  "reply": "```json\n{\"title\": \"Letter de-mahnung-datum\", \"summary\": \"Fixture reply.\", \"recommendedTier\": \"assistant\", \"asks\": [], \"texts\": [], \"notes\": [], \"deadline\": \"2026-12-15\", \"deadlineQuote\": \"Wir erwarten Ihre Zahlung bis spätestens 15. Dezember 2026\"}\n```"
+}

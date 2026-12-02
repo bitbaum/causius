@@ -78,7 +78,7 @@ does, in the grammar Solon uses (`kicker`, `headline-caps`, `btn-frame`).
 - `/matters` a signed-in person's matters; `/matters/[id]` the workspace: the
   conversation with the agent, deadlines, decisions waiting, documents, privacy
 - `/sign-in`, `/sign-up`, `/account` Causius's own accounts: password, link, passkey, two-step codes, OrangeCat
-- `/cases/new` intake: paste a letter or photograph up to four pages, pick translation languages
+- `/cases/new` intake: paste a letter, add a PDF (read on the server for its text, not kept) or photograph up to four pages, pick translation languages
 - `/cases/[id]` the case: deadline, checklist of what is asked, the letter in each
   language, a draft reply, who should look at it, export
 - `/cases` cases in this browser, and import of an exported case file
@@ -91,6 +91,7 @@ does, in the grammar Solon uses (`kicker`, `headline-caps`, `btn-frame`).
 - `GET /.well-known/jwks.json` the key attestations are signed with
 - `/roadmap`, `/changelog` the public record
 - `POST /api/analyze` letter in, case file out
+- `POST /api/extract-pdf` a PDF in (multipart `file`, 10 MB, 10 pages), its text out; no model, nothing stored or logged. A scan answers `scanned_pdf`
 - `POST /api/model/check` does this key work, and which models can it use
 - `GET /api/health` is the site up, and can it analyse text and photos without a reader's key
 - `POST /api/transcribe` a spoken take to text; `GET /api/models` the free
@@ -118,7 +119,7 @@ Said plainly, because the pages say it too. `ROADMAP.md` has the order.
 - **A lawyer's admission is checked by a person.** A reviewer reads the public
   register; no bar issues credentials of its own yet, so the attestation says
   "Causius checked", not a zero-knowledge proof that needs no one's word.
-- **A quick-check case stays in the browser.** It is not moved into a matter yet.
+- **A quick-check case stays in the browser until you move it.** It can become a matter in one step (`lib/matters/from-case.ts`, since 22 October); the case itself is not kept on the server.
 - **A helper's messages do not notify anyone.** The other side sees them on
   the matter page; e-mail notices are planned.
 - **Approving does not act.** It records the decision; sending or filing is still
@@ -161,6 +162,18 @@ pnpm run check:analyze                            # the sample letter through a 
 `check:analyze` asserts the deadline and its source sentence and prints the rest
 to read. It is not part of CI: it needs a key and the network.
 
+How often the deadline is right is measured on `eval/letters/` (synthetic Swiss
+letters in German, French and English, each with its expected deadline):
+
+```sh
+pnpm eval:deadlines                      # offline: scores the stored replies in eval/replies/, no model call
+pnpm eval:deadlines --url <base> --save  # opt-in: sends each letter to <base>/api/analyze on the free chain, about two hours
+```
+
+The stored replies that ship are hand-written fixtures (marked as such in each
+file), so the offline score checks the scorer, not a model. Only a `--url` run
+measures one.
+
 ## Privacy and security
 
 Causius handles the most private paperwork people have, so both are designed
@@ -200,6 +213,10 @@ in rather than added:
   opener and resource policies; `no-store` on every API response.
 - **Abuse limits** per visitor (`lib/limits.ts`), and strict validation of every
   request body and imported file (zod).
+
+- **A PDF is read on the server, and only there.** `/api/extract-pdf` returns
+  its text to the browser, which anonymises it like pasted text before any model
+  sees it. Nothing is stored or logged; no model is called.
 
 What is not covered yet, and on the roadmap: photos are not anonymised
 automatically (the reader covers them), the free model providers' own data
@@ -254,6 +271,7 @@ pnpm dev
 pnpm run verify          # type-check, lint and tests; CI also builds
 pnpm run check:analyze   # needs a vendor key: the sample letter through a real model
 pnpm run check:agent     # needs a vendor key: one matter worked by the real agent
+pnpm eval:deadlines      # offline deadline accuracy over eval/letters; --url <base> runs it live
 ```
 
 Merging to `main` deploys: CI must pass, then the shared deploy workflow builds on the box, health-checks and rolls back on failure.

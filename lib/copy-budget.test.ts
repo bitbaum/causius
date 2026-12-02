@@ -33,9 +33,12 @@ const BUDGETS: { page: string; namespaces: string[]; budget: number }[] = [
   { page: "Matters", namespaces: ["Matters"], budget: 190 },
   // The common problems offered on the same page: a name and one line each.
   { page: "Workflows", namespaces: ["Workflows"], budget: 160 },
+  // Raised from 310 on 2026-12-02, knowingly, for the PDF way in: one more kind
+  // of file, its five error lines (each says what to do next) and the hint that
+  // a PDF is read on the server and not kept.
   // A form: every line is something someone must read to proceed, and the
   // error lines are what they read when it goes wrong.
-  { page: "NewCase (quick check)", namespaces: ["NewCase"], budget: 310 },
+  { page: "NewCase (quick check)", namespaces: ["NewCase"], budget: 370 },
   // The result, around the case's own content.
   // Raised from 170 on 2026-10-22 for one card: the quick check's next step,
   // opening it as a matter. Without it a check was a dead end on this device.

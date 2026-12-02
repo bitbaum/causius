@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 2026-12-02
+
+- A PDF can be added to the quick check, in the same box as photos. Its text is read on the server (up to 10 MB and 10 pages, never stored or logged, no model involved) and lands in the letter box, where it is anonymised like anything pasted. A PDF that is a scan says so and offers the photo picker. Messages in English, German, French and Italian.
+- `pnpm eval:deadlines` measures how often the deadline is right: 17 synthetic Swiss letters (German, French, English; relative and absolute deadlines, two with none) with expected dates, scored offline from stored replies in CI, or live against `/api/analyze` on the free chain with `--url`. The stored replies are fixtures, not model output.
+- Work for yourself, whatever your permit: a workflow for someone whose residence status may limit self-employment or founding a company, and `/matters?in=CH-ZH` to start a matter already set to a place (#182).
+- README, roadmap and `.env.example` brought up to date: a quick-check case can become a matter, and the host's settings are in `/opt/causius/shared/.env`.
+
 - Causius starts with the facts, desired outcome and next step for everyday disputes, complaints and formal proceedings. See [the product direction](docs/product/dispute-resolution.md).
 
 - Matter work now has a month calendar, a task and target-date form, and direct links back to all matters and quick cases. Source-backed legal deadlines remain separate from personal target dates.

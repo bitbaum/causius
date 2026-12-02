@@ -1,0 +1,5 @@
+{
+  "id": "fr-commandement-de-payer",
+  "source": "fixture: hand-written, NOT model output (scorer check only; run `pnpm eval:deadlines --url <base> --save` for real replies)",
+  "reply": "```json\n{\"title\": \"Letter fr-commandement-de-payer\", \"summary\": \"Fixture reply.\", \"recommendedTier\": \"assistant\", \"asks\": [], \"texts\": [], \"notes\": [], \"deadline\": \"2026-11-26\", \"deadlineQuote\": \"dans les dix jours dès la notification\"}\n```"
+}

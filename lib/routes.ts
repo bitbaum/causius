@@ -46,6 +46,7 @@ export function safeNext(value: string | null | undefined): string {
 
 export const API = {
   analyze: "/api/analyze",
+  extractPdf: "/api/extract-pdf",
   modelCheck: "/api/model/check",
   health: "/api/health",
   matters: "/api/matters",
