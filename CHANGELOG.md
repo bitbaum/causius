@@ -5,7 +5,7 @@
 ## 2026-12-02
 
 - A PDF can be added to the quick check, in the same box as photos. Its text is read on the server (up to 10 MB and 10 pages, never stored or logged, no model involved) and lands in the letter box, where it is anonymised like anything pasted. A PDF that is a scan says so and offers the photo picker. Messages in English, German, French and Italian.
-- `pnpm eval:deadlines` measures how often the deadline is right: 17 synthetic Swiss letters (German, French, English; relative and absolute deadlines, two with none) with expected dates, scored offline from stored replies in CI, or live against `/api/analyze` on the free chain with `--url`. The stored replies are fixtures, not model output.
+- `pnpm eval:deadlines` measures how often the deadline is right: 17 synthetic Swiss letters (German, French, English; relative and absolute deadlines, two with none) with expected dates, scored offline from stored replies in CI, or live against `/api/analyze` on the free chain with `--url`. The stored replies are fixtures, not model output. An optional private letter set (`--private <dir>`, default `/opt/causius/shared/eval-private`) is scored separately and prints only counts.
 - Work for yourself, whatever your permit: a workflow for someone whose residence status may limit self-employment or founding a company, and `/matters?in=CH-ZH` to start a matter already set to a place (#182).
 - README, roadmap and `.env.example` brought up to date: a quick-check case can become a matter, and the host's settings are in `/opt/causius/shared/.env`.
 

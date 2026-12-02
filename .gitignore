@@ -8,3 +8,7 @@ next-env.d.ts
 
 # Synthetic account browser evidence is uploaded by CI.
 auth-journey-artifacts/
+
+# Private letters for the deadline eval: never committed
+eval-private/
+eval/private/

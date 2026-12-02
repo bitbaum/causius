@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { POST } from "@/app/api/extract-pdf/route";
 import {
@@ -8,6 +10,7 @@ import {
   readReplies,
   report,
   scoreAll,
+  scorePrivate,
   scoreReply,
   summary,
 } from "./score";
@@ -114,5 +117,48 @@ describe("the eval PDFs", () => {
       expect(res.status).toBe(422);
       expect((await res.json()).error).toBe("scanned_pdf");
     }
+  });
+});
+
+describe("the optional private set", () => {
+  const fresh = () => mkdtempSync(join(tmpdir(), "eval-private-"));
+
+  it("is skipped quietly when the directory is absent", () => {
+    expect(scorePrivate(join(fresh(), "nope")).lines).toEqual(["private set: not present, skipped"]);
+  });
+
+  it("is skipped when it has no letters or no stored replies", () => {
+    const empty = fresh();
+    writeFileSync(join(empty, "cases.json"), JSON.stringify({ cases: [] }));
+    expect(scorePrivate(empty).lines[0]).toContain("no letters");
+    const noReplies = fresh();
+    writeFileSync(join(noReplies, "cases.json"), JSON.stringify({ cases: [{ id: "a", expected: null }] }));
+    expect(scorePrivate(noReplies).lines[0]).toContain("no stored replies");
+  });
+
+  it("scores separately and prints only counts and positions", () => {
+    const dir = fresh();
+    const secret = "SECRET-ID-7";
+    const day = "2031-05-17";
+    writeFileSync(
+      join(dir, "cases.json"),
+      JSON.stringify({
+        cases: [
+          { id: secret, expected: day, today: "2031-05-01", lang: "de", kind: "absolute", file: "x.txt", quote: "SECRET QUOTE" },
+          { id: "b", expected: null, today: "2031-05-01", lang: "de", kind: "none", file: "y.txt" },
+        ],
+      }),
+    );
+    mkdirSync(join(dir, "replies"));
+    const reply = (id: string, o: object) =>
+      writeFileSync(join(dir, "replies", `${id}.json`), JSON.stringify({ id, reply: JSON.stringify({ title: "T", ...o }) }));
+    reply(secret, { deadline: "2031-05-18" });
+    reply("b", {});
+    const out = scorePrivate(dir);
+    expect(out.scored).toEqual({ correct: 1, total: 2, pct: 50 });
+    const text = out.lines.join("\n");
+    expect(text).toContain("private: 1/2 (50%)");
+    expect(text).toContain("MISS private #1");
+    for (const leak of [secret, day, "2031-05-18", "SECRET QUOTE", "x.txt"]) expect(text).not.toContain(leak);
   });
 });

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { caseFromReply } from "@/lib/analyze";
 import { daysUntil } from "@/lib/case";
@@ -89,4 +89,34 @@ export function readReplies(dir: string): Map<string, StoredReply> {
     out.set(r.id, r);
   }
   return out;
+}
+
+/** Where an optional private letter set lives unless told otherwise. */
+export const DEFAULT_PRIVATE_DIR = "/opt/causius/shared/eval-private";
+
+/**
+ * An optional private set, same layout as the public one (`cases.json` with
+ * letter files, `replies/*.json` for stored replies), scored separately.
+ *
+ * Nothing about its content is ever returned: only counts, the score, and
+ * pass/fail by position. No ids, filenames, quotes or dates leave this
+ * function, so nothing here can reach a terminal, a log or a CI artefact.
+ */
+export function scorePrivate(dir: string): { lines: string[]; scored?: { correct: number; total: number; pct: number } } {
+  if (!existsSync(dir)) return { lines: ["private set: not present, skipped"] };
+  let cases: LetterCase[];
+  let replies = new Map<string, StoredReply>();
+  try {
+    cases = readCases(dir).cases ?? [];
+    const repliesDir = join(dir, "replies");
+    if (existsSync(repliesDir)) replies = readReplies(repliesDir);
+  } catch {
+    return { lines: ["private set: present but unreadable, skipped"] };
+  }
+  if (cases.length === 0) return { lines: ["private set: no letters, skipped"] };
+  if (replies.size === 0) return { lines: [`private set: ${cases.length} letters, no stored replies, skipped`] };
+  const results = scoreAll(cases, replies);
+  const s = summary(results);
+  const rows = results.map((r, i) => `${r.correct ? "ok  " : "MISS"} private #${i + 1}`);
+  return { lines: [...rows, "", `private: ${s.correct}/${s.total} (${s.pct}%)`], scored: s };
 }

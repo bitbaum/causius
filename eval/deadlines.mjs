@@ -8,6 +8,11 @@
 // and scores what comes back. Paced under the analyzeFree limit (8 an hour per
 // caller), so a full set takes about two hours: run it on purpose, never from
 // verify or CI. --save writes each reply to eval/replies/ to be committed.
+//
+// --private <dir> (or CAUSIUS_EVAL_PRIVATE_DIR; default /opt/causius/shared/eval-private):
+// an optional private letter set in the same layout, with stored replies in
+// <dir>/replies, scored separately and offline. Only counts, scores and
+// pass/fail by position are printed: never ids, names, quotes or dates.
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { load } from "./load.mjs";
@@ -80,3 +85,7 @@ if (base) {
 
 const results = score.scoreAll(selected, replies);
 console.log(score.report(selected, results));
+
+const privateDir = value("--private") ?? process.env.CAUSIUS_EVAL_PRIVATE_DIR ?? score.DEFAULT_PRIVATE_DIR;
+console.log("");
+console.log(score.scorePrivate(privateDir).lines.join("\n"));
