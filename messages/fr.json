@@ -5,7 +5,7 @@
   },
   "Nav": {
     "main": "Navigation principale",
-    "cases": "Mes dossiers",
+    "cases": "Vos dossiers",
     "helpers": "Aidants",
     "settings": "Réglages",
     "newCase": "Nouveau dossier",
@@ -41,7 +41,8 @@
       "source": "Code source",
       "license": "Licence MIT",
       "orangecat": "Causius sur OrangeCat",
-      "solon": "Causius sur Solon"
+      "solon": "Causius sur Solon",
+      "cases": "Vos dossiers"
     },
     "disclaimer": "Bêta : en service, pas encore publié. Causius donne de l'information juridique, pas de conseil juridique. Seul un avocat admis là où se trouve votre affaire peut vous conseiller à son sujet ou vous représenter.",
     "openSource": "Open source sous licence MIT. Construit à Zurich.",
@@ -183,7 +184,7 @@
     }
   },
   "Cases": {
-    "title": "Mes dossiers",
+    "title": "Vos dossiers",
     "subtitle": "Conservés dans ce navigateur, sur cet appareil.",
     "import": "Importer un dossier",
     "new": "Nouveau dossier",
@@ -275,13 +276,13 @@
     "findHelper": "Trouver de l'aide",
     "aiNotice": "Écrit par un modèle d'IA ; il peut se tromper. C'est la lettre qui fait foi.",
     "export": "Exporter le dossier complet",
-    "saveCopy": "Enregistrer une copie dans mes dossiers",
+    "saveCopy": "Enregistrer une copie dans vos dossiers",
     "delete": "Supprimer le dossier",
     "deleteConfirm": "Supprimer ce dossier de ce navigateur ? Cette action est irréversible.",
     "sampleBanner": "Exemple. Tous les détails sont inventés.",
     "notHereTitle": "Ce dossier n'est pas sur cet appareil",
     "notHereBody": "Les dossiers restent dans le navigateur qui les a créés. Importez plutôt un fichier exporté.",
-    "goCases": "Aller à mes dossiers",
+    "goCases": "Aller à vos dossiers",
     "exportAnon": "Exporter pour un aidant (anonymisé)"
   },
   "Helpers": {
@@ -323,7 +324,8 @@
         "title": "Vous choisissez ce que voit un aidant",
         "body": "Sans vos données personnelles par défaut ; vous pouvez mettre fin à son accès à tout moment."
       }
-    }
+    },
+    "soon": "Les aidants apparaîtront ici dès qu'ils s'inscriront."
   },
   "Settings": {
     "metaTitle": "Réglages",
@@ -360,7 +362,18 @@
     "emptyChangelog": "Aucun changement n'a encore été enregistré.",
     "progress": "progression enregistrée",
     "target": "Échéance",
-    "englishOnly": "Ces entrées sont tenues en anglais."
+    "englishOnly": "Ces entrées sont tenues en anglais.",
+    "roadmapOverall": "{done} sur {total} terminés",
+    "roadmapSection": "{done} sur {total}",
+    "roadmapDone": "Fait",
+    "roadmapOpen": "À faire",
+    "roadmapNote": "Compté à partir du fichier de feuille de route du dépôt open source. Ce qui est prévu n'est pas une promesse de livraison.",
+    "roadmapUnavailable": "La feuille de route n'a pas pu être lue pour le moment. Réessayez dans un instant.",
+    "groups": {
+      "Now": "Maintenant",
+      "Next": "Ensuite",
+      "Later": "Plus tard"
+    }
   },
   "Redact": {
     "title": "Anonymiser avant l'envoi",
@@ -486,7 +499,7 @@
     "backToMatters": "Retour à vos dossiers",
     "workNavigation": "Votre travail",
     "allMatters": "Tous les dossiers",
-    "myCases": "Mes vérifications rapides",
+    "myCases": "Vos dossiers",
     "newMatter": "Nouveau dossier",
     "agentName": "Causius",
     "tool": {

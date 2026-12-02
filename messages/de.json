@@ -5,7 +5,7 @@
   },
   "Nav": {
     "main": "Hauptnavigation",
-    "cases": "Meine Fälle",
+    "cases": "Ihre Fälle",
     "helpers": "Helfende",
     "settings": "Einstellungen",
     "newCase": "Neuer Fall",
@@ -41,7 +41,8 @@
       "source": "Quellcode",
       "license": "MIT-Lizenz",
       "orangecat": "Causius auf OrangeCat",
-      "solon": "Causius auf Solon"
+      "solon": "Causius auf Solon",
+      "cases": "Ihre Fälle"
     },
     "disclaimer": "Beta: in Betrieb, nicht veröffentlicht. Causius gibt rechtliche Informationen, keine Rechtsberatung. Nur eine Anwältin oder ein Anwalt mit Zulassung dort, wo Ihre Angelegenheit spielt, darf Sie dazu beraten oder vertreten.",
     "openSource": "Open Source unter der MIT-Lizenz. Gebaut in Zürich.",
@@ -183,7 +184,7 @@
     }
   },
   "Cases": {
-    "title": "Meine Fälle",
+    "title": "Ihre Fälle",
     "subtitle": "In diesem Browser, auf diesem Gerät gespeichert.",
     "import": "Falldatei importieren",
     "new": "Neuer Fall",
@@ -275,13 +276,13 @@
     "findHelper": "Hilfe finden",
     "aiNotice": "Von einem KI-Modell geschrieben; es kann sich irren. Massgebend ist der Brief.",
     "export": "Vollständige Falldatei exportieren",
-    "saveCopy": "Kopie in meinen Fällen speichern",
+    "saveCopy": "Kopie in Ihren Fällen speichern",
     "delete": "Fall löschen",
     "deleteConfirm": "Diesen Fall aus diesem Browser löschen? Das lässt sich nicht rückgängig machen.",
     "sampleBanner": "Beispiel. Alle Angaben sind erfunden.",
     "notHereTitle": "Dieser Fall ist nicht auf diesem Gerät",
     "notHereBody": "Fälle bleiben in dem Browser, der sie erstellt hat. Importieren Sie stattdessen eine exportierte Datei.",
-    "goCases": "Zu meinen Fällen",
+    "goCases": "Zu Ihren Fällen",
     "exportAnon": "Für Helfende exportieren (anonymisiert)"
   },
   "Helpers": {
@@ -323,7 +324,8 @@
         "title": "Sie bestimmen, was eine helfende Person sieht",
         "body": "Standardmässig ohne Ihre Personendaten; Sie können den Zugriff jederzeit beenden."
       }
-    }
+    },
+    "soon": "Helfende erscheinen hier, sobald sie sich eintragen."
   },
   "Settings": {
     "metaTitle": "Einstellungen",
@@ -360,7 +362,18 @@
     "emptyChangelog": "Es sind noch keine Änderungen erfasst.",
     "progress": "erfasster Fortschritt",
     "target": "Ziel",
-    "englishOnly": "Diese Einträge werden auf Englisch geführt."
+    "englishOnly": "Diese Einträge werden auf Englisch geführt.",
+    "roadmapOverall": "{done} von {total} erledigt",
+    "roadmapSection": "{done} von {total}",
+    "roadmapDone": "Erledigt",
+    "roadmapOpen": "Offen",
+    "roadmapNote": "Gezählt aus der Roadmap-Datei im Open-Source-Repository. Geplantes ist kein Lieferversprechen.",
+    "roadmapUnavailable": "Die Roadmap konnte gerade nicht gelesen werden. Bitte versuchen Sie es gleich noch einmal.",
+    "groups": {
+      "Now": "Jetzt",
+      "Next": "Als Nächstes",
+      "Later": "Später"
+    }
   },
   "Redact": {
     "title": "Vor dem Senden anonymisieren",
@@ -486,7 +499,7 @@
     "backToMatters": "Zurück zu Ihren Fällen",
     "workNavigation": "Ihre Arbeit",
     "allMatters": "Alle Fälle",
-    "myCases": "Meine Schnellprüfungen",
+    "myCases": "Ihre Fälle",
     "newMatter": "Neuer Fall",
     "agentName": "Causius",
     "tool": {

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Trust cleanup: the roadmap now shows real progress counted from `ROADMAP.md` (ticked over all items, per section and overall) instead of "0% recorded progress"; Helpers shows one calm "coming soon" line until someone is listed; the home page is three sections with one primary button (start a quick check); and the quick-check list is called "Your cases" in the header, the footer and the pages that link to it.
+
 - Causius starts with the facts, desired outcome and next step for everyday disputes, complaints and formal proceedings. See [the product direction](docs/product/dispute-resolution.md).
 
 - Matter work now has a month calendar, a task and target-date form, and direct links back to all matters and quick cases. Source-backed legal deadlines remain separate from personal target dates.
