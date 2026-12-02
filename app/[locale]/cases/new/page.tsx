@@ -186,6 +186,7 @@ export default function NewCasePage() {
       draftReply: undefined,
       deadline: deadline || undefined,
       deadlineQuote: undefined,
+      deadlineSource: deadline ? "user" : undefined,
       summary: "",
       asks: [],
       texts: text.trim()

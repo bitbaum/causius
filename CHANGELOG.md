@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Every deadline now says where it comes from, as exactly one of "From your letter" (the sentence it was read from, also marked in the letter text), "From the law" or "Set by you", with a countdown that is red only once the date has passed, and a calendar file (.ics: one all-day event, only the date and the title you see). "From the law" stays hidden until Solon can return a deadline rule with a link to its source; what Causius needs is written in `docs/solon-deadline-rules.md`.
+
 - Causius starts with the facts, desired outcome and next step for everyday disputes, complaints and formal proceedings. See [the product direction](docs/product/dispute-resolution.md).
 
 - Matter work now has a month calendar, a task and target-date form, and direct links back to all matters and quick cases. Source-backed legal deadlines remain separate from personal target dates.

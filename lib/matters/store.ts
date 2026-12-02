@@ -16,6 +16,7 @@ import {
   matters,
   participants,
 } from "../db/schema";
+import { storedKind, type StoredSourceKind } from "../deadline";
 import { applyRedactions, assignTokens, findPersonalData } from "../redact";
 import { WORKFLOW_IDS } from "../workflows";
 import { anonymiseView, anonymiser, maskParticipants } from "./anonymise";
@@ -89,6 +90,8 @@ export interface Item {
   status: "open" | "done";
   label: string;
   quote?: string;
+  /** Where a date comes from: letter or user. Absent on older items; see resolveDeadlineSource. */
+  source?: StoredSourceKind;
 }
 
 export interface Approval {
@@ -302,6 +305,7 @@ export async function addItem(
     due: string | null;
     label: string;
     quote?: string;
+    source?: StoredSourceKind;
   },
 ): Promise<string> {
   const id = randomUUID();
@@ -310,7 +314,11 @@ export async function addItem(
     matterId: m.id,
     kind: item.kind,
     due: item.due,
-    sealed: m.sealer.seal("item", { label: item.label, quote: item.quote }),
+    sealed: m.sealer.seal("item", {
+      label: item.label,
+      quote: item.quote,
+      source: item.due ? (item.source ?? (item.kind === "task" ? "user" : storedKind(item.quote))) : undefined,
+    }),
   });
   await touch(db, m.id);
   return id;
@@ -544,7 +552,7 @@ async function loadView(db: Db, m: OpenMatter): Promise<MatterView> {
           };
     }),
     items: its.map((i) => {
-      const body = m.sealer.open<{ label: string; quote?: string }>(
+      const body = m.sealer.open<{ label: string; quote?: string; source?: StoredSourceKind }>(
         "item",
         i.sealed,
       );
@@ -555,6 +563,7 @@ async function loadView(db: Db, m: OpenMatter): Promise<MatterView> {
         status: i.status,
         label: body.label,
         quote: body.quote,
+        source: body.source,
       };
     }),
     approvals: aps.map((a) => {

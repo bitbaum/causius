@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { StoredSourceKind, storedKind } from "./deadline";
 
 /**
  * The case file — the one shape everything in Causius reads and writes.
@@ -82,6 +83,13 @@ export const CaseFileSchema = z
      * is never shown without the words it came from for the reader to check.
      */
     deadlineQuote: optionalText(500),
+    /**
+     * Where the deadline comes from: the person's letter, or the person. Never
+     * "the law": that kind exists only for a rule Solon returned with a source
+     * link (lib/deadline.ts), so a file cannot claim it. Older cases have none
+     * and are read as letter when there is a quote, user otherwise.
+     */
+    deadlineSource: StoredSourceKind.optional().catch(undefined),
     summary: text(3000).catch(""),
     /** What happens if nothing is done. */
     consequence: optionalText(1000),
@@ -111,6 +119,7 @@ export const CaseFileSchema = z
   .transform((c) => ({
     ...c,
     version: 1 as const,
+    deadlineSource: c.deadline ? (c.deadlineSource ?? storedKind(c.deadlineQuote)) : undefined,
     id: c.id ?? newId(),
     asks: c.asks.map((a, i) => ({ ...a, id: a.id ?? `a${i + 1}` })),
     texts: c.texts.map(withLabel),
