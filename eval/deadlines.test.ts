@@ -1,10 +1,13 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { POST } from "@/app/api/extract-pdf/route";
 import {
   deadlineCorrect,
+  metricLines,
+  type Outcome,
+  type Scored,
   readCases,
   readLetter,
   readReplies,
@@ -48,22 +51,60 @@ describe("deadline scorer", () => {
     expect(scoreReply({ id: "x", expected: null }, undefined)).toMatchObject({ correct: false, problem: "no_reply" });
   });
 
-  it("summarises as correct/total", () => {
+  it("treats a range as any date inside it, ends included", () => {
+    const r: [string, string] = ["2026-12-07", "2026-12-08"];
+    expect(deadlineCorrect(r, "2026-12-07")).toBe(true);
+    expect(deadlineCorrect(r, "2026-12-08")).toBe(true);
+    expect(deadlineCorrect(r, "2026-12-09")).toBe(false);
+    expect(deadlineCorrect(r, "2026-12-06")).toBe(false);
+    expect(deadlineCorrect(r, null)).toBe(false);
+  });
+
+  it("names each outcome: invention, true positive, miss, wrong date", () => {
+    const o = (expected: string | null, actual: string | null) =>
+      scoreReply({ id: "x", expected }, { id: "x", reply: JSON.stringify({ title: "T", ...(actual ? { deadline: actual } : {}) }) }).outcome;
+    expect(o(null, null)).toBe("true_negative");
+    expect(o(null, "2026-12-04")).toBe("invention");
+    expect(o("2026-12-04", "2026-12-04")).toBe("true_positive");
+    expect(o("2026-12-04", null)).toBe("miss");
+    expect(o("2026-12-04", "2026-12-05")).toBe("wrong_date");
+  });
+
+  it("computes precision, recall and the false-invention rate", () => {
+    const r = (expected: string | null, actual: string | null, outcome: Outcome): Scored => ({
+      id: "x", expected, actual, correct: outcome === "true_negative" || outcome === "true_positive", outcome,
+    });
     const rs = [
-      { id: "a", expected: null, actual: null, correct: true },
-      { id: "b", expected: "2026-01-01", actual: null, correct: false },
+      r("2026-01-01", "2026-01-01", "true_positive"),
+      r("2026-01-02", "2026-01-09", "wrong_date"), // a miss and a false positive
+      r("2026-01-03", null, "miss"),
+      r(null, "2026-01-04", "invention"),
+      r(null, null, "true_negative"),
     ];
-    expect(summary(rs)).toEqual({ correct: 1, total: 2, pct: 50 });
-    expect(report([], [])).toContain("deadline accuracy 0/0 (0%)");
+    const m = summary(rs);
+    expect(m).toMatchObject({ correct: 2, total: 5, dated: 3, truePositives: 1, falsePositives: 2, noDeadline: 2, inventions: 1 });
+    const text = report([], []).split("\n");
+    expect(text).toContain("deadline accuracy 0/0 (0%)");
+    expect(text).toContain("false-invention rate 0/0 (n/a)");
+    expect(metricLines(m)).toEqual([
+      "deadline accuracy 2/5 (40%)",
+      "dated-deadline precision 1/3 (33%)",
+      "dated-deadline recall 1/3 (33%)",
+      "false-invention rate 1/2 (50%)",
+    ]);
   });
 });
 
 describe("the eval set", () => {
-  it("has 12 to 20 letters in German, French and English, two of them with no deadline", () => {
+  it("has 12 to 25 letters in German, French and English, most of the traps among them", () => {
     expect(cases.length).toBeGreaterThanOrEqual(12);
-    expect(cases.length).toBeLessThanOrEqual(20);
+    expect(cases.length).toBeLessThanOrEqual(25);
+    for (const id of ["de-sperrung-ohne-datum", "fr-montant-sans-date", "en-spend-cap-reset", "en-update-2-3-working-days"]) {
+      expect(cases.some((c) => c.id === id), id).toBe(true);
+    }
+    expect(cases.some((c) => Array.isArray(c.expected))).toBe(true);
     expect(new Set(cases.map((c) => c.lang))).toEqual(new Set(["de", "fr", "en"]));
-    expect(cases.filter((c) => c.expected === null).length).toBeGreaterThanOrEqual(2);
+    expect(cases.filter((c) => c.expected === null).length).toBeGreaterThanOrEqual(5);
     expect(cases.filter((c) => c.kind === "relative").length).toBeGreaterThanOrEqual(5);
   });
 
@@ -71,7 +112,7 @@ describe("the eval set", () => {
     for (const c of cases) {
       expect(readLetter(letters, c).length).toBeGreaterThan(100);
       expect(c.today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      if (c.expected) expect(c.expected).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      for (const d of [c.expected ?? []].flat()) expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
 
@@ -89,8 +130,11 @@ describe("the eval set", () => {
     const { correct, total } = summary(results);
     expect(total).toBe(cases.length);
     expect(report(cases, results)).toContain(`deadline accuracy ${correct}/${total}`);
-    // The fixtures hold exactly two deliberate misses, so the scorer is seen to fail too.
-    expect(total - correct).toBe(2);
+    // The fixtures hold three deliberate failures (a wrong date, a missing date and one
+    // invented deadline on a spend-cap reset), so the scorer is seen to fail too.
+    expect(total - correct).toBe(3);
+    const m = summary(results);
+    expect(m).toMatchObject({ truePositives: 14, falsePositives: 2, dated: 16, inventions: 1, noDeadline: 5 });
   });
 });
 
@@ -122,43 +166,56 @@ describe("the eval PDFs", () => {
 
 describe("the optional private set", () => {
   const fresh = () => mkdtempSync(join(tmpdir(), "eval-private-"));
+  const secret = "secret-name";
+  const day = "2031-05-17";
+
+  function make(items: object[], replies: Record<string, object> | null, letters = true) {
+    const dir = fresh();
+    if (letters) {
+      mkdirSync(join(dir, "letters"));
+      writeFileSync(join(dir, "letters", `${secret}.txt`), "SECRET LETTER BODY");
+    }
+    if (items.length || letters) writeFileSync(join(dir, "answers.json"), JSON.stringify({ items }));
+    if (replies) {
+      mkdirSync(join(dir, "replies"));
+      for (const [id, o] of Object.entries(replies)) {
+        writeFileSync(join(dir, "replies", `${id}.json`), JSON.stringify({ id, reply: JSON.stringify({ title: "T", ...o }) }));
+      }
+    }
+    return dir;
+  }
 
   it("is skipped quietly when the directory is absent", () => {
     expect(scorePrivate(join(fresh(), "nope")).lines).toEqual(["private set: not present, skipped"]);
   });
 
-  it("is skipped when it has no letters or no stored replies", () => {
-    const empty = fresh();
-    writeFileSync(join(empty, "cases.json"), JSON.stringify({ cases: [] }));
-    expect(scorePrivate(empty).lines[0]).toContain("no letters");
-    const noReplies = fresh();
-    writeFileSync(join(noReplies, "cases.json"), JSON.stringify({ cases: [{ id: "a", expected: null }] }));
+  it("is skipped when there are no letters, no answer key or no stored replies", () => {
+    expect(scorePrivate(fresh()).lines[0]).toContain("no letters");
+    const noKey = make([], null);
+    rmSync(join(noKey, "answers.json"));
+    expect(scorePrivate(noKey).lines).toEqual(["private set: answers.json missing, skipped"]);
+    const noReplies = make([{ letter: `letters/${secret}.txt`, today: "2031-05-01", deadline: null }], null);
     expect(scorePrivate(noReplies).lines[0]).toContain("no stored replies");
   });
 
-  it("scores separately and prints only counts and positions", () => {
-    const dir = fresh();
-    const secret = "SECRET-ID-7";
-    const day = "2031-05-17";
-    writeFileSync(
-      join(dir, "cases.json"),
-      JSON.stringify({
-        cases: [
-          { id: secret, expected: day, today: "2031-05-01", lang: "de", kind: "absolute", file: "x.txt", quote: "SECRET QUOTE" },
-          { id: "b", expected: null, today: "2031-05-01", lang: "de", kind: "none", file: "y.txt" },
-        ],
-      }),
+  it("scores with the metrics, reads ranges, and prints only counts and positions", () => {
+    const dir = make(
+      [
+        { letter: `letters/${secret}.txt`, today: "2031-05-01", deadline: day },
+        { letter: "letters/b.txt", today: "2031-05-01", deadline: null },
+        { letter: "letters/c.txt", today: "2031-05-01", deadline: ["2031-06-02", "2031-06-03"] },
+        { letter: "letters/d.txt", today: "2031-05-01", deadline: null },
+      ],
+      { [secret]: { deadline: "2031-05-18" }, b: {}, c: { deadline: "2031-06-03" }, d: { deadline: "2031-07-09" } },
     );
-    mkdirSync(join(dir, "replies"));
-    const reply = (id: string, o: object) =>
-      writeFileSync(join(dir, "replies", `${id}.json`), JSON.stringify({ id, reply: JSON.stringify({ title: "T", ...o }) }));
-    reply(secret, { deadline: "2031-05-18" });
-    reply("b", {});
     const out = scorePrivate(dir);
-    expect(out.scored).toEqual({ correct: 1, total: 2, pct: 50 });
+    expect(out.scored).toMatchObject({ correct: 2, total: 4, truePositives: 1, falsePositives: 2, noDeadline: 2, inventions: 1 });
     const text = out.lines.join("\n");
-    expect(text).toContain("private: 1/2 (50%)");
+    expect(text).toContain("private: deadline accuracy 2/4 (50%)");
+    expect(text).toContain("private: dated-deadline precision 1/3 (33%)");
+    expect(text).toContain("private: false-invention rate 1/2 (50%)");
     expect(text).toContain("MISS private #1");
-    for (const leak of [secret, day, "2031-05-18", "SECRET QUOTE", "x.txt"]) expect(text).not.toContain(leak);
+    expect(text).toContain("MISS private #4  FALSE INVENTION");
+    for (const leak of [secret, day, "2031", "SECRET LETTER", "letters/", ".txt"]) expect(text).not.toContain(leak);
   });
 });

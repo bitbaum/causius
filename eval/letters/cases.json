@@ -1,5 +1,5 @@
 {
-  "_comment": "Synthetic letters only: every name, address and number is invented. expected is the ISO deadline a careful reader derives (null = the letter states none); today is the reference date.",
+  "_comment": "Synthetic letters only: every name, address and number is invented. expected is the ISO deadline a careful reader derives, an inclusive [from, to] range when the letter says 'within 2-3 working days', or null when there is no legal deadline (a spend-cap or quota reset, a billing-cycle date, an open-ended risk, an amount to settle with no date). today is the reference date.",
   "cases": [
     {
       "id": "de-zahlungsbefehl",
@@ -156,6 +156,42 @@
       "kind": "relative",
       "quote": "within 30 days of receiving this letter",
       "file": "en-landlord-notice.txt"
+    },
+    {
+      "id": "de-sperrung-ohne-datum",
+      "lang": "de",
+      "today": "2026-12-02",
+      "expected": null,
+      "kind": "none",
+      "file": "de-sperrung-ohne-datum.txt"
+    },
+    {
+      "id": "fr-montant-sans-date",
+      "lang": "fr",
+      "today": "2026-12-02",
+      "expected": null,
+      "kind": "none",
+      "file": "fr-montant-sans-date.txt"
+    },
+    {
+      "id": "en-spend-cap-reset",
+      "lang": "en",
+      "today": "2026-12-02",
+      "expected": null,
+      "kind": "none",
+      "file": "en-spend-cap-reset.txt"
+    },
+    {
+      "id": "en-update-2-3-working-days",
+      "lang": "en",
+      "today": "2026-12-03",
+      "expected": [
+        "2026-12-07",
+        "2026-12-08"
+      ],
+      "kind": "range",
+      "quote": "Please update us within 2-3 working days",
+      "file": "en-update-2-3-working-days.txt"
     }
   ],
   "pdfs": [

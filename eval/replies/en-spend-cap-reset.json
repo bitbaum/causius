@@ -1,0 +1,5 @@
+{
+  "id": "en-spend-cap-reset",
+  "source": "fixture: hand-written, NOT model output (scorer check only; run `pnpm eval:deadlines --url <base> --save` for real replies)",
+  "reply": "```json\n{\"title\": \"Letter en-spend-cap-reset\", \"summary\": \"Fixture reply.\", \"recommendedTier\": \"assistant\", \"asks\": [], \"texts\": [], \"notes\": [], \"deadline\": \"2027-01-01\", \"deadlineQuote\": \"The cap resets on 1 January 2027\"}\n```"
+}

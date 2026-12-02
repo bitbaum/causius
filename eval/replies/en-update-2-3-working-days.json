@@ -1,0 +1,5 @@
+{
+  "id": "en-update-2-3-working-days",
+  "source": "fixture: hand-written, NOT model output (scorer check only; run `pnpm eval:deadlines --url <base> --save` for real replies)",
+  "reply": "```json\n{\"title\": \"Letter en-update-2-3-working-days\", \"summary\": \"Fixture reply.\", \"recommendedTier\": \"assistant\", \"asks\": [], \"texts\": [], \"notes\": [], \"deadline\": \"2026-12-08\", \"deadlineQuote\": \"Please update us within 2-3 working days\"}\n```"
+}

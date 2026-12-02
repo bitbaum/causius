@@ -170,14 +170,13 @@ pnpm eval:deadlines                      # offline: scores the stored replies in
 pnpm eval:deadlines --url <base> --save  # opt-in: sends each letter to <base>/api/analyze on the free chain, about two hours
 ```
 
-An optional private set is scored on its own, next to the public one. Point
-`--private <dir>` or `CAUSIUS_EVAL_PRIVATE_DIR` at a folder laid out like
-`eval/letters` (`cases.json` and the letters, stored replies in `replies/`); the
-default is `/opt/causius/shared/eval-private`. Absent, it prints
-`private set: not present, skipped` and the run carries on. It prints only
-counts, `private: N/M (x%)` and pass/fail by position, never a name, quote or
-date. `eval-private/` and `eval/private/` are git-ignored; real letters never go
-in this repository.
+Scoring counts a letter with no deadline answered with a date as a *false
+invention* and reports precision, recall and that rate beside the accuracy; see
+`eval/README.md`. An optional private set (`--private <dir>` or
+`CAUSIUS_EVAL_PRIVATE_DIR`, default `/opt/causius/shared/eval-private`, answer
+key in `answers.json`) is scored on its own and prints only counts and metrics,
+never a name, quote or date. `eval-private/` and `eval/private/` are git-ignored;
+real letters never go in this repository.
 
 The stored replies that ship are hand-written fixtures (marked as such in each
 file), so the offline score checks the scorer, not a model. Only a `--url` run
