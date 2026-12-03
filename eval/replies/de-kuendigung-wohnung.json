@@ -1,0 +1,5 @@
+{
+  "id": "de-kuendigung-wohnung",
+  "source": "fixture: hand-written, NOT model output (scorer check only; run `pnpm eval:deadlines --url <base> --save` for real replies)",
+  "reply": "```json\n{\"title\": \"Letter de-kuendigung-wohnung\", \"summary\": \"Fixture reply.\", \"recommendedTier\": \"assistant\", \"asks\": [], \"texts\": [], \"notes\": [], \"deadline\": \"2027-03-31\", \"deadlineQuote\": \"Das Mietverhältnis endet am 31. März 2027; die Wohnung ist bis dann gereinigt zurückzugeben\"}\n```"
+}

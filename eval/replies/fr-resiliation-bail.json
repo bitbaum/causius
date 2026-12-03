@@ -1,0 +1,5 @@
+{
+  "id": "fr-resiliation-bail",
+  "source": "fixture: hand-written, NOT model output (scorer check only; run `pnpm eval:deadlines --url <base> --save` for real replies)",
+  "reply": "```json\n{\"title\": \"Letter fr-resiliation-bail\", \"summary\": \"Fixture reply.\", \"recommendedTier\": \"assistant\", \"asks\": [], \"texts\": [], \"notes\": [], \"deadline\": \"2027-06-30\", \"deadlineQuote\": \"Vous devez avoir libéré les locaux au plus tard le 30 juin 2027\"}\n```"
+}

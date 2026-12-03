@@ -1,0 +1,5 @@
+{
+  "id": "en-landlord-notice",
+  "source": "fixture: hand-written, NOT model output (scorer check only; run `pnpm eval:deadlines --url <base> --save` for real replies)",
+  "reply": "```json\n{\"title\": \"Letter en-landlord-notice\", \"summary\": \"Fixture reply.\", \"recommendedTier\": \"assistant\", \"asks\": [], \"texts\": [], \"notes\": [], \"deadline\": \"2026-12-31\", \"deadlineQuote\": \"within 30 days of receiving this letter\"}\n```"
+}

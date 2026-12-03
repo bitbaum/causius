@@ -205,8 +205,8 @@
     "useOwn": "Eigenes Modell verwenden",
     "textLabel": "Der Text des Briefs",
     "textPlaceholder": "Hier einfügen, in jeder Sprache.",
-    "photoLabel": "Oder Fotos der Seiten",
-    "photoHint": "Bis zu {max} Seiten, in der richtigen Reihenfolge. JPEG, PNG oder WebP.",
+    "photoLabel": "Oder ein PDF oder Fotos der Seiten",
+    "photoHint": "Ein PDF (hier gelesen, nicht gespeichert) oder bis zu {max} Fotos in der richtigen Reihenfolge.",
     "pages": "{count, plural, one {# Seite hinzugefügt} other {# Seiten hinzugefügt}}",
     "page": "Seite {n}",
     "removePage": "Seite {n} entfernen",
@@ -234,11 +234,18 @@
       "bad_own_model": "Ihre gespeicherten Modelleinstellungen konnten nicht verwendet werden. Richten Sie sie neu ein.",
       "unreadable_analysis": "Aus der Antwort liess sich kein Fall machen. Versuchen Sie es noch einmal.",
       "empty": "Fügen Sie den Text ein oder ein Foto hinzu.",
-      "bad_image": "Senden Sie ein Bild im Format JPEG, PNG oder WebP.",
+      "bad_image": "Senden Sie ein PDF, JPEG, PNG oder WebP.",
       "too_many_pages": "Mehr als {max} Seiten. Fügen Sie die Seiten mit der Forderung und der Frist hinzu.",
       "offline": "Causius ist nicht erreichbar. Prüfen Sie Ihre Verbindung.",
-      "unknown": "Die Analyse ist nicht durchgegangen. Versuchen Sie es in einer Minute noch einmal."
-    }
+      "unknown": "Die Analyse ist nicht durchgegangen. Versuchen Sie es in einer Minute noch einmal.",
+      "pdf_too_large": "Dieses PDF ist grösser als {mb} MB.",
+      "pdf_too_many_pages": "Dieses PDF hat mehr als {max} Seiten. Behalten Sie die Seiten mit der Forderung und der Frist.",
+      "pdf_unreadable": "Dieses PDF konnte nicht gelesen werden. Fügen Sie den Text ein oder Fotos hinzu.",
+      "pdf_scanned": "Dieses PDF ist ein Scan. Fotografieren Sie stattdessen die Seiten."
+    },
+    "pdfReading": "PDF wird gelesen…",
+    "pdfTruncated": "Das PDF ist lang: Nur der erste Teil wurde gelesen.",
+    "choosePhotos": "Fotos wählen"
   },
   "Case": {
     "replyBy": "Antwort bis",
@@ -782,7 +789,7 @@
       "d2": "Ihre eigenen Wörter zum Verbergen kommen immer dazu.",
       "d3": "Bei der Schnellprüfung geschieht das in Ihrem Browser.",
       "d4": "Auch Websuchen gehen mit Platzhaltern hinaus.",
-      "d5": "Die Ausnahme ist Ihre Stimme: Die Aufnahme geht an einen Spracherkennungsdienst und lässt sich nicht vorher verbergen. Causius speichert sie nicht, und beim Tippen kommt sie nie ins Spiel."
+      "d5": "Die Ausnahme ist Ihre Stimme: Die Aufnahme geht an einen Spracherkennungsdienst und lässt sich nicht vorher verbergen. Causius speichert sie nicht, und beim Tippen kommt sie nie ins Spiel. Ein PDF wird auf unserem Server auf seinen Text gelesen, nicht gespeichert; Modelle sehen es erst nach dem Verbergen."
     },
     "sealed": {
       "title": "Verschlüsselt gespeichert",

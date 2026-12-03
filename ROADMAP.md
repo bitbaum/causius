@@ -22,9 +22,10 @@ translation and a draft reply.
 - [x] The interface and the analysis in English, German, French and Italian; letters translated into nineteen languages {#languages}
 - [x] Letters of several pages, photographed in order {#pages}
 - [x] The deadline shown with the sentence of the letter it was read from {#deadline-source}
-- [ ] Shared model keys set on the host, and the first real letter analysed there
-- [ ] A set of real letters with known answers, to measure how often the deadline is right
-- [ ] Letters that arrive as a PDF
+- [x] Shared model keys set on the host, and the first real letter analysed there
+- [x] A set of synthetic letters with known deadlines, scored offline in CI, and a live run on request {#deadline-eval}
+- [ ] Real letters, given with consent, added to that set
+- [x] Letters that arrive as a PDF: read on the server for their text, a scan sent back to photos {#pdf-intake}
 
 ### Private by construction {#privacy}
 
@@ -69,9 +70,9 @@ deadlines, drafts, and proposes anything outward for the owner to approve.
 - [ ] Deadline reminders by e-mail
 - [x] Bring a quick-check letter into a matter in one step {#letter-to-matter}
 - [ ] Keys only the owner holds, so the operator cannot open a matter
-- [ ] A matter calendar with source-backed legal deadlines kept distinct from the person's own target dates
+- [x] A matter calendar with source-backed legal deadlines kept distinct from the person's own target dates
 - [ ] People and services described by what they can do: legal assistant, admitted lawyer, or AI service
-- [ ] A visible route from a matter back to all matters and quick cases
+- [x] A visible route from a matter back to all matters and quick cases
 - [ ] Bounded, permissioned work handoffs to other services, with the request and result kept in the matter
 - [ ] The shared-workspace direction and package boundary are described in [Specialist assistants belong inside a workspace](https://github.com/bitbaum/causius/blob/main/docs/product/specialist-workspaces.md)
 

@@ -205,8 +205,8 @@
     "useOwn": "Usare il proprio modello",
     "textLabel": "Il testo della lettera",
     "textPlaceholder": "Lo incolli qui, in qualsiasi lingua.",
-    "photoLabel": "Oppure foto delle sue pagine",
-    "photoHint": "Fino a {max} pagine, in ordine. JPEG, PNG o WebP.",
+    "photoLabel": "Oppure un PDF, o foto delle sue pagine",
+    "photoHint": "Un PDF (letto qui, non conservato), oppure fino a {max} foto in ordine.",
     "pages": "{count, plural, one {# pagina aggiunta} other {# pagine aggiunte}}",
     "page": "Pagina {n}",
     "removePage": "Rimuovere la pagina {n}",
@@ -234,11 +234,18 @@
       "bad_own_model": "Le impostazioni del modello salvate non hanno potuto essere usate. Le configuri di nuovo.",
       "unreadable_analysis": "Non è stato possibile trasformare la risposta in un caso. Riprovi.",
       "empty": "Incolli il testo o aggiunga una foto.",
-      "bad_image": "Invii un'immagine JPEG, PNG o WebP.",
+      "bad_image": "Invii un PDF, JPEG, PNG o WebP.",
       "too_many_pages": "Più di {max} pagine. Aggiunga le pagine con la richiesta e il termine.",
       "offline": "Impossibile raggiungere Causius. Controlli la connessione.",
-      "unknown": "L'analisi non è riuscita. Riprovi tra un minuto."
-    }
+      "unknown": "L'analisi non è riuscita. Riprovi tra un minuto.",
+      "pdf_too_large": "Questo PDF supera {mb} MB.",
+      "pdf_too_many_pages": "Questo PDF ha più di {max} pagine. Tenga le pagine con la richiesta e il termine.",
+      "pdf_unreadable": "Questo PDF non è stato letto. Incolli il testo o aggiunga foto.",
+      "pdf_scanned": "Questo PDF è una scansione. Fotografi invece le pagine."
+    },
+    "pdfReading": "Lettura del PDF…",
+    "pdfTruncated": "Il PDF è lungo: è stata letta solo la prima parte.",
+    "choosePhotos": "Scegli le foto"
   },
   "Case": {
     "replyBy": "Rispondere entro",
@@ -782,7 +789,7 @@
       "d2": "Le parole che lei vuole nascondere vengono sempre aggiunte.",
       "d3": "Nella verifica rapida questo avviene nel suo browser.",
       "d4": "Anche le ricerche web partono con i segnaposto.",
-      "d5": "L'eccezione è la sua voce: una registrazione va a un servizio vocale e non può essere anonimizzata prima. Causius non la conserva, e scrivere non la coinvolge mai."
+      "d5": "L'eccezione è la sua voce: una registrazione va a un servizio vocale e non può essere anonimizzata prima. Causius non la conserva, e scrivere non la coinvolge mai. Un PDF è letto sul nostro server per il suo testo, non conservato; i modelli lo vedono solo dopo l'occultamento."
     },
     "sealed": {
       "title": "Sigillato a riposo",

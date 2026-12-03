@@ -205,8 +205,8 @@
     "useOwn": "Utiliser votre propre modèle",
     "textLabel": "Le texte du courrier",
     "textPlaceholder": "Collez-le ici, dans n'importe quelle langue.",
-    "photoLabel": "Ou des photos de ses pages",
-    "photoHint": "Jusqu'à {max} pages, dans l'ordre. JPEG, PNG ou WebP.",
+    "photoLabel": "Ou un PDF, ou des photos de ses pages",
+    "photoHint": "Un PDF (lu ici, non conservé), ou jusqu'à {max} photos dans l'ordre.",
     "pages": "{count, plural, one {# page ajoutée} other {# pages ajoutées}}",
     "page": "Page {n}",
     "removePage": "Retirer la page {n}",
@@ -234,11 +234,18 @@
       "bad_own_model": "Vos réglages de modèle enregistrés n'ont pas pu être utilisés. Configurez-les à nouveau.",
       "unreadable_analysis": "La réponse n'a pas pu devenir un dossier. Réessayez.",
       "empty": "Collez le texte ou ajoutez une photo.",
-      "bad_image": "Envoyez une image JPEG, PNG ou WebP.",
+      "bad_image": "Envoyez un PDF, JPEG, PNG ou WebP.",
       "too_many_pages": "Plus de {max} pages. Ajoutez celles qui portent la demande et le délai.",
       "offline": "Causius est injoignable. Vérifiez votre connexion.",
-      "unknown": "L'analyse n'a pas abouti. Réessayez dans une minute."
-    }
+      "unknown": "L'analyse n'a pas abouti. Réessayez dans une minute.",
+      "pdf_too_large": "Ce PDF dépasse {mb} Mo.",
+      "pdf_too_many_pages": "Ce PDF compte plus de {max} pages. Gardez celles qui portent la demande et le délai.",
+      "pdf_unreadable": "Ce PDF n'a pas pu être lu. Collez son texte ou ajoutez des photos.",
+      "pdf_scanned": "Ce PDF est un scan. Prenez plutôt des photos de ses pages."
+    },
+    "pdfReading": "Lecture du PDF…",
+    "pdfTruncated": "Le PDF est long : seule sa première partie a été lue.",
+    "choosePhotos": "Choisir des photos"
   },
   "Case": {
     "replyBy": "Réponse avant le",
@@ -782,7 +789,7 @@
       "d2": "Vos propres mots à masquer sont toujours ajoutés.",
       "d3": "Dans la vérification rapide, cela se passe dans votre navigateur.",
       "d4": "Les recherches web partent aussi avec des marqueurs.",
-      "d5": "L'exception est votre voix : l'enregistrement va à un service de reconnaissance vocale et ne peut pas être masqué d'abord. Causius ne le conserve pas, et la saisie au clavier ne l'implique jamais."
+      "d5": "L'exception est votre voix : l'enregistrement va à un service de reconnaissance vocale et ne peut pas être masqué d'abord. Causius ne le conserve pas, et la saisie au clavier ne l'implique jamais. Un PDF est lu sur notre serveur pour son texte, non conservé ; les modèles ne le voient qu'après masquage."
     },
     "sealed": {
       "title": "Scellé au repos",

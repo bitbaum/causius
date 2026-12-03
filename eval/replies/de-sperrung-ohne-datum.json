@@ -1,0 +1,5 @@
+{
+  "id": "de-sperrung-ohne-datum",
+  "source": "fixture: hand-written, NOT model output (scorer check only; run `pnpm eval:deadlines --url <base> --save` for real replies)",
+  "reply": "```json\n{\"title\": \"Letter de-sperrung-ohne-datum\", \"summary\": \"Fixture reply.\", \"recommendedTier\": \"assistant\", \"asks\": [], \"texts\": [], \"notes\": []}\n```"
+}

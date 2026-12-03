@@ -205,8 +205,8 @@
     "useOwn": "Use your own model",
     "textLabel": "The letter's text",
     "textPlaceholder": "Paste it here, in any language.",
-    "photoLabel": "Or photos of its pages",
-    "photoHint": "Up to {max} pages, in order. JPEG, PNG or WebP.",
+    "photoLabel": "Or a PDF, or photos of its pages",
+    "photoHint": "A PDF (read here, not kept), or up to {max} photos in order.",
     "pages": "{count, plural, one {# page added} other {# pages added}}",
     "page": "Page {n}",
     "removePage": "Remove page {n}",
@@ -234,11 +234,18 @@
       "bad_own_model": "Your saved model settings could not be used. Set them up again.",
       "unreadable_analysis": "The answer could not be turned into a case. Try again.",
       "empty": "Paste the text or add a photo.",
-      "bad_image": "Send a JPEG, PNG or WebP image.",
+      "bad_image": "Send a PDF, JPEG, PNG or WebP.",
       "too_many_pages": "More than {max} pages. Add the pages with the request and the deadline.",
       "offline": "Causius could not be reached. Check your connection.",
-      "unknown": "The analysis did not go through. Try again in a minute."
-    }
+      "unknown": "The analysis did not go through. Try again in a minute.",
+      "pdf_too_large": "That PDF is over {mb} MB.",
+      "pdf_too_many_pages": "That PDF has more than {max} pages. Keep the pages with the request and the deadline.",
+      "pdf_unreadable": "This PDF could not be read. Paste its text, or add photos.",
+      "pdf_scanned": "This PDF is a scan. Take photos of its pages instead."
+    },
+    "pdfReading": "Reading the PDF…",
+    "pdfTruncated": "The PDF is long: only its first part was read.",
+    "choosePhotos": "Choose photos"
   },
   "Case": {
     "replyBy": "Reply by",
@@ -782,7 +789,7 @@
       "d2": "Your own words to hide are always added.",
       "d3": "In the quick check this happens in your browser.",
       "d4": "Web searches go out with placeholders too.",
-      "d5": "The exception is your voice: a recording goes to a speech service and cannot be hidden first. Causius does not store it, and typing never involves it."
+      "d5": "The exception is your voice: a recording goes to a speech service and cannot be hidden first. Causius does not store it, and typing never involves it. A PDF is read on our server for its text, not kept; models see it only after hiding."
     },
     "sealed": {
       "title": "Sealed at rest",

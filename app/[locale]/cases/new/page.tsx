@@ -9,7 +9,7 @@ import { btnPrimary, btnQuiet, card, field, link, shell } from "@/components/ui"
 import { Link, useRouter } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
 import { languageName, MAX_TRANSLATIONS, TRANSLATION_LANGUAGES, type TranslationLanguage } from "@/lib/languages";
-import { MAX_PAGES } from "@/lib/analyze-limits";
+import { MAX_PAGES, MAX_PDF_BYTES, MAX_PDF_PAGES } from "@/lib/analyze-limits";
 import { newId, type CaseFile } from "@/lib/case";
 import { API, ROUTES } from "@/lib/routes";
 import { shrinkImage, type ShrunkImage } from "@/lib/shrink-image";
@@ -29,7 +29,7 @@ import { saveCase, saveOwnWords, useHydrated, useOwnModel, useOwnWords } from "@
  * anything that stops someone shows the way forward on the same screen. The
  * words themselves are in the message catalogue under `NewCase.errors`.
  */
-const WAYS_OUT: Record<string, { ownModel?: boolean; byHand?: boolean }> = {
+const WAYS_OUT: Record<string, { ownModel?: boolean; byHand?: boolean; photos?: boolean }> = {
   not_configured: { ownModel: true, byHand: true },
   busy: { ownModel: true, byHand: true },
   busy_own: { ownModel: true },
@@ -40,6 +40,11 @@ const WAYS_OUT: Record<string, { ownModel?: boolean; byHand?: boolean }> = {
   empty: {},
   bad_image: {},
   too_many_pages: {},
+  pdf_too_large: {},
+  pdf_too_many_pages: {},
+  pdf_unreadable: { photos: true },
+  // A scan has no text to read: the way on is photographs of the pages.
+  pdf_scanned: { photos: true },
   offline: {},
   unknown: {},
 };
@@ -69,6 +74,8 @@ export default function NewCasePage() {
   // The reader's own language is always asked for; this is what else they want.
   const [languages, setLanguages] = useState<TranslationLanguage[]>([locale]);
   const [busy, setBusy] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [truncated, setTruncated] = useState(false);
   const [failure, setFailure] = useState<ErrorCode | null>(null);
   const [manual, setManual] = useState(false);
   const [title, setTitle] = useState("");
@@ -118,13 +125,46 @@ export default function NewCasePage() {
     if (WAYS_OUT[known].byHand) setManual(true);
   }
 
-  async function addPages(files: FileList | null) {
+  /** One PDF becomes text in the letter box, where it is anonymised like anything pasted. */
+  async function addPdf(file: File) {
+    if (file.size > MAX_PDF_BYTES) return fail("pdf_too_large");
+    const form = new FormData();
+    form.set("file", file);
+    try {
+      const res = await fetch(API.extractPdf, { method: "POST", body: form });
+      const body = (await res.json().catch(() => ({}))) as { text?: string; truncated?: boolean; error?: string };
+      if (!res.ok || !body.text) {
+        const code = body.error === "not_pdf" ? "bad_image" : body.error === "scanned_pdf" ? "pdf_scanned" : `pdf_${body.error}`;
+        return fail(body.error === "rate_limited" ? "rate_limited" : code);
+      }
+      const read = body.text;
+      setText((current) => (current.trim() ? `${current.trimEnd()}\n\n${read}` : read));
+      if (body.truncated) setTruncated(true);
+    } catch {
+      fail("offline");
+    }
+  }
+
+  async function addFiles(files: FileList | null) {
     if (!files?.length) return;
     setFailure(null);
+    setTruncated(false);
+    const all = Array.from(files);
+    const pdfs = all.filter((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+    const images = all.filter((f) => !pdfs.includes(f));
+    if (pdfs.length) {
+      setReading(true);
+      for (const pdf of pdfs) await addPdf(pdf);
+      setReading(false);
+    }
+    if (images.length) await addPages(images);
+  }
+
+  async function addPages(files: File[]) {
     const room = MAX_PAGES - pages.length;
     if (files.length > room) fail("too_many_pages");
     const added: Page[] = [];
-    for (const file of Array.from(files).slice(0, Math.max(0, room))) {
+    for (const file of files.slice(0, Math.max(0, room))) {
       try {
         added.push({ ...(await shrinkImage(file)), id: newId(), name: file.name, covered: 0 });
       } catch {
@@ -255,15 +295,18 @@ export default function NewCasePage() {
             id="image"
             type="file"
             multiple
-            accept="image/jpeg,image/png,image/webp"
-            disabled={pages.length >= MAX_PAGES}
+            accept="application/pdf,image/jpeg,image/png,image/webp"
+            disabled={reading}
             onChange={(e) => {
-              void addPages(e.target.files);
+              void addFiles(e.target.files);
               e.target.value = "";
             }}
             className="mt-2 block w-full text-sm text-fg-secondary file:mr-4 file:min-h-11 file:rounded-control file:border file:border-solid file:border-border-subtle file:bg-surface-raised file:px-4 file:text-sm file:font-medium file:text-fg-primary"
           />
           <p className="mt-1.5 text-xs text-fg-secondary">{t("photoHint", { max: MAX_PAGES })}</p>
+          <p aria-live="polite" className="mt-1.5 text-sm">
+            {reading ? t("pdfReading") : truncated ? t("pdfTruncated") : ""}
+          </p>
           {pages.length > 0 && (
             <>
               <p aria-live="polite" className="mt-3 text-sm">
@@ -431,7 +474,18 @@ export default function NewCasePage() {
 
         {failure && (
           <div role="alert" className="rounded-control border border-accent px-4 py-3 text-sm">
-            <p>{t(`errors.${failure}`, { max: MAX_PAGES })}</p>
+            <p>{t(`errors.${failure}`, { max: failure === "pdf_too_many_pages" ? MAX_PDF_PAGES : MAX_PAGES, mb: MAX_PDF_BYTES / 1024 / 1024 })}</p>
+            {WAYS_OUT[failure].photos && (
+              <p className="mt-2">
+                <button
+                  type="button"
+                  className={btnPrimary}
+                  onClick={() => document.getElementById("image")?.click()}
+                >
+                  {t("choosePhotos")}
+                </button>
+              </p>
+            )}
             {WAYS_OUT[failure].ownModel && (
               <p className="mt-1">
                 <Link href={ROUTES.ownModel} className={`${link} inline-flex min-h-11 items-center`}>
