@@ -63,9 +63,11 @@ export default async function SecurityPage({ params }: Params) {
           ))}
         </div>
         <div className="mt-14 flex flex-col gap-3 sm:flex-row">
-          <a href={EXTERNAL.repo} className="btn-frame">
-            {t("links.source")}
-          </a>
+          {EXTERNAL.repo && (
+            <a href={EXTERNAL.repo} className="btn-frame">
+              {t("links.source")}
+            </a>
+          )}
           <Link href={ROUTES.platform} className="btn-frame">
             {t("links.platform")}
           </Link>

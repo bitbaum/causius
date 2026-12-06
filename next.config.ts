@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   // The box's launch.sh looks for a server.js — see sync-infra.sh.
   output: "standalone",
   reactStrictMode: true,
+  // The roadmap page counts its progress from this file at render time.
+  outputFileTracingIncludes: { "/[locale]/roadmap": ["./ROADMAP.md"] },
   // Nothing to gain from telling the internet which framework this is.
   poweredByHeader: false,
   async headers() {

@@ -3,10 +3,12 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
-import { daysUntil, formatDate, type CaseFile } from "@/lib/case";
+import { formatDate, type CaseFile } from "@/lib/case";
 import { anonymisedCase } from "@/lib/case-export";
+import { resolveDeadlineSource, splitAtQuote, type DeadlineSource } from "@/lib/deadline";
 import { ROUTES } from "@/lib/routes";
 import { useToday } from "@/lib/store";
+import { CalendarButton, CountdownText, LawSource, SourceLabel } from "./DeadlineBits";
 import { btnQuiet, card, eyebrow, link } from "./ui";
 
 interface Props {
@@ -21,35 +23,54 @@ interface Props {
 
 /**
  * The deadline is the most consequential thing on the page and the one a model
- * is most able to get wrong. So it is never shown bare: the sentence it was
- * read from sits under it, in the letter's own words, with a plain request to
- * compare the two.
+ * is most able to get wrong. So it is never shown bare: it says where it comes
+ * from, exactly one of the letter (with the sentence it was read from, which is
+ * also marked in the letter below), the law, or the person. The countdown is
+ * red only when it has passed.
  */
-function Deadline({ deadline, quote }: { deadline: string; quote?: string }) {
+function Deadline({ deadline, source, title }: { deadline: string; source: DeadlineSource; title: string }) {
   const t = useTranslations("Case");
   const locale = useLocale();
   const today = useToday();
-  const days = today ? daysUntil(deadline, today) : null;
-  let left = "";
-  if (days !== null) {
-    if (days > 1) left = t("daysLeft", { days });
-    else if (days === 1) left = t("dueTomorrow");
-    else if (days === 0) left = t("dueToday");
-    else left = t("passed", { days: -days });
-  }
   return (
     <div className="rounded-control border border-accent px-5 py-4">
       <p className={eyebrow}>{t("replyBy")}</p>
       <p className="mt-1.5 text-2xl font-semibold tracking-tight">{formatDate(deadline, locale)}</p>
-      {left && <p className="mt-1 text-sm text-fg-secondary">{left}</p>}
-      {quote && (
-        <figure className="mt-3 border-t border-border-subtle pt-3 text-sm">
-          <figcaption className="text-fg-secondary">{t("deadlineSource")}</figcaption>
-          <blockquote className="mt-1 italic">&laquo;{quote}&raquo;</blockquote>
-        </figure>
+      <p className="mt-1 text-sm text-fg-secondary">
+        <CountdownText due={deadline} today={today} />
+      </p>
+      <p className="mt-2">
+        <SourceLabel source={source} />
+      </p>
+      {source.kind === "letter" && (
+        <>
+          <figure className="mt-3 border-t border-border-subtle pt-3 text-sm">
+            <figcaption className="text-fg-secondary">{t("deadlineSource")}</figcaption>
+            <blockquote className="mt-1 italic">&laquo;{source.quote}&raquo;</blockquote>
+          </figure>
+          <p className="mt-3 text-xs leading-relaxed text-fg-secondary">{t("checkDeadline")}</p>
+        </>
       )}
-      <p className="mt-3 text-xs leading-relaxed text-fg-secondary">{t("checkDeadline")}</p>
+      {source.kind === "law" && <LawSource source={source} />}
+      <div className="mt-4">
+        <CalendarButton due={deadline} title={title} />
+      </div>
     </div>
+  );
+}
+
+/** The letter, with the deadline's sentence marked where it is found. */
+function LetterText({ text, quote }: { text: string; quote?: string }) {
+  const { before, mark, after } = splitAtQuote(text, quote);
+  if (!mark) return <>{text}</>;
+  return (
+    <>
+      {before}
+      <mark id="deadline-quote" className="rounded-control bg-accent/15 px-0.5 text-fg-primary underline decoration-accent decoration-2 underline-offset-4">
+        {mark}
+      </mark>
+      {after}
+    </>
   );
 }
 
@@ -94,6 +115,11 @@ export function CaseView({ data, onChange, onDelete, onSaveCopy, next }: Props) 
   const [lang, setLang] = useState(0);
   const shown = data.texts[Math.min(lang, data.texts.length - 1)];
   const doneCount = data.asks.filter((a) => a.done).length;
+  const deadlineSource = data.deadline
+    ? resolveDeadlineSource({ stored: data.deadlineSource, quote: data.deadlineQuote })
+    : null;
+  // The sentence the deadline was read from, marked in the original letter (the first text).
+  const quote = deadlineSource?.kind === "letter" ? deadlineSource.quote : undefined;
   // A case with no analysis at all (filed by hand) has nothing an AI wrote.
   const analysed = Boolean(data.summary || data.asks.length || data.draftReply);
 
@@ -135,7 +161,7 @@ export function CaseView({ data, onChange, onDelete, onSaveCopy, next }: Props) 
         </div>
         <div className="grid gap-4">
           {data.deadline ? (
-            <Deadline deadline={data.deadline} quote={data.deadlineQuote} />
+            <Deadline deadline={data.deadline} source={deadlineSource!} title={data.title} />
           ) : (
             analysed && (
               <p className="rounded-control border border-accent px-5 py-4 text-sm leading-relaxed">
@@ -228,7 +254,7 @@ export function CaseView({ data, onChange, onDelete, onSaveCopy, next }: Props) 
             </div>
           )}
           <div lang={shown.lang} className={`${card} mt-4 whitespace-pre-wrap leading-relaxed`}>
-            {shown.text}
+            <LetterText text={shown.text} quote={shown === data.texts[0] ? quote : undefined} />
           </div>
         </section>
       )}

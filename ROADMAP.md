@@ -2,10 +2,15 @@
 
 See [the dispute resolution direction](docs/product/dispute-resolution.md) for consumer intake, institutional workspaces and forum governance.
 
-Causius helps people resolve disputes, from a billing complaint to formal
-proceedings. It keeps the private matter, prepares the next step and asks before
-sharing. Qualified people join when their role is needed. Solon is the source
-for law and governance records.
+Causius is a marketplace with people in the loop and a case-management tool,
+for individuals and for lawyers and firms. It gives legal information, keeps
+the private matter, prepares the next step and asks before sharing, and it
+connects each matter to the right people: providers list the credentials they
+have, and the person chooses. Solon is the source for law and governance
+records.
+
+Set up for Switzerland and Liechtenstein today; built to be jurisdiction-aware,
+with each matter recording its jurisdiction.
 
 ## Now
 
@@ -71,7 +76,7 @@ deadlines, drafts, and proposes anything outward for the owner to approve.
 - [x] Bring a quick-check letter into a matter in one step {#letter-to-matter}
 - [ ] Keys only the owner holds, so the operator cannot open a matter
 - [x] A matter calendar with source-backed legal deadlines kept distinct from the person's own target dates
-- [ ] People and services described by what they can do: legal assistant, admitted lawyer, or AI service
+- [ ] People and services described by what they can do, beside the credentials they list
 - [x] A visible route from a matter back to all matters and quick cases
 - [ ] Bounded, permissioned work handoffs to other services, with the request and result kept in the matter
 - [ ] The shared-workspace direction and package boundary are described in [Specialist assistants belong inside a workspace](https://github.com/bitbaum/causius/blob/main/docs/product/specialist-workspaces.md)
@@ -124,19 +129,34 @@ vehicle comparisons need them.
 - [ ] Ireland: the Irish Statute Book, read the same way
 - [ ] The citation check recognises each market's way of citing law, so a rule quoted without a source is caught there too (today it knows Swiss and Liechtenstein forms only)
 
-### Helpers you can actually reach {#helpers}
+### A marketplace with people in the loop {#helpers}
 
-Legal assistants and licensed lawyers offer their help as services on OrangeCat
-and are paid there. Causius adds the label and the check.
+Anyone with something to offer lists themselves, with whatever credentials they
+have, and is paid on OrangeCat. Causius adds one honest badge per credential,
+and the person chooses.
 
-- [x] The rules: who may give legal advice, and who may be pseudonymous {#helper-rules}
-- [x] Helpers list themselves by jurisdiction, area and language, under a name or a pseudonym {#directory}
+- [x] The rules: two badges, who may be pseudonymous, and court representation for lawyers in the register {#helper-rules}
+- [x] Providers list themselves by jurisdiction, area and language, under a name or a pseudonym {#directory}
+- [x] Anyone may list, with any credentials: each one shows "Checked against the register" or "As stated by the provider" {#credential-badges}
+- [x] Court representation offered from lawyers checked against the register; every other provider advises and helps, and points there {#court-routing}
+- [ ] More credentials a reviewer can check against a public register (notaries, mediators, tax advisers)
+- [ ] A provider's own words for a credential, shown beside its badge
 - [x] A lawyer's identity held privately and shown to a client when they engage them {#disclosure}
 - [x] A lawyer's admission checked against the public register before the label, published as a signed attestation {#attestation}
 - [x] Ask a helper about a matter, sharing it with or without your personal details {#engage}
 - [ ] Helpers paid through OrangeCat, with the money held until the work is accepted; a flat price per piece of work, never a share of a lawyer's fee
 - [ ] Credentials issued by a bar itself, so the check needs no word of ours. Today's attestation is a signed selective disclosure: a reviewer checked the admission, and the public sees only what the lawyer chooses. It is not yet a zero-knowledge proof, and says so
 - [ ] Notices by e-mail when a helper is asked, answers or writes
+
+### Case management for lawyers and firms {#firms}
+
+The matter engine individuals use, as the daily tool of a practice.
+
+- [x] One sealed record per matter: conversation, facts, deadlines, tasks, documents, approvals {#matter-record}
+- [x] Each matter records its jurisdiction {#matter-jurisdiction}
+- [ ] A firm's workspace: several people on the same matters, with roles
+- [ ] Matters grouped by client, with a view across all open deadlines
+- [ ] Hand a matter from a provider to a register-checked lawyer in one step, with what was shared kept as it was
 
 ### Decide the marketplace rules in the open {#governance}
 

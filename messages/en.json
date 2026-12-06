@@ -1,11 +1,11 @@
 {
   "Meta": {
     "title": "Causius — help resolving disputes",
-    "description": "Get help with a disputed bill, a difficult conversation or a legal matter. Organise the evidence, find your options and decide what to do next."
+    "description": "Understand a legal matter, put your facts in order and choose who helps you. A marketplace of people who list their credentials, and a case tool for individuals, lawyers and firms."
   },
   "Nav": {
     "main": "Main",
-    "cases": "My cases",
+    "cases": "Your cases",
     "helpers": "Helpers",
     "settings": "Settings",
     "newCase": "New case",
@@ -22,7 +22,7 @@
     "helperDesk": "Help others"
   },
   "Footer": {
-    "tagline": "Practical help with disputes and legal matters.",
+    "tagline": "Legal information, the right people, and one place to run a matter.",
     "sections": {
       "product": "Product",
       "platform": "Platform",
@@ -41,9 +41,10 @@
       "source": "Source code",
       "license": "MIT licence",
       "orangecat": "Causius on OrangeCat",
-      "solon": "Causius on Solon"
+      "solon": "Causius on Solon",
+      "cases": "Your cases"
     },
-    "disclaimer": "Beta: running, not released. Causius gives legal information, not legal advice. Only a lawyer admitted where your matter is may advise you on it or represent you.",
+    "disclaimer": "Beta: running, not released. What Causius itself writes is legal information, not legal advice. For advice it connects you to people who list their credentials; representation in court is for lawyers checked against the register.",
     "openSource": "Open source under the MIT licence. Built in Zürich.",
     "fleet": "The fleet"
   },
@@ -51,7 +52,7 @@
     "hero": {
       "title": "Understand the problem.",
       "titleEm": "Find a way forward.",
-      "lede": "Tell Causius what happened or bring a document. Get your facts in order, see your options and draft your next step. You decide what gets shared.",
+      "lede": "Bring a letter or say what happened. Causius gives you legal information, puts your facts in order and connects you to the right person.",
       "quick": "Read my letter, free",
       "open": "Start a matter",
       "noAccount": "No account needed to read a letter."
@@ -156,7 +157,7 @@
       "cta": "How security works"
     },
     "where": {
-      "title": "Where it works",
+      "title": "Where it is set up",
       "languages": "Answers in your language; translates a letter into {count} languages.",
       "CH": {
         "law": "Federal and cantonal law",
@@ -164,26 +165,19 @@
       },
       "LI": {
         "law": "Its own legal order"
-      }
-    },
-    "problems": {
-      "title": "Start from what happened"
+      },
+      "scope": "Set up for Switzerland and Liechtenstein today; built to be jurisdiction-aware, with each matter recording its jurisdiction."
     },
     "help": {
-      "title": "When you need a person",
-      "assistant": "Legal assistants help with forms, evidence and filing.",
-      "lawyer": "Licensed lawyers advise and represent, checked against the register, pseudonymous until you engage them.",
+      "title": "People in the loop",
+      "assistant": "A marketplace: providers list their credentials, each marked “Checked against the register” or “As stated by the provider”. You choose.",
+      "lawyer": "Lawyers and firms use the same case tool. Representation in court goes to lawyers checked against the register.",
       "find": "Find a helper",
       "offer": "Help others"
-    },
-    "end": {
-      "title": "Start with the letter",
-      "titleEm": "in front of you.",
-      "signedIn": "Go to your matters"
     }
   },
   "Cases": {
-    "title": "My cases",
+    "title": "Your cases",
     "subtitle": "Kept in this browser, on this device.",
     "import": "Import case file",
     "new": "New case",
@@ -249,10 +243,6 @@
   },
   "Case": {
     "replyBy": "Reply by",
-    "daysLeft": "{days, plural, one {# day left} other {# days left}}",
-    "dueTomorrow": "Due tomorrow",
-    "dueToday": "Due today",
-    "passed": "{days, plural, one {Passed # day ago} other {Passed # days ago}}",
     "deadlineSource": "The letter says:",
     "checkDeadline": "Check it against your letter.",
     "noDeadline": "No reply date found. Read the letter for one.",
@@ -277,40 +267,67 @@
     "tier": {
       "ai": "Causius AI",
       "assistant": "Legal assistant",
-      "lawyer": "Licensed lawyer"
+      "lawyer": "Lawyer checked against the register"
     },
     "findHelper": "Find a helper",
     "aiNotice": "Written by an AI model; it can be wrong. The letter is what counts.",
     "export": "Export full case file",
-    "saveCopy": "Save a copy to my cases",
+    "saveCopy": "Save a copy to your cases",
     "delete": "Delete case",
     "deleteConfirm": "Delete this case from this browser? This cannot be undone.",
     "sampleBanner": "Worked example. All details are invented.",
     "notHereTitle": "This case is not on this device",
     "notHereBody": "Cases stay in the browser that made them. Import an exported file instead.",
-    "goCases": "Go to my cases",
+    "goCases": "Go to your cases",
     "exportAnon": "Export for a helper (anonymised)"
+  },
+  "Deadline": {
+    "source": {
+      "letter": "From your letter",
+      "law": "From the law",
+      "user": "Set by you"
+    },
+    "daysLeft": "{days, plural, one {# day left} other {# days left}}",
+    "tomorrow": "Due tomorrow",
+    "today": "Due today",
+    "overdue": "{days, plural, one {# day overdue} other {# days overdue}}",
+    "lawLine": "{period} {trigger}.",
+    "lawLink": "Read the source",
+    "period": {
+      "day": "{amount, plural, one {# day} other {# days}}",
+      "week": "{amount, plural, one {# week} other {# weeks}}",
+      "month": "{amount, plural, one {# month} other {# months}}",
+      "year": "{amount, plural, one {# year} other {# years}}"
+    },
+    "trigger": {
+      "notification": "from notification",
+      "receipt": "from receipt",
+      "decision": "from the decision",
+      "publication": "from publication",
+      "other": "from the triggering event"
+    },
+    "addToCalendar": "Add to calendar"
   },
   "Helpers": {
     "metaTitle": "Helpers",
-    "metaDescription": "Find help with a legal matter: Causius AI, legal assistants and licensed lawyers whose admission Causius checked, under a name or a pseudonym.",
+    "metaDescription": "Find help with a legal matter: Causius AI and people who list the credentials they have, each marked as checked against the register or as stated by the provider.",
     "eyebrow": "Helpers",
-    "title": "Who can help, and what each may do",
-    "lead": "Anyone may use a pseudonym. A lawyer is listed only where Causius checked their admission.",
+    "title": "Choose who helps you",
+    "lead": "Anyone may list, under a name or a pseudonym, with the credentials they have. Each credential says whether Causius checked it against the register or the provider states it. You choose.",
     "search": "Search by name or what they do",
     "filters": {
       "kind": "Kind",
       "place": "Country",
       "lang": "Language",
-      "area": "Area"
+      "area": "Area",
+      "court": "Can represent you in court"
     },
     "count": "{count, plural, =0 {No one matches} one {# helper} other {# helpers}}",
     "clear": "Clear filters",
     "noneYet": "No one is listed yet.",
     "unavailable": "The directory cannot be read right now.",
-    "verifiedIn": "Admission checked: {places}",
     "offerTitle": "Help others",
-    "offerBody": "List yourself as a legal assistant, a lawyer or an AI service you run.",
+    "offerBody": "List yourself with whatever credentials you have, or an AI service you run.",
     "offerCta": "Become a helper",
     "ai": {
       "line": "Reads, researches, drafts and keeps deadlines, on a sealed matter. Free.",
@@ -319,8 +336,8 @@
     "rulesTitle": "The rules",
     "rules": {
       "label": {
-        "title": "The label is the law",
-        "body": "Only an admitted lawyer may advise or represent. A label says which side a helper is on."
+        "title": "Two badges, nothing in between",
+        "body": "“Checked against the register”: a person at Causius compared the credential with the public register. “As stated by the provider”: Causius has not checked it."
       },
       "pseudonym": {
         "title": "Pseudonymous, and still checked",
@@ -329,8 +346,14 @@
       "share": {
         "title": "You choose what a helper sees",
         "body": "Without your personal details by default; you can end their access at any time."
+      },
+      "court": {
+        "title": "In court, a registered lawyer",
+        "body": "Representing you in court is for lawyers entered in the register. Other providers advise and help, and hand over when you need one."
       }
-    }
+    },
+    "soon": "Helpers will appear here once they list themselves.",
+    "courtCta": "Need someone in court? See lawyers checked against the register"
   },
   "Settings": {
     "metaTitle": "Settings",
@@ -367,7 +390,18 @@
     "emptyChangelog": "No changes have been recorded yet.",
     "progress": "recorded progress",
     "target": "Target",
-    "englishOnly": ""
+    "englishOnly": "",
+    "roadmapOverall": "{done} of {total} done",
+    "roadmapSection": "{done} of {total}",
+    "roadmapDone": "Done",
+    "roadmapOpen": "Open",
+    "roadmapNote": "Counted from the roadmap file in the open-source repository. Planned work is not a delivery promise.",
+    "roadmapUnavailable": "The roadmap could not be read just now. Please try again shortly.",
+    "groups": {
+      "Now": "Now",
+      "Next": "Next",
+      "Later": "Later"
+    }
   },
   "Redact": {
     "title": "Anonymise before sending",
@@ -493,7 +527,7 @@
     "backToMatters": "Back to your matters",
     "workNavigation": "Your work",
     "allMatters": "All matters",
-    "myCases": "My quick cases",
+    "myCases": "Your cases",
     "newMatter": "New matter",
     "agentName": "Causius",
     "tool": {
@@ -552,10 +586,6 @@
     "dateItems": "Plan for {date}",
     "nothingOnDate": "Nothing planned for this date.",
     "withoutDate": "Without a date",
-    "daysLeft": "{days, plural, one {# day left} other {# days left}}",
-    "tomorrow": "tomorrow",
-    "today": "today",
-    "overdue": "{days, plural, one {# day overdue} other {# days overdue}}",
     "decisions": "Waiting for you",
     "noDecisions": "No approvals pending. Requests to act outside this matter appear here.",
     "action": {
@@ -637,8 +667,8 @@
       "body": "The agent asks the domain registries whether a name is taken."
     },
     "marketplace": {
-      "name": "Legal assistants and lawyers",
-      "body": "Assistants, lawyers and AI services list themselves under a name or pseudonym; a lawyer only where Causius checked the admission."
+      "name": "A marketplace of providers",
+      "body": "Anyone lists under a name or pseudonym with the credentials they have; each shows “Checked against the register” or “As stated by the provider”."
     },
     "formation": {
       "name": "Found and register",
@@ -659,14 +689,15 @@
   },
   "Platform": {
     "metaTitle": "How Causius is built",
-    "metaDescription": "The architecture of Causius: an agent that does legal work on a sealed case file, with every personal detail hidden from the models it uses.",
+    "metaDescription": "How Causius is built: a marketplace with people in the loop and a case-management tool, on a sealed case file whose personal details stay hidden from the models it uses.",
     "kicker": "Platform",
     "title": "How Causius is built, and why",
-    "lede": "Legal work is slow because it is done by hand. Causius is an agent that does the work and a person who decides, built so what it handles stays private and what it claims can be checked.",
+    "lede": "Causius is a marketplace with people in the loop and a case-management tool, for individuals and for lawyers and firms. An agent does the groundwork, a person decides, and the right human is one step away.",
     "why": {
       "title": "Why build it",
-      "p1": "Most legal trouble is a letter with a deadline, a form or a contract: work with clear rules, billed by the hour because nobody automated it.",
-      "p3": "So Causius is a case file with an agent attached, not a chat. Lawyers stay where the law puts them; the rest gets done."
+      "p1": "Most legal trouble is a letter with a deadline, a form or a contract: clear rules, and slow by hand for everyone.",
+      "p3": "So Causius is a case file with an agent attached and a place to find help. Providers list their credentials; the person chooses.",
+      "scope": "Set up for Switzerland and Liechtenstein today; built to be jurisdiction-aware, with each matter recording its jurisdiction."
     },
     "capabilities": {
       "title": "What is real today",
@@ -712,7 +743,7 @@
       },
       "honest": {
         "title": "Nothing claimed that is not true",
-        "body": "No invented statute, deadline, helper or testimonial. Causius gives legal information, not advice."
+        "body": "No invented statute, deadline, helper or testimonial. Its own output is legal information, not legal advice."
       },
       "open": {
         "title": "Open source",
@@ -769,8 +800,8 @@
     },
     "next": {
       "kicker": "Where it is going",
-      "title": "From letters to legal existence",
-      "lede": "Causius holds legal work: matters, founding and registering, contracts. The law itself belongs in Solon, as data every product can cite. Next, helpers are paid through OrangeCat.",
+      "title": "Marketplace and case tool",
+      "lede": "Next: more credentials a reviewer can check against a register, case management that fits a firm's day, and providers paid through OrangeCat. The law itself belongs in Solon.",
       "roadmap": "Read the roadmap",
       "ecosystem": "See the ecosystem",
       "source": "Read the source"
@@ -1032,11 +1063,11 @@
       },
       "assistant": {
         "name": "Legal assistant",
-        "does": "Procedure, evidence, forms, filing, translation. Not legal advice."
+        "does": "Helps with procedure, evidence, forms, filing and translation, and advises from their own experience. Does not represent you in court."
       },
       "lawyer": {
-        "name": "Licensed lawyer",
-        "does": "Advises and represents, where admitted."
+        "name": "Lawyer",
+        "does": "Advises and helps. Represents you in court where their admission is checked against the register."
       }
     },
     "causius": "Causius AI",
@@ -1053,6 +1084,12 @@
       "criminal": "Criminal",
       "administrative": "Authorities",
       "other": "Other"
+    },
+    "label": {
+      "ai": "AI service",
+      "assistant": "Legal assistant",
+      "lawyerChecked": "Lawyer · checked against the register",
+      "lawyerStated": "Lawyer · as stated by the provider"
     }
   },
   "Helper": {
@@ -1061,11 +1098,10 @@
     "languages": "Languages",
     "areas": "Areas",
     "paid": "Paid at {host}",
-    "checkedTitle": "Admission checked by Causius",
+    "checkedTitle": "Checked against the register",
     "checkedBody": "Causius read the public register for {place} on {date}. The statement below is signed and names the place, not the person.",
     "checkIt": "Check the signature",
     "valid": "Valid until {date}",
-    "notLawyer": "Not a lawyer: does not give legal advice or represent.",
     "back": "All helpers",
     "ask": {
       "title": "Ask for help",
@@ -1093,7 +1129,8 @@
       "preview": "Your request, as they will read it",
       "alsoHide": "A name or word to hide too",
       "hide": "Hide"
-    }
+    },
+    "credentials": "Credentials"
   },
   "HelperDesk": {
     "metaTitle": "Your helper profile",
@@ -1107,7 +1144,7 @@
     "headline": "One line about what you do",
     "bio": "More about you",
     "places": "Where you help",
-    "placesHint": "A lawyer is shown only where their admission was checked.",
+    "placesHint": "Where you offer help. An admission is listed below, with its badge.",
     "addPlace": "Add",
     "remove": "Remove {item}",
     "areas": "Areas",
@@ -1126,15 +1163,14 @@
     "viewPublic": "See your public profile",
     "waiting": {
       "listing": "Hidden. Choose Listed to appear.",
-      "language": "Add at least one language to appear.",
-      "verification": "You appear once your admission is checked. Submit it below."
+      "language": "Add at least one language to appear."
     },
     "delete": "Delete my helper profile",
     "deleteConfirm": "Delete your helper profile? Your requests and checked admissions go with it. Your own matters stay.",
     "credential": {
-      "title": "Your admission",
-      "lead": "Causius checks it in the public register and publishes only a signed statement that you are admitted there. Your name and number stay sealed until you take a client's matter.",
-      "place": "Admitted in",
+      "title": "Your credentials",
+      "lead": "List what you have. Each one is public with the badge “As stated by the provider”. A bar admission can be checked: a person at Causius reads the public register, and then it shows “Checked against the register”. Your name and number stay sealed until you take a client's matter.",
+      "place": "Where",
       "legalName": "Legal name, as in the register",
       "registerNumber": "Register number",
       "registerUrl": "Link to your entry in the public register",
@@ -1147,7 +1183,13 @@
         "revoked": "Withdrawn"
       },
       "withdraw": "Withdraw",
-      "reason": "Reviewer: {note}"
+      "reason": "Reviewer: {note}",
+      "kind": "Credential",
+      "add": "Add",
+      "willCheck": "Shown at once, and until a reviewer has read the register, as:",
+      "willState": "Shown as:",
+      "until": "until {date}",
+      "expired": "Check expired. Withdraw it and submit again."
     },
     "requests": {
       "title": "Requests",
@@ -1161,10 +1203,8 @@
     },
     "errors": {
       "bad_request": "Check the fields marked above.",
-      "already_submitted": "You already submitted this place.",
-      "not_needed": "Only a lawyer submits an admission.",
+      "already_submitted": "You already listed this one for this place.",
       "no_profile": "Save your profile first.",
-      "needs_verification": "Your admission must be checked before you can take a matter.",
       "already_answered": "This request was already answered.",
       "rate_limited": "Too many changes in a short time. Wait a little.",
       "not_configured": "Helper profiles are not switched on for this site yet.",
@@ -1188,14 +1228,16 @@
       "note": "Note"
     },
     "noteLabel": "Reason, shown to the lawyer (needed to reject)",
-    "verify": "Verified: issue the attestation",
+    "verify": "Matches the register: issue the attestation",
     "reject": "Not confirmed",
     "done": "Decided.",
     "errors": {
       "own_credential": "You cannot review your own admission.",
       "already_decided": "Someone already decided this one.",
-      "unknown": "That did not work. Try again."
-    }
+      "unknown": "That did not work. Try again.",
+      "not_checkable": "There is no register check for this kind of credential."
+    },
+    "shownNow": "Shown to the public until you decide:"
   },
   "Verify": {
     "metaTitle": "Check an attestation",
@@ -1322,5 +1364,27 @@
     "deadline": "Reply by",
     "letter": "The letter",
     "reply": "Draft reply"
+  },
+  "Credentials": {
+    "badge": {
+      "checked": "Checked against the register",
+      "stated": "As stated by the provider"
+    },
+    "line": "{kind} · {place}",
+    "none": "No credentials listed.",
+    "kinds": {
+      "bar_admission": "Bar admission",
+      "law_degree": "Law degree",
+      "notary": "Notary",
+      "mediator": "Mediator",
+      "paralegal": "Paralegal training",
+      "tax_adviser": "Tax adviser",
+      "patent_attorney": "Patent attorney",
+      "experience": "Practical experience",
+      "other": "Other credential"
+    },
+    "court": "Can represent you in court: {places}",
+    "noCourt": "Advises and helps. For representation in court, choose a lawyer checked against the register.",
+    "courtLink": "Lawyers checked against the register"
   }
 }

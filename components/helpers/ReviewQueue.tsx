@@ -8,14 +8,20 @@ import { formatDate } from "@/lib/case";
 import type { ReviewItem } from "@/lib/helpers/store";
 import { jurisdictionLabel } from "@/lib/jurisdictions";
 import { API } from "@/lib/routes";
+import { BadgeText } from "./CredentialBadges";
 import { call } from "./desk/api";
 
-const KNOWN = ["own_credential", "already_decided"];
+const KNOWN = ["own_credential", "already_decided", "not_checkable"];
 
-/** Admissions waiting for a person to compare them with the public register. */
+/**
+ * Admissions waiting for a person to compare them with the public register.
+ * Each card says what the public sees meanwhile ("As stated by the provider"),
+ * and that only this decision turns it into "Checked against the register".
+ */
 export function ReviewQueue() {
   const t = useTranslations("Review");
   const p = useTranslations("Professions");
+  const k = useTranslations("Credentials");
   const locale = useLocale();
   const [queue, setQueue] = useState<ReviewItem[] | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -45,8 +51,13 @@ export function ReviewQueue() {
             {p(`kinds.${i.helper.kind}.name`)} · {t("submitted", { date: formatDate(i.submittedAt.slice(0, 10), locale) })}
           </p>
           <h2 className="text-xl font-semibold tracking-tight">
-            {i.helper.name} — {jurisdictionLabel(i.jurisdiction, locale)}
+            {i.helper.name} — {k("line", { kind: k(`kinds.${i.kind}`), place: jurisdictionLabel(i.jurisdiction, locale) })}
           </h2>
+          {i.badge && (
+            <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-fg-secondary">
+              {t("shownNow")} <BadgeText badge={i.badge} />
+            </p>
+          )}
           <dl className="grid gap-2 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-6">
             <dt className="text-fg-secondary">{t("evidence.legalName")}</dt>
             <dd>{i.evidence.legalName}</dd>

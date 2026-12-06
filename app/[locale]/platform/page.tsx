@@ -46,6 +46,7 @@ export default async function PlatformPage({ params }: Params) {
         <div className="grid max-w-copy gap-5 text-lg leading-relaxed text-fg-secondary">
           <p>{t("why.p1")}</p>
           <p className="text-fg-primary">{t("why.p3")}</p>
+          <p>{t("why.scope")}</p>
         </div>
       </section>
 
@@ -141,9 +142,11 @@ export default async function PlatformPage({ params }: Params) {
             <Link href={ROUTES.ecosystem} className="btn-frame">
               {t("next.ecosystem")}
             </Link>
-            <a href={EXTERNAL.repo} className="btn-frame">
-              {t("next.source")}
-            </a>
+            {EXTERNAL.repo && (
+              <a href={EXTERNAL.repo} className="btn-frame">
+                {t("next.source")}
+              </a>
+            )}
           </div>
         </div>
       </section>

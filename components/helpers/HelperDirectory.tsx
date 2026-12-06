@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { chip, field, link } from "@/components/ui";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { DIRECTORY, countriesOf, searchHelpers } from "@/lib/helpers/directory";
+import { COURT_QUERY, DIRECTORY, countriesOf, searchHelpers } from "@/lib/helpers/directory";
 import type { PublicHelper } from "@/lib/helpers/store";
 import { jurisdictionLabel } from "@/lib/jurisdictions";
 import { HELPER_AREAS, HELPER_KINDS } from "@/lib/professions";
@@ -49,6 +49,7 @@ export function HelperDirectory({ helpers }: { helpers: PublicHelper[] }) {
   const setOne = (key: string, value: string) =>
     go({ ...query, facets: { ...query.facets, [key]: value ? [value] : [] } });
   const kindsOn = query.facets.kind ?? [];
+  const courtOn = (query.facets.court ?? []).includes(COURT_QUERY.court);
 
   const select = (key: "place" | "lang" | "area", options: readonly string[], label: (v: string) => string) => (
     <label className="grid gap-1 text-sm">
@@ -92,6 +93,15 @@ export function HelperDirectory({ helpers }: { helpers: PublicHelper[] }) {
             <span className="ml-1.5 font-mono text-xs text-fg-tertiary">{result.counts.kind?.[k] ?? 0}</span>
           </button>
         ))}
+        <button
+          type="button"
+          aria-pressed={courtOn}
+          onClick={() => setOne("court", courtOn ? "" : COURT_QUERY.court)}
+          className={chip}
+        >
+          {t("filters.court")}
+          <span className="ml-1.5 font-mono text-xs text-fg-tertiary">{result.counts.court?.[COURT_QUERY.court] ?? 0}</span>
+        </button>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {select("place", places, (c) => jurisdictionLabel(c, locale))}
