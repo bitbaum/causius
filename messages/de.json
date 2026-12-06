@@ -290,7 +290,7 @@
     "daysLeft": "{days, plural, one {Noch # Tag} other {Noch # Tage}}",
     "tomorrow": "Morgen fällig",
     "today": "Heute fällig",
-    "overdue": "{days, plural, one {# Tag überfällig} other {# Tage überfällig}}",
+    "overdue": "Vor {days, plural, one {# Tag} other {# Tagen}} abgelaufen",
     "lawLine": "{period} {trigger}.",
     "lawLink": "Quelle lesen",
     "period": {
@@ -622,7 +622,10 @@
     "save": "Speichern",
     "saved": "Gespeichert.",
     "delete": "Diesen Fall löschen",
-    "deleteConfirm": "Diesen Fall mit allem, was darin ist, löschen? Das lässt sich nicht rückgängig machen."
+    "deleteConfirm": "Diesen Fall mit allem, was darin ist, löschen? Das lässt sich nicht rückgängig machen.",
+    "law": "Anwendbares Recht",
+    "lawNotSet": "Nicht festgelegt",
+    "lawByModel": "Von Causius gesetzt, ändern?"
   },
   "AuthError": {
     "kicker": "Anmeldung",

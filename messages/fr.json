@@ -290,7 +290,7 @@
     "daysLeft": "{days, plural, one {# jour restant} other {# jours restants}}",
     "tomorrow": "Échéance demain",
     "today": "Échéance aujourd'hui",
-    "overdue": "{days, plural, one {# jour de retard} other {# jours de retard}}",
+    "overdue": "Passé il y a {days, plural, one {# jour} other {# jours}}",
     "lawLine": "{period} {trigger}.",
     "lawLink": "Lire la source",
     "period": {
@@ -622,7 +622,10 @@
     "save": "Enregistrer",
     "saved": "Enregistré.",
     "delete": "Supprimer ce dossier",
-    "deleteConfirm": "Supprimer ce dossier et tout ce qu’il contient ? Cette action est irréversible."
+    "deleteConfirm": "Supprimer ce dossier et tout ce qu’il contient ? Cette action est irréversible.",
+    "law": "Droit applicable",
+    "lawNotSet": "Non défini",
+    "lawByModel": "Défini par Causius, modifier ?"
   },
   "AuthError": {
     "kicker": "Connexion",

@@ -5,6 +5,7 @@ import "@bitbaum/chatkit/styles.css";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { CalendarButton, CountdownText, LawSource, SourceLabel } from "@/components/DeadlineBits";
+import { JurisdictionOptions } from "@/components/JurisdictionOptions";
 import { btnQuiet, card, eyebrow, field, link } from "@/components/ui";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatDate } from "@/lib/case";
@@ -207,6 +208,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
         <h1 id="matter-title" className="mt-2 headline text-3xl sm:text-4xl">
           {m.core.title}
         </h1>
+        {isOwner && <JurisdictionPicker id={id} matter={m} onDone={refresh} />}
         {m.core.summary && <p className="mt-3 max-w-prose leading-relaxed text-fg-secondary">{m.core.summary}</p>}
 
         <div className="mt-8">
@@ -296,7 +298,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
                           {i.status === "open" && (
                             <>
                               {" · "}
-                              <CountdownText due={i.due} today={today} />
+                              <CountdownText due={i.due} today={today} kind={i.kind} passed={i.passed} />
                             </>
                           )}
                         </span>
@@ -476,6 +478,32 @@ function thoughtFrom(steps: StepEvent[], answer: MessageEvent, t: ReturnType<typ
     durationMs,
     steps: steps.map((s) => ({ label: t(`tool.${TOOL_KEYS.has(s.tool) ? s.tool : "other"}`), detail: s.summary })),
   };
+}
+
+/** Where the matter's law is set, by the person: Causius only fills it in from their own words, and says so. */
+function JurisdictionPicker({ id, matter, onDone }: { id: string; matter: MatterView; onDone: () => Promise<void> }) {
+  const t = useTranslations("Matter");
+  return (
+    <label className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-secondary">
+      <span>{t("law")}</span>
+      <select
+        className={`${field} w-auto max-w-full py-1`}
+        value={matter.jurisdiction ?? ""}
+        onChange={async (e) => {
+          await fetch(API.matter(id), {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ jurisdiction: e.target.value || null }),
+          });
+          await onDone();
+        }}
+      >
+        <option value="">{t("lawNotSet")}</option>
+        <JurisdictionOptions />
+      </select>
+      {matter.jurisdiction && matter.core.jurisdictionBy === "model" && <span className="text-xs">{t("lawByModel")}</span>}
+    </label>
+  );
 }
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {

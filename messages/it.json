@@ -290,7 +290,7 @@
     "daysLeft": "{days, plural, one {# giorno rimasto} other {# giorni rimasti}}",
     "tomorrow": "Scade domani",
     "today": "Scade oggi",
-    "overdue": "{days, plural, one {# giorno di ritardo} other {# giorni di ritardo}}",
+    "overdue": "Scaduto {days, plural, one {# giorno} other {# giorni}} fa",
     "lawLine": "{period} {trigger}.",
     "lawLink": "Leggere la fonte",
     "period": {
@@ -622,7 +622,10 @@
     "save": "Salvare",
     "saved": "Salvato.",
     "delete": "Eliminare questa pratica",
-    "deleteConfirm": "Eliminare questa pratica e tutto ciò che contiene? L'operazione è irreversibile."
+    "deleteConfirm": "Eliminare questa pratica e tutto ciò che contiene? L'operazione è irreversibile.",
+    "law": "Diritto applicabile",
+    "lawNotSet": "Non definito",
+    "lawByModel": "Definito da Causius, modificare?"
   },
   "AuthError": {
     "kicker": "Accesso",
