@@ -60,6 +60,18 @@ export function wordsToHide(accountName: string | null | undefined, listed: read
   return [...new Set([accountName ?? "", ...listed].map((w) => w.trim()).filter((w) => w.length >= 2 && w.length <= 120))];
 }
 
+/** The title a matter has until it gets a better one. */
+export const DEFAULT_TITLE = "New matter";
+
+/** A title from the person's first words: what they wrote, cut at a word near 60 characters. */
+export function fallbackTitle(text: string): string {
+  const flat = text.replace(/[#*_`>\[\]]/g, " ").replace(/\s+/g, " ").trim();
+  if (flat.length <= 60) return flat;
+  const cut = flat.slice(0, 60);
+  const at = cut.lastIndexOf(" ");
+  return `${(at > 30 ? cut.slice(0, at) : cut).replace(/[\s,;:.\-–]+$/, "")}…`;
+}
+
 export const JURISDICTION = /^[A-Z]{2}(-[A-Z0-9]{1,3})?$/;
 
 export type MessageEvent = {
@@ -283,6 +295,31 @@ export async function setJurisdiction(
   if (updated.length === 0) return false;
   await updateCore(db, m, (c) => ({ ...c, jurisdictionBy: code === null ? undefined : by }));
   return true;
+}
+
+/**
+ * A matter that still says "New matter" gets a title from the person's first
+ * message, server-side and sealed like everything else. Called whenever a turn
+ * ends, so a turn that never reached update_matter cannot leave it unnamed.
+ */
+export async function ensureTitle(db: Db, m: OpenMatter): Promise<void> {
+  if (m.role === "observer") return;
+  const core = await readCore(db, m);
+  if (core.title !== DEFAULT_TITLE) return;
+  const rows = await db
+    .select({ sealed: events.sealed })
+    .from(events)
+    .where(and(eq(events.matterId, m.id), eq(events.kind, "message")))
+    .orderBy(asc(events.id))
+    .limit(20);
+  for (const row of rows) {
+    const body = m.sealer.open<{ role?: string; text?: string }>("event", row.sealed);
+    if (body.role === "user" && body.text?.trim()) {
+      const title = fallbackTitle(body.text);
+      if (title) await updateCore(db, m, (c) => (c.title === DEFAULT_TITLE ? { ...c, title } : c));
+      return;
+    }
+  }
 }
 
 export async function appendMessage(

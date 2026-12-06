@@ -53,6 +53,7 @@ export const API = {
   matterFromCase: "/api/matters/from-case",
   matter: (id: string) => `/api/matters/${id}`,
   matterMessages: (id: string) => `/api/matters/${id}/messages`,
+  matterTurnCancel: (id: string) => `/api/matters/${id}/turns/cancel`,
   transcribe: "/api/transcribe",
   models: "/api/models",
   matterPages: (id: string) => `/api/matters/${id}/pages`,

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { body, context, guarded, json } from "@/lib/matters/http";
+import { latestTurns, turnRunner } from "@/lib/matters/turns";
 import { deleteMatter, JURISDICTION, loadMatter, openMatter, setJurisdiction, updateCore } from "@/lib/matters/store";
 
 export const runtime = "nodejs";
@@ -11,8 +12,12 @@ type Params = { params: Promise<{ id: string }> };
 export async function GET(_request: Request, { params }: Params) {
   const ctx = await context();
   if (ctx instanceof Response) return ctx;
-  const view = await loadMatter(ctx.db, ctx.master, (await params).id, ctx.sub);
-  return view ? json({ matter: view }) : json({ error: "not_found" }, 404);
+  const id = (await params).id;
+  // The first request after a start also picks up what a restart interrupted.
+  turnRunner(ctx.db, ctx.master, process.env);
+  const view = await loadMatter(ctx.db, ctx.master, id, ctx.sub);
+  if (!view) return json({ error: "not_found" }, 404);
+  return json({ matter: view, turn: (await latestTurns(ctx.db, [id])).get(id) ?? null });
 }
 
 const Patch = z.object({

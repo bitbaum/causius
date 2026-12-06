@@ -31,6 +31,7 @@ import {
   addDocument,
   addItem,
   appendMessage,
+  ensureTitle,
   appendStep,
   loadMatter,
   NotAllowed,
@@ -340,6 +341,15 @@ const TOOLS = [
 const TOOL_NAMES = TOOLS.map((t) => t.function.name);
 /** Offered once search has failed for the turn, so a dead backend cannot eat every round. */
 const TOOLS_WITHOUT_SEARCH = TOOLS.filter((t) => t.function.name !== "web_search");
+/** What a tool call says about where the work is, for the status line. */
+const STAGE_OF: Partial<Record<string, "researching" | "drafting">> = {
+  web_search: "researching",
+  read_page: "researching",
+  read_law: "researching",
+  search_law: "researching",
+  draft_document: "drafting",
+  request_approval: "drafting",
+};
 /** Searches that may come back empty before search is withdrawn for the turn. */
 const SEARCH_MISSES = 2;
 
@@ -419,7 +429,9 @@ export type TurnError =
   | "busy"
   | "bad_own_model"
   | "not_allowed"
-  | "not_found";
+  | "not_found"
+  /** The turn was stopped (the Stop button, or a runner shut down); nothing is stored for it. */
+  | "cancelled";
 
 export type TurnOutcome =
   | { ok: true; servedBy: string }
@@ -578,7 +590,7 @@ export function chainFor(
       extraHeaders?: Record<string, string>;
       own: boolean;
     }
-  | TurnError {
+  | Exclude<TurnError, "cancelled"> {
   if (byok !== undefined && byok !== null) {
     if (!isByokConfig(byok)) return "bad_own_model";
     const c = byokChain(byok, {
@@ -616,6 +628,12 @@ async function runTurnLocked(input: {
   fetchImpl?: typeof fetch;
   /** Today in Zurich, YYYY-MM-DD. Injected in tests; the clock otherwise. */
   today?: string;
+  /** The person's message is already stored (lib/matters/turns.ts did it once): do not append it again. */
+  userMessageAppended?: boolean;
+  /** Called as the work moves on: reading, researching, drafting, checking. Never carries text. */
+  onStage?: (stage: "reading" | "researching" | "drafting" | "checking") => void;
+  /** False while the runner will try this turn again: a failed attempt then leaves no step behind. */
+  lastAttempt?: boolean;
   /** Injected in tests. */
   search?: typeof webSearch;
   read?: typeof readPage;
@@ -639,7 +657,8 @@ async function runTurnLocked(input: {
   const models = chainFor(input.byok, input.env, input.model);
   if (typeof models === "string") return { ok: false, error: models };
 
-  await appendMessage(db, m, { actor: sub, role: "user", text: input.text });
+  if (!input.userMessageAppended) await appendMessage(db, m, { actor: sub, role: "user", text: input.text });
+  input.onStage?.("reading");
 
   const view = (await loadMatter(db, master, matterId, sub, { raw: true }))!;
   const docTexts = new Map<string, string>();
@@ -760,18 +779,27 @@ async function runTurnLocked(input: {
       });
     } catch (error) {
       if (error instanceof ChainExhaustedError) {
-        await appendStep(db, m, {
-          tool: "error",
-          summary: "No model answered this turn.",
-        });
+        // A turn that was stopped is not a turn no model answered.
+        if (input.signal?.aborted) return { ok: false, error: "cancelled" };
+        // Which links failed and how, without any text (Agent check, 6 Dec: four
+        // turns ended this way and nothing said why).
+        for (const failure of error.failures)
+          console.warn(`[turn] link failed ${failure.link.provider.id}/${failure.link.model} ${/\b([1-5]\d\d)\b/.exec(failure.message)?.[1] ?? "error"}`);
+        if (input.lastAttempt !== false)
+          await appendStep(db, m, {
+            tool: "error",
+            summary: "No model answered this turn.",
+          });
         return { ok: false, error: "busy" };
       }
+      if (input.signal?.aborted) return { ok: false, error: "cancelled" };
       throw error;
     }
     servedBy = turn.id;
     const trace = (problems: string[]) =>
       input.onRound?.({ round, servedBy, calls: turn.toolCalls.map((c) => c.name), problems, text: turn.text.slice(0, 160) });
     if (turn.toolCalls.length === 0) {
+      input.onStage?.("checking");
       // The server holds the answer to what the prompt asks (answer-check.ts):
       // no tool calls written out instead of made, no law without a source.
       const problems = answerProblems(turn.text, {
@@ -840,6 +868,10 @@ async function runTurnLocked(input: {
     }
 
     trace([]);
+    for (const call of turn.toolCalls) {
+      const stage = STAGE_OF[call.name];
+      if (stage) input.onStage?.(stage);
+    }
     const results: string[] = [];
     const ran = new Set<string>();
     for (const [i, call] of turn.toolCalls.entries()) {
@@ -1152,6 +1184,8 @@ async function runTurnLocked(input: {
   // Shown above the answer, in the reader's language (Matter.tool.unverified).
   if (unverified)
     await appendStep(db, m, { tool: "unverified", summary: "The answer states rules no source was found for." });
+  // "New matter" must not stay a name: with no title from the model, the person's own first words are one.
+  await ensureTitle(db, m);
   await appendMessage(db, m, {
     actor: "agent",
     role: "assistant",
