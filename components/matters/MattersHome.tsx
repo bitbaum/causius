@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { card, chip, field, link } from "@/components/ui";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatDate } from "@/lib/case";
+import { daysBetween } from "@/lib/dates";
 import { jurisdictionLabel } from "@/lib/jurisdictions";
 import { JurisdictionOptions } from "@/components/JurisdictionOptions";
 import type { MatterSummary } from "@/lib/matters/store";
@@ -208,7 +209,7 @@ export function MattersHome({
                 <span className="grid gap-0.5 text-sm sm:text-right">
                   <TurnChip turn={m.turn} now={now} />
                   {m.nextDue && (
-                    <span className={m.nextDue.passed ? "text-fg-secondary" : today && m.nextDue.date < today ? "font-medium text-status-negative" : "text-accent"}>
+                    <span className={nextDueTone(m.nextDue, today)}>
                       {t(m.nextDue.passed ? "passedAgo" : "nextDue", { date: formatDate(m.nextDue.date, locale), label: m.nextDue.label })}
                     </span>
                   )}
@@ -223,6 +224,12 @@ export function MattersHome({
       </section>
     </div>
   );
+}
+
+/** Grey once passed; red only for an open deadline within three days; otherwise the accent. */
+function nextDueTone(due: { date: string; passed?: boolean }, today: string | null): string {
+  if (due.passed || (today && due.date < today)) return "text-fg-secondary";
+  return today && daysBetween(today, due.date) <= 3 ? "font-medium text-status-negative" : "text-accent";
 }
 
 /** A calm word for where the work stands. Nothing moves except the clock, and only while it runs. */

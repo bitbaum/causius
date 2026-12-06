@@ -19,11 +19,30 @@ export interface PlanItem {
   passed?: boolean;
 }
 
-/** Everything still open, by date: dated items first, earliest first, then the ones with no date. */
-export function allPlanned<T extends PlanItem>(items: readonly T[]): T[] {
-  return items
-    .filter((i) => i.status === "open")
-    .sort((a, b) => (a.due && b.due ? a.due.localeCompare(b.due) : a.due ? -1 : b.due ? 1 : 0));
+/** Passed: recorded as passed, or dated before today (a legacy item recorded as open, or one that became past). */
+export function isPassed(item: { due: string | null; passed?: boolean }, today: string | null): boolean {
+  return item.passed === true || (!!item.due && !!today && item.due < today);
+}
+
+const byDate = (a: { due: string | null }, b: { due: string | null }) =>
+  a.due && b.due ? a.due.localeCompare(b.due) : a.due ? -1 : b.due ? 1 : 0;
+
+/**
+ * Everything still open, split: what is ahead (dated first, earliest first,
+ * then undated) and what has passed (most recent first), which the panel
+ * keeps behind a collapsed heading instead of among what is next.
+ */
+export function allPlanned<T extends PlanItem>(items: readonly T[], today: string | null): { open: T[]; passed: T[] } {
+  const live = items.filter((i) => i.status === "open");
+  return {
+    open: live.filter((i) => !isPassed(i, today)).sort(byDate),
+    passed: live.filter((i) => isPassed(i, today)).sort((a, b) => byDate(b, a)),
+  };
+}
+
+/** Days that get a dot in the calendar: open items ahead of today, never passed ones. */
+export function openFutureDates(items: readonly PlanItem[], today: string | null): Set<string> {
+  return new Set(items.filter((i) => i.status === "open" && i.due && !isPassed(i, today)).map((i) => i.due!));
 }
 
 /** Where the calendar goes after an item is added for `due`: that day, in its month. */
