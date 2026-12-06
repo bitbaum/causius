@@ -5,7 +5,7 @@
   },
   "Nav": {
     "main": "Principale",
-    "cases": "I miei casi",
+    "cases": "I suoi casi",
     "helpers": "Aiutanti",
     "settings": "Impostazioni",
     "newCase": "Nuovo caso",
@@ -41,7 +41,8 @@
       "source": "Codice sorgente",
       "license": "Licenza MIT",
       "orangecat": "Causius su OrangeCat",
-      "solon": "Causius su Solon"
+      "solon": "Causius su Solon",
+      "cases": "I suoi casi"
     },
     "disclaimer": "Beta: in funzione, non ancora rilasciato. Causius fornisce informazioni giuridiche, non consulenza legale. Solo un avvocato abilitato dove si trova la sua pratica può consigliarla o rappresentarla.",
     "openSource": "Open source con licenza MIT. Costruito a Zurigo.",
@@ -183,7 +184,7 @@
     }
   },
   "Cases": {
-    "title": "I miei casi",
+    "title": "I suoi casi",
     "subtitle": "Conservati in questo browser, su questo dispositivo.",
     "import": "Importare un fascicolo",
     "new": "Nuovo caso",
@@ -282,13 +283,13 @@
     "findHelper": "Trovare un aiutante",
     "aiNotice": "Scritto da un modello di IA; può sbagliare. Ciò che conta è la lettera.",
     "export": "Esportare il fascicolo completo",
-    "saveCopy": "Salvare una copia nei miei casi",
+    "saveCopy": "Salvare una copia nei suoi casi",
     "delete": "Eliminare il caso",
     "deleteConfirm": "Eliminare questo caso da questo browser? L'operazione è irreversibile.",
     "sampleBanner": "Esempio svolto. Tutti i dettagli sono inventati.",
     "notHereTitle": "Questo caso non si trova su questo dispositivo",
     "notHereBody": "I casi restano nel browser che li ha creati. Importi invece un file esportato.",
-    "goCases": "Ai miei casi",
+    "goCases": "Ai suoi casi",
     "exportAnon": "Esportare per un aiutante (anonimizzato)"
   },
   "Helpers": {
@@ -330,7 +331,8 @@
         "title": "Decide lei che cosa vede un aiutante",
         "body": "Di norma senza i suoi dati personali; può revocargli l'accesso in qualsiasi momento."
       }
-    }
+    },
+    "soon": "Gli aiutanti compariranno qui non appena si iscriveranno."
   },
   "Settings": {
     "metaTitle": "Impostazioni",
@@ -367,7 +369,18 @@
     "emptyChangelog": "Non è stata ancora registrata nessuna modifica.",
     "progress": "avanzamento registrato",
     "target": "Obiettivo",
-    "englishOnly": "Queste voci sono redatte in inglese."
+    "englishOnly": "Queste voci sono redatte in inglese.",
+    "roadmapOverall": "{done} di {total} completati",
+    "roadmapSection": "{done} di {total}",
+    "roadmapDone": "Fatto",
+    "roadmapOpen": "Aperto",
+    "roadmapNote": "Contato dal file della tabella di marcia nel repository open source. Ciò che è pianificato non è una promessa di consegna.",
+    "roadmapUnavailable": "Al momento non è stato possibile leggere la tabella di marcia. Riprovi tra poco.",
+    "groups": {
+      "Now": "Adesso",
+      "Next": "Poi",
+      "Later": "Più avanti"
+    }
   },
   "Redact": {
     "title": "Anonimizzare prima dell'invio",
@@ -493,7 +506,7 @@
     "backToMatters": "Tornare alle sue pratiche",
     "workNavigation": "Il suo lavoro",
     "allMatters": "Tutte le pratiche",
-    "myCases": "I miei controlli rapidi",
+    "myCases": "I suoi casi",
     "newMatter": "Nuova pratica",
     "agentName": "Causius",
     "tool": {

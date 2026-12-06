@@ -1,7 +1,7 @@
 import { evaluate, typoCases } from "@bitbaum/searchkit";
 import { applyQuery, parseQuery } from "listkit";
 import { describe, expect, it } from "vitest";
-import { DIRECTORY, searchHelpers } from "./directory";
+import { DIRECTORY, directoryState, searchHelpers } from "./directory";
 import type { PublicHelper } from "./store";
 
 const helper = (id: string, name: string, over: Partial<PublicHelper> = {}): PublicHelper => ({
@@ -47,5 +47,17 @@ describe("directory", () => {
     expect(q("lang=ti")).toEqual(["2"]);
     // A value the UI cannot produce filters nothing rather than everything.
     expect(q("kind=wizard").length).toBe(HELPERS.length);
+  });
+});
+
+describe("directoryState", () => {
+  it("shows the calm line, not counters, until one helper is listed", () => {
+    expect(directoryState([])).toBe("soon");
+  });
+  it("shows the directory once someone is listed", () => {
+    expect(directoryState(HELPERS)).toBe("list");
+  });
+  it("says unavailable only when the directory could not be read", () => {
+    expect(directoryState(null)).toBe("unavailable");
   });
 });

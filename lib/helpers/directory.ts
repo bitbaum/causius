@@ -43,3 +43,16 @@ export function searchHelpers(helpers: readonly PublicHelper[], q: string): Publ
     .search(q)
     .map((hit) => hit.item);
 }
+
+/**
+ * What the helpers page shows under its two cards. No one is listed yet:
+ * counters ("0 helpers", "0 legal assistants") and empty filters would say
+ * nothing true and look abandoned, so the directory itself appears only when
+ * at least one helper is listed. `null` means the directory could not be read.
+ */
+export type DirectoryState = "unavailable" | "soon" | "list";
+
+export function directoryState(helpers: readonly PublicHelper[] | null): DirectoryState {
+  if (helpers === null) return "unavailable";
+  return helpers.length === 0 ? "soon" : "list";
+}

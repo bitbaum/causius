@@ -6,6 +6,7 @@ import { btnPrimary, btnQuiet, card, eyebrow, shell } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
 import { dbConfigured, getDb } from "@/lib/db";
+import { directoryState } from "@/lib/helpers/directory";
 import { directory, type PublicHelper } from "@/lib/helpers/store";
 import { ROUTES } from "@/lib/routes";
 
@@ -45,6 +46,8 @@ export default async function HelpersPage({ params }: Params) {
     }
   }
 
+  const state = directoryState(helpers);
+
   return (
     <main className={`${shell} py-10 sm:py-14`}>
       <p className={eyebrow}>{t("eyebrow")}</p>
@@ -74,12 +77,12 @@ export default async function HelpersPage({ params }: Params) {
       </div>
 
       <section className="mt-12">
-        {helpers ? (
+        {state === "list" && helpers ? (
           <Suspense>
             <HelperDirectory helpers={helpers} />
           </Suspense>
         ) : (
-          <p className="text-fg-secondary">{t("unavailable")}</p>
+          <p className="text-fg-secondary">{state === "soon" ? t("soon") : t("unavailable")}</p>
         )}
       </section>
 

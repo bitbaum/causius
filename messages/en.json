@@ -5,7 +5,7 @@
   },
   "Nav": {
     "main": "Main",
-    "cases": "My cases",
+    "cases": "Your cases",
     "helpers": "Helpers",
     "settings": "Settings",
     "newCase": "New case",
@@ -41,7 +41,8 @@
       "source": "Source code",
       "license": "MIT licence",
       "orangecat": "Causius on OrangeCat",
-      "solon": "Causius on Solon"
+      "solon": "Causius on Solon",
+      "cases": "Your cases"
     },
     "disclaimer": "Beta: running, not released. Causius gives legal information, not legal advice. Only a lawyer admitted where your matter is may advise you on it or represent you.",
     "openSource": "Open source under the MIT licence. Built in Zürich.",
@@ -183,7 +184,7 @@
     }
   },
   "Cases": {
-    "title": "My cases",
+    "title": "Your cases",
     "subtitle": "Kept in this browser, on this device.",
     "import": "Import case file",
     "new": "New case",
@@ -282,13 +283,13 @@
     "findHelper": "Find a helper",
     "aiNotice": "Written by an AI model; it can be wrong. The letter is what counts.",
     "export": "Export full case file",
-    "saveCopy": "Save a copy to my cases",
+    "saveCopy": "Save a copy to your cases",
     "delete": "Delete case",
     "deleteConfirm": "Delete this case from this browser? This cannot be undone.",
     "sampleBanner": "Worked example. All details are invented.",
     "notHereTitle": "This case is not on this device",
     "notHereBody": "Cases stay in the browser that made them. Import an exported file instead.",
-    "goCases": "Go to my cases",
+    "goCases": "Go to your cases",
     "exportAnon": "Export for a helper (anonymised)"
   },
   "Helpers": {
@@ -330,7 +331,8 @@
         "title": "You choose what a helper sees",
         "body": "Without your personal details by default; you can end their access at any time."
       }
-    }
+    },
+    "soon": "Helpers will appear here once they list themselves."
   },
   "Settings": {
     "metaTitle": "Settings",
@@ -367,7 +369,18 @@
     "emptyChangelog": "No changes have been recorded yet.",
     "progress": "recorded progress",
     "target": "Target",
-    "englishOnly": ""
+    "englishOnly": "",
+    "roadmapOverall": "{done} of {total} done",
+    "roadmapSection": "{done} of {total}",
+    "roadmapDone": "Done",
+    "roadmapOpen": "Open",
+    "roadmapNote": "Counted from the roadmap file in the open-source repository. Planned work is not a delivery promise.",
+    "roadmapUnavailable": "The roadmap could not be read just now. Please try again shortly.",
+    "groups": {
+      "Now": "Now",
+      "Next": "Next",
+      "Later": "Later"
+    }
   },
   "Redact": {
     "title": "Anonymise before sending",
@@ -493,7 +506,7 @@
     "backToMatters": "Back to your matters",
     "workNavigation": "Your work",
     "allMatters": "All matters",
-    "myCases": "My quick cases",
+    "myCases": "Your cases",
     "newMatter": "New matter",
     "agentName": "Causius",
     "tool": {

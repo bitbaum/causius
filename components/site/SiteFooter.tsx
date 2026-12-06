@@ -11,6 +11,7 @@ const SECTIONS = [
     links: [
       { key: "matters", href: ROUTES.matters },
       { key: "quick", href: ROUTES.newCase },
+      { key: "cases", href: ROUTES.cases },
       { key: "helpers", href: ROUTES.helpers },
       { key: "settings", href: ROUTES.settings },
     ],
