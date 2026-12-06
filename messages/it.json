@@ -556,7 +556,9 @@
       "unverified": "non verificato",
       "review": "esaminato",
       "from_case": "lettera",
-      "read_law": "legge"
+      "read_law": "legge",
+      "search_law": "ricerca di legge",
+      "search_failed": "ricerca non riuscita"
     },
     "emptyThread": "Scriva che cosa succede. Causius si metterà al lavoro.",
     "composer": "Scrivere a Causius…",

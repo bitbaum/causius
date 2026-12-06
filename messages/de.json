@@ -556,7 +556,9 @@
       "unverified": "ungeprüft",
       "review": "geprüft",
       "from_case": "Brief",
-      "read_law": "Gesetz"
+      "read_law": "Gesetz",
+      "search_law": "Gesetzessuche",
+      "search_failed": "Suche fehlgeschlagen"
     },
     "emptyThread": "Schreiben Sie, worum es geht. Causius beginnt mit der Arbeit.",
     "composer": "An Causius schreiben…",

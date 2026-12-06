@@ -36,7 +36,7 @@ import { datesIn, statedDeadlineDates } from "../dates";
 
 export { datesIn };
 
-export type AnswerProblem = "narrated" | "unsourced" | "unsupported" | "unrecorded" | "language";
+export type AnswerProblem = "narrated" | "unsourced" | "unsupported" | "unrecorded" | "language" | "unresearched";
 
 /** A statement of law: an article, a paragraph sign, a Swiss/Liechtenstein code or collection number. */
 const CITES_LAW =
@@ -52,6 +52,20 @@ const DATE = new RegExp(
 const DEADLINE_WORD = /\b(?:deadline|Frist|délai|termine|scadenza)/i;
 /** Operational instructions also need a source; legal citations are only one kind of factual claim. */
 const OPERATIONAL_CLAIM = /\b(?:click|select|open|go to|navigate|in the (?:Google|Cloud|AI Studio|billing|console)|export|audit log|API key|spend cap|monthly cap|quota|usage dashboard|billing account|support case)\b/i;
+/**
+ * What a party must, may or is entitled to do, in plain words (en/de/fr/it).
+ * Broad on purpose: an answer that explains a refund policy or a consumer
+ * right states a rule even with no article number in it.
+ */
+const DUTY_OR_RIGHT = new RegExp(
+  [
+    "entitled", "right\\s+to", "rights?\\b", "must\\b", "obliged", "required\\s+to", "refund", "polic(?:y|ies)", "terms\\b", "cancel", "withdraw", "warranty", "guarantee", "liable", "notice\\s+period", "dispute", "chargeback",
+    "Anspruch", "Ansprüche", "Recht(?:e|en)?\\b", "Frist", "muss\\b", "müssen", "verpflichtet", "Rückerstattung", "Erstattung", "kündig", "Widerruf", "Gewährleistung", "Garantie", "Haftung", "Bedingungen",
+    "droit", "délai", "doit\\b", "doivent", "remboursement", "résili", "rétractation", "garantie", "conditions\\s+(?:générales|d'utilisation)", "obligé", "litige",
+    "diritto", "diritti", "termine", "deve\\b", "devono", "rimborso", "recesso", "disdett", "garanzia", "condizioni", "obbligat", "controversia",
+  ].join("|"),
+  "i",
+);
 const SOURCE_CITATION = /\[(\d+)\]/g;
 
 /** Words common in running text of each interface language, and rare in the others. */
@@ -97,6 +111,10 @@ export function answerProblems(
     recorded?: readonly string[];
     stated?: readonly string[];
     today?: string;
+    /** The turn stored a draft or recorded a deadline. */
+    acted?: boolean;
+    /** Research is possible this turn: search or the law reader is reachable. */
+    canResearch?: boolean;
   },
 ): AnswerProblem[] {
   const problems: AnswerProblem[] = [];
@@ -111,6 +129,17 @@ export function answerProblems(
     (match) => Number(match[1]) >= 1 && Number(match[1]) <= turn.sources,
   );
   if (OPERATIONAL_CLAIM.test(text) && !citesAvailableSource) problems.push("unsupported");
+  // Nothing was read, yet the turn drafted, recorded a deadline, or told the
+  // person what a party must or is entitled to: the model never researched
+  // (live, 6 Dec: a billing dispute, no step but record_deadline and two drafts).
+  if (
+    turn.sources === 0 &&
+    turn.canResearch &&
+    !problems.includes("unsourced") &&
+    !problems.includes("unsupported") &&
+    (turn.acted || ((text.match(/\p{L}+/gu) ?? []).length > 60 && DUTY_OR_RIGHT.test(text)))
+  )
+    problems.push("unresearched");
   if (missingDates(text, turn).length > 0) problems.push("unrecorded");
   if (turn.locale) {
     const lang = answerLanguage(text);
@@ -153,6 +182,8 @@ export function repairPrompt(
         ? dates.length
           ? `A stated date ${dates.join(", ")} is not recorded as a deadline. Call record_deadline now for it, quoting the sentence it comes from, then answer.`
           : "Your answer gives a deadline, but none is recorded in the matter. Call record_deadline now for each deadline, quoting the text it comes from, then answer."
+        : p === "unresearched"
+          ? "Nothing was researched this turn, yet you drafted, recorded a deadline or told the person what a party must or may do. Research first: read_law or search_law for Swiss and Liechtenstein law; web_search and read_page for a vendor's or company's own terms or policy (for a foreign vendor, its official policy page counts). Cite what you read as [n], and say what you could not find. Then draft or answer again."
         : p === "unsupported"
           ? "Your answer gives operational or technical instructions without citing a source. Use web_search and read_page to find and read current, authoritative documentation for each instruction, cite the supporting source as [n], and remove or mark as unverified anything you cannot confirm. Do not invent console paths, audit history, export fields, or support capabilities."
         : "Your answer states rules of law, but this turn consulted no source. Read each one now: read_law for a Swiss federal, cantonal or Liechtenstein act (act and article), web_search and read_page for anything else. Cite each as [n], and drop or mark as unverified any rule you cannot source.",

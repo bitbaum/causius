@@ -556,7 +556,9 @@
       "unverified": "unverified",
       "review": "reviewed",
       "from_case": "letter",
-      "read_law": "law"
+      "read_law": "law",
+      "search_law": "law search",
+      "search_failed": "search failed"
     },
     "emptyThread": "Start with what happened.",
     "composer": "Write to Causius…",

@@ -49,6 +49,7 @@ import { marketOf } from "../jurisdictions";
 import { readLaw as readLawDefault } from "../law";
 import { SOLON_URL, searchSolon as searchSolonDefault } from "../law/solon";
 import type { LawLanguage } from "../law/fedlex";
+import { highestSourceNumber, provisionsRead, ungroundedCitations, type ProvisionRead } from "./draft-grounding";
 import { answerProblems, datesIn, missingDates, repairPrompt, withoutNarration } from "./answer-check";
 import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, withCorrectWeekdays, type DateLocale } from "../dates";
 import { locateQuote } from "../deadline";
@@ -95,6 +96,7 @@ How you work:
 - Establish the desired outcome, known facts, missing evidence, and any urgency. Choose the simplest safe and proportionate route: verification, direct resolution, support or a complaint, mediation, or a formal process when appropriate. A disputed bill can start with reconciling the records and a request for an explanation.
 - Skip informal contact when the person reports danger, coercion, criminal proceedings, or an imminent formal deadline. Prioritise safety and timely qualified help as appropriate. Suggest a person by role and purpose, such as a translator, mediator, advocate, legal assistant or licensed lawyer, when their involvement would help. Explain who they would act for and what would be shared before proposing any handoff.
 - Be concrete and practical. Say what the person should do, in what order, by when.
+- Research before you draft or advise on a dispute: consult at least one source first. For Swiss and Liechtenstein matters that is the law (read_law, search_law); otherwise the counterparty's own official terms or policy page (web_search, then read_page). Say what you could not find.
 - Ground statements of law in sources. For Swiss federal, cantonal and Liechtenstein law, read the provision itself with read_law (act "OR", article "270b") before you state it: it returns the official text in force today with its [n]. Use web_search and read_page for cantonal law, decisions and official guidance, and cite them as [n] using the numbers given in the results. Every sentence that states a rule of law ends with its [n]; a rule you could not find a source for is marked as unverified. Prefer the official text (the statute, the authority's own page) over commentary. Never invent a statute, article, decision or deadline, and do not overstate how widely a rule applies. If you are unsure, say so and say how to find out.
 - Specific factual or operational instructions also need a source: use web_search and read_page to confirm current settings paths, billing behavior, export fields, audit history, and support capabilities. Cite the source as [n]. If it cannot be verified, say so and give a safe way to check; never infer a console path or feature from a similar service.
 - Format answers in readable Markdown. Never emit HTML tags such as <br>; use short paragraphs and bullets, and use tables only when a compact comparison genuinely needs one.
@@ -760,6 +762,9 @@ async function runTurnLocked(input: {
   // Search itself could not be reached (not "found nothing"): said plainly in the answer.
   let searchDown = false;
   let canReadLaw = true;
+  // Provisions read this turn: a draft may cite only these.
+  const provisionsSeen: ProvisionRead[] = [];
+  let drafted = 0;
   // Set by update_matter during the turn too: an act both countries have
   // (StGB, ZPO) is read from the matter's own.
   let jurisdiction = view.jurisdiction;
@@ -808,8 +813,11 @@ async function runTurnLocked(input: {
       throw error;
     }
     servedBy = turn.id;
-    const trace = (problems: string[]) =>
+    const trace = (problems: string[]) => {
+      // Names and counts only, never text.
+      console.info(`[turn] round ${round} served=${servedBy} calls=${turn.toolCalls.map((c) => c.name).join(",") || "-"} sources=${sources.length}`);
       input.onRound?.({ round, servedBy, calls: turn.toolCalls.map((c) => c.name), problems, text: turn.text.slice(0, 160) });
+    };
     if (turn.toolCalls.length === 0) {
       input.onStage?.("checking");
       // The server holds the answer to what the prompt asks (answer-check.ts):
@@ -822,6 +830,8 @@ async function runTurnLocked(input: {
         stated,
         today,
         locale: input.locale,
+        acted: drafted + recorded > 0,
+        canResearch: canSearch || canReadLaw,
       });
       trace(problems);
       // The best real answer of the turn so far, without any narration: what
@@ -830,7 +840,7 @@ async function runTurnLocked(input: {
       if (substance.length > bestAnswer.length) bestAnswer = substance;
       // Asking for a source is pointless once neither search nor Fedlex can
       // be reached; the answer is then stored marked unverified instead.
-      const correctable = problems.filter((p) => canSearch || canReadLaw || p !== "unsourced");
+      const correctable = problems.filter((p) => canSearch || canReadLaw || (p !== "unsourced" && p !== "unresearched"));
       if (correctable.length && corrections < MAX_CORRECTIONS && round < MAX_ROUNDS - 2) {
         corrections++;
         const narrated = correctable.includes("narrated");
@@ -876,7 +886,7 @@ async function runTurnLocked(input: {
       }
       // "unsupported" (operational claims with no source) is repaired once; what is still
       // there afterwards is stored with the same visible label, never unlabelled.
-      unverified = problems.includes("unsourced") || problems.includes("narrated") || problems.includes("unsupported");
+      unverified = problems.includes("unsourced") || problems.includes("narrated") || problems.includes("unsupported") || problems.includes("unresearched");
       finalText = problems.includes("narrated") ? substance || bestAnswer : turn.text;
       break;
     }
@@ -958,6 +968,8 @@ async function runTurnLocked(input: {
             // where nothing can be corrected. An outage, or two misses, ends
             // searching for the turn and says so.
             searchMisses++;
+            // A turn that tried and failed must not look like one that never tried: reason class only, no query.
+            await appendStep(db, m, { tool: "search_failed", summary: found.status === "could_not_look" ? "search unreachable" : "nothing found" });
             if (found.status === "could_not_look") searchDown = true;
             if (found.status === "could_not_look" || searchMisses >= SEARCH_MISSES) canSearch = false;
             return canSearch
@@ -985,11 +997,14 @@ async function runTurnLocked(input: {
           const places = wanted.places ?? (canton ? [canton] : []);
           const authorities = ["ch", ...new Set(places.map((p) => p.toLowerCase()).filter((p) => p !== "ch"))];
           const hits = await searchSolon({ terms: wanted.terms, authorities });
+          if (!hits || hits.length === 0)
+            await appendStep(db, m, { tool: "search_failed", summary: hits ? "nothing found" : "law search unreachable" });
           if (!hits)
             return "Solon's search could not be reached, so nothing was found. Do not state the law from memory; try read_law for an act you can name, or web_search.";
           if (hits.length === 0)
             return `No provision in force matched ${wanted.terms.join(", ")} in ${authorities.join(", ")}. Try other stems, or another wording of the law (German, French, Italian).`;
           await appendStep(db, m, { tool: "search_law", summary: wanted.terms.join(", ") });
+          for (const hit of hits) provisionsSeen.push(provisionsRead({ act: "", provision: "", text: hit.heading }));
           return hits
             .map((hit) => {
               const url = `${SOLON_URL}/law/${hit.actId}#${hit.path}`;
@@ -1033,6 +1048,7 @@ async function runTurnLocked(input: {
             n = sources.length - 1;
           }
           await appendStep(db, m, { tool: "read_law", summary: title });
+          provisionsSeen.push(provisionsRead({ act: args.act!, provision: args.article!, text: `${a.heading} ${cite}` }));
           const since = a.inForceSince ? `, in force since ${a.inForceSince}` : ", as consolidated today";
           const copy = a.sha256 ? `, copy checked by sha256 ${a.sha256.slice(0, 12)}…` : "";
           return `[${n + 1}] ${title}, official text from ${collection}${since}${copy} — ${a.url}\n${a.text.slice(0, 6000)}`;
@@ -1159,6 +1175,12 @@ async function runTurnLocked(input: {
         case "draft_document": {
           const tone = toneProblems(args.body!, { own: ownTexts });
           if (tone.length) return toneRewrite(tone);
+          const unread = ungroundedCitations(args.body!, provisionsSeen);
+          if (unread.length)
+            return `not stored: cites ${unread.join(", ")}, which was not read; read it with read_law or remove the citation`;
+          const highest = highestSourceNumber(args.body!);
+          if (highest > sources.length)
+            return `not stored: the draft cites [${highest}], but only ${sources.length} source${sources.length === 1 ? " was" : "s were"} read this turn; read it first or remove the reference`;
           const id = await addDocument(db, m, {
             name: args.title!,
             mime: "text/markdown",
@@ -1166,6 +1188,7 @@ async function runTurnLocked(input: {
             text: fixDays(args.body!),
             bySub: "agent",
           });
+          drafted++;
           await appendStep(db, m, {
             tool: "draft_document",
             summary: args.title!,

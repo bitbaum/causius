@@ -103,3 +103,28 @@ describe("the answer's language", () => {
     expect(repairPrompt(["language"], { language: "English" })).toMatch(/Write it again in English/);
   });
 });
+
+describe("unresearched", () => {
+  const base = { toolNames: ["draft_document"], sources: 0, canResearch: true };
+  const plain = "You are entitled to a refund under the vendor's own terms, and you must ask for it in writing within the period the policy sets. ".repeat(3);
+
+  it("flags a stored draft, a recorded deadline, or a long answer on what a party must do — with no source", () => {
+    expect(answerProblems("Done.", { ...base, acted: true })).toContain("unresearched");
+    expect(answerProblems(plain, base)).toContain("unresearched");
+    expect(answerProblems("Das Unternehmen muss den Betrag zurückerstatten, sobald Sie die Kündigung schriftlich eingereicht haben. Ihr Anspruch auf Rückerstattung bleibt bestehen, solange die Frist läuft und die Bedingungen des Anbieters nichts anderes sagen, und Sie sollten alles schriftlich festhalten.".repeat(2), base)).toContain("unresearched");
+  });
+
+  it("does not flag a short answer, a source, or a turn where nothing can be researched", () => {
+    expect(answerProblems("You must act soon.", base)).not.toContain("unresearched");
+    expect(answerProblems(plain, { ...base, sources: 1 })).not.toContain("unresearched");
+    expect(answerProblems(plain, { ...base, canResearch: false })).not.toContain("unresearched");
+    expect(answerProblems("Hello, what happened?".repeat(20), base)).not.toContain("unresearched");
+  });
+
+  it("has a repair line that says what to read", () => {
+    const line = repairPrompt(["unresearched"]);
+    expect(line).toContain("read_law");
+    expect(line).toContain("web_search");
+    expect(line).toContain("read_page");
+  });
+});
