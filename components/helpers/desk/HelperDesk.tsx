@@ -4,14 +4,13 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { btnQuiet } from "@/components/ui";
 import type { OwnHelper } from "@/lib/helpers/store";
-import { PROFESSIONS } from "@/lib/professions";
 import { API } from "@/lib/routes";
 import { call, errorKey } from "./api";
 import { CredentialPanel } from "./CredentialPanel";
 import { ProfileForm } from "./ProfileForm";
 import { RequestList } from "./RequestList";
 
-/** The helper's own page: their public profile, their admission if they need one, and what people asked. */
+/** The provider's own page: their public profile, the credentials they list, and what people asked. */
 export function HelperDesk() {
   const t = useTranslations("HelperDesk");
   const [helper, setHelper] = useState<OwnHelper | null | undefined>(undefined);
@@ -44,7 +43,6 @@ export function HelperDesk() {
     );
   if (helper === undefined) return null;
 
-  const needs = helper && PROFESSIONS[helper.kind].requires;
   return (
     <div className="grid gap-12 lg:grid-cols-[3fr_2fr]">
       <section className="grid content-start gap-4">
@@ -59,7 +57,7 @@ export function HelperDesk() {
         )}
       </section>
       <div className="grid content-start gap-12">
-        {needs && (
+        {helper && (
           <section className="grid gap-4">
             <h2 className="headline text-2xl">{t("credential.title")}</h2>
             <CredentialPanel helper={helper} onChanged={setHelper} />

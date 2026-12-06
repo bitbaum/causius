@@ -53,6 +53,8 @@ export const API = {
   matterFromCase: "/api/matters/from-case",
   matter: (id: string) => `/api/matters/${id}`,
   matterMessages: (id: string) => `/api/matters/${id}/messages`,
+  matterTurnRetry: (id: string) => `/api/matters/${id}/turns/retry`,
+  matterTurnCancel: (id: string) => `/api/matters/${id}/turns/cancel`,
   transcribe: "/api/transcribe",
   models: "/api/models",
   matterPages: (id: string) => `/api/matters/${id}/pages`,
@@ -78,11 +80,25 @@ export const API = {
 } as const;
 
 /** The three planes this product sits on, and its own repository. */
-export const EXTERNAL = {
-  repo: "https://github.com/bitbaum/causius",
+/**
+ * `repo` and `license` are null while the source is not reliably reachable for
+ * a visitor: the forge (git.orangecat.ch/bitbaum/causius) timed out once and
+ * took 8.4 s once in six tries on 2026-12-06, and a link that sometimes hangs
+ * is a dead link. Every place that renders one renders nothing for null. Set
+ * them again when the forge answers reliably; not to a GitHub address.
+ */
+export const EXTERNAL: {
+  repo: string | null;
+  license: string | null;
+  orangecat: string;
+  orangecatOfferService: string;
+  loki: string;
+  solon: string;
+} = {
+  repo: null,
   orangecat: "https://orangecat.ch",
   orangecatOfferService: "https://orangecat.ch/dashboard/services/create",
   loki: "https://loki.orangecat.ch",
   solon: "https://solon.orangecat.ch",
-  license: "https://github.com/bitbaum/causius/blob/main/LICENSE",
-} as const;
+  license: null,
+};

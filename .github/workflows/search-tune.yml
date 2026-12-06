@@ -106,12 +106,12 @@ jobs:
             $D cp "$C":/tmp/settings.new.yml /tmp/settings.new.yml
             sudo -n cp /tmp/settings.new.yml "$HOSTFILE" && rm -f /tmp/settings.new.yml && echo "written to $HOSTFILE"
             $D restart "$C" >/dev/null && echo "restarted"
-            for i in $(seq 1 30); do curl -s -o /dev/null -m 3 http://127.0.0.1:8899/healthz && break; sleep 2; done
+            for i in $(seq 1 30); do curl -s -o /dev/null -m 3 http://127.0.0.1:8888/healthz && break; sleep 2; done
             $D logs --since 2m "$C" 2>&1 | grep -iE 'error|invalid|yaml' | tail -n 20 || true
           fi
           for q in "Art. 270b OR Mietzinserhöhung anfechten" "Einsprachefrist Steuerveranlagung Zürich" "weather Zurich"; do
             curl -s -m 30 -G -H 'Accept: application/json' --data-urlencode "q=$q" --data-urlencode format=json \
-              http://127.0.0.1:8899/search -o r.json -w "%{http_code}" > code.txt || true
+              http://127.0.0.1:8888/search -o r.json -w "%{http_code}" > code.txt || true
             python3 - "$q" "$(cat code.txt)" <<'PY'
           import json, sys, collections
           q, code = sys.argv[1], sys.argv[2]

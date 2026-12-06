@@ -1,29 +1,55 @@
 # Causius
 
-Causius helps people understand a conflict and take the next step. Start with
-what happened or bring a document. Organise the evidence, check the facts,
-prepare a reply, and keep track of what happens next. Ask for human help when
-it would move the matter forward. The person who owns the matter decides what
-gets shared.
+Causius is a marketplace with people in the loop and a case-management tool,
+for individuals and for lawyers and firms. Start with what happened or bring a
+document. Causius gives legal information, organises the evidence, checks the
+facts, prepares a reply and keeps track of what happens next, and it connects
+the matter to the right people. Providers list whatever credentials they have;
+the person who owns the matter chooses who helps, and decides what gets shared.
+
+Mission: help more people get the legal help that fits their matter, by giving
+them information, giving lawyers and firms a better tool, and always connecting
+them to the right humans. Vision: a place where anyone with something real to
+offer can advise and help, where every credential says plainly whether it was
+checked, and where a lawyer is one step away when a matter needs one. (The
+published problem, solution, mission and vision live in the Loki project
+profile; see "Where it sits".)
+
+Set up for Switzerland and Liechtenstein today; built to be jurisdiction-aware,
+with each matter recording its jurisdiction.
 
 A billing dispute might take one clear question to support. Formal proceedings
-can require source-backed legal research, deadline tracking, and a licensed
-lawyer. Read an official letter without an account or open a matter to keep
-working on it. See [Help people resolve disputes](docs/product/dispute-resolution.md)
-for the product direction.
+can require source-backed legal research, deadline tracking, and a lawyer
+checked against the register. Read an official letter without an account or
+open a matter to keep working on it. See
+[Help people resolve disputes](docs/product/dispute-resolution.md) for the
+product direction.
 
 Served at [causius.orangecat.ch](https://causius.orangecat.ch).
 
-## Three kinds of help
+## Who helps, and what each credential is worth
+
+Anyone may list as a provider, under a name or a pseudonym, with whatever
+credentials they have. Causius says one of two things about each credential,
+and nothing in between (`lib/helpers/badges.ts`):
+
+| Badge | When | 
+| --- | --- |
+| **Checked against the register** | A reviewer compared the credential with the public register, and the signed attestation is current. Today that check exists for a bar admission. |
+| **As stated by the provider** | Everything else: a credential nobody checked, one still waiting for a reviewer, or one whose attestation has expired. |
+
+A credential a reviewer could not confirm, or one that was withdrawn, is not
+shown at all.
 
 | | Does | Does not |
 | --- | --- | --- |
-| **Causius AI** | Reads, translates, lists what is asked, drafts a reply | Give legal advice or represent anyone |
-| **Legal assistant** (name or pseudonym) | Procedure, gathering evidence, forms, filing, translation | Give legal advice |
-| **Licensed lawyer** (real name, bar registration) | Advises and represents, in the jurisdictions they are admitted in | Work outside those jurisdictions |
+| **Causius AI** | Reads, translates, lists what is asked, drafts a reply. Its output is legal information | Give legal advice or represent anyone |
+| **A provider** (name or pseudonym, credentials as stated or checked) | Advises and helps: procedure, evidence, forms, filing, translation | Represent anyone in court without a bar admission checked against the register |
+| **A lawyer checked against the register** | Advises, helps and represents, in the places where the admission is checked | Appear for court work in places where it is not |
 
-The line between the last two is set by law in almost every country. It is the one
-rule of the product that is not ours to relax.
+Representation in court is for lawyers entered in the register, so the
+directory offers it from register-checked lawyers (`/helpers?court=yes`) and
+every other provider's page points there.
 
 ## Where it sits
 
@@ -84,10 +110,11 @@ does, in the grammar Solon uses (`kicker`, `headline-caps`, `btn-frame`).
 - `/cases` cases in this browser, and import of an exported case file
 - `/cases/sample` a worked example with invented personal details
 - `/settings` your own model
-- `/helpers` the directory (searchkit, listkit); `/helpers/[id]` a profile, with
-  a lawyer's signed attestation and "Ask for help"
-- `/helper` your own helper profile, admission and requests; `/review` the staff
-  queue of admissions; `/verify` check any attestation
+- `/helpers` the directory (searchkit, listkit), `/helpers?court=yes` narrowed
+  to lawyers checked against the register; `/helpers/[id]` a profile, with each
+  credential's badge, a checked admission's signed attestation and "Ask for help"
+- `/helper` your own provider profile, credentials and requests; `/review` the
+  staff queue of admissions; `/verify` check any attestation
 - `GET /.well-known/jwks.json` the key attestations are signed with
 - `/roadmap`, `/changelog` the public record
 - `POST /api/analyze` letter in, case file out
@@ -116,8 +143,9 @@ Said plainly, because the pages say it too. `ROADMAP.md` has the order.
 
 - **Helpers are not paid through Causius.** A profile links to where its
   helper is paid (an OrangeCat service or their own page); escrow is planned.
-- **A lawyer's admission is checked by a person.** A reviewer reads the public
-  register; no bar issues credentials of its own yet, so the attestation says
+- **A bar admission is the one credential that can be checked, and a person
+  checks it.** Every other credential is shown as stated by the provider. A
+  reviewer reads the public register; no bar issues credentials of its own yet, so the attestation says
   "Causius checked", not a zero-knowledge proof that needs no one's word.
 - **A quick-check case stays in the browser until you move it.** It can become a matter in one step (`lib/matters/from-case.ts`, since 22 October); the case itself is not kept on the server.
 - **A helper's messages do not notify anyone.** The other side sees them on
@@ -209,7 +237,7 @@ in rather than added:
 - **Anonymised hand-over.** "Export for a helper" writes the case with every
   personal detail replaced and without the placeholder table.
 - **Pseudonymous on every side.** People seeking help, legal assistants and
-  lawyers may all appear under a pseudonym; a lawyer's admission is verified
+  lawyers may all appear under a pseudonym; a bar admission is checked
   privately (evidence sealed per credential) and their name, with the
   disclosures that prove it is the checked one, is given to a client on
   engagement. A helper sees a matter with or without the owner's details, as

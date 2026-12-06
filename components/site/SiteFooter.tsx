@@ -11,6 +11,7 @@ const SECTIONS = [
     links: [
       { key: "matters", href: ROUTES.matters },
       { key: "quick", href: ROUTES.newCase },
+      { key: "cases", href: ROUTES.cases },
       { key: "helpers", href: ROUTES.helpers },
       { key: "settings", href: ROUTES.settings },
     ],
@@ -63,16 +64,20 @@ export async function SiteFooter() {
                 ))}
                 {section.key === "open" && (
                   <>
-                    <li>
-                      <a href={EXTERNAL.repo} className={linkClass}>
-                        {t("links.source")}
-                      </a>
-                    </li>
-                    <li>
-                      <a href={EXTERNAL.license} className={linkClass}>
-                        {t("links.license")}
-                      </a>
-                    </li>
+                    {EXTERNAL.repo && (
+                      <li>
+                        <a href={EXTERNAL.repo} className={linkClass}>
+                          {t("links.source")}
+                        </a>
+                      </li>
+                    )}
+                    {EXTERNAL.license && (
+                      <li>
+                        <a href={EXTERNAL.license} className={linkClass}>
+                          {t("links.license")}
+                        </a>
+                      </li>
+                    )}
                     {orangecatUrl && (
                       <li>
                         <a href={orangecatUrl} className={linkClass}>

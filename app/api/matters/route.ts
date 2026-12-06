@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { callerKey, limits, tooMany } from "@/lib/limits";
+import { locales } from "@/i18n/routing";
 import { body, context, json } from "@/lib/matters/http";
-import { createMatter, JURISDICTION, listMatters, wordsToHide } from "@/lib/matters/store";
+import { createMatter, DEFAULT_TITLE, JURISDICTION, listMatters, wordsToHide } from "@/lib/matters/store";
+import { latestTurns, turnRunner } from "@/lib/matters/turns";
 import { WORKFLOW_IDS } from "@/lib/workflows";
 
 export const runtime = "nodejs";
@@ -11,7 +13,10 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const ctx = await context();
   if (ctx instanceof Response) return ctx;
-  return json({ matters: await listMatters(ctx.db, ctx.master, ctx.sub) });
+  turnRunner(ctx.db, ctx.master, process.env);
+  const list = await listMatters(ctx.db, ctx.master, ctx.sub);
+  const states = await latestTurns(ctx.db, list.map((m) => m.id));
+  return json({ matters: list.map((m) => ({ ...m, turn: states.get(m.id) ?? null })) });
 }
 
 const Create = z.object({
@@ -19,9 +24,19 @@ const Create = z.object({
   jurisdiction: z.string().trim().toUpperCase().regex(JURISDICTION).optional(),
   hide: z.array(z.string().trim().min(2).max(120)).max(100).optional(),
   workflow: z.enum(WORKFLOW_IDS).optional(),
+  /** The first message: when it comes with the matter, the server starts the first turn in this request. */
+  text: z.string().trim().min(1).max(20_000).optional(),
+  byok: z.unknown().optional(),
+  model: z.string().max(120).optional(),
+  locale: z.enum(locales).optional(),
+  idempotencyKey: z.string().min(8).max(80).optional(),
 });
 
-/** POST /api/matters — open a new matter. The first message starts the work. */
+/**
+ * POST /api/matters — open a new matter. With `text` the first turn is
+ * recorded here too and runs in the server, so the person may leave at once;
+ * without it the matter is empty and the first message follows (after files).
+ */
 export async function POST(request: Request) {
   const ctx = await context();
   if (ctx instanceof Response) return ctx;
@@ -36,7 +51,18 @@ export async function POST(request: Request) {
   const id = await createMatter(ctx.db, ctx.master, {
     ownerSub: ctx.sub,
     jurisdiction: parsed.data.jurisdiction ?? null,
-    core: { title: parsed.data.title ?? "New matter", summary: "", area: "", facts: [], hide, workflow: parsed.data.workflow },
+    core: { title: parsed.data.title ?? DEFAULT_TITLE, summary: "", area: "", facts: [], hide, workflow: parsed.data.workflow },
   });
-  return json({ id }, 201);
+  if (!parsed.data.text) return json({ id }, 201);
+  const outcome = await turnRunner(ctx.db, ctx.master, process.env).enqueue({
+    matterId: id,
+    sub: ctx.sub,
+    text: parsed.data.text,
+    byok: parsed.data.byok,
+    model: parsed.data.model,
+    locale: parsed.data.locale,
+    idempotencyKey: parsed.data.idempotencyKey,
+  });
+  // The matter exists either way; a turn that could not start is said, and the person sends again from the matter.
+  return json({ id, turn: outcome.ok ? outcome.turn : null, error: outcome.ok ? undefined : outcome.error }, 201);
 }

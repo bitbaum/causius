@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { DevelopmentRecords } from "@/components/DevelopmentRecords";
+import { RoadmapView } from "@/components/RoadmapView";
 import { toLocale } from "@/i18n/routing";
 
 type Params = { params: Promise<{ locale: string }> };
@@ -14,5 +14,5 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function RoadmapPage({ params }: Params) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
-  return <DevelopmentRecords section="roadmap" locale={locale} />;
+  return <RoadmapView />;
 }

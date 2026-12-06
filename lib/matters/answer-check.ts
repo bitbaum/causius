@@ -32,6 +32,9 @@
  * stored with a visible "unverified" step, never silently.
  */
 import { stripToolCallLines } from "@bitbaum/ai-kit";
+import { datesIn, statedDeadlineDates } from "../dates";
+
+export { datesIn };
 
 export type AnswerProblem = "narrated" | "unsourced" | "unsupported" | "unrecorded" | "language";
 
@@ -79,7 +82,22 @@ export function answerLanguage(text: string): string | null {
 
 export function answerProblems(
   text: string,
-  turn: { toolNames: readonly string[]; sources: number; deadlines?: number; locale?: string },
+  turn: {
+    toolNames: readonly string[];
+    sources: number;
+    /** Deadlines in the matter (legacy, count-based); used only when `recorded` is not given. */
+    deadlines?: number;
+    locale?: string;
+    /**
+     * Date-based check. `recorded`: the dates of the matter's deadline items.
+     * `stated`: dates the person's own words and documents give as a time
+     * limit. Any of them still ahead of `today` with no deadline item is
+     * reported by `missingDates`.
+     */
+    recorded?: readonly string[];
+    stated?: readonly string[];
+    today?: string;
+  },
 ): AnswerProblem[] {
   const problems: AnswerProblem[] = [];
   const names = turn.toolNames.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
@@ -93,7 +111,7 @@ export function answerProblems(
     (match) => Number(match[1]) >= 1 && Number(match[1]) <= turn.sources,
   );
   if (OPERATIONAL_CLAIM.test(text) && !citesAvailableSource) problems.push("unsupported");
-  if (turn.deadlines === 0 && DEADLINE_WORD.test(text) && DATE.test(text)) problems.push("unrecorded");
+  if (missingDates(text, turn).length > 0) problems.push("unrecorded");
   if (turn.locale) {
     const lang = answerLanguage(text);
     if (lang && lang !== turn.locale) problems.push("language");
@@ -101,15 +119,40 @@ export function answerProblems(
   return problems;
 }
 
+/**
+ * Dates that should be a deadline and are not. A date the person stated as a
+ * time limit (still ahead) with no deadline item; and, when the matter holds
+ * no deadline at all, a date the answer itself gives next to a deadline word.
+ * A date that is already past is a note, never a missing deadline.
+ */
+export function missingDates(
+  answer: string,
+  turn: { deadlines?: number; recorded?: readonly string[]; stated?: readonly string[]; today?: string },
+): string[] {
+  if (!turn.recorded) return turn.deadlines === 0 && DEADLINE_WORD.test(answer) && DATE.test(answer) ? ["a date in your answer"] : [];
+  const today = turn.today ?? "0000-00-00";
+  const have = new Set(turn.recorded);
+  const missing = new Set((turn.stated ?? []).filter((d) => d >= today && !have.has(d)));
+  if (turn.recorded.length === 0)
+    for (const d of statedDeadlineDates(answer, today)) if (d >= today && !have.has(d)) missing.add(d);
+  return [...missing].sort();
+}
+
 /** The correction the agent is sent, one sentence per problem. Written for the model. */
-export function repairPrompt(problems: readonly AnswerProblem[], reader?: { language: string }): string {
+export function repairPrompt(
+  problems: readonly AnswerProblem[],
+  reader?: { language: string },
+  dates: readonly string[] = [],
+): string {
   const lines = problems.map((p) =>
     p === "language"
       ? `Your answer is not in the person's language. Write it again in ${reader?.language ?? "the language the person wrote in"}, keeping every fact, date and [n]; quote a letter or statute in its own language only where you quote it.`
       : p === "narrated"
       ? "Your answer describes tool calls instead of making them. Nothing you described has happened. Call the tools now (natively, or with the TOOL/ARGS lines), then answer."
       : p === "unrecorded"
-        ? "Your answer gives a deadline, but none is recorded in the matter. Call record_deadline now for each deadline, quoting the text it comes from, then answer."
+        ? dates.length
+          ? `A stated date ${dates.join(", ")} is not recorded as a deadline. Call record_deadline now for it, quoting the sentence it comes from, then answer.`
+          : "Your answer gives a deadline, but none is recorded in the matter. Call record_deadline now for each deadline, quoting the text it comes from, then answer."
         : p === "unsupported"
           ? "Your answer gives operational or technical instructions without citing a source. Use web_search and read_page to find and read current, authoritative documentation for each instruction, cite the supporting source as [n], and remove or mark as unverified anything you cannot confirm. Do not invent console paths, audit history, export fields, or support capabilities."
         : "Your answer states rules of law, but this turn consulted no source. Read each one now: read_law for a Swiss federal, cantonal or Liechtenstein act (act and article), web_search and read_page for anything else. Cite each as [n], and drop or mark as unverified any rule you cannot source.",

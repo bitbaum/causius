@@ -56,6 +56,17 @@ describe("answer check", () => {
     expect(answerProblems("The assessment is dated 2 October 2026.", { ...none, deadlines: 0 })).toEqual([]);
   });
 
+  it("is date-based: a stated date with no deadline item is unrecorded, a recorded one is not", () => {
+    const base = { ...none, today: "2026-12-06", recorded: [] as string[], stated: ["2026-12-11"] };
+    expect(answerProblems("Noted.", base)).toEqual(["unrecorded"]);
+    expect(answerProblems("Noted.", { ...base, recorded: ["2026-12-11"] })).toEqual([]);
+    // Another deadline on another day does not cover it.
+    expect(answerProblems("Noted.", { ...base, recorded: ["2026-12-20"] })).toEqual(["unrecorded"]);
+    // A date that has passed is a note, not a missing deadline.
+    expect(answerProblems("Noted.", { ...base, stated: ["2026-12-03"] })).toEqual([]);
+    expect(repairPrompt(["unrecorded"], undefined, ["2026-12-11"])).toContain("A stated date 2026-12-11 is not recorded as a deadline");
+  });
+
   it("strips the narration an answer still carries after its correction", () => {
     expect(withoutNarration("(called note_fact)", TOOLS)).toBe("");
     expect(withoutNarration('TOOL: note_fact\nARGS: {"fact":"x"}', TOOLS)).toBe("");

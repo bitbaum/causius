@@ -322,6 +322,7 @@ export function sampleCase(locale: Locale): CaseFile {
     received: "2026-03-02",
     deadline: SAMPLE_DEADLINE,
     deadlineQuote: DEADLINE_QUOTE,
+    deadlineSource: "letter",
     summary: told.summary,
     consequence: told.consequence,
     asks: told.asks.map((ask, i) => ({ id: `a${i + 1}`, ...ask, done: false })),
