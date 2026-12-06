@@ -515,7 +515,17 @@
       "unknown": "Cela n'a pas fonctionné. Réessayez."
     },
     "kicker": "Vos dossiers",
-    "helping": "Vous aidez"
+    "helping": "Vous aidez",
+    "turn": {
+      "queued": "En attente",
+      "reading": "Lecture…",
+      "researching": "Recherche…",
+      "drafting": "Rédaction…",
+      "checking": "Vérification…",
+      "done": "Terminé",
+      "failed": "À relancer"
+    },
+    "passedAgo": "Passé le {date} : {label}"
   },
   "Matter": {
     "pageTitle": "Dossier",
@@ -558,7 +568,8 @@
       "reading": "Lit le dossier…",
       "researching": "Cherche ce qui s'applique…",
       "drafting": "Y travaille…",
-      "checking": "Vérifie les détails…"
+      "checking": "Vérifie les détails…",
+      "queued": "En attente…"
     },
     "errors": {
       "not_configured": "Aucun modèle n'est activé pour ce site. Connectez votre propre modèle pour continuer.",
@@ -569,7 +580,8 @@
       "offline": "Causius est injoignable. Votre message n'est pas perdu : renvoyez-le.",
       "not_allowed": "Vous pouvez lire ce dossier, mais pas y écrire.",
       "unknown": "Cette étape n'a pas abouti. Réessayez.",
-      "stopped": "Arrêté. Rien de ce tour n'a été enregistré. Renvoyez-le pour réessayer."
+      "stopped": "Arrêté. Rien de ce tour n'a été enregistré. Renvoyez-le pour réessayer.",
+      "interrupted": "Interrompu. Renvoyez."
     },
     "panel": "Le dossier",
     "due": "Tâches et dates",
@@ -625,7 +637,8 @@
     "deleteConfirm": "Supprimer ce dossier et tout ce qu’il contient ? Cette action est irréversible.",
     "law": "Droit applicable",
     "lawNotSet": "Non défini",
-    "lawByModel": "Défini par Causius, modifier ?"
+    "lawByModel": "Défini par Causius, modifier ?",
+    "tryAgain": "Réessayer"
   },
   "AuthError": {
     "kicker": "Connexion",

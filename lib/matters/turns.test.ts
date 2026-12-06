@@ -181,6 +181,20 @@ describe("a turn that runs in the server", () => {
     expect(v.core.title).toBe("Please help with my landlord");
   });
 
+  it("tries a failed turn again on request, without a second message", async () => {
+    const id = await matter();
+    const failing = runner(scriptedModel([], { fail: true }));
+    const out = await failing.enqueue({ matterId: id, sub: OWNER, text: "Please help" });
+    await failing.idle();
+    expect(await row(out.ok ? out.turn.id : "")).toMatchObject({ status: "failed" });
+    const again = runner(scriptedModel([{ text: "Here I am." }]));
+    expect(await again.retry(id, OWNER)).toBe(true);
+    await again.idle();
+    expect(await row(out.ok ? out.turn.id : "")).toMatchObject({ status: "done", attempts: 1, error: null });
+    expect(messages(await view(id)).map((e) => e.kind === "message" && e.role)).toEqual(["user", "assistant"]);
+    expect(await again.retry(id, OWNER)).toBe(false);
+  });
+
   it("runs two turns at a time and the rest in the order they came", async () => {
     const ids = await Promise.all([matter(), matter(), matter(), matter()]);
     let release!: () => void;
@@ -230,6 +244,24 @@ describe("a turn that runs in the server", () => {
     const id = await matter();
     const none = new TurnRunner(db, MASTER, { env: {} });
     expect(await none.enqueue({ matterId: id, sub: OWNER, text: "Hi" })).toEqual({ ok: false, error: "not_configured" });
+  });
+});
+
+describe("the status the screens show", () => {
+  it("is the latest turn of each matter, and nothing for a matter with none", async () => {
+    const [a, b, c] = await Promise.all([matter(), matter(), matter()]);
+    const r = runner(scriptedModel([{ text: "Hello." }]));
+    await r.enqueue({ matterId: a!, sub: OWNER, text: "First" });
+    await r.idle();
+    await r.enqueue({ matterId: a!, sub: OWNER, text: "Second", idempotencyKey: randomUUID() });
+    await r.idle();
+    const old = new Date(Date.now() - 60_000);
+    await db.insert(turns).values({ id: randomUUID(), matterId: b!, sub: OWNER, status: "running", stage: "researching", attempts: 1, startedAt: old, createdAt: old, leaseUntil: new Date(Date.now() + 60_000) });
+    const states = await latestTurns(db, [a!, b!, c!]);
+    expect(states.get(a!)).toMatchObject({ status: "done", stage: expect.any(String) });
+    expect(states.get(b!)).toEqual({ id: expect.any(String), status: "running", stage: "researching", startedAt: old.toISOString(), error: null });
+    expect(states.has(c!)).toBe(false);
+    expect(await db.select().from(turns).where(eq(turns.matterId, a!))).toHaveLength(2);
   });
 });
 

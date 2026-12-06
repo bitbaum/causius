@@ -220,6 +220,25 @@ export class TurnRunner {
     return rows.length > 0;
   }
 
+  /**
+   * "Try again" on a failed turn: the same turn, the same message, queued once
+   * more with its attempts back at none. A turn on the person's own key cannot
+   * (the key was never kept): the screen sends the message again instead.
+   */
+  async retry(matterId: string, sub: string): Promise<boolean> {
+    const m = await openMatter(this.db, this.master, matterId, sub);
+    if (!m || m.role === "observer") return false;
+    const [latest] = await this.db.select().from(turns).where(eq(turns.matterId, matterId)).orderBy(desc(turns.createdAt)).limit(1);
+    if (!latest || latest.status !== "failed" || latest.byok || latest.messageEventId === null) return false;
+    const [again] = await this.db
+      .update(turns)
+      .set({ status: "queued", attempts: 0, error: null, stage: null, finishedAt: null, leaseUntil: null })
+      .where(and(eq(turns.id, latest.id), eq(turns.status, "failed")))
+      .returning({ id: turns.id });
+    if (again) this.kick();
+    return Boolean(again);
+  }
+
   /** A process ending: stop everything and write nothing, as a crash would. Used by tests. */
   kill(): void {
     this.dead = true;

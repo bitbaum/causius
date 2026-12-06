@@ -515,7 +515,17 @@
       "unknown": "Non ha funzionato. Riprovi."
     },
     "kicker": "Le sue pratiche",
-    "helping": "Lei aiuta"
+    "helping": "Lei aiuta",
+    "turn": {
+      "queued": "In attesa",
+      "reading": "Lettura…",
+      "researching": "Ricerca…",
+      "drafting": "Stesura…",
+      "checking": "Verifica…",
+      "done": "Fatto",
+      "failed": "Da riprovare"
+    },
+    "passedAgo": "Scaduto il {date}: {label}"
   },
   "Matter": {
     "pageTitle": "Pratica",
@@ -558,7 +568,8 @@
       "reading": "Lettura della pratica…",
       "researching": "Ricerca di ciò che si applica…",
       "drafting": "Al lavoro…",
-      "checking": "Verifica dei dettagli…"
+      "checking": "Verifica dei dettagli…",
+      "queued": "In attesa…"
     },
     "errors": {
       "not_configured": "Per questo sito non è attivato nessun modello. Colleghi il suo modello per continuare.",
@@ -569,7 +580,8 @@
       "offline": "Impossibile raggiungere Causius. Il suo messaggio non è andato perso: lo invii di nuovo.",
       "not_allowed": "Può leggere questa pratica ma non scriverci.",
       "unknown": "Questo passaggio non è stato completato. Riprovi.",
-      "stopped": "Interrotto. Di questo passaggio non è stato salvato nulla. Lo invii di nuovo per riprovare."
+      "stopped": "Interrotto. Di questo passaggio non è stato salvato nulla. Lo invii di nuovo per riprovare.",
+      "interrupted": "Interrotto. Invia di nuovo."
     },
     "panel": "La pratica",
     "due": "Attività e date",
@@ -625,7 +637,8 @@
     "deleteConfirm": "Eliminare questa pratica e tutto ciò che contiene? L'operazione è irreversibile.",
     "law": "Diritto applicabile",
     "lawNotSet": "Non definito",
-    "lawByModel": "Definito da Causius, modificare?"
+    "lawByModel": "Definito da Causius, modificare?",
+    "tryAgain": "Riprova"
   },
   "AuthError": {
     "kicker": "Accesso",

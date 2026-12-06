@@ -515,7 +515,17 @@
       "unknown": "That did not work. Try again."
     },
     "kicker": "Your matters",
-    "helping": "You help"
+    "helping": "You help",
+    "turn": {
+      "queued": "Waiting",
+      "reading": "Reading…",
+      "researching": "Looking up…",
+      "drafting": "Drafting…",
+      "checking": "Checking…",
+      "done": "Done",
+      "failed": "Needs a retry"
+    },
+    "passedAgo": "Passed {date}: {label}"
   },
   "Matter": {
     "pageTitle": "Matter",
@@ -558,7 +568,8 @@
       "reading": "Reading the matter…",
       "researching": "Looking up what applies…",
       "drafting": "Working on it…",
-      "checking": "Checking the details…"
+      "checking": "Checking the details…",
+      "queued": "Waiting its turn…"
     },
     "errors": {
       "not_configured": "Connect a model to continue.",
@@ -569,7 +580,8 @@
       "offline": "Connection lost. Send again to retry.",
       "not_allowed": "You can read this matter but not write to it.",
       "unknown": "That turn did not complete. Try again.",
-      "stopped": "Stopped before saving. Send again to retry."
+      "stopped": "Stopped before saving. Send again to retry.",
+      "interrupted": "Interrupted. Send again."
     },
     "panel": "The matter",
     "due": "Tasks and dates",
@@ -625,7 +637,8 @@
     "deleteConfirm": "Delete this matter and everything in it? This cannot be undone.",
     "law": "Law that applies",
     "lawNotSet": "Not set",
-    "lawByModel": "Set by Causius, change?"
+    "lawByModel": "Set by Causius, change?",
+    "tryAgain": "Try again"
   },
   "AuthError": {
     "kicker": "Sign-in",
