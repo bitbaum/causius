@@ -4,6 +4,7 @@ import { credentials } from "../db/schema";
 import { addDocument, appendMessage, createMatter, listMatters, loadMatter, NotAllowed, openMatter, readDocument } from "../matters/store";
 import { MASTER, testDb } from "../test/db";
 import { verifyAttestation } from "./attest";
+import { kindLabel, mayRepresent, representsIn } from "./badges";
 import { answerRequest, endEngagement, helperRequests, leaveMatter, matterEngagements, requestHelp } from "./engagements";
 import {
   credentialStatus,
@@ -14,6 +15,8 @@ import {
   reviewCredential,
   reviewQueue,
   saveHelper,
+  StatedCredentialInput,
+  stateCredential,
   submitCredential,
   withdrawCredential,
 } from "./store";
@@ -73,22 +76,43 @@ describe("profiles", () => {
     expect((await directory(db)).map((h) => h.id)).toContain(id);
   });
 
-  it("lists a lawyer only once verified, and only where verified", async () => {
+  it("lists anyone at once; a lawyer's admission is stated until a reviewer checked it, then checked", async () => {
     const sub = someone("lawyer");
     const id = await saveHelper(db, sub, LAWYER);
-    expect(await publicHelper(db, id)).toBeNull();
-    expect((await ownHelper(db, sub))!.waitingFor).toBe("verification");
+    // Listed without any credential, and not called a checked lawyer.
+    expect((await ownHelper(db, sub))!.waitingFor).toBeNull();
+    expect(await publicHelper(db, id)).toMatchObject({ credentials: [], attestations: [] });
 
     const credentialId = await submitCredential(db, MASTER, sub, EVIDENCE);
     await expect(submitCredential(db, MASTER, sub, EVIDENCE)).rejects.toThrow(Refused);
+    // Submitted is not checked: the badge stays "stated" and there is no attestation.
+    const before = (await publicHelper(db, id))!;
+    expect(before.credentials).toEqual([{ id: credentialId, kind: "bar_admission", jurisdiction: "CH-ZH", badge: "stated" }]);
+    expect(before.attestations).toEqual([]);
+    expect(mayRepresent(before)).toBe(false);
+    expect(kindLabel(before.kind, before)).toBe("lawyerStated");
+
     await reviewCredential(db, MASTER, someone("reviewer"), credentialId, { action: "verify" });
 
     const pub = (await publicHelper(db, id))!;
-    // Typed CH-ZH and CH-BE; only CH-ZH was checked.
-    expect(pub.jurisdictions).toEqual(["CH-ZH"]);
+    expect(pub.credentials).toEqual([{ id: credentialId, kind: "bar_admission", jurisdiction: "CH-ZH", badge: "checked" }]);
+    expect(mayRepresent(pub)).toBe(true);
+    expect(kindLabel(pub.kind, pub)).toBe("lawyerChecked");
+    // Where they say they help is theirs; where they may appear in court is what was checked.
+    expect(pub.jurisdictions).toEqual(["CH-ZH", "CH-BE"]);
+    expect(representsIn(pub)).toEqual(["CH-ZH"]);
     expect(JSON.stringify(pub)).not.toContain("Anna");
     const check = verifyAttestation(MASTER, pub.attestations[0]!.token);
     expect(check).toMatchObject({ ok: true, jurisdiction: "CH-ZH", subject: expect.stringContaining(id) });
+  });
+
+  it("stops showing checked the day the attestation expires", async () => {
+    const { id } = await verifiedLawyer();
+    const afterExpiry = new Date(Date.now() + 400 * 86_400_000);
+    const pub = (await publicHelper(db, id, afterExpiry))!;
+    expect(pub.credentials.map((c) => c.badge)).toEqual(["stated"]);
+    expect(pub.attestations).toEqual([]);
+    expect(mayRepresent(pub)).toBe(false);
   });
 
   it("seals the evidence: no clear column holds the legal name", async () => {
@@ -99,10 +123,30 @@ describe("profiles", () => {
     expect(JSON.stringify(row)).not.toContain("ZH-0000");
   });
 
-  it("does not ask an assistant for a credential", async () => {
+  it("lets anyone list any credential, shown as stated and never checkable", async () => {
     const sub = someone("assistant");
-    await saveHelper(db, sub, { kind: "assistant", name: "Pia" });
-    await expect(submitCredential(db, MASTER, sub, EVIDENCE)).rejects.toThrow("not_needed");
+    const id = await saveHelper(db, sub, { kind: "assistant", name: "Pia", status: "listed", languages: ["de"] });
+    const degree = await stateCredential(db, MASTER, sub, { kind: "law_degree", jurisdiction: "CH" });
+    await stateCredential(db, MASTER, sub, { kind: "mediator", jurisdiction: "LI" });
+    await expect(stateCredential(db, MASTER, sub, { kind: "law_degree", jurisdiction: "CH" })).rejects.toThrow("already_submitted");
+    // A bar admission is not stated through this door: it comes with register evidence.
+    expect(() => StatedCredentialInput.parse({ kind: "bar_admission", jurisdiction: "CH" })).toThrow();
+
+    const pub = (await publicHelper(db, id))!;
+    expect(pub.credentials.map((c) => [c.kind, c.jurisdiction, c.badge])).toEqual([
+      ["law_degree", "CH", "stated"],
+      ["mediator", "LI", "stated"],
+    ]);
+    expect(mayRepresent(pub)).toBe(false);
+
+    // It never waits for a reviewer, and a reviewer cannot turn it into "checked".
+    expect((await reviewQueue(db, MASTER)).map((i) => i.id)).not.toContain(degree);
+    await expect(reviewCredential(db, MASTER, someone("reviewer"), degree, { action: "verify" })).rejects.toThrow("not_checkable");
+    expect((await publicHelper(db, id))!.credentials[0]).toMatchObject({ badge: "stated" });
+
+    // Anyone, not only a "lawyer" profile, may submit an admission for the register check.
+    const bar = await submitCredential(db, MASTER, sub, EVIDENCE);
+    expect((await reviewQueue(db, MASTER)).find((i) => i.id === bar)).toMatchObject({ kind: "bar_admission", badge: "stated" });
   });
 });
 
@@ -116,25 +160,29 @@ describe("review", () => {
     await expect(reviewCredential(db, MASTER, sub, credentialId, { action: "verify" })).rejects.toThrow("own_credential");
   });
 
-  it("rejects with a reason, and a revoked verification leaves the directory at once", async () => {
+  it("rejects with a reason and hides the claim; a revoked verification stops showing at once", async () => {
     const sub = someone("lawyer");
     const id = await saveHelper(db, sub, LAWYER);
     const first = await submitCredential(db, MASTER, sub, EVIDENCE);
     await reviewCredential(db, MASTER, someone("reviewer"), first, { action: "reject", note: "Register entry not found" });
-    expect((await ownHelper(db, sub))!.credentials[0]).toMatchObject({ status: "rejected", reviewNote: "Register entry not found" });
+    expect((await ownHelper(db, sub))!.credentials[0]).toMatchObject({ status: "rejected", badge: null, reviewNote: "Register entry not found" });
+    // What a reviewer could not confirm is not repeated to the public, not even as stated.
+    expect((await publicHelper(db, id))!.credentials).toEqual([]);
 
     const second = await submitCredential(db, MASTER, sub, EVIDENCE);
     await reviewCredential(db, MASTER, someone("reviewer"), second, { action: "verify" });
-    expect(await publicHelper(db, id)).not.toBeNull();
+    expect((await publicHelper(db, id))!.credentials.map((c) => c.badge)).toEqual(["checked"]);
     await reviewCredential(db, MASTER, someone("reviewer"), second, { action: "revoke" });
-    expect(await publicHelper(db, id)).toBeNull();
+    expect(await publicHelper(db, id)).toMatchObject({ credentials: [], attestations: [] });
     expect(await credentialStatus(db, second)).toBe("revoked");
   });
 
   it("lets a lawyer withdraw their own verification", async () => {
     const { sub, id, credentialId } = await verifiedLawyer();
     expect(await withdrawCredential(db, sub, credentialId)).toBe(true);
-    expect(await publicHelper(db, id)).toBeNull();
+    const pub = (await publicHelper(db, id))!;
+    expect(pub).toMatchObject({ credentials: [], attestations: [] });
+    expect(mayRepresent(pub)).toBe(false);
   });
 });
 
@@ -187,6 +235,23 @@ describe("engagements", () => {
     // The helper, reading the same list, gets no disclosure.
     const asHelper = (await openMatter(db, MASTER, m.id, helperSub))!;
     expect((await matterEngagements(db, MASTER, asHelper))[0]!.disclosure).toBeUndefined();
+  });
+
+  it("lets a provider who only states their credentials help, labelled as stated, with nothing checked to disclose", async () => {
+    const helperSub = someone("lawyer");
+    const helperId = await saveHelper(db, helperSub, LAWYER);
+    await submitCredential(db, MASTER, helperSub, EVIDENCE); // submitted, not checked
+    const { owner, m } = await clientMatter();
+    const engagementId = await requestHelp(db, m, owner, { helperId, message: "Please review" });
+    await answerRequest(db, MASTER, helperSub, engagementId, "accept");
+    const [e] = await matterEngagements(db, MASTER, m);
+    expect(e).toMatchObject({ status: "accepted", helper: { kind: "lawyer", label: "lawyerStated" } });
+    expect(e!.disclosure).toBeUndefined();
+
+    const checked = await verifiedLawyer();
+    const other = await clientMatter();
+    await requestHelp(db, other.m, other.owner, { helperId: checked.id, message: "Please review" });
+    expect((await matterEngagements(db, MASTER, other.m))[0]!.helper.label).toBe("lawyerChecked");
   });
 
   it("lets only the owner ask, refuses a second open request and asking yourself", async () => {

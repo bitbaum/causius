@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AskForHelp } from "@/components/helpers/AskForHelp";
+import { CredentialBadges } from "@/components/helpers/CredentialBadges";
 import { hostOf, languageList, placeList } from "@/components/helpers/labels";
 import { EntryLinks } from "@/components/site/EntryLinks";
 import { card, eyebrow, link, shell } from "@/components/ui";
@@ -10,9 +11,10 @@ import { toLocale } from "@/i18n/routing";
 import { auth } from "@/lib/auth";
 import { formatDate } from "@/lib/case";
 import { dbConfigured, getDb } from "@/lib/db";
+import { kindLabel, representsIn } from "@/lib/helpers/badges";
+import { COURT_QUERY } from "@/lib/helpers/directory";
 import { publicHelper } from "@/lib/helpers/store";
 import { jurisdictionLabel } from "@/lib/jurisdictions";
-import { PROFESSIONS } from "@/lib/professions";
 import { ROUTES } from "@/lib/routes";
 
 export const dynamic = "force-dynamic";
@@ -34,8 +36,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * One helper, in public. For a lawyer, the admission Causius checked, with the
- * signed attestation anyone can verify — and never the name behind it.
+ * One provider, in public: every credential with its badge, and for a checked
+ * admission the signed attestation anyone can verify, never the name behind
+ * it. Who is not a register-checked lawyer is not offered for court work, and
+ * the page says where to find one.
  */
 export default async function HelperPage({ params, searchParams }: Props) {
   const { locale: raw, id } = await params;
@@ -45,6 +49,8 @@ export default async function HelperPage({ params, searchParams }: Props) {
   if (!helper) notFound();
   const t = await getTranslations("Helper");
   const p = await getTranslations("Professions");
+  const c = await getTranslations("Credentials");
+  const court = representsIn(helper);
   const session = await auth();
   const { matter } = await searchParams;
   const facts = [
@@ -58,7 +64,7 @@ export default async function HelperPage({ params, searchParams }: Props) {
       <Link href={ROUTES.helpers} className={`${link} inline-flex min-h-11 items-center text-sm`}>
         &larr; {t("back")}
       </Link>
-      <p className={`${eyebrow} mt-6`}>{p(`kinds.${helper.kind}.name`)}</p>
+      <p className={`${eyebrow} mt-6`}>{p(`label.${kindLabel(helper.kind, helper)}`)}</p>
       <h1 className="mt-3 headline text-4xl sm:text-5xl">{helper.name}</h1>
       {helper.headline && <p className="mt-4 max-w-prose text-lg text-fg-secondary">{helper.headline}</p>}
 
@@ -73,9 +79,20 @@ export default async function HelperPage({ params, searchParams }: Props) {
             ))}
           </dl>
           {helper.bio && <p className="max-w-prose whitespace-pre-line leading-relaxed">{helper.bio}</p>}
-          <p className="text-sm text-fg-secondary">
-            {PROFESSIONS[helper.kind].mayAdvise ? p(`kinds.${helper.kind}.does`) : t("notLawyer")}
-          </p>
+          <section className="grid gap-2">
+            <h2 className="kicker">{t("credentials")}</h2>
+            <CredentialBadges credentials={helper.credentials} />
+          </section>
+          {court.length > 0 ? (
+            <p className="text-sm text-fg-secondary">{c("court", { places: placeList(court, locale) })}</p>
+          ) : (
+            <p className="text-sm text-fg-secondary">
+              {helper.kind === "ai" ? p("kinds.ai.does") : c("noCourt")}{" "}
+              <Link href={{ pathname: ROUTES.helpers, query: COURT_QUERY }} className={link}>
+                {c("courtLink")}
+              </Link>
+            </p>
+          )}
           {helper.serviceUrl && (
             <p>
               <a href={helper.serviceUrl} rel="noopener noreferrer" className={link}>

@@ -1,6 +1,7 @@
 import { createSearch, type SearchSpec } from "@bitbaum/searchkit";
 import type { ListSpec } from "listkit";
 import { HELPER_AREAS, HELPER_KINDS, HELPER_LANGUAGES } from "../professions";
+import { mayRepresent } from "./badges";
 import type { PublicHelper } from "./store";
 
 /**
@@ -13,16 +14,25 @@ import type { PublicHelper } from "./store";
 /** The country of every place a helper works in: "CH-ZH" counts as "CH". */
 export const countriesOf = (h: PublicHelper) => [...new Set(h.jurisdictions.map((j) => j.slice(0, 2)))];
 
+const COURT = "yes";
+/** The directory narrowed to who may represent someone in court: `/helpers?court=yes`. */
+export const COURT_QUERY = { court: COURT } as const;
+
 export const DIRECTORY: ListSpec<PublicHelper> = {
   facets: [
     { key: "kind", kind: "many", value: (h) => h.kind, options: HELPER_KINDS },
     { key: "place", kind: "many", value: countriesOf },
     { key: "lang", kind: "many", value: (h) => h.languages, options: HELPER_LANGUAGES },
     { key: "area", kind: "many", value: (h) => h.areas, options: HELPER_AREAS },
+    // Court representation routes here and nowhere else: only a provider whose
+    // bar admission is checked against the register passes (badges.ts).
+    { key: "court", kind: "many", value: (h) => (mayRepresent(h) ? COURT : []), options: [COURT] },
   ],
-  // Lawyers with the most verified places first, then by name: no ranking we
-  // could not explain (no ratings exist, and none are invented).
-  sorts: [{ key: "name", by: [(h) => -h.attestations.length, (h) => h.name.toLowerCase()] }],
+  // Most credentials checked against the register first, then by name: no
+  // ranking we could not explain (no ratings exist, and none are invented).
+  sorts: [
+    { key: "name", by: [(h) => -h.credentials.filter((c) => c.badge === "checked").length, (h) => h.name.toLowerCase()] },
+  ],
   defaultSort: "name",
   defaultDir: "asc",
   defaultPageSize: 30,

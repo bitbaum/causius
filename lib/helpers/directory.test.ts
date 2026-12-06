@@ -1,7 +1,7 @@
 import { evaluate, typoCases } from "@bitbaum/searchkit";
 import { applyQuery, parseQuery } from "listkit";
 import { describe, expect, it } from "vitest";
-import { DIRECTORY, directoryState, searchHelpers } from "./directory";
+import { COURT_QUERY, DIRECTORY, directoryState, searchHelpers } from "./directory";
 import type { PublicHelper } from "./store";
 
 const helper = (id: string, name: string, over: Partial<PublicHelper> = {}): PublicHelper => ({
@@ -14,6 +14,7 @@ const helper = (id: string, name: string, over: Partial<PublicHelper> = {}): Pub
   areas: [],
   languages: ["de"],
   serviceUrl: null,
+  credentials: [],
   attestations: [],
   ...over,
 });
@@ -59,5 +60,34 @@ describe("directoryState", () => {
   });
   it("says unavailable only when the directory could not be read", () => {
     expect(directoryState(null)).toBe("unavailable");
+  });
+});
+
+describe("court representation routes to register-checked lawyers", () => {
+  const cred = (badge: "checked" | "stated", kind: "bar_admission" | "law_degree" = "bar_admission") => ({ id: `${kind}-${badge}`, kind, jurisdiction: "CH-ZH", badge });
+  const PROVIDERS = [
+    helper("a", "Checked Lawyer", { kind: "lawyer", credentials: [cred("checked")] }),
+    helper("b", "Stated Lawyer", { kind: "lawyer", credentials: [cred("stated")] }),
+    helper("c", "Degree Holder", { credentials: [cred("stated", "law_degree")] }),
+    helper("d", "No Credentials"),
+    helper("e", "Checked Assistant", { kind: "assistant", credentials: [cred("checked"), cred("stated", "law_degree")] }),
+  ];
+  const run = (qs: string) => applyQuery(PROVIDERS, DIRECTORY, parseQuery(new URLSearchParams(qs), DIRECTORY)).rows.map((h) => h.id);
+
+  it("shows everyone without the filter: anyone may list", () => {
+    expect(run("").sort()).toEqual(["a", "b", "c", "d", "e"]);
+  });
+
+  it("narrows to providers whose bar admission is checked, whatever they call themselves", () => {
+    expect(run(new URLSearchParams(COURT_QUERY).toString()).sort()).toEqual(["a", "e"]);
+  });
+
+  it("drops any other value of the filter rather than passing it through", () => {
+    expect(run("court=stated").sort()).toEqual(["a", "b", "c", "d", "e"]);
+  });
+
+  it("puts the most register-checked credentials first", () => {
+    expect(run("").slice(0, 2)).toEqual(["e", "a"].sort((x, y) => (x === "e" || x === "a" ? 0 : 1) - (y === "e" || y === "a" ? 0 : 1)));
+    expect(run("").slice(2)).toEqual(["c", "d", "b"].sort((x, y) => PROVIDERS.find((p) => p.id === x)!.name.localeCompare(PROVIDERS.find((p) => p.id === y)!.name)));
   });
 });

@@ -4,6 +4,14 @@
 
 ## 2026-12-06
 
+- Anyone may list as a provider, with whatever credentials they have. Each credential shows one of two badges: "Checked against the register" (only once a reviewer has compared it with the public register and the signed attestation is current) or "As stated by the provider". A credential a reviewer could not confirm, or a withdrawn one, is not shown. A lawyer is labelled "checked against the register" or "as stated by the provider", never "licensed". Court representation is offered from register-checked lawyers (`/helpers?court=yes`); every other provider advises and helps, and their page points there. The listing form says which badge an entry will carry before it is added, and the review queue shows what the public sees until the decision.
+
+- Causius says what it is: a marketplace with people in the loop and a case-management tool, for individuals and for lawyers and firms. The home page, `/platform`, the roadmap, the README and the footer say so in English, German, French and Italian, with the scope in one sentence: set up for Switzerland and Liechtenstein today; built to be jurisdiction-aware, with each matter recording its jurisdiction. What Causius itself writes is legal information, not legal advice. The home page has one button.
+
+- The link to the source code (and to the licence beside it) is hidden on the platform page, the security page and in the footer until the forge answers reliably; nothing is shown in its place.
+
+- A semicolon in a deadline's title is now escaped in the calendar file.
+
 - Trust cleanup: the roadmap now shows real progress counted from `ROADMAP.md` (ticked over all items, per section and overall) instead of "0% recorded progress"; Helpers shows one calm "coming soon" line until someone is listed; the home page is three sections with one primary button (start a quick check); and the quick-check list is called "Your cases" in the header, the footer and the pages that link to it.
 
 - Every deadline now says where it comes from, as exactly one of "From your letter" (the sentence it was read from, also marked in the letter text), "From the law" or "Set by you", with a countdown that is red only once the date has passed, and a calendar file (.ics: one all-day event, only the date and the title you see). "From the law" stays hidden until Solon can return a deadline rule with a link to its source; what Causius needs is written in `docs/solon-deadline-rules.md`.

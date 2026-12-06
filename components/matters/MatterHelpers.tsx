@@ -67,7 +67,7 @@ export function MatterHelpers({ matter, me, onChange }: { matter: MatterView; me
         {shown.map((e) => (
           <li key={e.id} className="grid gap-1 text-sm">
             <span className="kicker">
-              {p(`kinds.${e.helper.kind}.name`)} · {t(`status.${e.status}`)}
+              {p(`label.${e.helper.label}`)} · {t(`status.${e.status}`)}
             </span>
             <Link href={ROUTES.helperById(e.helper.id)} className={`${link} font-medium`}>
               {e.helper.name}

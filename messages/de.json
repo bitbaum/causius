@@ -1,7 +1,7 @@
 {
   "Meta": {
     "title": "Causius — Hilfe bei Konflikten",
-    "description": "Hilfe bei strittigen Rechnungen, schwierigen Gesprächen und Rechtsfragen. Ordnen Sie die Belege und entscheiden Sie, wie es weitergeht."
+    "description": "Eine Rechtssache verstehen, die Fakten ordnen und wählen, wer Ihnen hilft. Ein Marktplatz von Menschen, die ihre Qualifikationen angeben, und ein Fallwerkzeug für Privatpersonen, Anwältinnen, Anwälte und Kanzleien."
   },
   "Nav": {
     "main": "Hauptnavigation",
@@ -22,7 +22,7 @@
     "helperDesk": "Anderen helfen"
   },
   "Footer": {
-    "tagline": "Praktische Hilfe bei Konflikten und Rechtsfragen.",
+    "tagline": "Rechtliche Information, die richtigen Menschen und ein Ort für Ihre Rechtssache.",
     "sections": {
       "product": "Produkt",
       "platform": "Plattform",
@@ -44,7 +44,7 @@
       "solon": "Causius auf Solon",
       "cases": "Ihre Fälle"
     },
-    "disclaimer": "Beta: in Betrieb, nicht veröffentlicht. Causius gibt rechtliche Informationen, keine Rechtsberatung. Nur eine Anwältin oder ein Anwalt mit Zulassung dort, wo Ihre Angelegenheit spielt, darf Sie dazu beraten oder vertreten.",
+    "disclaimer": "Beta: in Betrieb, nicht veröffentlicht. Was Causius selbst schreibt, ist rechtliche Information, keine Rechtsberatung. Für Beratung verbindet es Sie mit Menschen, die ihre Qualifikationen angeben; die Vertretung vor Gericht übernehmen Anwältinnen und Anwälte, im Register geprüft.",
     "openSource": "Open Source unter der MIT-Lizenz. Gebaut in Zürich.",
     "fleet": "Die Flotte"
   },
@@ -52,7 +52,7 @@
     "hero": {
       "title": "Klären, was passiert ist.",
       "titleEm": "Den nächsten Schritt finden.",
-      "lede": "Erzählen Sie Causius, was passiert ist, oder bringen Sie ein Dokument mit. Ordnen Sie die Fakten, prüfen Sie Ihre Möglichkeiten und bereiten Sie den nächsten Schritt vor. Sie entscheiden, was geteilt wird.",
+      "lede": "Bringen Sie einen Brief mit oder erzählen Sie, was passiert ist. Causius gibt Ihnen rechtliche Informationen, ordnet die Fakten und verbindet Sie mit dem richtigen Menschen.",
       "quick": "Meinen Brief lesen, kostenlos",
       "open": "Fall eröffnen",
       "noAccount": "Um einen Brief zu lesen, braucht es kein Konto."
@@ -157,7 +157,7 @@
       "cta": "Wie die Sicherheit funktioniert"
     },
     "where": {
-      "title": "Wo es funktioniert",
+      "title": "Wo es eingerichtet ist",
       "languages": "Antwortet in Ihrer Sprache und übersetzt einen Brief in {count} Sprachen.",
       "CH": {
         "law": "Bundesrecht und kantonales Recht",
@@ -165,22 +165,15 @@
       },
       "LI": {
         "law": "Eine eigene Rechtsordnung"
-      }
-    },
-    "problems": {
-      "title": "Beginnen Sie mit dem, was passiert ist"
+      },
+      "scope": "Heute für die Schweiz und Liechtenstein eingerichtet; so gebaut, dass es Rechtsordnungen unterscheidet: Jeder Fall hält seine Rechtsordnung fest."
     },
     "help": {
-      "title": "Wenn Sie einen Menschen brauchen",
-      "assistant": "Die Rechtsassistenz hilft bei Formularen, Belegen und beim Einreichen.",
-      "lawyer": "Zugelassene Anwältinnen und Anwälte beraten und vertreten. Ihre Zulassung ist im Register geprüft, und sie bleiben pseudonym, bis Sie sie beauftragen.",
+      "title": "Menschen an Ihrer Seite",
+      "assistant": "Ein Marktplatz: Anbietende geben ihre Qualifikationen an, jede markiert als «Im Register geprüft» oder «Laut Angabe der anbietenden Person». Sie wählen.",
+      "lawyer": "Anwältinnen, Anwälte und Kanzleien nutzen dasselbe Fallwerkzeug. Die Vertretung vor Gericht geht an Anwältinnen und Anwälte, im Register geprüft.",
       "find": "Hilfe finden",
       "offer": "Anderen helfen"
-    },
-    "end": {
-      "title": "Beginnen Sie mit dem Brief,",
-      "titleEm": "der vor Ihnen liegt.",
-      "signedIn": "Zu Ihren Fällen"
     }
   },
   "Cases": {
@@ -274,7 +267,7 @@
     "tier": {
       "ai": "Causius KI",
       "assistant": "Rechtshelferin oder Rechtshelfer",
-      "lawyer": "Zugelassene Anwältin oder zugelassener Anwalt"
+      "lawyer": "Anwältin oder Anwalt, im Register geprüft"
     },
     "findHelper": "Hilfe finden",
     "aiNotice": "Von einem KI-Modell geschrieben; es kann sich irren. Massgebend ist der Brief.",
@@ -317,24 +310,24 @@
   },
   "Helpers": {
     "metaTitle": "Helfende",
-    "metaDescription": "Hilfe in einer Rechtssache finden: Causius KI, Rechtsassistenz sowie Anwältinnen und Anwälte, deren Zulassung Causius geprüft hat, unter Namen oder Pseudonym.",
+    "metaDescription": "Hilfe in einer Rechtssache finden: Causius KI und Menschen, die ihre Qualifikationen angeben, jede davon markiert als im Register geprüft oder laut eigener Angabe.",
     "eyebrow": "Helfende",
-    "title": "Wer helfen kann, und was jede Person darf",
-    "lead": "Alle dürfen ein Pseudonym verwenden. Eine Anwältin oder ein Anwalt wird nur dort aufgeführt, wo Causius die Zulassung geprüft hat.",
+    "title": "Wählen Sie, wer Ihnen hilft",
+    "lead": "Alle können sich eintragen, unter Namen oder Pseudonym, mit den Qualifikationen, die sie haben. Bei jeder steht, ob Causius sie im Register geprüft hat oder ob es eine eigene Angabe ist. Sie wählen.",
     "search": "Nach Namen oder Tätigkeit suchen",
     "filters": {
       "kind": "Art",
       "place": "Land",
       "lang": "Sprache",
-      "area": "Gebiet"
+      "area": "Gebiet",
+      "court": "Kann vor Gericht vertreten"
     },
     "count": "{count, plural, =0 {Niemand passt} one {# helfende Person} other {# helfende Personen}}",
     "clear": "Filter zurücksetzen",
     "noneYet": "Es ist noch niemand aufgeführt.",
     "unavailable": "Das Verzeichnis kann gerade nicht gelesen werden.",
-    "verifiedIn": "Zulassung geprüft: {places}",
     "offerTitle": "Anderen helfen",
-    "offerBody": "Tragen Sie sich als Rechtsassistenz, als Anwältin oder Anwalt oder als KI-Dienst ein, den Sie betreiben.",
+    "offerBody": "Tragen Sie sich mit den Qualifikationen ein, die Sie haben, oder einen KI-Dienst, den Sie betreiben.",
     "offerCta": "Helfende Person werden",
     "ai": {
       "line": "Liest, recherchiert, entwirft und hält Fristen ein, in einem versiegelten Fall. Kostenlos.",
@@ -343,8 +336,8 @@
     "rulesTitle": "Die Regeln",
     "rules": {
       "label": {
-        "title": "Die Bezeichnung ist das Gesetz",
-        "body": "Nur zugelassene Anwältinnen und Anwälte dürfen beraten oder vertreten. Die Bezeichnung sagt, auf welcher Seite eine helfende Person steht."
+        "title": "Zwei Kennzeichen, nichts dazwischen",
+        "body": "«Im Register geprüft»: Ein Mensch bei Causius hat die Qualifikation mit dem öffentlichen Register verglichen. «Laut Angabe der anbietenden Person»: Causius hat sie nicht geprüft."
       },
       "pseudonym": {
         "title": "Pseudonym, und trotzdem geprüft",
@@ -353,9 +346,14 @@
       "share": {
         "title": "Sie bestimmen, was eine helfende Person sieht",
         "body": "Standardmässig ohne Ihre Personendaten; Sie können den Zugriff jederzeit beenden."
+      },
+      "court": {
+        "title": "Vor Gericht: aus dem Register",
+        "body": "Die Vertretung vor Gericht übernehmen Anwältinnen und Anwälte, die im Register eingetragen sind. Andere beraten und helfen und übergeben, wenn Sie eine Vertretung brauchen."
       }
     },
-    "soon": "Helfende erscheinen hier, sobald sie sich eintragen."
+    "soon": "Helfende erscheinen hier, sobald sie sich eintragen.",
+    "courtCta": "Brauchen Sie eine Vertretung vor Gericht? Im Register geprüfte Anwältinnen und Anwälte ansehen"
   },
   "Settings": {
     "metaTitle": "Einstellungen",
@@ -669,8 +667,8 @@
       "body": "Der Agent fragt die Domain-Registries, ob ein Name vergeben ist."
     },
     "marketplace": {
-      "name": "Rechtsassistenz und Anwälte",
-      "body": "Rechtsassistenz, Anwältinnen und Anwälte sowie KI-Dienste tragen sich unter Namen oder Pseudonym ein; eine Anwältin oder ein Anwalt nur dort, wo Causius die Zulassung geprüft hat."
+      "name": "Ein Marktplatz für Anbietende",
+      "body": "Alle tragen sich unter Namen oder Pseudonym mit ihren Qualifikationen ein; bei jeder steht «Im Register geprüft» oder «Laut Angabe der anbietenden Person»."
     },
     "formation": {
       "name": "Gründen und eintragen",
@@ -691,14 +689,15 @@
   },
   "Platform": {
     "metaTitle": "Wie Causius gebaut ist",
-    "metaDescription": "Die Architektur von Causius: ein Agent, der juristische Arbeit an einer versiegelten Falldatei erledigt, ohne dass die Modelle persönliche Angaben sehen.",
+    "metaDescription": "Wie Causius gebaut ist: ein Marktplatz, bei dem Menschen eingebunden bleiben, und ein Werkzeug für die Fallführung, auf einer versiegelten Falldatei, deren Personendaten den Modellen verborgen bleiben.",
     "kicker": "Plattform",
     "title": "Wie Causius gebaut ist, und warum",
-    "lede": "Juristische Arbeit ist langsam, weil sie von Hand gemacht wird. Causius ist ein Agent, der die Arbeit macht, und ein Mensch, der entscheidet, so gebaut, dass privat bleibt, was es bearbeitet, und überprüfbar, was es behauptet.",
+    "lede": "Causius ist ein Marktplatz, bei dem Menschen eingebunden bleiben, und ein Werkzeug für die Fallführung, für Privatpersonen wie für Anwältinnen, Anwälte und Kanzleien. Ein Agent leistet die Vorarbeit, ein Mensch entscheidet, und der richtige Mensch ist einen Schritt entfernt.",
     "why": {
       "title": "Warum es das braucht",
-      "p1": "Die meisten Rechtsprobleme sind ein Brief mit einer Frist, ein Formular oder ein Vertrag: Arbeit mit klaren Regeln, nach Stunden verrechnet, weil niemand sie automatisiert hat.",
-      "p3": "Darum ist Causius eine Falldatei mit einem Agenten daran, kein Chat. Anwälte bleiben, wo das Gesetz sie hinstellt; alles andere wird erledigt."
+      "p1": "Die meisten Rechtsprobleme sind ein Brief mit einer Frist, ein Formular oder ein Vertrag: klare Regeln, und von Hand langsam für alle.",
+      "p3": "Darum ist Causius eine Falldatei mit einem Agenten daran und ein Ort, um Hilfe zu finden. Anbietende geben ihre Qualifikationen an; die Person wählt.",
+      "scope": "Heute für die Schweiz und Liechtenstein eingerichtet; so gebaut, dass es Rechtsordnungen unterscheidet: Jeder Fall hält seine Rechtsordnung fest."
     },
     "capabilities": {
       "title": "Was heute echt ist",
@@ -744,7 +743,7 @@
       },
       "honest": {
         "title": "Nichts behauptet, was nicht stimmt",
-        "body": "Kein erfundenes Gesetz, keine erfundene Frist, keine erfundenen Helfenden oder Erfahrungsberichte. Causius gibt rechtliche Informationen, keine Beratung."
+        "body": "Kein erfundenes Gesetz, keine erfundene Frist, keine erfundenen Helfenden oder Erfahrungsberichte. Was Causius selbst schreibt, ist rechtliche Information, keine Rechtsberatung."
       },
       "open": {
         "title": "Open Source",
@@ -801,8 +800,8 @@
     },
     "next": {
       "kicker": "Wohin es geht",
-      "title": "Vom Brief zur rechtlichen Existenz",
-      "lede": "Causius trägt die juristische Arbeit: Fälle, Gründungen und Registereinträge, Verträge. Das Recht selbst gehört in Solon, als Daten, die jedes Produkt zitieren kann. Als Nächstes werden Helfende über OrangeCat bezahlt.",
+      "title": "Marktplatz und Fallwerkzeug",
+      "lede": "Als Nächstes: mehr Qualifikationen, die sich im Register prüfen lassen, eine Fallführung, die zum Alltag einer Kanzlei passt, und Bezahlung der Anbietenden über OrangeCat. Das Recht selbst gehört in Solon.",
       "roadmap": "Zur Roadmap",
       "ecosystem": "Zum Ökosystem",
       "source": "Zum Quellcode"
@@ -1064,11 +1063,11 @@
       },
       "assistant": {
         "name": "Rechtsassistenz",
-        "does": "Verfahren, Belege, Formulare, Eingaben, Übersetzung. Keine Rechtsberatung."
+        "does": "Hilft bei Verfahren, Belegen, Formularen, Eingaben und Übersetzung und berät aus eigener Erfahrung. Vertritt Sie nicht vor Gericht."
       },
       "lawyer": {
-        "name": "Zugelassene Anwältin oder zugelassener Anwalt",
-        "does": "Berät und vertritt, wo zugelassen."
+        "name": "Anwältin oder Anwalt",
+        "does": "Berät und hilft. Vertritt Sie vor Gericht, wo die Zulassung im Register geprüft ist."
       }
     },
     "causius": "Causius KI",
@@ -1085,6 +1084,12 @@
       "criminal": "Strafrecht",
       "administrative": "Behörden",
       "other": "Anderes"
+    },
+    "label": {
+      "ai": "KI-Dienst",
+      "assistant": "Rechtsassistenz",
+      "lawyerChecked": "Anwältin oder Anwalt · im Register geprüft",
+      "lawyerStated": "Anwältin oder Anwalt · laut eigener Angabe"
     }
   },
   "Helper": {
@@ -1093,11 +1098,10 @@
     "languages": "Sprachen",
     "areas": "Gebiete",
     "paid": "Bezahlt bei {host}",
-    "checkedTitle": "Zulassung von Causius geprüft",
+    "checkedTitle": "Im Register geprüft",
     "checkedBody": "Causius hat am {date} das öffentliche Register für {place} gelesen. Die Bestätigung unten ist signiert und nennt den Ort, nicht die Person.",
     "checkIt": "Signatur prüfen",
     "valid": "Gültig bis {date}",
-    "notLawyer": "Keine Anwältin, kein Anwalt: gibt keine Rechtsberatung und vertritt nicht.",
     "back": "Alle Helfenden",
     "ask": {
       "title": "Um Hilfe bitten",
@@ -1125,7 +1129,8 @@
       "preview": "Ihre Anfrage, wie sie gelesen wird",
       "alsoHide": "Weiteren Namen oder Begriff verbergen",
       "hide": "Verbergen"
-    }
+    },
+    "credentials": "Qualifikationen"
   },
   "HelperDesk": {
     "metaTitle": "Ihr Profil als helfende Person",
@@ -1139,7 +1144,7 @@
     "headline": "Eine Zeile zu dem, was Sie tun",
     "bio": "Mehr über Sie",
     "places": "Wo Sie helfen",
-    "placesHint": "Eine Anwältin oder ein Anwalt wird nur dort angezeigt, wo die Zulassung geprüft wurde.",
+    "placesHint": "Wo Sie Hilfe anbieten. Eine Zulassung tragen Sie unten ein, mit ihrem Kennzeichen.",
     "addPlace": "Hinzufügen",
     "remove": "{item} entfernen",
     "areas": "Gebiete",
@@ -1158,15 +1163,14 @@
     "viewPublic": "Ihr öffentliches Profil ansehen",
     "waiting": {
       "listing": "Verborgen. Wählen Sie «Aufgeführt», um zu erscheinen.",
-      "language": "Geben Sie mindestens eine Sprache an, um zu erscheinen.",
-      "verification": "Sie erscheinen, sobald Ihre Zulassung geprüft ist. Reichen Sie sie unten ein."
+      "language": "Geben Sie mindestens eine Sprache an, um zu erscheinen."
     },
     "delete": "Mein Profil als helfende Person löschen",
     "deleteConfirm": "Ihr Profil als helfende Person löschen? Ihre Anfragen und geprüften Zulassungen werden mitgelöscht. Ihre eigenen Fälle bleiben.",
     "credential": {
-      "title": "Ihre Zulassung",
-      "lead": "Causius prüft sie im öffentlichen Register und veröffentlicht nur eine signierte Bestätigung, dass Sie dort zugelassen sind. Name und Nummer bleiben versiegelt, bis Sie den Fall einer Klientin oder eines Klienten übernehmen.",
-      "place": "Zugelassen in",
+      "title": "Ihre Qualifikationen",
+      "lead": "Tragen Sie ein, was Sie haben. Jede Qualifikation ist öffentlich mit dem Kennzeichen «Laut Angabe der anbietenden Person». Eine Anwaltszulassung kann geprüft werden: Ein Mensch bei Causius liest das öffentliche Register, danach steht dort «Im Register geprüft». Name und Nummer bleiben versiegelt, bis Sie den Fall einer Klientin oder eines Klienten übernehmen.",
+      "place": "Wo",
       "legalName": "Amtlicher Name, wie im Register",
       "registerNumber": "Registernummer",
       "registerUrl": "Link zu Ihrem Eintrag im öffentlichen Register",
@@ -1179,7 +1183,13 @@
         "revoked": "Zurückgezogen"
       },
       "withdraw": "Zurückziehen",
-      "reason": "Prüfung: {note}"
+      "reason": "Prüfung: {note}",
+      "kind": "Qualifikation",
+      "add": "Hinzufügen",
+      "willCheck": "Wird sofort angezeigt, und bis die Prüfung im Register abgeschlossen ist, als:",
+      "willState": "Wird angezeigt als:",
+      "until": "bis {date}",
+      "expired": "Prüfung abgelaufen. Ziehen Sie sie zurück und reichen Sie sie erneut ein."
     },
     "requests": {
       "title": "Anfragen",
@@ -1193,10 +1203,8 @@
     },
     "errors": {
       "bad_request": "Prüfen Sie die oben markierten Felder.",
-      "already_submitted": "Diesen Ort haben Sie schon eingereicht.",
-      "not_needed": "Nur Anwältinnen und Anwälte reichen eine Zulassung ein.",
+      "already_submitted": "Diese Qualifikation haben Sie für diesen Ort schon eingetragen.",
       "no_profile": "Speichern Sie zuerst Ihr Profil.",
-      "needs_verification": "Ihre Zulassung muss geprüft sein, bevor Sie einen Fall übernehmen können.",
       "already_answered": "Diese Anfrage wurde schon beantwortet.",
       "rate_limited": "Zu viele Änderungen in kurzer Zeit. Warten Sie einen Moment.",
       "not_configured": "Profile für Helfende sind für diese Website noch nicht eingeschaltet.",
@@ -1220,14 +1228,16 @@
       "note": "Notiz"
     },
     "noteLabel": "Begründung, für die Anwältin oder den Anwalt sichtbar (für eine Ablehnung nötig)",
-    "verify": "Geprüft: Bestätigung ausstellen",
+    "verify": "Stimmt mit dem Register überein: Bestätigung ausstellen",
     "reject": "Nicht bestätigt",
     "done": "Entschieden.",
     "errors": {
       "own_credential": "Sie können Ihre eigene Zulassung nicht prüfen.",
       "already_decided": "Darüber hat schon jemand entschieden.",
-      "unknown": "Das hat nicht geklappt. Versuchen Sie es noch einmal."
-    }
+      "unknown": "Das hat nicht geklappt. Versuchen Sie es noch einmal.",
+      "not_checkable": "Für diese Art von Qualifikation gibt es keine Registerprüfung."
+    },
+    "shownNow": "Öffentlich sichtbar, bis Sie entscheiden:"
   },
   "Verify": {
     "metaTitle": "Eine Bestätigung prüfen",
@@ -1354,5 +1364,27 @@
     "deadline": "Antworten bis",
     "letter": "Der Brief",
     "reply": "Antwortentwurf"
+  },
+  "Credentials": {
+    "badge": {
+      "checked": "Im Register geprüft",
+      "stated": "Laut Angabe der anbietenden Person"
+    },
+    "line": "{kind} · {place}",
+    "none": "Keine Qualifikationen angegeben.",
+    "kinds": {
+      "bar_admission": "Anwaltszulassung",
+      "law_degree": "Juristischer Abschluss",
+      "notary": "Notariat",
+      "mediator": "Mediation",
+      "paralegal": "Ausbildung als Rechtsfachperson",
+      "tax_adviser": "Steuerberatung",
+      "patent_attorney": "Patentanwaltschaft",
+      "experience": "Praktische Erfahrung",
+      "other": "Andere Qualifikation"
+    },
+    "court": "Kann Sie vor Gericht vertreten: {places}",
+    "noCourt": "Berät und hilft. Für die Vertretung vor Gericht wählen Sie eine Anwältin oder einen Anwalt, im Register geprüft.",
+    "courtLink": "Im Register geprüfte Anwältinnen und Anwälte"
   }
 }

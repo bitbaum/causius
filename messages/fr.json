@@ -1,7 +1,7 @@
 {
   "Meta": {
     "title": "Causius — aide à la résolution des différends",
-    "description": "Une aide pour contester une facture, préparer une conversation difficile ou aborder une question juridique. Rassemblez vos pièces et choisissez la suite."
+    "description": "Comprendre une affaire juridique, mettre les faits au clair et choisir qui vous aide. Une place de marché de personnes qui indiquent leurs titres, et un outil de gestion de dossiers pour les particuliers, les avocats et les études."
   },
   "Nav": {
     "main": "Navigation principale",
@@ -22,7 +22,7 @@
     "helperDesk": "Aider les autres"
   },
   "Footer": {
-    "tagline": "Une aide concrète pour les différends et les questions juridiques.",
+    "tagline": "De l'information juridique, les bonnes personnes et un seul endroit pour suivre une affaire.",
     "sections": {
       "product": "Produit",
       "platform": "Plateforme",
@@ -44,7 +44,7 @@
       "solon": "Causius sur Solon",
       "cases": "Vos dossiers"
     },
-    "disclaimer": "Bêta : en service, pas encore publié. Causius donne de l'information juridique, pas de conseil juridique. Seul un avocat admis là où se trouve votre affaire peut vous conseiller à son sujet ou vous représenter.",
+    "disclaimer": "Bêta : en service, pas encore publié. Ce que Causius écrit lui-même est de l'information juridique, pas du conseil juridique. Pour un conseil, il vous met en relation avec des personnes qui indiquent leurs titres ; la représentation devant un tribunal revient aux avocates et avocats vérifiés dans le registre.",
     "openSource": "Open source sous licence MIT. Construit à Zurich.",
     "fleet": "La flotte"
   },
@@ -52,7 +52,7 @@
     "hero": {
       "title": "Comprendre le problème.",
       "titleEm": "Trouver une issue.",
-      "lede": "Racontez à Causius ce qui s’est passé ou apportez un document. Mettez les faits au clair, explorez vos options et préparez la suite. Vous choisissez ce qui est partagé.",
+      "lede": "Apportez une lettre ou racontez ce qui s'est passé. Causius vous donne de l'information juridique, met vos faits au clair et vous met en relation avec la bonne personne.",
       "quick": "Lire ma lettre, gratuitement",
       "open": "Ouvrir un dossier",
       "noAccount": "Pas besoin de compte pour lire une lettre."
@@ -157,7 +157,7 @@
       "cta": "Comment fonctionne la sécurité"
     },
     "where": {
-      "title": "Où il fonctionne",
+      "title": "Où il est en place",
       "languages": "Répond dans votre langue et traduit une lettre en {count} langues.",
       "CH": {
         "law": "Droit fédéral et cantonal",
@@ -165,22 +165,15 @@
       },
       "LI": {
         "law": "Un ordre juridique propre"
-      }
-    },
-    "problems": {
-      "title": "Partez de ce qui s'est passé"
+      },
+      "scope": "En place aujourd'hui pour la Suisse et le Liechtenstein ; conçu pour tenir compte des juridictions, chaque dossier enregistrant la sienne."
     },
     "help": {
-      "title": "Quand il vous faut une personne",
-      "assistant": "Les assistantes et assistants juridiques aident pour les formulaires, les preuves et le dépôt.",
-      "lawyer": "Les avocates et avocats inscrits conseillent et représentent. Leur inscription est vérifiée dans le registre, et ils restent sous pseudonyme jusqu'à ce que vous les mandatiez.",
+      "title": "Des personnes à vos côtés",
+      "assistant": "Une place de marché : les prestataires indiquent leurs titres, chacun marqué « Vérifié dans le registre » ou « Selon le prestataire ». Vous choisissez.",
+      "lawyer": "Les avocats et les études utilisent le même outil de dossiers. La représentation devant un tribunal revient aux avocates et avocats vérifiés dans le registre.",
       "find": "Trouver de l'aide",
       "offer": "Aider les autres"
-    },
-    "end": {
-      "title": "Commencez par la lettre",
-      "titleEm": "que vous avez sous les yeux.",
-      "signedIn": "Aller à vos dossiers"
     }
   },
   "Cases": {
@@ -274,7 +267,7 @@
     "tier": {
       "ai": "L'IA de Causius",
       "assistant": "Assistante ou assistant juridique",
-      "lawyer": "Avocate ou avocat inscrit au barreau"
+      "lawyer": "Avocate ou avocat vérifié dans le registre"
     },
     "findHelper": "Trouver de l'aide",
     "aiNotice": "Écrit par un modèle d'IA ; il peut se tromper. C'est la lettre qui fait foi.",
@@ -317,24 +310,24 @@
   },
   "Helpers": {
     "metaTitle": "Aidants",
-    "metaDescription": "Trouver de l'aide pour une affaire juridique : Causius IA, des assistants juridiques et des avocats dont Causius a vérifié l'admission, sous un nom ou un pseudonyme.",
+    "metaDescription": "Trouver de l'aide pour une affaire juridique : Causius IA et des personnes qui indiquent leurs titres, chacun marqué comme vérifié dans le registre ou selon le prestataire.",
     "eyebrow": "Aidants",
-    "title": "Qui peut aider, et ce que chacun peut faire",
-    "lead": "Chacun peut utiliser un pseudonyme. Un avocat n'est listé que là où Causius a vérifié son admission.",
+    "title": "Choisissez qui vous aide",
+    "lead": "Chacun peut s'inscrire, sous un nom ou un pseudonyme, avec les titres qu'il possède. Pour chaque titre, il est indiqué si Causius l'a vérifié dans le registre ou si le prestataire le déclare. Vous choisissez.",
     "search": "Chercher par nom ou par activité",
     "filters": {
       "kind": "Type",
       "place": "Pays",
       "lang": "Langue",
-      "area": "Domaine"
+      "area": "Domaine",
+      "court": "Peut représenter devant un tribunal"
     },
     "count": "{count, plural, =0 {Aucun résultat} one {# aidant} other {# aidants}}",
     "clear": "Effacer les filtres",
     "noneYet": "Personne n'est encore listé.",
     "unavailable": "L'annuaire ne peut pas être lu pour le moment.",
-    "verifiedIn": "Admission vérifiée : {places}",
     "offerTitle": "Aider les autres",
-    "offerBody": "Inscrivez-vous comme assistant juridique, comme avocat ou comme service d'IA que vous exploitez.",
+    "offerBody": "Inscrivez-vous avec les titres que vous possédez, ou inscrivez un service d'IA que vous exploitez.",
     "offerCta": "Devenir aidant",
     "ai": {
       "line": "Lit, recherche, rédige et tient les délais, dans un dossier scellé. Gratuit.",
@@ -343,8 +336,8 @@
     "rulesTitle": "Les règles",
     "rules": {
       "label": {
-        "title": "L'étiquette, c'est la loi",
-        "body": "Seul un avocat admis peut conseiller ou représenter. L'étiquette dit de quel côté se trouve l'aidant."
+        "title": "Deux mentions, rien entre les deux",
+        "body": "« Vérifié dans le registre » : une personne chez Causius a comparé le titre avec le registre public. « Selon le prestataire » : Causius ne l'a pas vérifié."
       },
       "pseudonym": {
         "title": "Sous pseudonyme, et pourtant vérifié",
@@ -353,9 +346,14 @@
       "share": {
         "title": "Vous choisissez ce que voit un aidant",
         "body": "Sans vos données personnelles par défaut ; vous pouvez mettre fin à son accès à tout moment."
+      },
+      "court": {
+        "title": "Au tribunal, un avocat inscrit",
+        "body": "Vous représenter devant un tribunal revient aux avocates et avocats inscrits au registre. Les autres prestataires conseillent et aident, et passent le relais quand il vous en faut un."
       }
     },
-    "soon": "Les aidants apparaîtront ici dès qu'ils s'inscriront."
+    "soon": "Les aidants apparaîtront ici dès qu'ils s'inscriront.",
+    "courtCta": "Besoin d'être représenté devant un tribunal ? Voir les avocates et avocats vérifiés dans le registre"
   },
   "Settings": {
     "metaTitle": "Réglages",
@@ -669,8 +667,8 @@
       "body": "L'agent demande aux registres de domaines si un nom est pris."
     },
     "marketplace": {
-      "name": "Assistants juridiques et avocats",
-      "body": "Assistants, avocats et services d'IA s'inscrivent sous un nom ou un pseudonyme ; un avocat seulement là où Causius a vérifié son admission."
+      "name": "Une place de marché de prestataires",
+      "body": "Chacun s'inscrit sous un nom ou un pseudonyme avec ses titres ; chaque titre porte « Vérifié dans le registre » ou « Selon le prestataire »."
     },
     "formation": {
       "name": "Fonder et enregistrer",
@@ -691,14 +689,15 @@
   },
   "Platform": {
     "metaTitle": "Comment Causius est construit",
-    "metaDescription": "L'architecture de Causius : un agent qui fait le travail juridique sur un dossier scellé, sans que les modèles voient aucun détail personnel.",
+    "metaDescription": "Comment Causius est construit : une place de marché où des personnes restent dans la boucle et un outil de gestion de dossiers, sur un dossier scellé dont les données personnelles restent cachées aux modèles.",
     "kicker": "Plateforme",
     "title": "Comment Causius est construit, et pourquoi",
-    "lede": "Le travail juridique est lent parce qu'il se fait à la main. Causius est un agent qui fait le travail et une personne qui décide, construit pour que ce qu'il traite reste privé et que ce qu'il affirme soit vérifiable.",
+    "lede": "Causius est une place de marché où des personnes restent dans la boucle, et un outil de gestion de dossiers, pour les particuliers comme pour les avocats et les études. Un agent fait le travail préparatoire, une personne décide, et la bonne personne est à un pas.",
     "why": {
       "title": "Pourquoi le construire",
-      "p1": "La plupart des ennuis juridiques sont une lettre avec un délai, un formulaire ou un contrat : un travail aux règles claires, facturé à l'heure parce que personne ne l'a automatisé.",
-      "p3": "Causius est donc un dossier auquel est attaché un agent, pas une discussion. Les avocats restent là où la loi les place ; tout le reste est fait."
+      "p1": "La plupart des ennuis juridiques sont une lettre avec un délai, un formulaire ou un contrat : des règles claires, et un travail lent à la main pour tout le monde.",
+      "p3": "Causius est donc un dossier auquel est attaché un agent, et un endroit où trouver de l'aide. Les prestataires indiquent leurs titres ; la personne choisit.",
+      "scope": "En place aujourd'hui pour la Suisse et le Liechtenstein ; conçu pour tenir compte des juridictions, chaque dossier enregistrant la sienne."
     },
     "capabilities": {
       "title": "Ce qui est réel aujourd'hui",
@@ -744,7 +743,7 @@
       },
       "honest": {
         "title": "Rien d'affirmé qui ne soit vrai",
-        "body": "Aucune loi, aucun délai, aucune aide ni aucun témoignage inventés. Causius donne de l'information juridique, pas de conseil."
+        "body": "Aucune loi, aucun délai, aucune aide ni aucun témoignage inventés. Ce que Causius écrit lui-même est de l'information juridique, pas du conseil juridique."
       },
       "open": {
         "title": "Open source",
@@ -801,8 +800,8 @@
     },
     "next": {
       "kicker": "Où cela va",
-      "title": "De la lettre à l'existence juridique",
-      "lede": "Causius porte le travail juridique : dossiers, fondations et inscriptions, contrats. Le droit lui-même appartient à Solon, sous forme de données que chaque produit peut citer. Ensuite, les aidants seront payés via OrangeCat.",
+      "title": "Place de marché et outil de dossiers",
+      "lede": "Ensuite : davantage de titres vérifiables dans un registre, une gestion de dossiers adaptée au quotidien d'une étude, et des prestataires payés via OrangeCat. Le droit lui-même appartient à Solon.",
       "roadmap": "Lire la feuille de route",
       "ecosystem": "Voir l'écosystème",
       "source": "Lire le code source"
@@ -1064,11 +1063,11 @@
       },
       "assistant": {
         "name": "Assistant juridique",
-        "does": "Procédure, preuves, formulaires, dépôt, traduction. Pas de conseil juridique."
+        "does": "Aide pour la procédure, les preuves, les formulaires, le dépôt et la traduction, et conseille d'après sa propre expérience. Ne vous représente pas devant un tribunal."
       },
       "lawyer": {
-        "name": "Avocat inscrit",
-        "does": "Conseille et représente, là où il est admis."
+        "name": "Avocate ou avocat",
+        "does": "Conseille et aide. Vous représente devant un tribunal là où son admission est vérifiée dans le registre."
       }
     },
     "causius": "Causius IA",
@@ -1085,6 +1084,12 @@
       "criminal": "Pénal",
       "administrative": "Autorités",
       "other": "Autre"
+    },
+    "label": {
+      "ai": "Service d'IA",
+      "assistant": "Assistant juridique",
+      "lawyerChecked": "Avocate ou avocat · vérifié dans le registre",
+      "lawyerStated": "Avocate ou avocat · selon le prestataire"
     }
   },
   "Helper": {
@@ -1093,11 +1098,10 @@
     "languages": "Langues",
     "areas": "Domaines",
     "paid": "Payé sur {host}",
-    "checkedTitle": "Admission vérifiée par Causius",
+    "checkedTitle": "Vérifié dans le registre",
     "checkedBody": "Causius a lu le registre public de {place} le {date}. La déclaration ci-dessous est signée et nomme le lieu, pas la personne.",
     "checkIt": "Vérifier la signature",
     "valid": "Valable jusqu'au {date}",
-    "notLawyer": "Pas avocat : ne donne pas de conseil juridique et ne représente pas.",
     "back": "Tous les aidants",
     "ask": {
       "title": "Demander de l'aide",
@@ -1125,7 +1129,8 @@
       "preview": "Votre demande, telle qu'elle sera lue",
       "alsoHide": "Un autre nom ou mot à masquer",
       "hide": "Masquer"
-    }
+    },
+    "credentials": "Titres"
   },
   "HelperDesk": {
     "metaTitle": "Votre profil d'aidant",
@@ -1139,7 +1144,7 @@
     "headline": "Une ligne sur ce que vous faites",
     "bio": "Plus sur vous",
     "places": "Où vous aidez",
-    "placesHint": "Un avocat n'est affiché que là où son admission a été vérifiée.",
+    "placesHint": "Là où vous proposez votre aide. Une admission s'indique plus bas, avec sa mention.",
     "addPlace": "Ajouter",
     "remove": "Retirer {item}",
     "areas": "Domaines",
@@ -1158,15 +1163,14 @@
     "viewPublic": "Voir votre profil public",
     "waiting": {
       "listing": "Masqué. Choisissez « Listé » pour apparaître.",
-      "language": "Ajoutez au moins une langue pour apparaître.",
-      "verification": "Vous apparaîtrez une fois votre admission vérifiée. Soumettez-la ci-dessous."
+      "language": "Ajoutez au moins une langue pour apparaître."
     },
     "delete": "Supprimer mon profil d'aidant",
     "deleteConfirm": "Supprimer votre profil d'aidant ? Vos demandes et vos admissions vérifiées disparaissent avec lui. Vos propres dossiers restent.",
     "credential": {
-      "title": "Votre admission",
-      "lead": "Causius la vérifie dans le registre public et ne publie qu'une déclaration signée attestant que vous y êtes admis. Votre nom et votre numéro restent scellés jusqu'à ce que vous preniez le dossier d'un client.",
-      "place": "Admis dans",
+      "title": "Vos titres",
+      "lead": "Indiquez ce que vous avez. Chaque titre est public avec la mention « Selon le prestataire ». Une admission au barreau peut être vérifiée : une personne chez Causius lit le registre public, puis la mention devient « Vérifié dans le registre ». Votre nom et votre numéro restent scellés jusqu'à ce que vous preniez le dossier d'un client.",
+      "place": "Où",
       "legalName": "Nom officiel, tel qu'au registre",
       "registerNumber": "Numéro de registre",
       "registerUrl": "Lien vers votre inscription au registre public",
@@ -1179,7 +1183,13 @@
         "revoked": "Retirée"
       },
       "withdraw": "Retirer",
-      "reason": "Vérification : {note}"
+      "reason": "Vérification : {note}",
+      "kind": "Titre",
+      "add": "Ajouter",
+      "willCheck": "Affiché tout de suite, et jusqu'à la vérification dans le registre, avec la mention :",
+      "willState": "Affiché avec la mention :",
+      "until": "jusqu'au {date}",
+      "expired": "Vérification expirée. Retirez-la et soumettez-la à nouveau."
     },
     "requests": {
       "title": "Demandes",
@@ -1193,10 +1203,8 @@
     },
     "errors": {
       "bad_request": "Vérifiez les champs signalés ci-dessus.",
-      "already_submitted": "Vous avez déjà soumis ce lieu.",
-      "not_needed": "Seul un avocat soumet une admission.",
+      "already_submitted": "Vous avez déjà indiqué ce titre pour ce lieu.",
       "no_profile": "Enregistrez d'abord votre profil.",
-      "needs_verification": "Votre admission doit être vérifiée avant que vous puissiez prendre un dossier.",
       "already_answered": "Cette demande a déjà reçu une réponse.",
       "rate_limited": "Trop de modifications en peu de temps. Attendez un peu.",
       "not_configured": "Les profils d'aidant ne sont pas encore activés pour ce site.",
@@ -1220,14 +1228,16 @@
       "note": "Note"
     },
     "noteLabel": "Motif, montré à l'avocat (nécessaire pour refuser)",
-    "verify": "Vérifiée : émettre l'attestation",
+    "verify": "Conforme au registre : émettre l'attestation",
     "reject": "Non confirmée",
     "done": "Décidé.",
     "errors": {
       "own_credential": "Vous ne pouvez pas vérifier votre propre admission.",
       "already_decided": "Quelqu'un a déjà tranché.",
-      "unknown": "Cela n'a pas marché. Réessayez."
-    }
+      "unknown": "Cela n'a pas marché. Réessayez.",
+      "not_checkable": "Il n'existe pas de vérification au registre pour ce type de titre."
+    },
+    "shownNow": "Affiché au public jusqu'à votre décision :"
   },
   "Verify": {
     "metaTitle": "Vérifier une attestation",
@@ -1354,5 +1364,27 @@
     "deadline": "Répondre avant le",
     "letter": "La lettre",
     "reply": "Projet de réponse"
+  },
+  "Credentials": {
+    "badge": {
+      "checked": "Vérifié dans le registre",
+      "stated": "Selon le prestataire"
+    },
+    "line": "{kind} · {place}",
+    "none": "Aucun titre indiqué.",
+    "kinds": {
+      "bar_admission": "Admission au barreau",
+      "law_degree": "Diplôme en droit",
+      "notary": "Notaire",
+      "mediator": "Médiateur",
+      "paralegal": "Formation d'assistant juridique",
+      "tax_adviser": "Conseiller fiscal",
+      "patent_attorney": "Conseil en brevets",
+      "experience": "Expérience pratique",
+      "other": "Autre titre"
+    },
+    "court": "Peut vous représenter devant un tribunal : {places}",
+    "noCourt": "Conseille et aide. Pour être représenté devant un tribunal, choisissez une avocate ou un avocat vérifié dans le registre.",
+    "courtLink": "Avocates et avocats vérifiés dans le registre"
   }
 }

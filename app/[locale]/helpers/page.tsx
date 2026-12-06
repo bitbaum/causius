@@ -6,7 +6,7 @@ import { btnPrimary, btnQuiet, card, eyebrow, shell } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
 import { dbConfigured, getDb } from "@/lib/db";
-import { directoryState } from "@/lib/helpers/directory";
+import { COURT_QUERY, directoryState } from "@/lib/helpers/directory";
 import { directory, type PublicHelper } from "@/lib/helpers/store";
 import { ROUTES } from "@/lib/routes";
 
@@ -20,13 +20,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title: t("metaTitle"), description: t("metaDescription") };
 }
 
-const RULES = ["label", "pseudonym", "share"] as const;
+const RULES = ["label", "court", "pseudonym", "share"] as const;
 
 /**
  * The directory of helpers, with Causius AI first because it is always there.
  *
- * NOBODY IS INVENTED. Every profile below is a real account that listed itself,
- * and a lawyer appears only for the places a reviewer checked (lib/helpers).
+ * NOBODY IS INVENTED. Every profile below is a real account that listed itself.
+ * Anyone may list with the credentials they have; each credential carries one
+ * of two badges (lib/helpers/badges.ts), and court representation is offered
+ * only by lawyers whose admission a reviewer checked against the register.
  * The earlier Lex demo filled this page with invented lawyers and ratings; a
  * person with a deadline will try to hire them. There are no ratings here at
  * all until there are real ones.
@@ -78,9 +80,16 @@ export default async function HelpersPage({ params }: Params) {
 
       <section className="mt-12">
         {state === "list" && helpers ? (
-          <Suspense>
-            <HelperDirectory helpers={helpers} />
-          </Suspense>
+          <>
+            <p className="mb-5 text-sm">
+              <Link href={{ pathname: ROUTES.helpers, query: COURT_QUERY }} className="text-link inline-flex min-h-11 items-center">
+                {t("courtCta")}
+              </Link>
+            </p>
+            <Suspense>
+              <HelperDirectory helpers={helpers} />
+            </Suspense>
+          </>
         ) : (
           <p className="text-fg-secondary">{state === "soon" ? t("soon") : t("unavailable")}</p>
         )}
@@ -88,7 +97,7 @@ export default async function HelpersPage({ params }: Params) {
 
       <section className="mt-16">
         <h2 className="headline text-3xl">{t("rulesTitle")}</h2>
-        <dl className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-3">
+        <dl className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {RULES.map((rule) => (
             <div key={rule}>
               <dt className="text-lg font-semibold tracking-tight">{t(`rules.${rule}.title`)}</dt>

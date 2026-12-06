@@ -8,7 +8,8 @@ import { NotAllowed, readCore, type OpenMatter, type Sees } from "../matters/sto
 import type { HelperKind } from "../professions";
 import { verifyAttestation } from "./attest";
 import { anonymiseRequest } from "./request-preview";
-import { disclosureFor, helperBySub, publicHelper, Refused } from "./store";
+import type { KindLabel } from "./badges";
+import { disclosureFor, helperBySub, kindLabels, publicHelper, Refused } from "./store";
 
 /**
  * A matter's owner asking a helper for help, and the helper's answer.
@@ -18,9 +19,11 @@ import { disclosureFor, helperBySub, publicHelper, Refused } from "./store";
  * (permission is participation), seeing exactly what the owner chose. The
  * owner can end it at any time, and the helper's access ends with it.
  *
- * A LAWYER, on accepting, discloses the legal name Causius verified, with the
- * attestation that proves it is that name (lib/helpers/attest.ts). The client
- * learns who they are working with; the public never does.
+ * A provider whose admission is CHECKED AGAINST THE REGISTER, on accepting,
+ * discloses the legal name Causius verified, with the attestation that proves
+ * it is that name (lib/helpers/attest.ts). The client learns who they are
+ * working with; the public never does. A provider who only states their
+ * credentials has nothing checked to disclose, and is labelled as stated.
  */
 
 export const RequestInput = z.object({
@@ -38,7 +41,8 @@ export interface EngagementView {
   sees: Sees;
   createdAt: string;
   decidedAt: string | null;
-  helper: { id: string; name: string; kind: HelperKind };
+  /** `label` is what to call them now: a lawyer is "checked" only with a current register check. */
+  helper: { id: string; name: string; kind: HelperKind; label: KindLabel };
   /** For the owner, once a lawyer accepted: the verified name, and whether the proof checks out now. */
   disclosure?: {
     legalName: string;
@@ -95,6 +99,11 @@ export async function matterEngagements(
     .innerJoin(helpers, eq(helpers.id, engagements.helperId))
     .where(eq(engagements.matterId, m.id))
     .orderBy(desc(engagements.createdAt));
+  const labels = await kindLabels(
+    db,
+    rows.map(({ h }) => h),
+    now,
+  );
   return rows.map(({ e, h }) => {
     const view: EngagementView = {
       id: e.id,
@@ -102,7 +111,7 @@ export async function matterEngagements(
       sees: e.sees,
       createdAt: iso(e.createdAt),
       decidedAt: e.decidedAt ? iso(e.decidedAt) : null,
-      helper: { id: h.id, name: h.name, kind: h.kind },
+      helper: { id: h.id, name: h.name, kind: h.kind, label: labels.get(h.id) ?? (h.kind === "lawyer" ? "lawyerStated" : h.kind) },
     };
     if (m.role === "owner" && e.sealedDisclosure && e.status === "accepted") {
       const d = m.sealer.open<{ legalName: string; attestations: { token: string; disclosures: string[] }[] }>(
@@ -214,8 +223,10 @@ export async function answerRequest(
   }
 
   const sealer = matterSealer(openMatterKey(master, row.sealedKey, e.matterId), e.matterId);
-  const disclosure = h.kind === "lawyer" ? await disclosureFor(db, master, h.id) : null;
-  if (h.kind === "lawyer" && !disclosure) throw new Refused("needs_verification");
+  // A provider whose admission is checked discloses the checked name; one who
+  // only states their credentials has nothing checked to disclose, and may
+  // still help: the owner chose them knowing the badge.
+  const disclosure = await disclosureFor(db, master, h.id);
   await db.transaction(async (tx) => {
     const updated = await tx
       .update(engagements)

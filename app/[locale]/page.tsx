@@ -8,9 +8,10 @@ import { ROUTES } from "@/lib/routes";
 import { jurisdictionLabel, MARKETS } from "@/lib/jurisdictions";
 
 /**
- * The front door: three sections, one primary button. The product working a
- * letter (and the one action: start a quick check), the anonymisation itself,
- * and where it works and who to turn to when a person is needed. Everything
+ * The front door: three sections, one button. The product working a letter
+ * (and the one action: start a quick check), the anonymisation itself, and
+ * where it is set up and the people in the loop: a marketplace where providers
+ * list their credentials, and a case tool lawyers and firms use too. Everything
  * else is one click away on its own page. Prose is a line or two
  * (lib/copy-budget.test.ts holds the words).
  *
@@ -37,15 +38,17 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <p className="kicker">{MARKETS.map((m) => jurisdictionLabel(m.code, locale)).join(" · ")}</p>
             <h1 className="headline mt-5 text-5xl sm:text-6xl lg:text-7xl">{headline("hero")}</h1>
             <p className="mt-7 max-w-lede text-lg text-fg-primary sm:text-xl">{t("hero.lede")}</p>
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-10">
               <Link href={ROUTES.newCase} className="btn-frame-accent">
                 {t("hero.quick")}
               </Link>
-              <Link href={ROUTES.matters} className="text-link inline-flex min-h-11 items-center justify-center px-2">
+            </div>
+            <p className="mt-4 text-sm text-fg-tertiary">
+              {t("hero.noAccount")}{" "}
+              <Link href={ROUTES.matters} className="text-link">
                 {t("hero.open")}
               </Link>
-            </div>
-            <p className="mt-4 text-sm text-fg-tertiary">{t("hero.noAccount")}</p>
+            </p>
           </div>
           <div className="rise">
             <MatterDemo />
@@ -72,6 +75,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="section-shell grid gap-12 lg:grid-cols-2">
           <div>
             <h2 className="headline text-3xl sm:text-4xl">{t("where.title")}</h2>
+            <p className="mt-4 text-fg-secondary">{t("where.scope")}</p>
             <div className="mt-8">
               <Markets />
             </div>

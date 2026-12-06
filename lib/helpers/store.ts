@@ -5,13 +5,28 @@ import { matterSealer, newMatterKey, openMatterKey } from "../crypto";
 import type { Db } from "../db";
 import { credentials, helpers } from "../db/schema";
 import { JURISDICTION } from "../matters/store";
-import { HELPER_AREAS, HELPER_KINDS, HELPER_LANGUAGES, PROFESSIONS, type HelperKind } from "../professions";
+import {
+  CREDENTIAL_KINDS,
+  HELPER_AREAS,
+  HELPER_KINDS,
+  HELPER_LANGUAGES,
+  isRegisterChecked,
+  REGISTER_CHECKED_KINDS,
+  type CredentialKind,
+  type HelperKind,
+} from "../professions";
 import { issueAttestation } from "./attest";
+import { badgeOf, kindLabel, type CredentialBadge, type KindLabel, type PublicCredential } from "./badges";
 
 /**
- * Helpers and what Causius checked about them. Same shape as the matter store:
+ * Helpers, what they state about themselves, and what Causius checked. Same shape as the matter store:
  * every entry point takes the caller's `sub` and decides from it, so a route
  * cannot forget who is asking.
+ *
+ * Anyone may list, with whatever credentials they have. Each credential is
+ * shown with one of two badges (lib/helpers/badges.ts): checked against the
+ * register, or as stated by the provider. Only a bar admission can be checked
+ * today, because that is the register a reviewer reads.
  *
  * A profile is public by design and stored plain. The evidence behind a
  * credential (a lawyer's legal name and register number) is sealed under the
@@ -50,6 +65,17 @@ export const CredentialInput = z.object({
 });
 export type CredentialInput = z.input<typeof CredentialInput>;
 
+/**
+ * A credential the provider states and nobody checks: what it is and where it
+ * is from. No evidence is taken, because none would be read. It is shown as
+ * "As stated by the provider" and can never become "checked".
+ */
+export const StatedCredentialInput = z.object({
+  kind: z.enum(CREDENTIAL_KINDS).exclude(["bar_admission"]),
+  jurisdiction: z.string().trim().toUpperCase().regex(JURISDICTION),
+});
+export type StatedCredentialInput = z.input<typeof StatedCredentialInput>;
+
 export interface Evidence {
   legalName: string;
   registerNumber: string;
@@ -71,30 +97,37 @@ export interface PublicHelper {
   name: string;
   headline: string;
   bio: string;
-  /** For a lawyer, ONLY the verified jurisdictions: that is where they may advise. */
+  /** Where they say they help. Not a statement about admission: that is `credentials`. */
   jurisdictions: string[];
   areas: string[];
   languages: string[];
   serviceUrl: string | null;
+  /** Every credential shown, each with exactly one badge. Rejected and withdrawn ones are absent. */
+  credentials: PublicCredential[];
+  /** The signed statements behind the "checked" badges, for anyone to verify. */
   attestations: PublicAttestation[];
 }
 
 export interface OwnCredential {
   id: string;
+  kind: CredentialKind;
   jurisdiction: string;
+  /** What the public is shown for it now; null when it is not shown. */
+  badge: CredentialBadge | null;
   status: "pending" | "verified" | "rejected" | "revoked";
   reviewNote: string | null;
   submittedAt: string;
   expiresAt: string | null;
 }
 
-export interface OwnHelper extends PublicHelper {
+/** The provider's own view: every credential with its review state, shown or not. */
+export interface OwnHelper extends Omit<PublicHelper, "credentials"> {
   status: "draft" | "listed" | "paused";
-  /** What the person typed, verified or not. */
+  /** What the person typed. Kept beside `jurisdictions` for the form. */
   declaredJurisdictions: string[];
-  /** Whether the directory shows them now, and if not, why. */
+  /** Whether the directory shows them now, and if not, why. Never a credential: anyone may list. */
   visible: boolean;
-  waitingFor: "listing" | "verification" | "language" | null;
+  waitingFor: "listing" | "language" | null;
   credentials: OwnCredential[];
 }
 
@@ -103,9 +136,10 @@ type CredentialRow = typeof credentials.$inferSelect;
 
 const iso = (d: Date | string) => (d instanceof Date ? d.toISOString() : d);
 
+/** Only what earns the "checked" badge has an attestation to show: one rule, in badges.ts. */
 function validAttestations(rows: CredentialRow[], now: Date): PublicAttestation[] {
   return rows
-    .filter((c) => c.status === "verified" && c.token && c.expiresAt && c.expiresAt > now)
+    .filter((c) => badgeOf(c, now) === "checked")
     .map((c) => ({
       credentialId: c.id,
       jurisdiction: c.jurisdiction,
@@ -123,21 +157,22 @@ function toPublic(h: HelperRow, creds: CredentialRow[], now: Date): PublicHelper
     name: h.name,
     headline: h.headline,
     bio: h.bio,
-    jurisdictions: PROFESSIONS[h.kind].requires
-      ? [...new Set(attestations.map((a) => a.jurisdiction))]
-      : h.jurisdictions,
+    jurisdictions: h.jurisdictions,
     areas: h.areas,
     languages: h.languages,
     serviceUrl: h.serviceUrl,
+    credentials: creds.flatMap((c) => {
+      const badge = badgeOf(c, now);
+      return badge ? [{ id: c.id, kind: c.kind, jurisdiction: c.jurisdiction, badge }] : [];
+    }),
     attestations,
   };
 }
 
 /** Why a profile the person wants listed is not in the directory yet. */
-function waitingFor(h: HelperRow, pub: PublicHelper): OwnHelper["waitingFor"] {
+function waitingFor(h: HelperRow): OwnHelper["waitingFor"] {
   if (h.status !== "listed") return "listing";
   if (h.languages.length === 0) return "language";
-  if (PROFESSIONS[h.kind].requires && pub.attestations.length === 0) return "verification";
   return null;
 }
 
@@ -150,6 +185,24 @@ async function credentialsOf(db: Db, helperIds: string[]): Promise<CredentialRow
     .orderBy(asc(credentials.submittedAt));
 }
 
+/** What each of these providers is called now ("Lawyer · checked…" or "… as stated"), by id. */
+export async function kindLabels(db: Db, rows: { id: string; kind: HelperKind }[], now = new Date()): Promise<Map<string, KindLabel>> {
+  const creds = await credentialsOf(db, [...new Set(rows.map((r) => r.id))]);
+  return new Map(
+    rows.map((h) => [
+      h.id,
+      kindLabel(h.kind, {
+        credentials: creds
+          .filter((c) => c.helperId === h.id)
+          .flatMap((c) => {
+            const badge = badgeOf(c, now);
+            return badge ? [{ kind: c.kind, jurisdiction: c.jurisdiction, badge }] : [];
+          }),
+      }),
+    ]),
+  );
+}
+
 export async function helperBySub(db: Db, sub: string): Promise<HelperRow | null> {
   const [row] = await db.select().from(helpers).where(eq(helpers.sub, sub));
   return row ?? null;
@@ -160,7 +213,7 @@ export async function ownHelper(db: Db, sub: string, now = new Date()): Promise<
   if (!h) return null;
   const creds = await credentialsOf(db, [h.id]);
   const pub = toPublic(h, creds, now);
-  const waiting = waitingFor(h, pub);
+  const waiting = waitingFor(h);
   return {
     ...pub,
     status: h.status,
@@ -169,7 +222,9 @@ export async function ownHelper(db: Db, sub: string, now = new Date()): Promise<
     waitingFor: waiting,
     credentials: creds.map((c) => ({
       id: c.id,
+      kind: c.kind,
       jurisdiction: c.jurisdiction,
+      badge: badgeOf(c, now),
       status: c.status,
       reviewNote: c.reviewNote,
       submittedAt: iso(c.submittedAt),
@@ -210,8 +265,8 @@ export async function deleteHelper(db: Db, sub: string): Promise<void> {
 }
 
 /**
- * Everyone the directory shows. Listed, with at least one language, and — for
- * a kind that needs a credential — at least one that is verified and current.
+ * Everyone the directory shows: listed, with at least one language. No
+ * credential is needed to be shown; what each one is worth is on its badge.
  * Search and facets run over this list (searchkit, listkit), so it is the
  * whole list; at a few thousand profiles it moves to a query per facet.
  */
@@ -228,7 +283,7 @@ export async function directory(db: Db, now = new Date()): Promise<PublicHelper[
   );
   return rows
     .map((h) => toPublic(h, creds.filter((c) => c.helperId === h.id), now))
-    .filter((p, i) => waitingFor(rows[i]!, p) === null);
+    .filter((_, i) => waitingFor(rows[i]!) === null);
 }
 
 /** One public profile, or null if it is not shown. */
@@ -237,7 +292,7 @@ export async function publicHelper(db: Db, id: string, now = new Date()): Promis
   const [h] = await db.select().from(helpers).where(eq(helpers.id, id));
   if (!h) return null;
   const pub = toPublic(h, await credentialsOf(db, [h.id]), now);
-  return waitingFor(h, pub) === null ? pub : null;
+  return waitingFor(h) === null ? pub : null;
 }
 
 // ── Credentials ─────────────────────────────────────────────────────────────
@@ -248,23 +303,55 @@ function credentialSealer(master: Buffer, row: { id: string; sealedKey: string }
   return matterSealer(openMatterKey(master, row.sealedKey, `credential:${row.id}`), `credential:${row.id}`);
 }
 
-/** A lawyer asks Causius to check their admission in one jurisdiction. */
-export async function submitCredential(db: Db, master: Buffer, sub: string, input: CredentialInput): Promise<string> {
-  const data = CredentialInput.parse(input);
-  const h = await helperBySub(db, sub);
-  if (!h) throw new Refused("no_profile");
-  if (!PROFESSIONS[h.kind].requires) throw new Refused("not_needed");
+/** One open credential of a kind per place: a second is the same claim twice. */
+async function refuseDuplicate(db: Db, helperId: string, kind: CredentialKind, jurisdiction: string) {
   const open = await db
     .select({ id: credentials.id })
     .from(credentials)
     .where(
       and(
-        eq(credentials.helperId, h.id),
-        eq(credentials.jurisdiction, data.jurisdiction),
+        eq(credentials.helperId, helperId),
+        eq(credentials.kind, kind),
+        eq(credentials.jurisdiction, jurisdiction),
         inArray(credentials.status, ["pending", "verified"]),
       ),
     );
   if (open.length) throw new Refused("already_submitted");
+}
+
+/**
+ * A provider lists a credential nobody checks. It is public at once, as
+ * "As stated by the provider", never enters the review queue and cannot be
+ * verified (reviewCredential refuses it).
+ */
+export async function stateCredential(db: Db, master: Buffer, sub: string, input: StatedCredentialInput): Promise<string> {
+  const data = StatedCredentialInput.parse(input);
+  const h = await helperBySub(db, sub);
+  if (!h) throw new Refused("no_profile");
+  await refuseDuplicate(db, h.id, data.kind, data.jurisdiction);
+  const id = randomUUID();
+  const { key, sealed } = newMatterKey(master, `credential:${id}`);
+  const none: Evidence = { legalName: "", registerNumber: "", registerUrl: "", note: "" };
+  await db.insert(credentials).values({
+    id,
+    helperId: h.id,
+    kind: data.kind,
+    jurisdiction: data.jurisdiction,
+    sealedKey: sealed,
+    sealedEvidence: matterSealer(key, `credential:${id}`).seal("evidence", none),
+  });
+  return id;
+}
+
+/**
+ * A provider of any kind lists a bar admission and asks Causius to check it in
+ * the public register. Until a reviewer has, it is shown as stated.
+ */
+export async function submitCredential(db: Db, master: Buffer, sub: string, input: CredentialInput): Promise<string> {
+  const data = CredentialInput.parse(input);
+  const h = await helperBySub(db, sub);
+  if (!h) throw new Refused("no_profile");
+  await refuseDuplicate(db, h.id, "bar_admission", data.jurisdiction);
   const id = randomUUID();
   const { key, sealed } = newMatterKey(master, `credential:${id}`);
   const sealer = matterSealer(key, `credential:${id}`);
@@ -277,7 +364,7 @@ export async function submitCredential(db: Db, master: Buffer, sub: string, inpu
   await db.insert(credentials).values({
     id,
     helperId: h.id,
-    kind: PROFESSIONS[h.kind].requires!,
+    kind: "bar_admission",
     jurisdiction: data.jurisdiction,
     sealedKey: sealed,
     sealedEvidence: sealer.seal("evidence", evidence),
@@ -308,6 +395,9 @@ export async function withdrawCredential(db: Db, sub: string, credentialId: stri
 
 export interface ReviewItem {
   id: string;
+  kind: CredentialKind;
+  /** What the public is shown for it while it waits: always "stated". */
+  badge: CredentialBadge | null;
   jurisdiction: string;
   status: CredentialRow["status"];
   submittedAt: string;
@@ -315,17 +405,19 @@ export interface ReviewItem {
   evidence: Evidence;
 }
 
-/** What waits for a reviewer, oldest first, with the evidence opened. */
-export async function reviewQueue(db: Db, master: Buffer): Promise<ReviewItem[]> {
+/** What waits for a reviewer, oldest first, with the evidence opened. Only what a register can settle. */
+export async function reviewQueue(db: Db, master: Buffer, now = new Date()): Promise<ReviewItem[]> {
   const rows = await db
     .select({ c: credentials, h: helpers })
     .from(credentials)
     .innerJoin(helpers, eq(helpers.id, credentials.helperId))
-    .where(eq(credentials.status, "pending"))
+    .where(and(eq(credentials.status, "pending"), inArray(credentials.kind, [...REGISTER_CHECKED_KINDS])))
     .orderBy(asc(credentials.submittedAt))
     .limit(200);
   return rows.map(({ c, h }) => ({
     id: c.id,
+    kind: c.kind,
+    badge: badgeOf(c, now),
     jurisdiction: c.jurisdiction,
     status: c.status,
     submittedAt: iso(c.submittedAt),
@@ -359,6 +451,8 @@ export async function reviewCredential(
   if (h.sub === reviewerSub) throw new Refused("own_credential");
   const from = decision.action === "revoke" ? "verified" : "pending";
   if (c.status !== from) throw new Refused("already_decided");
+  // There is no register to read a stated credential against, so nothing to attest.
+  if (decision.action === "verify" && !isRegisterChecked(c.kind)) throw new Refused("not_checkable");
   const note = decision.note?.trim().slice(0, 1000) || null;
   const decided = { reviewedBySub: reviewerSub, reviewedAt: now, reviewNote: note };
 
@@ -411,7 +505,7 @@ export async function disclosureFor(
   now = new Date(),
 ): Promise<{ legalName: string; attestations: { token: string; disclosures: string[] }[] } | null> {
   const rows = (await credentialsOf(db, [helperId])).filter(
-    (c) => c.status === "verified" && c.token && c.sealedDisclosures && c.expiresAt && c.expiresAt > now,
+    (c) => badgeOf(c, now) === "checked" && c.sealedDisclosures,
   );
   if (rows.length === 0) return null;
   const opened = rows.map((c) => {

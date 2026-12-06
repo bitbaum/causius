@@ -74,7 +74,7 @@ export function ProfileForm({ helper, onSaved }: { helper: OwnHelper | null; onS
       <TextBox label={t("bio")} value={d.bio} onValueChange={(v) => set("bio", v)} rows={4} maxLength={2000} />
       <div className="grid gap-1">
         <PlacePicker label={t("places")} value={d.jurisdictions} onChange={(v) => set("jurisdictions", v)} />
-        {d.kind === "lawyer" && <span className="text-xs text-fg-tertiary">{t("placesHint")}</span>}
+        <span className="text-xs text-fg-tertiary">{t("placesHint")}</span>
       </div>
       <fieldset>
         <legend className={`${labelClass} mb-2`}>{t("languages")}</legend>
