@@ -53,6 +53,7 @@ import { answerProblems, datesIn, missingDates, repairPrompt, withoutNarration }
 import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, withCorrectWeekdays, type DateLocale } from "../dates";
 import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
+import { toneProblems, toneRewrite } from "./tone";
 
 /**
  * The agent that works a matter.
@@ -104,6 +105,7 @@ How you work:
 - Weekdays: never work out a weekday yourself. Copy it from the calendar in the matter notes, or write the date without a weekday.
 - In your first turn on a new matter, call update_matter to give it a clear title and a plain-language topic. Never guess a jurisdiction. The jurisdiction is set only when the matter has none and the person's own words say where they live or where the dispute is: pass that sentence as basis. Otherwise ask the person which country's law applies, in your answer. A saved jurisdiction is the person's to change, not yours. Record important facts with note_fact.
 - Write documents (letters, submissions, contracts, objections) with draft_document, complete and ready to use, with [square-bracket placeholders] only for facts you do not have.
+- TONE. Letters and complaints are polite, factual and firm. State the facts, the request, a reasonable date, and what you will do next if there is no answer. Escalation (a regulator, an ombudsman, a card dispute) appears only as a neutral next step ("if we do not hear back, the next step would be a complaint to X"), never as a warning, and never as an accusation of breach, fraud, sanctions or bad faith unless the person's own documents state it.
 - Anything that leaves the matter — sending, filing, signing, sharing, paying — you may only propose with request_approval. Never claim something was sent or filed.
 - Where the law of this jurisdiction reserves a step to a licensed professional (for example representation before a court), say so plainly and suggest bringing one in. Otherwise, do the work.
 - When a name is chosen for something being founded or launched (a company, an association, a project, a brand), check its domains with check_domain before recommending it, and report exactly what the registry said. Registering is a step for the person: propose it with request_approval.
@@ -297,7 +299,7 @@ const TOOLS = [
     function: {
       name: "draft_document",
       description:
-        "Write a complete document (letter, objection, contract, submission) and store it in the matter.",
+        "Write a complete document (letter, objection, contract, submission) and store it in the matter. Tone: polite, factual and firm; escalation only as a neutral next step, never a warning or an accusation.",
       parameters: {
         type: "object",
         properties: {
@@ -1155,6 +1157,8 @@ async function runTurnLocked(input: {
           return `updated${note}`;
         }
         case "draft_document": {
+          const tone = toneProblems(args.body!, { own: ownTexts });
+          if (tone.length) return toneRewrite(tone);
           const id = await addDocument(db, m, {
             name: args.title!,
             mime: "text/markdown",
@@ -1169,6 +1173,8 @@ async function runTurnLocked(input: {
           return `stored as document ${id}`;
         }
         case "request_approval": {
+          const tone = toneProblems(args.summary!, { own: ownTexts });
+          if (tone.length) return toneRewrite(tone);
           await requestApproval(db, m, {
             action: args.action!,
             summary: fixDays(args.summary!),

@@ -315,3 +315,31 @@ describe("jurisdiction", () => {
     expect(system).toContain("Jurisdiction: not set: ask the person which country's law applies, never guess a foreign country");
   });
 });
+
+describe("tone", () => {
+  it("does not store a threatening letter, and tells the model to rewrite it", async () => {
+    const id = await matter();
+    const model = scriptedModel([
+      { tools: [["draft_document", { title: "Letter", body: "If you do not reply this will be escalated to the Bank of Lithuania as a sanctions breach." }]] },
+      { tools: [["draft_document", { title: "Letter", body: "Please reply by 18 December. If we do not hear back, the next step would be a complaint to the regulator." }]] },
+      { text: "I drafted a polite letter." },
+    ]);
+    await run(id, "Write to my bank.", model);
+    expect(lastResult(model, 1)).toMatch(/^\[tool draft_document\] not stored: the text contains/);
+    expect((await view(id)).documents).toHaveLength(1);
+    const m = (await openMatter(db, MASTER, id, OWNER))!;
+    const { readDocument } = await import("./store");
+    expect((await readDocument(db, { ...m, sees: "full" }, (await view(id)).documents[0]!.id))!.text).toContain("next step would be a complaint");
+  });
+
+  it("does not store a threatening approval summary", async () => {
+    const id = await matter();
+    const model = scriptedModel([
+      { tools: [["request_approval", { action: "send", summary: "Send the letter; we will report you to the authorities" }]] },
+      { text: "Done." },
+    ]);
+    await run(id, "Send it.", model);
+    expect(lastResult(model, 1)).toContain("not stored");
+    expect((await view(id)).approvals).toEqual([]);
+  });
+});
