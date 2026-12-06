@@ -10,6 +10,7 @@ import { btnQuiet, card, eyebrow, field, link } from "@/components/ui";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatDate } from "@/lib/case";
 import { resolveDeadlineSource } from "@/lib/deadline";
+import { allPlanned, dayWithWeekday, emptyDay, jumpTo } from "@/lib/plan";
 import { jurisdictionLabel } from "@/lib/jurisdictions";
 import type { MatterEvent, MatterView, MessageEvent, StepEvent } from "@/lib/matters/store";
 import type { TurnState } from "@/lib/matters/turns";
@@ -172,6 +173,13 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
   const weekDays = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2024, 0, i + 1)));
   const datedItems = m.items.filter((i) => i.due === selectedDate);
   const undatedItems = m.items.filter((i) => !i.due);
+  const planned = allPlanned(m.items);
+  const empty = emptyDay(m.items, selectedDate);
+  const pick = (day: string) => {
+    const to = jumpTo(day, { selected: selectedDate, month: calendarMonth });
+    setSelectedDate(to.selected);
+    setCalendarMonth(to.month);
+  };
   const shiftMonth = (amount: number) => {
     const next = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + amount, 1);
     setCalendarMonth(next);
@@ -244,6 +252,29 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
 
       <aside className="grid content-start gap-5" aria-label={t("panel")}>
         <Panel title={t("due")}>
+          {planned.length > 0 && (
+            <div className="grid gap-1">
+              <h3 className="text-sm font-semibold">{t("allPlanned")}</h3>
+              <ul className="grid gap-0.5">
+                {planned.map((i) => {
+                  const gone = !!i.due && !!today && i.due < today;
+                  const grey = i.kind === "task" || i.passed;
+                  return (
+                    <li key={i.id}>
+                      <button
+                        type="button"
+                        className={`min-h-9 w-full rounded-control px-2 text-left text-sm hover:bg-surface-hover ${gone && grey ? "text-fg-secondary" : ""}`}
+                        onClick={() => i.due && pick(i.due)}
+                        disabled={!i.due}
+                      >
+                        <span className="font-medium">{i.due ? dayWithWeekday(i.due, locale, formatDate(i.due, locale)) : "–"}</span> {i.label}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
           <div className="flex items-center justify-between gap-2">
             <button type="button" className={btnQuiet} aria-label={t("previousMonth")} onClick={() => shiftMonth(-1)}>‹</button>
             <h3 className="text-sm font-semibold capitalize">{new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(calendarMonth)}</h3>
@@ -266,7 +297,11 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
             ) : <span key={`blank-${i}`} aria-hidden="true" />)}
           </div>
           <h3 className="border-t border-border-subtle pt-3 text-sm font-semibold">{t("dateItems", { date: formatDate(selectedDate, locale) })}</h3>
-          {datedItems.length === 0 && <p className="text-sm text-fg-secondary">{t("nothingOnDate")}</p>}
+          {datedItems.length === 0 && (
+            <p className="text-sm text-fg-secondary">
+              {empty.kind === "others" ? t("nothingOnDayMore", { count: empty.count }) : t("nothingOnDate")}
+            </p>
+          )}
           <ul className="grid gap-2">
             {datedItems.map((i) => {
               const source = i.due ? resolveDeadlineSource({ stored: i.source, quote: i.quote }) : null;
@@ -332,7 +367,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
               </li>
             ))}
           </ul>
-          {m.role !== "observer" && <AddTask id={id} defaultDate={selectedDate} onDone={refresh} />}
+          {m.role !== "observer" && <AddTask id={id} defaultDate={selectedDate} onDone={refresh} onAdded={pick} />}
         </Panel>
 
         <Panel title={t("decisions")}>
@@ -610,8 +645,10 @@ function Upload({ id, onDone }: { id: string; onDone: () => Promise<void> }) {
 }
 const UPLOAD_ERRORS = new Set(["too_large", "unsupported_type", "scanned_pdf", "unreadable", "rate_limited", "too_many_files"]);
 
-function AddTask({ id, defaultDate, onDone }: { id: string; defaultDate: string; onDone: () => Promise<void> }) {
+function AddTask({ id, defaultDate, onDone, onAdded }: { id: string; defaultDate: string; onDone: () => Promise<void>; onAdded: (day: string) => void }) {
   const t = useTranslations("Matter");
+  const locale = useLocale();
+  const [added, setAdded] = useState<string | null>(null);
   const [label, setLabel] = useState("");
   const [dateOverride, setDateOverride] = useState<{ day: string; value: string }>();
   const due = dateOverride?.day === defaultDate ? dateOverride.value : defaultDate;
@@ -636,6 +673,11 @@ function AddTask({ id, defaultDate, onDone }: { id: string; defaultDate: string;
           setLabel("");
           setDateOverride(undefined);
           await onDone();
+          // Show what was just added: the calendar goes to its day and says so.
+          if (due) {
+            onAdded(due);
+            setAdded(dayWithWeekday(due, locale, formatDate(due, locale)));
+          } else setAdded(null);
         } catch {
           setError(true);
         } finally {
@@ -656,6 +698,7 @@ function AddTask({ id, defaultDate, onDone }: { id: string; defaultDate: string;
         {busy ? t("addingTask") : t("addTask")}
       </button>
       {error && <p role="alert" className="text-xs text-accent">{t("taskError")}</p>}
+      {added && <p role="status" className="text-xs text-fg-secondary">{t("addedFor", { date: added })}</p>}
     </form>
   );
 }

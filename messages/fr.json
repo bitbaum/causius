@@ -639,7 +639,10 @@
     "lawNotSet": "Non défini",
     "lawByModel": "Défini par Causius, modifier ?",
     "tryAgain": "Réessayer",
-    "consulted": "Lu, non cité"
+    "consulted": "Lu, non cité",
+    "allPlanned": "Tout le planning",
+    "addedFor": "Ajouté pour le {date}",
+    "nothingOnDayMore": "Rien ce jour-là ; {count} autres un autre jour."
   },
   "AuthError": {
     "kicker": "Connexion",

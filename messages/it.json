@@ -639,7 +639,10 @@
     "lawNotSet": "Non definito",
     "lawByModel": "Definito da Causius, modificare?",
     "tryAgain": "Riprova",
-    "consulted": "Letto, non citato"
+    "consulted": "Letto, non citato",
+    "allPlanned": "Tutto il programmato",
+    "addedFor": "Aggiunto per il {date}",
+    "nothingOnDayMore": "Niente in questo giorno; {count} in altri giorni."
   },
   "AuthError": {
     "kicker": "Accesso",
