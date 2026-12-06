@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import {
   countdown,
-  countdownTone,
   deadlineIcs,
   icsFileName,
   type DeadlineSource,
@@ -43,7 +42,25 @@ export function LawSource({ source }: { source: Extract<DeadlineSource, { kind: 
   );
 }
 
-export function CountdownText({ due, today, className = "" }: { due: string; today: string | null; className?: string }) {
+/**
+ * How long is left. Red is the one alarm: an OPEN deadline whose date has gone.
+ * A deadline recorded as already passed, or one marked done, is grey; a task is
+ * a plan date and never coloured.
+ */
+export function CountdownText({
+  due,
+  today,
+  className = "",
+  kind = "deadline",
+  passed = false,
+}: {
+  due: string;
+  today: string | null;
+  className?: string;
+  kind?: "deadline" | "task";
+  /** Recorded as a date that had already gone by. */
+  passed?: boolean;
+}) {
   const t = useTranslations("Deadline");
   if (!today) return null;
   const c = countdown(due, today);
@@ -55,7 +72,12 @@ export function CountdownText({ due, today, className = "" }: { due: string; tod
         : c.state === "today"
           ? t("today")
           : t("overdue", { days: c.days });
-  const tone = countdownTone(c) === "overdue" ? "font-medium text-status-negative" : "";
+  const tone =
+    c.state !== "overdue"
+      ? ""
+      : kind === "deadline" && !passed
+        ? "font-medium text-status-negative"
+        : "text-fg-secondary";
   return <span className={`${tone} ${className}`}>{text}</span>;
 }
 

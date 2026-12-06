@@ -3,7 +3,7 @@ name: Search doctor
 # By hand: why does web search return nothing? Read-only.
 #
 # The agent searches through the self-hosted SearXNG on the box
-# (127.0.0.1:8899). When it answers "empty" to every query, the agent cannot
+# (127.0.0.1:8888). When it answers "empty" to every query, the agent cannot
 # cite law. This prints where SearXNG runs, which engines its settings switch
 # on (never its secret key), and what a few real queries return engine by
 # engine, including the engines SearXNG itself reports as unresponsive.

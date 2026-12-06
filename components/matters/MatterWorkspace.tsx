@@ -3,31 +3,38 @@
 import { ChatThread, type ChatMessageData, type Thinking } from "@bitbaum/chatkit/react";
 import "@bitbaum/chatkit/styles.css";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarButton, CountdownText, LawSource, SourceLabel } from "@/components/DeadlineBits";
-import { btnQuiet, card, eyebrow, field, link } from "@/components/ui";
+import { JurisdictionOptions } from "@/components/JurisdictionOptions";
+import { btnQuiet, card, eyebrow, field, link, summaryText } from "@/components/ui";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatDate } from "@/lib/case";
 import { resolveDeadlineSource } from "@/lib/deadline";
+import { allPlanned, dayWithWeekday, emptyDay, jumpTo } from "@/lib/plan";
 import { jurisdictionLabel } from "@/lib/jurisdictions";
 import type { MatterEvent, MatterView, MessageEvent, StepEvent } from "@/lib/matters/store";
+import type { TurnState } from "@/lib/matters/turns";
 import { API, ROUTES } from "@/lib/routes";
 import { useToday } from "@/lib/store";
 import { IntakeComposer, uploadErrorKey, useChatLabels } from "./IntakeComposer";
 import { DocumentReview } from "./DocumentReview";
 import { MatterHelpers } from "./MatterHelpers";
-import { FIRST_MESSAGE_KEY } from "./MattersHome";
 import { useModelChoice } from "./ModelPicker";
 import { uploadStaged, type Staged } from "./staging";
 
 type Load = { state: "loading" } | { state: "failed"; error: string } | { state: "ready"; matter: MatterView };
 
-const WORKING_TICK_MS = 4000;
+/** How often the screen asks how the work is going, while it is going. */
+const POLL_MS = 3000;
 
 /**
  * One matter: the conversation with the agent on the left, everything the
  * matter holds on the right — what is due, what waits for a decision, the
  * documents, and the words kept from any model.
+ *
+ * The agent's turn runs in the server (lib/matters/turns.ts); this screen only
+ * sends the message and then follows the turn's state, so leaving, reloading
+ * or closing the tab changes nothing about the work.
  */
 export function MatterWorkspace({ id, me }: { id: string; me: string }) {
   const t = useTranslations("Matter");
@@ -36,42 +43,43 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
   const choice = useModelChoice();
   const chat = useTranslations("Chat");
   const labels = useChatLabels();
-  const turn = useRef<AbortController | null>(null);
   const today = useToday();
   const [load, setLoad] = useState<Load>({ state: "loading" });
-  const [sending, setSending] = useState(false);
+  const [turn, setTurn] = useState<TurnState | null>(null);
+  const [posting, setPosting] = useState(false);
   const [turnError, setTurnError] = useState<string | null>(null);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date());
   const [selectedDate, setSelectedDate] = useState(() => dateKey(new Date()));
-  // When the running turn started, and a clock that ticks while it runs.
-  const [startedAt, setStartedAt] = useState(0);
-  const [now, setNow] = useState(0);
-  const firstSent = useRef<string | null>(null);
+  // One id per send, kept while it is retried: the server makes one turn of the same id.
+  const sendKey = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       const r = await fetch(API.matter(id));
-      const body = (await r.json().catch(() => ({}))) as { matter?: MatterView; error?: string };
-      setLoad(r.ok && body.matter ? { state: "ready", matter: body.matter } : { state: "failed", error: body.error ?? "unknown" });
+      const body = (await r.json().catch(() => ({}))) as { matter?: MatterView; turn?: TurnState | null; error?: string };
+      if (r.ok && body.matter) {
+        setLoad({ state: "ready", matter: body.matter });
+        setTurn(body.turn ?? null);
+      } else setLoad({ state: "failed", error: body.error ?? "unknown" });
     } catch {
-      setLoad({ state: "failed", error: "offline" });
+      setLoad((l) => (l.state === "ready" ? l : { state: "failed", error: "offline" }));
     }
   }, [id]);
+
+  const active = turn?.status === "queued" || turn?.status === "running";
+  const sending = posting || active;
 
   const send = useCallback(
     async (text: string, staged: Staged[] = []): Promise<boolean> => {
       if (!text.trim() && staged.length === 0) return false;
       const words = text.trim() || chat("attachedOnly");
-      setSending(true);
-      setStartedAt(Date.now());
-      setNow(Date.now());
+      setPosting(true);
       setTurnError(null);
-      const controller = new AbortController();
-      turn.current = controller;
+      const key = (sendKey.current ??= crypto.randomUUID());
       try {
         // What was attached becomes documents first, so this very turn can read it.
         if (staged.length) {
-          const failure = await uploadStaged(id, staged, choice, controller.signal);
+          const failure = await uploadStaged(id, staged, choice);
           if (failure) {
             setTurnError(`upload:${failure}`);
             return false;
@@ -96,58 +104,53 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
         const r = await fetch(API.matterMessages(id), {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ text: words, byok: choice.byok, model: choice.model, locale }),
-          signal: controller.signal,
+          body: JSON.stringify({ text: words, byok: choice.byok, model: choice.model, locale, idempotencyKey: key }),
         });
-        const body = (await r.json().catch(() => ({}))) as { matter?: MatterView; error?: string };
-        if (r.ok && body.matter) {
-          setLoad({ state: "ready", matter: body.matter });
-          return true;
-        }
-        setTurnError(body.error === "busy" && choice.byok ? "busy_own" : (body.error ?? "unknown"));
+        const body = (await r.json().catch(() => ({}))) as { turn?: TurnState; error?: string };
+        sendKey.current = null;
+        if (r.ok && body.turn) setTurn(body.turn);
+        else setTurnError(body.error === "busy" && choice.byok ? "busy_own" : (body.error ?? "unknown"));
         await refresh();
         return true;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") {
-          setTurnError("stopped");
-          await refresh();
-          return true;
-        }
+      } catch {
         setTurnError("offline");
         return false;
       } finally {
-        turn.current = null;
-        setSending(false);
+        setPosting(false);
       }
     },
     [id, locale, choice, chat, refresh],
   );
 
-  const sendInitial = useEffectEvent((text: string) => { void send(text); });
+  const retry = useCallback(
+    async (text: string) => {
+      setTurnError(null);
+      const r = await fetch(API.matterTurnRetry(id), { method: "POST" }).catch(() => null);
+      const body = (await r?.json().catch(() => ({}))) as { retried?: boolean } | undefined;
+      // A turn on the person's own key was never kept: its message is sent again.
+      if (body?.retried) await refresh();
+      else await send(text);
+    },
+    [id, refresh, send],
+  );
 
-  // Open the matter; then send the first message, if one was typed on the
-  // matters page and the matter is still empty.
+  const stop = useCallback(async () => {
+    await fetch(API.matterTurnCancel(id), { method: "POST" }).catch(() => undefined);
+    setTurnError("stopped");
+    await refresh();
+  }, [id, refresh]);
+
+  // Open the matter.
   useEffect(() => {
     let stale = false;
     fetch(API.matter(id))
       .then(async (r) => {
-        const body = (await r.json().catch(() => ({}))) as { matter?: MatterView; error?: string };
+        const body = (await r.json().catch(() => ({}))) as { matter?: MatterView; turn?: TurnState | null; error?: string };
         if (stale) return;
-        if (!r.ok || !body.matter) {
-          setLoad({ state: "failed", error: body.error ?? "unknown" });
-          return;
-        }
-        setLoad({ state: "ready", matter: body.matter });
-        if (firstSent.current === id) return;
-        firstSent.current = id;
-        let first: string | null = null;
-        try {
-          first = sessionStorage.getItem(FIRST_MESSAGE_KEY(id));
-          sessionStorage.removeItem(FIRST_MESSAGE_KEY(id));
-        } catch {
-          first = null;
-        }
-        if (first && body.matter.events.length === 0) sendInitial(first);
+        if (r.ok && body.matter) {
+          setLoad({ state: "ready", matter: body.matter });
+          setTurn(body.turn ?? null);
+        } else setLoad({ state: "failed", error: body.error ?? "unknown" });
       })
       .catch(() => !stale && setLoad({ state: "failed", error: "offline" }));
     return () => {
@@ -155,13 +158,12 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
     };
   }, [id]);
 
-  // While a turn runs, say what is happening rather than showing a bare spinner.
+  // While the turn runs, ask how it is going; when it stops, stop asking.
   useEffect(() => {
-    if (!sending) return;
-    const timer = setInterval(() => setNow(Date.now()), WORKING_TICK_MS);
+    if (!active) return;
+    const timer = setInterval(() => void refresh(), POLL_MS);
     return () => clearInterval(timer);
-  }, [sending]);
-  const working = Math.floor((now - startedAt) / WORKING_TICK_MS);
+  }, [active, refresh]);
 
   if (load.state === "loading") return <p className="text-sm text-fg-secondary">{t("loading")}</p>;
   if (load.state === "failed") {
@@ -184,13 +186,24 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
   const weekDays = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2024, 0, i + 1)));
   const datedItems = m.items.filter((i) => i.due === selectedDate);
   const undatedItems = m.items.filter((i) => !i.due);
+  const planned = allPlanned(m.items);
+  const empty = emptyDay(m.items, selectedDate);
+  const pick = (day: string) => {
+    const to = jumpTo(day, { selected: selectedDate, month: calendarMonth });
+    setSelectedDate(to.selected);
+    setCalendarMonth(to.month);
+  };
   const shiftMonth = (amount: number) => {
     const next = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + amount, 1);
     setCalendarMonth(next);
     setSelectedDate(dateKey(next));
   };
   const pending = m.approvals.filter((a) => a.status === "pending");
-  const workingLines = [t("working.reading"), t("working.researching"), t("working.drafting"), t("working.checking")];
+  const lastUser = [...m.events].reverse().find((e): e is MessageEvent => e.kind === "message" && e.role === "user");
+  // The real stage of the work, as the server reports it; nothing here is a guess.
+  const status = turn?.status === "queued" ? t("working.queued") : t(`working.${turn?.stage ?? "reading"}`);
+  const failedCode = turn?.status === "failed" ? turn.error ?? "unknown" : null;
+  const shownError = turnError ?? (failedCode && TURN_ERRORS.has(failedCode) ? failedCode : failedCode ? "unknown" : null);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -207,27 +220,33 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
         <h1 id="matter-title" className="mt-2 headline text-3xl sm:text-4xl">
           {m.core.title}
         </h1>
-        {m.core.summary && <p className="mt-3 max-w-prose leading-relaxed text-fg-secondary">{m.core.summary}</p>}
+        {isOwner && <JurisdictionPicker id={id} matter={m} onDone={refresh} />}
+        {m.core.summary && <p className={summaryText}>{m.core.summary}</p>}
 
         <div className="mt-8">
           <ChatThread
             messages={messages}
-            live={sending ? { status: workingLines[working % workingLines.length] } : null}
+            live={sending ? { status } : null}
             onReply={(text) => void send(text)}
-            onStop={() => turn.current?.abort()}
+            onStop={() => void stop()}
             share={{ title: m.core.title || t("agentName") }}
             empty={<p className="text-sm text-fg-secondary">{t("emptyThread")}</p>}
             labels={labels.thread}
           />
-          {turnError && (
+          {shownError && !active && (
             <p role="alert" className="mt-3 rounded-control border border-accent px-4 py-3 text-sm">
-              {turnError.startsWith("upload:")
-                ? chat(uploadErrorKey(turnError.slice(7)))
-                : t(`errors.${TURN_ERRORS.has(turnError) ? turnError : "unknown"}`)}{" "}
-              {(turnError === "not_configured" || turnError === "busy" || turnError === "busy_own") && (
+              {shownError.startsWith("upload:")
+                ? chat(uploadErrorKey(shownError.slice(7)))
+                : t(`errors.${TURN_ERRORS.has(shownError) ? shownError : "unknown"}`)}{" "}
+              {(shownError === "not_configured" || shownError === "busy" || shownError === "busy_own") && (
                 <Link href={ROUTES.ownModel} className={link}>
                   {t("openSettings")}
                 </Link>
+              )}
+              {failedCode && lastUser && m.role !== "observer" && (
+                <button type="button" className={`${btnQuiet} ml-2`} disabled={posting} onClick={() => void retry(lastUser.text)}>
+                  {t("tryAgain")}
+                </button>
               )}
             </p>
           )}
@@ -237,7 +256,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
                 onSend={(text, staged) => send(text, staged)}
                 placeholder={t("composer")}
                 sending={sending}
-                onStop={() => turn.current?.abort()}
+                onStop={() => void stop()}
               />
             </div>
           )}
@@ -246,6 +265,29 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
 
       <aside className="grid content-start gap-5" aria-label={t("panel")}>
         <Panel title={t("due")}>
+          {planned.length > 0 && (
+            <div className="grid gap-1">
+              <h3 className="text-sm font-semibold">{t("allPlanned")}</h3>
+              <ul className="grid gap-0.5">
+                {planned.map((i) => {
+                  const gone = !!i.due && !!today && i.due < today;
+                  const grey = i.kind === "task" || i.passed;
+                  return (
+                    <li key={i.id}>
+                      <button
+                        type="button"
+                        className={`min-h-9 w-full rounded-control px-2 text-left text-sm hover:bg-surface-hover ${gone && grey ? "text-fg-secondary" : ""}`}
+                        onClick={() => i.due && pick(i.due)}
+                        disabled={!i.due}
+                      >
+                        <span className="font-medium">{i.due ? dayWithWeekday(i.due, locale, formatDate(i.due, locale)) : "–"}</span> {i.label}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
           <div className="flex items-center justify-between gap-2">
             <button type="button" className={btnQuiet} aria-label={t("previousMonth")} onClick={() => shiftMonth(-1)}>‹</button>
             <h3 className="text-sm font-semibold capitalize">{new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(calendarMonth)}</h3>
@@ -268,7 +310,11 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
             ) : <span key={`blank-${i}`} aria-hidden="true" />)}
           </div>
           <h3 className="border-t border-border-subtle pt-3 text-sm font-semibold">{t("dateItems", { date: formatDate(selectedDate, locale) })}</h3>
-          {datedItems.length === 0 && <p className="text-sm text-fg-secondary">{t("nothingOnDate")}</p>}
+          {datedItems.length === 0 && (
+            <p className="text-sm text-fg-secondary">
+              {empty.kind === "others" ? t("nothingOnDayMore", { count: empty.count }) : t("nothingOnDate")}
+            </p>
+          )}
           <ul className="grid gap-2">
             {datedItems.map((i) => {
               const source = i.due ? resolveDeadlineSource({ stored: i.source, quote: i.quote }) : null;
@@ -296,7 +342,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
                           {i.status === "open" && (
                             <>
                               {" · "}
-                              <CountdownText due={i.due} today={today} />
+                              <CountdownText due={i.due} today={today} kind={i.kind} passed={i.passed} />
                             </>
                           )}
                         </span>
@@ -334,7 +380,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
               </li>
             ))}
           </ul>
-          {m.role !== "observer" && <AddTask id={id} defaultDate={selectedDate} onDone={refresh} />}
+          {m.role !== "observer" && <AddTask id={id} defaultDate={selectedDate} onDone={refresh} onAdded={pick} />}
         </Panel>
 
         <Panel title={t("decisions")}>
@@ -418,7 +464,7 @@ const TOOL_KEYS = new Set([
   "error",
 ]);
 const ACTIONS = new Set(["send", "file", "sign", "share", "pay"]);
-const TURN_ERRORS = new Set(["stopped", "not_configured", "busy", "busy_own", "rate_limited", "bad_own_model", "offline", "not_allowed"]);
+const TURN_ERRORS = new Set(["interrupted", "stopped", "not_configured", "busy", "busy_own", "rate_limited", "bad_own_model", "offline", "not_allowed"]);
 
 /**
  * Messages for chatkit, with the sources an answer cited and, above an answer,
@@ -437,7 +483,12 @@ function toChat(events: MatterEvent[], t: ReturnType<typeof useTranslations>, m:
       steps.push(e);
       return [];
     }
-    const thinking = e.role === "assistant" && steps.length ? thoughtFrom(steps, e, t) : undefined;
+    let thinking = e.role === "assistant" && steps.length ? thoughtFrom(steps, e, t) : undefined;
+    // What was read but not cited sits in the same collapsed row, under the answer.
+    if (e.role === "assistant" && e.consulted?.length) {
+      const read = e.consulted.map((s) => ({ label: t("consulted"), detail: `${s.title} — ${s.url}` }));
+      thinking = { ...thinking, steps: [...(thinking?.steps ?? []), ...read] };
+    }
     steps = [];
     const citations = e.sources?.length
       ? Object.fromEntries(e.sources.map((s) => [s.id, { label: s.title, detail: s.url }]))
@@ -476,6 +527,32 @@ function thoughtFrom(steps: StepEvent[], answer: MessageEvent, t: ReturnType<typ
     durationMs,
     steps: steps.map((s) => ({ label: t(`tool.${TOOL_KEYS.has(s.tool) ? s.tool : "other"}`), detail: s.summary })),
   };
+}
+
+/** Where the matter's law is set, by the person: Causius only fills it in from their own words, and says so. */
+function JurisdictionPicker({ id, matter, onDone }: { id: string; matter: MatterView; onDone: () => Promise<void> }) {
+  const t = useTranslations("Matter");
+  return (
+    <label className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-secondary">
+      <span>{t("law")}</span>
+      <select
+        className={`${field} w-auto max-w-full py-1`}
+        value={matter.jurisdiction ?? ""}
+        onChange={async (e) => {
+          await fetch(API.matter(id), {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ jurisdiction: e.target.value || null }),
+          });
+          await onDone();
+        }}
+      >
+        <option value="">{t("lawNotSet")}</option>
+        <JurisdictionOptions />
+      </select>
+      {matter.jurisdiction && matter.core.jurisdictionBy === "model" && <span className="text-xs">{t("lawByModel")}</span>}
+    </label>
+  );
 }
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
@@ -581,8 +658,10 @@ function Upload({ id, onDone }: { id: string; onDone: () => Promise<void> }) {
 }
 const UPLOAD_ERRORS = new Set(["too_large", "unsupported_type", "scanned_pdf", "unreadable", "rate_limited", "too_many_files"]);
 
-function AddTask({ id, defaultDate, onDone }: { id: string; defaultDate: string; onDone: () => Promise<void> }) {
+function AddTask({ id, defaultDate, onDone, onAdded }: { id: string; defaultDate: string; onDone: () => Promise<void>; onAdded: (day: string) => void }) {
   const t = useTranslations("Matter");
+  const locale = useLocale();
+  const [added, setAdded] = useState<string | null>(null);
   const [label, setLabel] = useState("");
   const [dateOverride, setDateOverride] = useState<{ day: string; value: string }>();
   const due = dateOverride?.day === defaultDate ? dateOverride.value : defaultDate;
@@ -607,6 +686,11 @@ function AddTask({ id, defaultDate, onDone }: { id: string; defaultDate: string;
           setLabel("");
           setDateOverride(undefined);
           await onDone();
+          // Show what was just added: the calendar goes to its day and says so.
+          if (due) {
+            onAdded(due);
+            setAdded(dayWithWeekday(due, locale, formatDate(due, locale)));
+          } else setAdded(null);
         } catch {
           setError(true);
         } finally {
@@ -627,6 +711,7 @@ function AddTask({ id, defaultDate, onDone }: { id: string; defaultDate: string;
         {busy ? t("addingTask") : t("addTask")}
       </button>
       {error && <p role="alert" className="text-xs text-accent">{t("taskError")}</p>}
+      {added && <p role="status" className="text-xs text-fg-secondary">{t("addedFor", { date: added })}</p>}
     </form>
   );
 }

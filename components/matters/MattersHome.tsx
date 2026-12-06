@@ -9,14 +9,16 @@ import { jurisdictionLabel } from "@/lib/jurisdictions";
 import { JurisdictionOptions } from "@/components/JurisdictionOptions";
 import type { MatterSummary } from "@/lib/matters/store";
 import { API, ROUTES } from "@/lib/routes";
-import { useOwnWords } from "@/lib/store";
+import type { TurnState } from "@/lib/matters/turns";
+import { useOwnWords, useToday } from "@/lib/store";
 import { workflowById, WORKFLOWS, type WorkflowId } from "@/lib/workflows";
 import { IntakeComposer, uploadErrorKey } from "./IntakeComposer";
 import { useModelChoice } from "./ModelPicker";
 import { uploadStaged, type Staged } from "./staging";
 
-/** A first message carried from this page to the new matter's page. */
-export const FIRST_MESSAGE_KEY = (id: string) => `causius.first.${id}`;
+type Listed = MatterSummary & { turn?: TurnState | null };
+
+const running = (turn?: TurnState | null) => turn?.status === "queued" || turn?.status === "running";
 
 export function MattersHome({
   workflow: chosen,
@@ -26,7 +28,9 @@ export function MattersHome({
   const locale = useLocale();
   const router = useRouter();
   const ownWords = useOwnWords();
-  const [list, setList] = useState<MatterSummary[] | null>(null);
+  const [list, setList] = useState<Listed[] | null>(null);
+  const today = useToday();
+  const [now, setNow] = useState(() => Date.now());
   const [failed, setFailed] = useState<string | null>(null);
   const chat = useTranslations("Chat");
   const choice = useModelChoice();
@@ -36,34 +40,49 @@ export function MattersHome({
   // A problem picked on the home page arrives in the link, already chosen.
   const [workflow, setWorkflow] = useState<WorkflowId | null>(workflowById(chosen)?.id ?? null);
 
+  // The list, and again every 3 seconds only while a matter is being worked on.
+  const anyRunning = list?.some((m) => running(m.turn)) ?? false;
   useEffect(() => {
     let stale = false;
-    fetch(API.matters)
-      .then(async (r) => {
-        const body = (await r.json().catch(() => ({}))) as { matters?: MatterSummary[]; error?: string };
-        if (stale) return;
-        if (r.ok && body.matters) setList(body.matters);
-        else setFailed(body.error ?? "unknown");
-      })
-      .catch(() => !stale && setFailed("offline"));
+    const load = () =>
+      fetch(API.matters)
+        .then(async (r) => {
+          const body = (await r.json().catch(() => ({}))) as { matters?: Listed[]; error?: string };
+          if (stale) return;
+          if (r.ok && body.matters) setList(body.matters);
+          else if (!list) setFailed(body.error ?? "unknown");
+        })
+        .catch(() => !stale && !list && setFailed("offline"));
+    if (list === null) void load();
+    if (!anyRunning) return () => { stale = true; };
+    const timer = setInterval(() => { setNow(Date.now()); void load(); }, 3000);
     return () => {
       stale = true;
+      clearInterval(timer);
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anyRunning, list === null]);
 
   const [startError, setStartError] = useState<string | null>(null);
   // A matter is created once; if attaching fails the person retries into the same one.
   const created = useRef<string | null>(null);
+  // One id per send, kept while it is retried: the server makes one turn of the same id.
+  const sendKey = useRef<string | null>(null);
 
   async function start(text: string, staged: Staged[]): Promise<boolean> {
     setFailed(null);
     setStartError(null);
+    const words = text.trim() || chat("attachedOnly");
+    const key = (sendKey.current ??= crypto.randomUUID());
+    const turnFields = { text: words, byok: choice.byok, model: choice.model, locale, idempotencyKey: key };
     try {
-      if (!created.current) {
+      // Words only: the matter and its first turn are made in one request, and the
+      // server works the turn whether or not the person stays on the page.
+      if (!created.current && staged.length === 0) {
         const r = await fetch(API.matters, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ jurisdiction: jurisdiction || undefined, hide: ownWords, workflow: workflow ?? undefined }),
+          body: JSON.stringify({ jurisdiction: jurisdiction || undefined, hide: ownWords, workflow: workflow ?? undefined, ...turnFields }),
         });
         const body = (await r.json().catch(() => ({}))) as { id?: string; error?: string };
         if (!r.ok || !body.id) {
@@ -71,21 +90,44 @@ export function MattersHome({
           return false;
         }
         created.current = body.id;
-      }
-      const id = created.current;
-      if (staged.length) {
-        const failure = await uploadStaged(id, staged, choice);
-        if (failure) {
-          setStartError(failure);
+        if (body.error) {
+          setFailed(body.error);
+          return false;
+        }
+      } else {
+        // With files: the matter first, the files into it, then the first message.
+        if (!created.current) {
+          const r = await fetch(API.matters, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ jurisdiction: jurisdiction || undefined, hide: ownWords, workflow: workflow ?? undefined }),
+          });
+          const body = (await r.json().catch(() => ({}))) as { id?: string; error?: string };
+          if (!r.ok || !body.id) {
+            setFailed(body.error ?? "unknown");
+            return false;
+          }
+          created.current = body.id;
+        }
+        if (staged.length) {
+          const failure = await uploadStaged(created.current, staged, choice);
+          if (failure) {
+            setStartError(failure);
+            return false;
+          }
+        }
+        const sent = await fetch(API.matterMessages(created.current), {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(turnFields),
+        });
+        if (!sent.ok) {
+          const body = (await sent.json().catch(() => ({}))) as { error?: string };
+          setFailed(body.error ?? "unknown");
           return false;
         }
       }
-      try {
-        sessionStorage.setItem(FIRST_MESSAGE_KEY(id), text.trim() || chat("attachedOnly"));
-      } catch {
-        // Without session storage the person types it again; nothing is lost.
-      }
-      router.push(ROUTES.matterById(id));
+      router.push(ROUTES.matterById(created.current!));
       return true;
     } catch {
       setFailed("offline");
@@ -164,9 +206,10 @@ export function MattersHome({
                   </span>
                 </span>
                 <span className="grid gap-0.5 text-sm sm:text-right">
+                  <TurnChip turn={m.turn} now={now} />
                   {m.nextDue && (
-                    <span className="text-accent">
-                      {t("nextDue", { date: formatDate(m.nextDue.date, locale), label: m.nextDue.label })}
+                    <span className={m.nextDue.passed ? "text-fg-secondary" : today && m.nextDue.date < today ? "font-medium text-status-negative" : "text-accent"}>
+                      {t(m.nextDue.passed ? "passedAgo" : "nextDue", { date: formatDate(m.nextDue.date, locale), label: m.nextDue.label })}
                     </span>
                   )}
                   {m.pendingApprovals > 0 && (
@@ -179,6 +222,21 @@ export function MattersHome({
         </ul>
       </section>
     </div>
+  );
+}
+
+/** A calm word for where the work stands. Nothing moves except the clock, and only while it runs. */
+function TurnChip({ turn, now }: { turn?: TurnState | null; now: number }) {
+  const t = useTranslations("Matters");
+  if (!turn || turn.status === "cancelled") return null;
+  const secs = turn.startedAt ? Math.max(0, Math.floor((now - Date.parse(turn.startedAt)) / 1000)) : 0;
+  const clock = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+  if (turn.status === "done") return <span className="text-fg-secondary">{t("turn.done")}</span>;
+  if (turn.status === "failed") return <span className="font-medium">{t("turn.failed")}</span>;
+  return (
+    <span className="text-fg-secondary" role="status">
+      {turn.status === "queued" ? t("turn.queued") : `${t(`turn.${turn.stage ?? "reading"}`)} ${clock}`}
+    </span>
   );
 }
 

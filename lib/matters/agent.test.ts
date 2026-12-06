@@ -53,7 +53,7 @@ describe("a turn", () => {
     const model = scriptedModel([
       {
         tools: [
-          ["update_matter", { title: "Tax objection for [NAME-1]", area: "Tax law", jurisdiction: "ch-zh" }],
+          ["update_matter", { title: "Tax objection for [NAME-1]", area: "Tax law", jurisdiction: "ch-zh", basis: "The Steueramt Zürich sent an assessment on 3 October" }],
           ["record_deadline", { date: "2026-11-02", label: "Objection due", quote: "innert 30 Tagen" }],
           ["draft_document", { title: "Einsprache", body: "Sehr geehrte Damen und Herren\n\n[NAME-1]" }],
           ["request_approval", { action: "send", summary: "Send the objection by registered post" }],
@@ -62,7 +62,7 @@ describe("a turn", () => {
       { text: "I drafted your objection, [NAME-1]. It is due on 2 November." },
     ]);
     const outcome = await runTurn({
-      db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl,
+      db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: "2026-10-20",
       text: "I am Erika Muster. The Steueramt Zürich sent an assessment on 3 October; I want to object.",
     });
     expect(outcome).toMatchObject({ ok: true });
@@ -231,7 +231,7 @@ describe("the answer check", () => {
     const rounds: Array<{ calls: string[]; problems: string[] }> = [];
     const outcome = await runTurn({
       db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl,
-      onRound: (r) => rounds.push({ calls: r.calls, problems: r.problems }),
+      onRound: (r) => rounds.push({ calls: r.calls, problems: r.problems }), today: "2026-10-20",
       text: "When must I object?",
     });
     expect(outcome).toMatchObject({ ok: true });

@@ -290,7 +290,7 @@
     "daysLeft": "{days, plural, one {Noch # Tag} other {Noch # Tage}}",
     "tomorrow": "Morgen fällig",
     "today": "Heute fällig",
-    "overdue": "{days, plural, one {# Tag überfällig} other {# Tage überfällig}}",
+    "overdue": "Vor {days, plural, one {# Tag} other {# Tagen}} abgelaufen",
     "lawLine": "{period} {trigger}.",
     "lawLink": "Quelle lesen",
     "period": {
@@ -515,7 +515,17 @@
       "unknown": "Das hat nicht geklappt. Versuchen Sie es noch einmal."
     },
     "kicker": "Ihre Angelegenheiten",
-    "helping": "Sie helfen"
+    "helping": "Sie helfen",
+    "turn": {
+      "queued": "Wartet",
+      "reading": "Liest…",
+      "researching": "Recherchiert…",
+      "drafting": "Entwirft…",
+      "checking": "Prüft…",
+      "done": "Fertig",
+      "failed": "Neuer Versuch nötig"
+    },
+    "passedAgo": "Abgelaufen {date}: {label}"
   },
   "Matter": {
     "pageTitle": "Fall",
@@ -558,7 +568,8 @@
       "reading": "Liest den Fall…",
       "researching": "Sucht, was gilt…",
       "drafting": "Arbeitet daran…",
-      "checking": "Prüft die Einzelheiten…"
+      "checking": "Prüft die Einzelheiten…",
+      "queued": "Wartet…"
     },
     "errors": {
       "not_configured": "Für diese Website ist kein Modell eingeschaltet. Verbinden Sie Ihr eigenes Modell, um weiterzumachen.",
@@ -569,7 +580,8 @@
       "offline": "Causius ist nicht erreichbar. Ihre Nachricht ist nicht verloren: Senden Sie sie noch einmal.",
       "not_allowed": "Sie können diesen Fall lesen, aber nicht darin schreiben.",
       "unknown": "Dieser Schritt wurde nicht abgeschlossen. Versuchen Sie es noch einmal.",
-      "stopped": "Gestoppt. Von diesem Durchgang wurde nichts gespeichert. Senden Sie es nochmals, um es erneut zu versuchen."
+      "stopped": "Gestoppt. Von diesem Durchgang wurde nichts gespeichert. Senden Sie es nochmals, um es erneut zu versuchen.",
+      "interrupted": "Unterbrochen. Bitte erneut senden."
     },
     "panel": "Der Fall",
     "due": "Aufgaben und Termine",
@@ -622,7 +634,15 @@
     "save": "Speichern",
     "saved": "Gespeichert.",
     "delete": "Diesen Fall löschen",
-    "deleteConfirm": "Diesen Fall mit allem, was darin ist, löschen? Das lässt sich nicht rückgängig machen."
+    "deleteConfirm": "Diesen Fall mit allem, was darin ist, löschen? Das lässt sich nicht rückgängig machen.",
+    "law": "Anwendbares Recht",
+    "lawNotSet": "Nicht festgelegt",
+    "lawByModel": "Von Causius gesetzt, ändern?",
+    "tryAgain": "Erneut versuchen",
+    "consulted": "Gelesen, nicht zitiert",
+    "allPlanned": "Alles Geplante",
+    "addedFor": "Hinzugefügt für {date}",
+    "nothingOnDayMore": "Nichts an diesem Tag; {count} weitere an anderen Tagen."
   },
   "AuthError": {
     "kicker": "Anmeldung",

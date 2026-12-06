@@ -1,14 +1,12 @@
 import { z } from "zod";
 import { locales } from "@/i18n/routing";
 import { callerKey, limits, tooMany } from "@/lib/limits";
-import { runTurn, type TurnError } from "@/lib/matters/agent";
+import type { TurnError } from "@/lib/matters/agent";
 import { body, context, json } from "@/lib/matters/http";
-import { loadMatter } from "@/lib/matters/store";
+import { turnRunner } from "@/lib/matters/turns";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-// A turn may search, read and draft; give it room.
-export const maxDuration = 300;
 
 const Message = z.object({
   text: z.string().trim().min(1).max(20_000),
@@ -18,6 +16,8 @@ const Message = z.object({
   model: z.string().max(120).optional(),
   /** The language of the reader's interface: the agent answers in it. */
   locale: z.enum(locales).optional(),
+  /** The browser's own id for this send: the same one twice is one turn and one message. */
+  idempotencyKey: z.string().min(8).max(80).optional(),
 });
 
 const STATUS: Record<TurnError, number> = {
@@ -26,9 +26,15 @@ const STATUS: Record<TurnError, number> = {
   not_configured: 503,
   busy: 503,
   bad_own_model: 400,
+  cancelled: 409,
 };
 
-/** POST /api/matters/:id/messages — write to the matter; the agent works the turn. */
+/**
+ * POST /api/matters/:id/messages — write to the matter. The turn is recorded
+ * with the message and the answer is 202: the agent works it in the server
+ * (lib/matters/turns.ts), whether or not this request, or the page, is still
+ * there. The screen follows the turn through GET /api/matters/:id.
+ */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const ctx = await context();
   if (ctx instanceof Response) return ctx;
@@ -38,20 +44,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const allowed = (own ? limits.turnOwn : limits.turnFree).check(callerKey(request, `turn:${ctx.sub}`));
   if (!allowed.allowed) return tooMany(allowed);
 
-  const id = (await params).id;
-  const outcome = await runTurn({
-    db: ctx.db,
-    master: ctx.master,
-    matterId: id,
+  const outcome = await turnRunner(ctx.db, ctx.master, process.env).enqueue({
+    matterId: (await params).id,
     sub: ctx.sub,
     text: parsed.data.text,
     byok: parsed.data.byok,
     model: parsed.data.model,
     locale: parsed.data.locale,
-    env: process.env,
-    signal: request.signal,
+    idempotencyKey: parsed.data.idempotencyKey,
   });
   if (!outcome.ok) return json({ error: outcome.error }, STATUS[outcome.error]);
-  console.info(`[turn] served by ${outcome.servedBy}${own ? " (own key)" : ""}`);
-  return json({ matter: await loadMatter(ctx.db, ctx.master, id, ctx.sub) });
+  return json({ turn: outcome.turn }, 202);
 }

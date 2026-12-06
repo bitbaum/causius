@@ -2,7 +2,7 @@
 export * from "@bitbaum/accountkit/auth/schema";
 import { sql } from "drizzle-orm";
 import { CREDENTIAL_KINDS, HELPER_KINDS } from "../professions";
-import { bigserial, date, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, bigserial, date, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /**
  * Causius's database. Postgres on the box, through Drizzle (fleet STACK.md).
@@ -81,6 +81,50 @@ export const events = pgTable(
     sealed: text("sealed").notNull(),
   },
   (t) => [index("events_matter_idx").on(t.matterId, t.id)],
+);
+
+/**
+ * TURNS: one run of the agent on a matter, kept so it survives a closed tab, a
+ * restart and a slow model chain (lib/matters/turns.ts). The row says WHAT
+ * state the work is in and never what it is about: the person's words are the
+ * matter's own sealed message (`message_event_id`), the stage is one of four
+ * words, the error one of a few codes. A person's own model key is never stored:
+ * a turn on it (`byok`) is run in the process that took it and, if that
+ * process ends, is marked interrupted.
+ */
+export const turns = pgTable(
+  "turns",
+  {
+    id: uuid("id").primaryKey(),
+    matterId: uuid("matter_id")
+      .notNull()
+      .references(() => matters.id, { onDelete: "cascade" }),
+    /** Who asked: the agent works the matter as them. */
+    sub: text("sub").notNull(),
+    status: text("status", { enum: ["queued", "running", "done", "failed", "cancelled"] }).notNull().default("queued"),
+    stage: text("stage", { enum: ["reading", "researching", "drafting", "checking"] }),
+    attempts: integer("attempts").notNull().default(0),
+    /** The browser's own id for this send; the same one twice is one turn. */
+    idempotencyKey: text("idempotency_key"),
+    /** The person's message, stored once as the matter's sealed event. */
+    messageEventId: bigint("message_event_id", { mode: "number" }),
+    /** A free model the reader picked; and the interface language of the answer. */
+    model: text("model"),
+    locale: text("locale"),
+    byok: boolean("byok").notNull().default(false),
+    /** busy | not_configured | bad_own_model | interrupted | failed — a code, never text. */
+    error: text("error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    /** A running turn is held until this time; a runner that dies lets it lapse. */
+    leaseUntil: timestamp("lease_until", { withTimezone: true }),
+  },
+  (t) => [
+    index("turns_matter_idx").on(t.matterId, t.createdAt),
+    index("turns_status_idx").on(t.status),
+    uniqueIndex("turns_idempotency_idx").on(t.matterId, t.idempotencyKey).where(sql`idempotency_key is not null`),
+  ],
 );
 
 /** Deadlines and tasks. The date is plain so "what is due this week" is one query. */

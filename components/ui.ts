@@ -13,6 +13,9 @@ export const eyebrow = "kicker";
 
 export const field = "field";
 
+/** A summary the agent wrote as plain text with line breaks: they are kept, not collapsed into one line. */
+export const summaryText = "mt-3 max-w-prose whitespace-pre-line leading-relaxed text-fg-secondary";
+
 /** A box, used sparingly: space separates first, a frame is the last resort. */
 export const card = "rounded-surface border border-border p-5 sm:p-6";
 
