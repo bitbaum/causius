@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarButton, CountdownText, LawSource, SourceLabel } from "@/components/DeadlineBits";
 import { JurisdictionOptions } from "@/components/JurisdictionOptions";
-import { btnQuiet, card, eyebrow, field, link } from "@/components/ui";
+import { btnQuiet, card, eyebrow, field, link, summaryText } from "@/components/ui";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatDate } from "@/lib/case";
 import { resolveDeadlineSource } from "@/lib/deadline";
@@ -208,7 +208,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
           {m.core.title}
         </h1>
         {isOwner && <JurisdictionPicker id={id} matter={m} onDone={refresh} />}
-        {m.core.summary && <p className="mt-3 max-w-prose leading-relaxed text-fg-secondary">{m.core.summary}</p>}
+        {m.core.summary && <p className={summaryText}>{m.core.summary}</p>}
 
         <div className="mt-8">
           <ChatThread
