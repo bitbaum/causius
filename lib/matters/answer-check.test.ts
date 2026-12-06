@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerLanguage, answerProblems, repairPrompt, withoutNarration } from "./answer-check";
+import { answerLanguage, answerProblems, draftLanguageProblem, draftLanguageRewrite, repairPrompt, withoutNarration } from "./answer-check";
 
 const TOOLS = ["web_search", "read_page", "record_deadline", "update_matter", "draft_document"];
 const none = { toolNames: TOOLS, sources: 0 };
@@ -126,5 +126,27 @@ describe("unresearched", () => {
     expect(line).toContain("read_law");
     expect(line).toContain("web_search");
     expect(line).toContain("read_page");
+  });
+});
+
+describe("draft language", () => {
+  const german = "Sehr geehrte Damen und Herren, ich bitte Sie, die Rechnung vom letzten Monat zu prüfen und mir die Gründe für den Betrag mitzuteilen. Die Zahlung ist nicht erfolgt, weil ich mit dem Vertrag nicht einverstanden bin und die Leistung nicht erhalten habe. Vielen Dank für Ihre Hilfe und freundliche Grüsse";
+  const english = "Dear Sir or Madam, I would like to ask you to check the invoice of last month and to let me know the reasons for the amount. The payment was not made because I do not agree with the contract and the service was not received by me. Thank you for your help and kind regards to you and your team";
+
+  it("refuses a German draft for an English reader, once, with a rewrite hint", () => {
+    expect(draftLanguageProblem(german, { locale: "en" })).toBe("de");
+    expect(draftLanguageRewrite("de", "English")).toContain("call draft_document again with language and a one-line reason");
+  });
+
+  it("accepts the reader's language, the language of the person's own message, or a named reason", () => {
+    expect(draftLanguageProblem(english, { locale: "en" })).toBeNull();
+    expect(draftLanguageProblem(german, { locale: "en", ownMessage: german })).toBeNull();
+    expect(draftLanguageProblem(german, { locale: "en", language: "de", reason: "The recipient is a German-speaking authority" })).toBeNull();
+    expect(draftLanguageProblem(german, { locale: "en", language: "de" })).toBe("de");
+  });
+
+  it("says nothing about a short draft or when no reader language is known", () => {
+    expect(draftLanguageProblem("Guten Tag, bitte um Rückruf.", { locale: "en" })).toBeNull();
+    expect(draftLanguageProblem(german, {})).toBeNull();
   });
 });

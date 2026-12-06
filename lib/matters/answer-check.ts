@@ -94,6 +94,30 @@ export function answerLanguage(text: string): string | null {
   return best![1] >= 8 && best![1] >= 2 * second![1] ? best![0] : null;
 }
 
+/**
+ * A draft written in a language the reader does not read (live, 6 Dec: an
+ * English letter came back in German under an English interface). Allowed: the
+ * interface language, the language of the person's own message, or another
+ * language the model names with a one-line reason (a German-speaking authority).
+ * Returns the language found when the draft must be rewritten, else null.
+ */
+export function draftLanguageProblem(
+  body: string,
+  turn: { locale?: string; ownMessage?: string; language?: string; reason?: string },
+): string | null {
+  if (!turn.locale) return null;
+  const found = answerLanguage(body);
+  if (!found || found === turn.locale) return null;
+  if (turn.ownMessage && answerLanguage(turn.ownMessage) === found) return null;
+  if (turn.language && (turn.reason ?? "").trim().length >= 8) return null;
+  return found;
+}
+
+/** What the model is told when a draft is in another language than the reader's, without a reason. */
+export function draftLanguageRewrite(found: string, readerLanguage: string): string {
+  return `not stored: the draft is written in ${found.toUpperCase()}, but the person reads ${readerLanguage}. Write it again in ${readerLanguage}. Only if the person asked for another language, or the recipient clearly needs it (for example a German-speaking authority), call draft_document again with language and a one-line reason, and say so in one line in your answer.`;
+}
+
 export function answerProblems(
   text: string,
   turn: {
