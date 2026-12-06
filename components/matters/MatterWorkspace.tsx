@@ -4,9 +4,11 @@ import { ChatThread, type ChatMessageData, type Thinking } from "@bitbaum/chatki
 import "@bitbaum/chatkit/styles.css";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { CalendarButton, CountdownText, LawSource, SourceLabel } from "@/components/DeadlineBits";
 import { btnQuiet, card, eyebrow, field, link } from "@/components/ui";
 import { Link, useRouter } from "@/i18n/navigation";
-import { daysUntil, formatDate } from "@/lib/case";
+import { formatDate } from "@/lib/case";
+import { resolveDeadlineSource } from "@/lib/deadline";
 import { jurisdictionLabel } from "@/lib/jurisdictions";
 import type { MatterEvent, MatterView, MessageEvent, StepEvent } from "@/lib/matters/store";
 import { API, ROUTES } from "@/lib/routes";
@@ -269,7 +271,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
           {datedItems.length === 0 && <p className="text-sm text-fg-secondary">{t("nothingOnDate")}</p>}
           <ul className="grid gap-2">
             {datedItems.map((i) => {
-              const days = i.due && today ? daysUntil(i.due, today) : null;
+              const source = i.due ? resolveDeadlineSource({ stored: i.source, quote: i.quote }) : null;
               return (
                 <li key={i.id}>
                   <label className="flex min-h-11 items-start gap-3">
@@ -289,15 +291,31 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
                     />
                     <span className={`text-sm ${i.status === "done" ? "text-fg-secondary line-through" : ""}`}>
                       {i.due && (
-                        <span className={`block font-medium ${days !== null && days <= 7 && i.status === "open" ? "text-accent" : ""}`}>
+                        <span className="block font-medium">
                           {formatDate(i.due, locale)}
-                          {days !== null && i.status === "open" && ` · ${relative(days, t)}`}
+                          {i.status === "open" && (
+                            <>
+                              {" · "}
+                              <CountdownText due={i.due} today={today} />
+                            </>
+                          )}
                         </span>
                       )}
                       {i.label}
-                      {i.quote && <span className="mt-1 block text-xs italic text-fg-secondary">«{i.quote}»</span>}
+                      {source && (
+                        <span className="mt-1 block">
+                          <SourceLabel source={source} />
+                        </span>
+                      )}
+                      {source?.kind === "letter" && <span className="mt-1 block text-xs italic text-fg-secondary">«{source.quote}»</span>}
+                      {source?.kind === "law" && <LawSource source={source} />}
                     </span>
                   </label>
+                  {i.due && i.status === "open" && (
+                    <div className="mb-2 ml-8">
+                      <CalendarButton due={i.due} title={i.label} />
+                    </div>
+                  )}
                 </li>
               );
             })}
@@ -401,13 +419,6 @@ const TOOL_KEYS = new Set([
 ]);
 const ACTIONS = new Set(["send", "file", "sign", "share", "pay"]);
 const TURN_ERRORS = new Set(["stopped", "not_configured", "busy", "busy_own", "rate_limited", "bad_own_model", "offline", "not_allowed"]);
-
-function relative(days: number, t: ReturnType<typeof useTranslations>): string {
-  if (days > 1) return t("daysLeft", { days });
-  if (days === 1) return t("tomorrow");
-  if (days === 0) return t("today");
-  return t("overdue", { days: -days });
-}
 
 /**
  * Messages for chatkit, with the sources an answer cited and, above an answer,

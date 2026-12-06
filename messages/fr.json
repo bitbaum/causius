@@ -250,10 +250,6 @@
   },
   "Case": {
     "replyBy": "Réponse avant le",
-    "daysLeft": "{days, plural, one {# jour restant} other {# jours restants}}",
-    "dueTomorrow": "Échéance demain",
-    "dueToday": "Échéance aujourd'hui",
-    "passed": "{days, plural, one {Échu depuis # jour} other {Échu depuis # jours}}",
     "deadlineSource": "Le courrier dit :",
     "checkDeadline": "Comparez-la à votre lettre.",
     "noDeadline": "Aucune date de réponse trouvée. Cherchez-en une dans la lettre.",
@@ -291,6 +287,33 @@
     "notHereBody": "Les dossiers restent dans le navigateur qui les a créés. Importez plutôt un fichier exporté.",
     "goCases": "Aller à vos dossiers",
     "exportAnon": "Exporter pour un aidant (anonymisé)"
+  },
+  "Deadline": {
+    "source": {
+      "letter": "Tiré de votre lettre",
+      "law": "Tiré de la loi",
+      "user": "Fixé par vous"
+    },
+    "daysLeft": "{days, plural, one {# jour restant} other {# jours restants}}",
+    "tomorrow": "Échéance demain",
+    "today": "Échéance aujourd'hui",
+    "overdue": "{days, plural, one {# jour de retard} other {# jours de retard}}",
+    "lawLine": "{period} {trigger}.",
+    "lawLink": "Lire la source",
+    "period": {
+      "day": "{amount, plural, one {# jour} other {# jours}}",
+      "week": "{amount, plural, one {# semaine} other {# semaines}}",
+      "month": "{amount, plural, one {# mois} other {# mois}}",
+      "year": "{amount, plural, one {# an} other {# ans}}"
+    },
+    "trigger": {
+      "notification": "dès la notification",
+      "receipt": "dès la réception",
+      "decision": "dès la décision",
+      "publication": "dès la publication",
+      "other": "dès l'événement déclencheur"
+    },
+    "addToCalendar": "Ajouter au calendrier"
   },
   "Helpers": {
     "metaTitle": "Aidants",
@@ -565,10 +588,6 @@
     "dateItems": "Plan du {date}",
     "nothingOnDate": "Rien n'est prévu à cette date.",
     "withoutDate": "Sans date",
-    "daysLeft": "{days, plural, one {encore # jour} other {encore # jours}}",
-    "tomorrow": "demain",
-    "today": "aujourd'hui",
-    "overdue": "{days, plural, one {# jour de retard} other {# jours de retard}}",
     "decisions": "En attente de vous",
     "noDecisions": "Aucune approbation n'est nécessaire pour le moment. Si Causius propose une action en dehors du dossier, elle attendra ici.",
     "action": {

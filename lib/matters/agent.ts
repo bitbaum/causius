@@ -220,7 +220,7 @@ const TOOLS = [
           quote: {
             type: "string",
             description:
-              "The sentence it comes from, verbatim, or the rule it is computed from",
+              "The sentence of the person's own document it comes from, verbatim. Leave it out when the date is computed from a rule or assumed, and say which in your answer: a quote is shown to the person as \"from your letter\"",
           },
         },
         required: ["date", "label"],

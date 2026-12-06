@@ -6,6 +6,8 @@
 
 - Trust cleanup: the roadmap now shows real progress counted from `ROADMAP.md` (ticked over all items, per section and overall) instead of "0% recorded progress"; Helpers shows one calm "coming soon" line until someone is listed; the home page is three sections with one primary button (start a quick check); and the quick-check list is called "Your cases" in the header, the footer and the pages that link to it.
 
+- Every deadline now says where it comes from, as exactly one of "From your letter" (the sentence it was read from, also marked in the letter text), "From the law" or "Set by you", with a countdown that is red only once the date has passed, and a calendar file (.ics: one all-day event, only the date and the title you see). "From the law" stays hidden until Solon can return a deadline rule with a link to its source; what Causius needs is written in `docs/solon-deadline-rules.md`.
+
 ## 2026-12-02
 
 - A PDF can be added to the quick check, in the same box as photos. Its text is read on the server (up to 10 MB and 10 pages, never stored or logged, no model involved) and lands in the letter box, where it is anonymised like anything pasted. A PDF that is a scan says so and offers the photo picker. Messages in English, German, French and Italian.

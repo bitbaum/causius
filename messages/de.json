@@ -250,10 +250,6 @@
   },
   "Case": {
     "replyBy": "Antwort bis",
-    "daysLeft": "{days, plural, one {Noch # Tag} other {Noch # Tage}}",
-    "dueTomorrow": "Morgen fällig",
-    "dueToday": "Heute fällig",
-    "passed": "{days, plural, one {Seit # Tag abgelaufen} other {Seit # Tagen abgelaufen}}",
     "deadlineSource": "Im Brief steht:",
     "checkDeadline": "Vergleichen Sie es mit Ihrem Brief.",
     "noDeadline": "Kein Antwortdatum gefunden. Suchen Sie im Brief selbst danach.",
@@ -291,6 +287,33 @@
     "notHereBody": "Fälle bleiben in dem Browser, der sie erstellt hat. Importieren Sie stattdessen eine exportierte Datei.",
     "goCases": "Zu Ihren Fällen",
     "exportAnon": "Für Helfende exportieren (anonymisiert)"
+  },
+  "Deadline": {
+    "source": {
+      "letter": "Aus Ihrem Brief",
+      "law": "Aus dem Gesetz",
+      "user": "Von Ihnen gesetzt"
+    },
+    "daysLeft": "{days, plural, one {Noch # Tag} other {Noch # Tage}}",
+    "tomorrow": "Morgen fällig",
+    "today": "Heute fällig",
+    "overdue": "{days, plural, one {# Tag überfällig} other {# Tage überfällig}}",
+    "lawLine": "{period} {trigger}.",
+    "lawLink": "Quelle lesen",
+    "period": {
+      "day": "{amount, plural, one {# Tag} other {# Tage}}",
+      "week": "{amount, plural, one {# Woche} other {# Wochen}}",
+      "month": "{amount, plural, one {# Monat} other {# Monate}}",
+      "year": "{amount, plural, one {# Jahr} other {# Jahre}}"
+    },
+    "trigger": {
+      "notification": "ab Zustellung",
+      "receipt": "ab Erhalt",
+      "decision": "ab dem Entscheid",
+      "publication": "ab Veröffentlichung",
+      "other": "ab dem auslösenden Ereignis"
+    },
+    "addToCalendar": "Zum Kalender hinzufügen"
   },
   "Helpers": {
     "metaTitle": "Helfende",
@@ -565,10 +588,6 @@
     "dateItems": "Plan für {date}",
     "nothingOnDate": "Für dieses Datum ist nichts geplant.",
     "withoutDate": "Ohne Datum",
-    "daysLeft": "{days, plural, one {noch # Tag} other {noch # Tage}}",
-    "tomorrow": "morgen",
-    "today": "heute",
-    "overdue": "{days, plural, one {# Tag überfällig} other {# Tage überfällig}}",
     "decisions": "Wartet auf Sie",
     "noDecisions": "Im Moment braucht nichts Ihre Genehmigung. Schlägt Causius eine Handlung ausserhalb dieses Falls vor, wartet sie hier auf Sie.",
     "action": {

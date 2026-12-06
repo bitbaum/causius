@@ -250,10 +250,6 @@
   },
   "Case": {
     "replyBy": "Reply by",
-    "daysLeft": "{days, plural, one {# day left} other {# days left}}",
-    "dueTomorrow": "Due tomorrow",
-    "dueToday": "Due today",
-    "passed": "{days, plural, one {Passed # day ago} other {Passed # days ago}}",
     "deadlineSource": "The letter says:",
     "checkDeadline": "Check it against your letter.",
     "noDeadline": "No reply date found. Read the letter for one.",
@@ -291,6 +287,33 @@
     "notHereBody": "Cases stay in the browser that made them. Import an exported file instead.",
     "goCases": "Go to your cases",
     "exportAnon": "Export for a helper (anonymised)"
+  },
+  "Deadline": {
+    "source": {
+      "letter": "From your letter",
+      "law": "From the law",
+      "user": "Set by you"
+    },
+    "daysLeft": "{days, plural, one {# day left} other {# days left}}",
+    "tomorrow": "Due tomorrow",
+    "today": "Due today",
+    "overdue": "{days, plural, one {# day overdue} other {# days overdue}}",
+    "lawLine": "{period} {trigger}.",
+    "lawLink": "Read the source",
+    "period": {
+      "day": "{amount, plural, one {# day} other {# days}}",
+      "week": "{amount, plural, one {# week} other {# weeks}}",
+      "month": "{amount, plural, one {# month} other {# months}}",
+      "year": "{amount, plural, one {# year} other {# years}}"
+    },
+    "trigger": {
+      "notification": "from notification",
+      "receipt": "from receipt",
+      "decision": "from the decision",
+      "publication": "from publication",
+      "other": "from the triggering event"
+    },
+    "addToCalendar": "Add to calendar"
   },
   "Helpers": {
     "metaTitle": "Helpers",
@@ -565,10 +588,6 @@
     "dateItems": "Plan for {date}",
     "nothingOnDate": "Nothing planned for this date.",
     "withoutDate": "Without a date",
-    "daysLeft": "{days, plural, one {# day left} other {# days left}}",
-    "tomorrow": "tomorrow",
-    "today": "today",
-    "overdue": "{days, plural, one {# day overdue} other {# days overdue}}",
     "decisions": "Waiting for you",
     "noDecisions": "No approvals pending. Requests to act outside this matter appear here.",
     "action": {

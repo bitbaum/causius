@@ -86,6 +86,25 @@ describe("encryption at rest", () => {
   });
 });
 
+describe("where a deadline comes from", () => {
+  it("is kept sealed with the item: letter with a quote, user without, user for the person's own task", async () => {
+    const id = await newMatter();
+    const m = (await openMatter(db, MASTER, id, ALICE))!;
+    await addItem(db, m, { kind: "deadline", due: "2026-11-02", label: "From the letter", quote: "innert 30 Tagen" });
+    await addItem(db, m, { kind: "deadline", due: "2026-11-09", label: "Assumed" });
+    await addItem(db, m, { kind: "task", due: "2026-11-12", label: "My own date" });
+    await addItem(db, m, { kind: "task", due: null, label: "No date" });
+    const view = (await loadMatter(db, MASTER, id, ALICE))!;
+    expect(view.items.map((i) => [i.label, i.source])).toEqual([
+      ["From the letter", "letter"],
+      ["Assumed", "user"],
+      ["My own date", "user"],
+      ["No date", undefined],
+    ]);
+    expect(JSON.stringify(await db.select().from(items))).not.toContain("letter");
+  });
+});
+
 describe("a matter's life", () => {
   it("collects messages, deadlines, documents and approvals, and lists what needs attention", async () => {
     const id = await newMatter();
