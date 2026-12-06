@@ -214,3 +214,42 @@ export function withCorrectWeekdays(
   }
   return out + text.slice(last);
 }
+
+// — Dates stated in a text ————————————————————————————————————————————————————
+
+/** Every date a text writes out, as ISO, in order. A date without a year gets the year nearest `today`. */
+export function datesIn(text: string, today: string): string[] {
+  const found: string[] = [];
+  for (let i = 0; i < text.length; ) {
+    const startsWord = /[\p{L}\p{N}]/u.test(text[i]!) && (i === 0 || !/[\p{L}\p{N}]/u.test(text[i - 1]!));
+    const parts = startsWord ? readDateAfter(text.slice(i, i + 48)) : null;
+    if (parts) {
+      const iso = parts.year ? toIso(parts.year, parts.month, parts.day) : inferYear(parts.month, parts.day, today);
+      if (iso) found.push(iso);
+      i += Math.max(parts.length, 1);
+    } else i++;
+  }
+  return found;
+}
+
+/** Words that say a date is a time limit, in the four interface languages. */
+const LIMIT_WORD =
+  /(?<![\p{L}\p{N}])(?:deadline|due(?:\s+(?:on|by|date))?|by|until|no\s+later\s+than|frist|bis(?:\s+zum|\s+spätestens)?|spätestens|innert|délai|au\s+plus\s+tard(?:\s+le)?|jusqu['’]au|avant\s+le|d['’]ici\s+le|scadenza|entro(?:\s+il)?|fino\s+al|termine)(?![\p{L}\p{N}])/giu;
+
+/**
+ * The dates a text gives as a time limit: the first date within a short
+ * distance after a deadline word ("Frist: 11. Dezember", "reply by 11 December").
+ * Deterministic and offline; it reads the person's own words and documents,
+ * never a model's.
+ */
+export function statedDeadlineDates(text: string, today: string): string[] {
+  const out = new Set<string>();
+  for (const hit of text.matchAll(LIMIT_WORD)) {
+    const from = hit.index! + hit[0].length;
+    const window = text.slice(from, from + 60).split(/[.!?](?:\s|$)/)[0] ?? "";
+    // A sentence end ends the window; a date abbreviation's dot must not.
+    const first = datesIn(text.slice(from, from + 60), today)[0];
+    if (first && window.length > 0) out.add(first);
+  }
+  return [...out];
+}

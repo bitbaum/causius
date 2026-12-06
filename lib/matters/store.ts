@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
   matterSealer,
@@ -45,6 +45,8 @@ export const MatterCore = z.object({
   hide: z.array(z.string().trim().min(2).max(120)).max(100).default([]),
   /** The common problem this matter started from (lib/workflows.ts), if any. */
   workflow: z.enum(WORKFLOW_IDS).optional(),
+  /** Who set the matter's jurisdiction: the person, or Causius from their words. Absent when none is set. */
+  jurisdictionBy: z.enum(["owner", "model"]).optional(),
 });
 export type MatterCore = z.infer<typeof MatterCore>;
 
@@ -92,6 +94,8 @@ export interface Item {
   quote?: string;
   /** Where a date comes from: letter or user. Absent on older items; see resolveDeadlineSource. */
   source?: StoredSourceKind;
+  /** A date that had already gone when it was recorded: shown grey as passed, never as the next due. */
+  passed?: boolean;
 }
 
 export interface Approval {
@@ -140,7 +144,8 @@ export interface MatterSummary {
   status: "open" | "waiting" | "closed";
   /** The reader's part in it: their own matter, or one they help on. */
   role: Role;
-  nextDue: { date: string; label: string } | null;
+  /** The earliest open deadline; else the latest deadline recorded as passed (`passed`). Tasks never count. */
+  nextDue: { date: string; label: string; passed?: boolean } | null;
   pendingApprovals: number;
   updatedAt: string;
 }
@@ -194,11 +199,12 @@ export async function createMatter(
   const id = randomUUID();
   const { key, sealed: sealedKey } = newMatterKey(master, id);
   const sealer = matterSealer(key, id);
-  const core = MatterCore.parse(input.core);
   const jurisdiction =
     input.jurisdiction && JURISDICTION.test(input.jurisdiction)
       ? input.jurisdiction
       : null;
+  // A place given when the matter is opened is the person's own choice.
+  const core = MatterCore.parse({ ...input.core, jurisdictionBy: jurisdiction ? "owner" : undefined });
   await db.transaction(async (tx) => {
     await tx.insert(matters).values({
       id,
@@ -241,16 +247,42 @@ export async function updateCore(
     .set({
       sealed: m.sealer.seal("core", next),
       updatedAt: new Date(),
-      // undefined or an unrecognised code leaves the saved one alone; only an
-      // explicit null clears it. A model that guesses "Switzerland" must not
-      // erase the canton the person picked.
-      ...(jurisdiction === null ||
-      (jurisdiction !== undefined && JURISDICTION.test(jurisdiction))
-        ? { jurisdiction }
-        : {}),
     })
     .where(eq(matters.id, m.id));
+  // A saved jurisdiction is never replaced here: a model that guesses "US" for
+  // a Zürich client must not erase the canton. Only the owner changes it, by
+  // setJurisdiction. A code is saved only into an empty place.
+  if (jurisdiction && JURISDICTION.test(jurisdiction))
+    await db
+      .update(matters)
+      .set({ jurisdiction })
+      .where(and(eq(matters.id, m.id), isNull(matters.jurisdiction)));
   return next;
+}
+
+/**
+ * The jurisdiction, set or corrected. By the owner it replaces whatever is
+ * there (null clears); by the model (`by: "model"`) it fills an empty place
+ * only and says whether it did. Who set it is kept in the sealed core, so
+ * the header can say "set by Causius, change?".
+ */
+export async function setJurisdiction(
+  db: Db,
+  m: OpenMatter,
+  code: string | null,
+  by: "owner" | "model",
+): Promise<boolean> {
+  if (m.role === "observer") throw new NotAllowed("observers cannot change a matter");
+  if (by === "owner" && m.role !== "owner") throw new NotAllowed("only the owner sets the jurisdiction");
+  if (code !== null && !JURISDICTION.test(code)) return false;
+  const updated = await db
+    .update(matters)
+    .set({ jurisdiction: code, updatedAt: new Date() })
+    .where(and(eq(matters.id, m.id), by === "model" ? isNull(matters.jurisdiction) : undefined))
+    .returning({ id: matters.id });
+  if (updated.length === 0) return false;
+  await updateCore(db, m, (c) => ({ ...c, jurisdictionBy: code === null ? undefined : by }));
+  return true;
 }
 
 export async function appendMessage(
@@ -306,8 +338,18 @@ export async function addItem(
     label: string;
     quote?: string;
     source?: StoredSourceKind;
+    passed?: boolean;
   },
 ): Promise<string> {
+  // The same (kind, date, label) is one item: a turn that runs again after a
+  // restart (lib/matters/turns.ts) must not record its deadlines twice.
+  const same = await db
+    .select({ id: items.id, sealed: items.sealed })
+    .from(items)
+    .where(and(eq(items.matterId, m.id), eq(items.kind, item.kind), item.due ? eq(items.due, item.due) : isNull(items.due)));
+  const key = (label: string) => label.trim().replace(/\s+/g, " ").toLowerCase();
+  for (const row of same)
+    if (key(m.sealer.open<{ label: string }>("item", row.sealed).label) === key(item.label)) return row.id;
   const id = randomUUID();
   await db.insert(items).values({
     id,
@@ -318,6 +360,7 @@ export async function addItem(
       label: item.label,
       quote: item.quote,
       source: item.due ? (item.source ?? (item.kind === "task" ? "user" : storedKind(item.quote))) : undefined,
+      passed: item.passed || undefined,
     }),
   });
   await touch(db, m.id);
@@ -389,8 +432,21 @@ export async function addDocument(
 ): Promise<string> {
   if (m.role === "observer")
     throw new NotAllowed("observers cannot add documents");
-  const id = randomUUID();
   const text = doc.text.slice(0, MAX_DOCUMENT_CHARS);
+  // A draft with the same name and body is the same draft: a turn that runs
+  // again after a restart must not store its letter twice.
+  if (doc.origin === "draft") {
+    const same = await db
+      .select({ id: documents.id, sealedMeta: documents.sealedMeta, sealedText: documents.sealedText, size: documents.size })
+      .from(documents)
+      .where(and(eq(documents.matterId, m.id), eq(documents.size, Buffer.byteLength(text, "utf8"))));
+    for (const row of same) {
+      const meta = m.sealer.open<{ name: string; origin: string }>("document-meta", row.sealedMeta);
+      if (meta.origin === "draft" && meta.name === doc.name.slice(0, 200) && m.sealer.open<string>("document-text", row.sealedText) === text)
+        return row.id;
+    }
+  }
+  const id = randomUUID();
   await db.insert(documents).values({
     id,
     matterId: m.id,
@@ -552,7 +608,7 @@ async function loadView(db: Db, m: OpenMatter): Promise<MatterView> {
           };
     }),
     items: its.map((i) => {
-      const body = m.sealer.open<{ label: string; quote?: string; source?: StoredSourceKind }>(
+      const body = m.sealer.open<{ label: string; quote?: string; source?: StoredSourceKind; passed?: boolean }>(
         "item",
         i.sealed,
       );
@@ -564,6 +620,7 @@ async function loadView(db: Db, m: OpenMatter): Promise<MatterView> {
         label: body.label,
         quote: body.quote,
         source: body.source,
+        passed: body.passed,
       };
     }),
     approvals: aps.map((a) => {
@@ -631,6 +688,7 @@ export async function listMatters(
       .where(
         and(
           inArray(items.matterId, ids),
+          eq(items.kind, "deadline"),
           eq(items.status, "open"),
           sql`${items.due} is not null`,
         ),
@@ -647,7 +705,13 @@ export async function listMatters(
   return rows.map((r) => {
     const sealer = matterSealer(openMatterKey(master, r.sealedKey, r.id), r.id);
     const core = MatterCore.parse(sealer.open("core", r.sealed));
-    const next = dues.find((d) => d.matterId === r.id);
+    // The next due is the earliest open deadline that is not recorded as
+    // passed; failing that, the latest one that is (shown grey). A task is a
+    // plan date and never the next due.
+    const mine = dues
+      .filter((d) => d.matterId === r.id)
+      .map((d) => ({ ...d, passed: sealer.open<{ passed?: boolean }>("item", d.sealed).passed === true }));
+    const next = mine.find((d) => !d.passed) ?? mine.filter((d) => d.passed).at(-1);
     const label = next?.due ? sealer.open<{ label: string }>("item", next.sealed).label : "";
     // A list line is anonymised by what it shows, against the owner's words to hide.
     const hide =
@@ -661,7 +725,7 @@ export async function listMatters(
       jurisdiction: r.jurisdiction,
       status: r.status,
       role: r.role,
-      nextDue: next?.due ? { date: next.due, label: hide(label) } : null,
+      nextDue: next?.due ? { date: next.due, label: hide(label), ...(next.passed ? { passed: true } : {}) } : null,
       pendingApprovals: pending.find((p) => p.matterId === r.id)?.n ?? 0,
       updatedAt: iso(r.updatedAt),
     };

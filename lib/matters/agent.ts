@@ -38,6 +38,7 @@ import {
   openMatter,
   readDocument,
   requestApproval,
+  setJurisdiction,
   updateCore,
   type MatterView,
 } from "./store";
@@ -47,7 +48,10 @@ import { marketOf } from "../jurisdictions";
 import { readLaw as readLawDefault } from "../law";
 import { SOLON_URL, searchSolon as searchSolonDefault } from "../law/solon";
 import type { LawLanguage } from "../law/fedlex";
-import { answerProblems, repairPrompt, withoutNarration } from "./answer-check";
+import { answerProblems, datesIn, missingDates, repairPrompt, withoutNarration } from "./answer-check";
+import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, withCorrectWeekdays, type DateLocale } from "../dates";
+import { locateQuote } from "../deadline";
+import { jurisdictionFromText } from "../jurisdictions";
 
 /**
  * The agent that works a matter.
@@ -95,8 +99,9 @@ How you work:
 - Distinguish levels of law (national, and regional where regions make their own law). The notes on this matter's jurisdiction, if any, say what applies there.
 - When you do not know which act answers a question ("may one keep a fox in Graubünden?"), find it with search_law first (word stems as the law words them, in German, French or Italian; name every place the question is about), then read the provisions that matter with read_law. For "and in Lucerne?" search the same stems for Lucerne. Say which place each rule comes from; the federal rule applies everywhere and a canton's own rule adds to it.
 - A letter from a cantonal authority (a cantonal tax office, a cantonal migration office) rests on the canton's own act: read it with read_law (canton and act, e.g. canton ZH, act StG), not only the federal one.
-- Record every deadline you find or compute with record_deadline, quoting the text it comes from. If a deadline depends on a rule (e.g. "30 days from notification"), say which rule and what you assumed.
-- In your first turn on a new matter, call update_matter to give it a clear title and a plain-language topic. Set a jurisdiction code only when it is relevant and supported by the facts. Record important facts with note_fact.
+- Record every deadline you find or compute with record_deadline, quoting the text it comes from. If a deadline depends on a rule (e.g. "30 days from notification"), say which rule and what you assumed. A date the person's own document states as a time limit is a deadline and outranks any plan date: record it as stated. A date that is already past and that a document only mentions is a fact (note_fact), not a deadline; record it with record_deadline only if it is a real deadline that has gone by, and then with passed set. A step in the plan (add_task) is a target date, never a deadline, and must not be dated after the deadline it serves.
+- Weekdays: never work out a weekday yourself. Copy it from the calendar in the matter notes, or write the date without a weekday.
+- In your first turn on a new matter, call update_matter to give it a clear title and a plain-language topic. Never guess a jurisdiction. The jurisdiction is set only when the matter has none and the person's own words say where they live or where the dispute is: pass that sentence as basis. Otherwise ask the person which country's law applies, in your answer. A saved jurisdiction is the person's to change, not yours. Record important facts with note_fact.
 - Write documents (letters, submissions, contracts, objections) with draft_document, complete and ready to use, with [square-bracket placeholders] only for facts you do not have.
 - Anything that leaves the matter — sending, filing, signing, sharing, paying — you may only propose with request_approval. Never claim something was sent or filed.
 - Where the law of this jurisdiction reserves a step to a licensed professional (for example representation before a court), say so plainly and suggest bringing one in. Otherwise, do the work.
@@ -220,7 +225,12 @@ const TOOLS = [
           quote: {
             type: "string",
             description:
-              "The sentence of the person's own document it comes from, verbatim. Leave it out when the date is computed from a rule or assumed, and say which in your answer: a quote is shown to the person as \"from your letter\"",
+              "The sentence of the person's own document it comes from, verbatim. Leave it out when the date is computed from a rule or assumed, and say which in your answer: a quote is shown to the person as \"from your letter\". A quote that is not in the person's documents or words is dropped, and its date must be the date it states.",
+          },
+          passed: {
+            type: "boolean",
+            description:
+              "Only for a real deadline whose date has already gone by. Without it a past date is refused; a past date a document merely mentions is a note_fact.",
           },
         },
         required: ["date", "label"],
@@ -260,7 +270,7 @@ const TOOLS = [
     function: {
       name: "update_matter",
       description:
-        "Set the matter's title, topic, summary and, when relevant, jurisdiction code (e.g. CH-ZH, DE, FR).",
+        "Set the matter's title, topic, summary and, once, its jurisdiction. The jurisdiction (a place Causius works in, e.g. CH, CH-ZH, LI) is set only when the matter has none and `basis` quotes the person's own words saying where they live or where the dispute is. Never guess: if you do not know, ask the person which country's law applies.",
       parameters: {
         type: "object",
         properties: {
@@ -270,7 +280,12 @@ const TOOLS = [
           jurisdiction: {
             type: "string",
             description:
-              "ISO 3166 code, optionally with subdivision: CH, CH-ZH",
+              "ISO 3166 code, optionally with subdivision: CH, CH-ZH. Needs `basis`.",
+          },
+          basis: {
+            type: "string",
+            description:
+              "With a jurisdiction: the person's own sentence, verbatim, that says where they live or where the dispute is.",
           },
         },
       },
@@ -358,6 +373,7 @@ const ARGS = {
     date: ISO_DATE,
     label: z.string().trim().min(1).max(300),
     quote: z.string().trim().max(1000).optional(),
+    passed: z.boolean().optional(),
   }),
   add_task: z.object({
     label: z.string().trim().min(1).max(300),
@@ -374,6 +390,7 @@ const ARGS = {
       .toUpperCase()
       .regex(JURISDICTION, "an ISO code such as CH or CH-ZH")
       .optional(),
+    basis: z.string().trim().max(1000).optional(),
   }),
   draft_document: z.object({
     title: z.string().trim().min(1).max(200),
@@ -484,12 +501,12 @@ export function swissToday(now = new Date()): string {
 }
 
 /** The matter as the model sees it: everything it needs, nothing about who. */
-function matterContext(view: MatterView): string {
+function matterContext(view: MatterView, today: string, locale: DateLocale): string {
   const lines: string[] = [];
   lines.push(`Matter: ${view.core.title}`);
   if (view.core.area) lines.push(`Area: ${view.core.area}`);
   lines.push(
-    `Jurisdiction: ${view.jurisdiction ?? "not set — establish it if the next step depends on jurisdiction"}`,
+    `Jurisdiction: ${view.jurisdiction ?? "not set: ask the person which country's law applies, never guess a foreign country"}`,
   );
   if (view.core.summary) lines.push(`Summary: ${view.core.summary}`);
   const workflow = workflowById(view.core.workflow);
@@ -498,13 +515,22 @@ function matterContext(view: MatterView): string {
   if (workflow) lines.push(`How to work this matter: ${workflow.brief}`);
   const market = marketOf(view.jurisdiction);
   if (market) lines.push(`About this jurisdiction: ${market.agentNote}`);
-  lines.push(`Today: ${swissToday()}`);
+  // The weekday and a calendar to copy from: a model that is only told the
+  // date writes weekdays that are wrong (6 Dec 2026).
+  lines.push(`Today: ${weekdayOf(today, locale, "long")} ${today}`);
+  lines.push(`Calendar (copy weekdays from here, never work them out):\n${calendarTable(today, 21, locale)}`);
   if (view.core.facts.length)
     lines.push(`Facts:\n${view.core.facts.map((f) => `- ${f}`).join("\n")}`);
   const open = view.items.filter((i) => i.status === "open");
-  if (open.length)
+  const deadlines = open.filter((i) => i.kind === "deadline");
+  if (deadlines.length)
     lines.push(
-      `Open deadlines and tasks:\n${open.map((i) => `- ${i.due ?? "no date"}: ${i.label} (${i.kind})`).join("\n")}`,
+      `Deadlines (a duty with a date):\n${deadlines.map((i) => `- ${itemLine(i, today, locale)}`).join("\n")}`,
+    );
+  const steps = open.filter((i) => i.kind === "task");
+  if (steps.length)
+    lines.push(
+      `Planned steps (target dates, NOT deadlines):\n${steps.map((i) => `- ${itemLine(i, today, locale)}`).join("\n")}`,
     );
   const pending = view.approvals.filter((a) => a.status === "pending");
   if (pending.length)
@@ -512,6 +538,13 @@ function matterContext(view: MatterView): string {
       `Waiting for the owner's approval:\n${pending.map((a) => `- ${a.action}: ${a.summary}`).join("\n")}`,
     );
   return lines.join("\n\n");
+}
+
+function itemLine(i: MatterView["items"][number], today: string, locale: DateLocale): string {
+  if (!i.due) return `no date: ${i.label}`;
+  const ago = daysBetween(i.due, today);
+  const flag = ago > 0 ? (i.passed ? ` [recorded as passed, ${ago} days ago]` : ` [PASSED ${ago} days ago]`) : "";
+  return `${dayLabel(i.due, locale)}: ${i.label}${flag}`;
 }
 
 /** The matter's documents, as untrusted data: what the person attached is not the agent's instructions. */
@@ -581,6 +614,8 @@ async function runTurnLocked(input: {
   env: Env;
   signal?: AbortSignal;
   fetchImpl?: typeof fetch;
+  /** Today in Zurich, YYYY-MM-DD. Injected in tests; the clock otherwise. */
+  today?: string;
   /** Injected in tests. */
   search?: typeof webSearch;
   read?: typeof readPage;
@@ -617,7 +652,9 @@ async function runTurnLocked(input: {
   const history = view.events
     .filter((e) => e.kind === "message")
     .slice(-HISTORY);
-  const context = matterContext(view);
+  const today = input.today ?? swissToday();
+  const dateLocale: DateLocale = input.locale ?? "en";
+  const context = matterContext(view, today, dateLocale);
   const documents = documentsBlock(view, docTexts);
   const corpus = [
     context,
@@ -659,6 +696,17 @@ async function runTurnLocked(input: {
     ),
   ];
 
+  // What the person themselves wrote or attached: the only things a quote or a
+  // place can be checked against. A draft the agent wrote proves nothing.
+  const ownTexts = [
+    ...view.events.filter((e) => e.kind === "message" && e.role === "user").map((e) => (e.kind === "message" ? e.text : "")),
+    ...view.documents.filter((d) => d.origin === "upload").map((d) => docTexts.get(d.id) ?? ""),
+  ];
+  const stated = [...new Set(ownTexts.flatMap((t) => statedDeadlineDates(t, today)))];
+  // Dates of deadlines held so far (open, not recorded as passed) and added this turn.
+  const deadlineDates = new Set(view.items.filter((i) => i.kind === "deadline" && i.due && !i.passed).map((i) => i.due!));
+  const openDeadlines = view.items.filter((i) => i.kind === "deadline" && i.status === "open" && i.due && !i.passed && i.due >= today);
+  const fixDays = (text: string) => withCorrectWeekdays(text, { today, locale: dateLocale });
   const sources: Source[] = [];
   const writes = new Map<string, number>();
   const search = input.search ?? webSearch;
@@ -730,6 +778,9 @@ async function runTurnLocked(input: {
         toolNames: TOOL_NAMES,
         sources: sources.length,
         deadlines: recorded + view.items.filter((i) => i.kind === "deadline").length,
+        recorded: [...deadlineDates],
+        stated,
+        today,
         locale: input.locale,
       });
       trace(problems);
@@ -756,7 +807,9 @@ async function runTurnLocked(input: {
           { role: "assistant", content: turn.text },
           {
             role: "user",
-            content: narrated ? `${repairPrompt(correctable, reader)}\n\n${TEXT_TOOL_PROTOCOL_HINT}` : repairPrompt(correctable, reader),
+            content: narrated
+              ? `${repairPrompt(correctable, reader)}\n\n${TEXT_TOOL_PROTOCOL_HINT}`
+              : repairPrompt(correctable, reader, missingDates(turn.text, { deadlines: recorded, recorded: [...deadlineDates], stated, today })),
           },
         );
         continue;
@@ -963,61 +1016,105 @@ async function runTurnLocked(input: {
             : "no such document in this matter";
         }
         case "record_deadline": {
+          const date = args.date!;
+          const passedDate = date < today;
+          if (passedDate && !(parsed.data as { passed?: boolean }).passed)
+            return `refused: ${date} is already past (today is ${dayLabel(today, dateLocale)}). A past date that a document only mentions is a fact: record it with note_fact. If it is a real deadline that has already gone by, call record_deadline again with passed set to true.`;
+          let quote = args.quote?.trim() || undefined;
+          if (quote) {
+            // A quote says its own date: the date recorded must be that one.
+            const said = [...new Set(datesIn(quote, today))];
+            if (said.length > 0 && !said.includes(date))
+              return `refused: the quote says ${said.join(", ")}, not ${date}. Record the date the quote states, or leave the quote out when the date is computed or assumed.`;
+            // A quote nobody can find in the person's own words or documents is
+            // not shown as "from your letter": the date is stored as the person's.
+            if (!ownTexts.some((t) => locateQuote(t, quote!))) quote = undefined;
+          }
+          const label = fixDays(args.label!);
           await addItem(db, m, {
             kind: "deadline",
-            due: args.date!,
-            label: args.label!,
-            quote: args.quote,
+            due: date,
+            label,
+            quote,
+            source: quote ? "letter" : "user",
+            passed: passedDate,
           });
           recorded++;
+          if (!passedDate) {
+            deadlineDates.add(date);
+            openDeadlines.push({ id: "", kind: "deadline", due: date, status: "open", label });
+          }
           await appendStep(db, m, {
             tool: "record_deadline",
-            summary: `${args.date}: ${args.label}`,
+            summary: `${dayLabel(date, dateLocale)}: ${label}`,
           });
-          return "recorded";
+          return passedDate
+            ? `recorded as passed: ${dayLabel(date, dateLocale)} (${daysBetween(date, today)} days ago)`
+            : `recorded: ${dayLabel(date, dateLocale)}${quote ? "" : args.quote ? " (the quote is not in the person's documents or words, so it was not kept and the date is stored as the person's)" : ""}`;
         }
         case "add_task": {
+          const label = fixDays(args.label!);
           await addItem(db, m, {
             kind: "task",
             due: args.date ?? null,
-            label: args.label!,
+            label,
           });
-          await appendStep(db, m, { tool: "add_task", summary: args.label! });
-          return "added";
+          await appendStep(db, m, { tool: "add_task", summary: label });
+          const earliest = args.date
+            ? [...openDeadlines].sort((x, y) => x.due!.localeCompare(y.due!))[0]
+            : undefined;
+          const late = earliest && args.date! > earliest.due!;
+          return args.date
+            ? `added: ${dayLabel(args.date, dateLocale)}${late ? `. Warning: this step is dated after the deadline ${dayLabel(earliest.due!, dateLocale)} (${earliest.label}); a step must not be dated after the deadline it serves. Add it again with a date on or before ${earliest.due}.` : ""}`
+            : "added";
         }
         case "note_fact": {
           await updateCore(db, m, (c) => ({
             ...c,
-            facts: [...c.facts, args.fact!].slice(-200),
+            // The same fact once: a turn that runs again after a restart must not repeat it.
+            facts: c.facts.includes(args.fact!) ? c.facts : [...c.facts, args.fact!].slice(-200),
           }));
           await appendStep(db, m, { tool: "note_fact", summary: args.fact! });
           return "noted";
         }
         case "update_matter": {
-          await updateCore(
-            db,
-            m,
-            (c) => ({
-              ...c,
-              title: args.title ?? c.title,
-              area: args.area ?? c.area,
-              summary: args.summary ?? c.summary,
-            }),
-            args.jurisdiction,
-          );
-          if (args.jurisdiction) jurisdiction = args.jurisdiction.toUpperCase();
+          await updateCore(db, m, (c) => ({
+            ...c,
+            title: args.title ?? c.title,
+            area: args.area ?? c.area,
+            summary: args.summary ?? c.summary,
+          }));
+          let note = "";
+          if (args.jurisdiction) {
+            const code = args.jurisdiction.toUpperCase();
+            const ask = "ask the person which country's law applies, in your answer";
+            const basis = args.basis?.trim();
+            const market = marketOf(code);
+            const known = market && (code === market.code || Object.hasOwn(market.regions, code));
+            const fromBasis = basis ? jurisdictionFromText(basis) : null;
+            if (jurisdiction)
+              note = `. The jurisdiction is already ${jurisdiction} and is not changed by you; if it looks wrong, say so to the person`;
+            else if (!known)
+              note = `. Jurisdiction refused: ${code} is not a place Causius works in; ${ask}`;
+            else if (!basis || !ownTexts.some((t) => locateQuote(t, basis)))
+              note = `. Jurisdiction refused: basis must be the person's own sentence, verbatim, saying where they live or where the dispute is; ${ask}`;
+            else if (!fromBasis || !(fromBasis === code || fromBasis.startsWith(`${code}-`)))
+              note = `. Jurisdiction refused: the basis does not say ${code}; ${ask}`;
+            else if (await setJurisdiction(db, m, code, "model")) jurisdiction = code;
+            else note = `. The jurisdiction is already set and is not changed by you`;
+          }
           await appendStep(db, m, {
             tool: "update_matter",
             summary: args.title ?? "updated the matter",
           });
-          return "updated";
+          return `updated${note}`;
         }
         case "draft_document": {
           const id = await addDocument(db, m, {
             name: args.title!,
             mime: "text/markdown",
             origin: "draft",
-            text: args.body!,
+            text: fixDays(args.body!),
             bySub: "agent",
           });
           await appendStep(db, m, {
@@ -1029,12 +1126,12 @@ async function runTurnLocked(input: {
         case "request_approval": {
           await requestApproval(db, m, {
             action: args.action!,
-            summary: args.summary!,
+            summary: fixDays(args.summary!),
             documentId: args.document_id,
           });
           await appendStep(db, m, {
             tool: "request_approval",
-            summary: args.summary!,
+            summary: fixDays(args.summary!),
           });
           return "waiting for the owner's decision";
         }
@@ -1048,7 +1145,7 @@ async function runTurnLocked(input: {
 
   // The one-tap replies come off the answer before it is stored: history,
   // copies and exports carry the words, never the block.
-  const parsed = extractReplies(unhide(finalText));
+  const parsed = extractReplies(fixDays(unhide(finalText)));
   const answer =
     parsed.text.trim() || "I could not finish this turn. Please try again.";
   const cited = sources.filter((s) => answer.includes(`[${s.id}]`));

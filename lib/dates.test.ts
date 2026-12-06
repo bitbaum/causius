@@ -79,3 +79,19 @@ describe("withCorrectWeekdays", () => {
     expect(fix(t)).toBe(t);
   });
 });
+
+describe("dates stated in a text", () => {
+  it("reads every date, in any of the four languages", async () => {
+    const { datesIn } = await import("./dates");
+    expect(datesIn("Letter of 3 Oct 2026, reply by 11. Dezember, or 2026-12-14 at the latest, le 5 janvier 2027, 7 dicembre", TODAY)).toEqual([
+      "2026-10-03", "2026-12-11", "2026-12-14", "2027-01-05", "2026-12-07",
+    ]);
+  });
+  it("finds the dates given as a time limit, and only those", async () => {
+    const { statedDeadlineDates } = await import("./dates");
+    const text = "Dated 2 December 2026. Frist: 11. Dezember 2026. Please reply by December 14. We met on 1 December.";
+    expect(statedDeadlineDates(text, TODAY).sort()).toEqual(["2026-12-11", "2026-12-14"]);
+    expect(statedDeadlineDates("délai: 15 décembre; scadenza entro il 20 dicembre", TODAY).sort()).toEqual(["2026-12-15", "2026-12-20"]);
+    expect(statedDeadlineDates("The assessment is dated 2 October 2026.", TODAY)).toEqual([]);
+  });
+});
