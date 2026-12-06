@@ -638,7 +638,8 @@
     "law": "Anwendbares Recht",
     "lawNotSet": "Nicht festgelegt",
     "lawByModel": "Von Causius gesetzt, ändern?",
-    "tryAgain": "Erneut versuchen"
+    "tryAgain": "Erneut versuchen",
+    "consulted": "Gelesen, nicht zitiert"
   },
   "AuthError": {
     "kicker": "Anmeldung",

@@ -435,7 +435,12 @@ function toChat(events: MatterEvent[], t: ReturnType<typeof useTranslations>, m:
       steps.push(e);
       return [];
     }
-    const thinking = e.role === "assistant" && steps.length ? thoughtFrom(steps, e, t) : undefined;
+    let thinking = e.role === "assistant" && steps.length ? thoughtFrom(steps, e, t) : undefined;
+    // What was read but not cited sits in the same collapsed row, under the answer.
+    if (e.role === "assistant" && e.consulted?.length) {
+      const read = e.consulted.map((s) => ({ label: t("consulted"), detail: `${s.title} — ${s.url}` }));
+      thinking = { ...thinking, steps: [...(thinking?.steps ?? []), ...read] };
+    }
     steps = [];
     const citations = e.sources?.length
       ? Object.fromEntries(e.sources.map((s) => [s.id, { label: s.title, detail: s.url }]))

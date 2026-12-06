@@ -341,6 +341,14 @@ const TOOLS = [
 const TOOL_NAMES = TOOLS.map((t) => t.function.name);
 /** Offered once search has failed for the turn, so a dead backend cannot eat every round. */
 const TOOLS_WITHOUT_SEARCH = TOOLS.filter((t) => t.function.name !== "web_search");
+/** Said under an answer when the search could not be reached, in the reader's language. */
+const COULD_NOT_LOOK: Record<Locale, string> = {
+  en: "I could not look this up: the search was not available, so this is not checked against a source.",
+  de: "Ich konnte das nicht nachschlagen: Die Suche war nicht erreichbar, daher ist dies nicht an einer Quelle geprüft.",
+  fr: "Je n'ai pas pu vérifier cela : la recherche n'était pas disponible, ce n'est donc pas confronté à une source.",
+  it: "Non ho potuto verificarlo: la ricerca non era disponibile, quindi questo non è confrontato con una fonte.",
+};
+
 /** What a tool call says about where the work is, for the status line. */
 const STAGE_OF: Partial<Record<string, "researching" | "drafting">> = {
   web_search: "researching",
@@ -747,6 +755,8 @@ async function runTurnLocked(input: {
   let chain = models.chain;
   let searchMisses = 0;
   let canSearch = true;
+  // Search itself could not be reached (not "found nothing"): said plainly in the answer.
+  let searchDown = false;
   let canReadLaw = true;
   // Set by update_matter during the turn too: an act both countries have
   // (StGB, ZPO) is read from the matter's own.
@@ -862,7 +872,9 @@ async function runTurnLocked(input: {
         );
         continue;
       }
-      unverified = problems.includes("unsourced") || problems.includes("narrated");
+      // "unsupported" (operational claims with no source) is repaired once; what is still
+      // there afterwards is stored with the same visible label, never unlabelled.
+      unverified = problems.includes("unsourced") || problems.includes("narrated") || problems.includes("unsupported");
       finalText = problems.includes("narrated") ? substance || bestAnswer : turn.text;
       break;
     }
@@ -944,6 +956,7 @@ async function runTurnLocked(input: {
             // where nothing can be corrected. An outage, or two misses, ends
             // searching for the turn and says so.
             searchMisses++;
+            if (found.status === "could_not_look") searchDown = true;
             if (found.status === "could_not_look" || searchMisses >= SEARCH_MISSES) canSearch = false;
             return canSearch
               ? describeEmptySearch(found)
@@ -1178,9 +1191,13 @@ async function runTurnLocked(input: {
   // The one-tap replies come off the answer before it is stored: history,
   // copies and exports carry the words, never the block.
   const parsed = extractReplies(fixDays(unhide(finalText)));
-  const answer =
+  let answer =
     parsed.text.trim() || "I could not finish this turn. Please try again.";
+  // Search was down and the answer rests on nothing it could check: say so in words, not only in a label.
+  if (searchDown && unverified && sources.length === 0) answer = `${answer}\n\n${COULD_NOT_LOOK[input.locale ?? "en"]}`;
   const cited = sources.filter((s) => answer.includes(`[${s.id}]`));
+  // Read but not cited: kept, collapsed, under the answer, so the person can see what was looked at.
+  const consulted = sources.filter((s) => !cited.includes(s));
   // Shown above the answer, in the reader's language (Matter.tool.unverified).
   if (unverified)
     await appendStep(db, m, { tool: "unverified", summary: "The answer states rules no source was found for." });
@@ -1191,6 +1208,7 @@ async function runTurnLocked(input: {
     role: "assistant",
     text: answer,
     sources: cited,
+    consulted: consulted.length ? consulted : undefined,
     replies: parsed.replies.length ? parsed.replies : undefined,
   });
   return { ok: true, servedBy };

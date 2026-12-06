@@ -638,7 +638,8 @@
     "law": "Law that applies",
     "lawNotSet": "Not set",
     "lawByModel": "Set by Causius, change?",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "consulted": "Read, not cited"
   },
   "AuthError": {
     "kicker": "Sign-in",

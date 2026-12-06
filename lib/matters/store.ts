@@ -85,6 +85,8 @@ export type MessageEvent = {
   sources?: { id: string; title: string; url: string }[];
   /** One-tap replies the agent suggested after this answer; the text never carries them. */
   replies?: string[];
+  /** Sources the agent read on the way that the answer does not cite: shown collapsed under it. */
+  consulted?: { id: string; title: string; url: string }[];
 };
 export type StepEvent = {
   id: number;
@@ -331,6 +333,7 @@ export async function appendMessage(
     text: string;
     sources?: MessageEvent["sources"];
     replies?: string[];
+    consulted?: MessageEvent["consulted"];
   },
 ): Promise<number> {
   if (msg.role === "user" && m.role === "observer")
@@ -346,6 +349,7 @@ export async function appendMessage(
         text: msg.text,
         sources: msg.sources,
         replies: msg.replies,
+        consulted: msg.consulted,
       }),
     })
     .returning({ id: events.id });
@@ -631,6 +635,7 @@ async function loadView(db: Db, m: OpenMatter): Promise<MatterView> {
             role: body.role as "user" | "assistant",
             text: String(body.text ?? ""),
             sources: body.sources as MessageEvent["sources"],
+            consulted: body.consulted as MessageEvent["consulted"],
             replies: Array.isArray(body.replies)
               ? body.replies.filter((r): r is string => typeof r === "string")
               : undefined,

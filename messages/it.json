@@ -638,7 +638,8 @@
     "law": "Diritto applicabile",
     "lawNotSet": "Non definito",
     "lawByModel": "Definito da Causius, modificare?",
-    "tryAgain": "Riprova"
+    "tryAgain": "Riprova",
+    "consulted": "Letto, non citato"
   },
   "AuthError": {
     "kicker": "Accesso",

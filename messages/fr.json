@@ -638,7 +638,8 @@
     "law": "Droit applicable",
     "lawNotSet": "Non défini",
     "lawByModel": "Défini par Causius, modifier ?",
-    "tryAgain": "Réessayer"
+    "tryAgain": "Réessayer",
+    "consulted": "Lu, non cité"
   },
   "AuthError": {
     "kicker": "Connexion",
