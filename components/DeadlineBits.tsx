@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import {
   countdown,
-  countdownTone,
   deadlineIcs,
   icsFileName,
   type DeadlineSource,

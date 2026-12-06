@@ -142,8 +142,21 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
 
   // Open the matter.
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    let stale = false;
+    fetch(API.matter(id))
+      .then(async (r) => {
+        const body = (await r.json().catch(() => ({}))) as { matter?: MatterView; turn?: TurnState | null; error?: string };
+        if (stale) return;
+        if (r.ok && body.matter) {
+          setLoad({ state: "ready", matter: body.matter });
+          setTurn(body.turn ?? null);
+        } else setLoad({ state: "failed", error: body.error ?? "unknown" });
+      })
+      .catch(() => !stale && setLoad({ state: "failed", error: "offline" }));
+    return () => {
+      stale = true;
+    };
+  }, [id]);
 
   // While the turn runs, ask how it is going; when it stops, stop asking.
   useEffect(() => {
