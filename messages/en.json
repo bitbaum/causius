@@ -640,9 +640,18 @@
     "law": "Law that applies",
     "lawNotSet": "Not set",
     "lawByModel": "Set by Causius, change?",
+    "lawSaving": "Saving…",
+    "lawSaveFailed": "Could not save the country. Please try again.",
     "tryAgain": "Try again",
     "consulted": "Read, not cited",
     "allPlanned": "All planned",
+    "passedGroup": "Passed ({count})",
+    "draftCopy": "Copy",
+    "draftCopied": "Copied",
+    "draftCopyFailed": "Could not copy",
+    "draftDownload": "Download",
+    "draftLoading": "Loading…",
+    "draftLoadFailed": "Could not load the draft.",
     "addedFor": "Added for {date}",
     "nothingOnDayMore": "Nothing on this day; {count} more on other days."
   },
@@ -685,7 +694,7 @@
       "body": "Free shared models, or your own key with one of ten providers. The key stays in your browser."
     },
     "domains": {
-      "name": "Check a name before you found on it",
+      "name": "Check a name before founding on it",
       "body": "The agent asks the domain registries whether a name is taken."
     },
     "marketplace": {

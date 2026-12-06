@@ -127,4 +127,88 @@ describe("research before drafting", () => {
     expect(logged.join("\n")).not.toContain("secret");
     info.mockRestore();
   });
+
+  it("refuses an amount the person never gave, and stores the draft with a placeholder", async () => {
+    const id = await matter();
+    const model = scriptedModel([
+      { tools: [["web_search", { query: "Mietrecht Zürich" }], ["draft_document", { title: "Mahnung", to: "company", body: "Sehr geehrte Damen und Herren\n\nSie schulden Mietrückstände von 800 CHF. Freundliche Grüsse" }]] },
+      { tools: [["draft_document", { title: "Mahnung", to: "company", body: "Sehr geehrte Damen und Herren\n\nZur Miete von [Betrag] CHF bitte ich um eine Rückmeldung. Freundliche Grüsse" }]] },
+      { text: "Done [1]." },
+    ]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, search: foundSearch, text: "My landlord wrote about my rent." });
+    expect(model.seen[1]).toContain("not stored: 800 CHF is not in the person's documents or words");
+    expect((await view(id)).documents).toMatchObject([{ name: "Mahnung" }]);
+  });
+});
+
+describe("draft language", () => {
+  const german = "Sehr geehrte Damen und Herren, ich bitte Sie, die Rechnung vom letzten Monat zu prüfen und mir die Gründe für den Betrag mitzuteilen. Die Zahlung ist nicht erfolgt, weil ich mit dem Vertrag nicht einverstanden bin und die Leistung nicht erhalten habe. Vielen Dank für Ihre Hilfe und freundliche Grüsse";
+
+  it("refuses a German draft for an English reader once, and stores it when a reason is given", async () => {
+    const id = await matter();
+    const model = scriptedModel([
+      { tools: [["web_search", { query: "vendor policy" }], ["draft_document", { title: "Brief", to: "company", body: german }]] },
+      { tools: [["draft_document", { title: "Brief", to: "authority", language: "de", reason: "The recipient is a German-speaking authority", body: german }]] },
+      { text: "Done [1]. The letter is in German because the authority is German-speaking." },
+    ]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, search: foundSearch, text: "Please write to the office about my invoice." });
+    expect(model.seen[1]).toContain("not stored: the draft is written in DE, but the person reads English");
+    expect((await view(id)).documents).toMatchObject([{ name: "Brief" }]);
+  });
+});
+
+describe("duplicate drafts", () => {
+  const read = async (id: string) => {
+    const { openMatter, readDocument } = await import("./store");
+    const m = (await openMatter(db, MASTER, id, OWNER))!;
+    const docs = (await view(id)).documents;
+    return Promise.all(docs.map(async (d) => ({ name: d.name, text: (await readDocument(db, { ...m, sees: "full" }, d.id))!.text })));
+  };
+  const body = (extra = "") => `Dear Sir or Madam,\n\nI was charged twice for invoice 4455667 and ask you to refund the second payment.${extra}\n\nThank you for your help.`;
+
+  it("two overlapping drafts in one reply become one document, updated in place", async () => {
+    const id = await matter();
+    const model = scriptedModel([
+      { tools: [["web_search", { query: "refund policy" }], ["draft_document", { title: "Refund request", to: "company", body: body() }], ["draft_document", { title: "Letter about the double charge", to: "company", body: body(" I am happy to talk by phone.") }]] },
+      { text: "Done [1]." },
+    ]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, search: foundSearch, text: "I was charged twice, invoice 4455667." });
+    const docs = await read(id);
+    expect(docs).toHaveLength(1);
+    expect(docs[0]).toMatchObject({ name: "Letter about the double charge" });
+    expect(docs[0]!.text).toContain("happy to talk by phone");
+    expect(model.seen[1]).toContain("updated document ");
+  });
+
+  it("keeps a letter to a different addressee apart", async () => {
+    const id = await matter();
+    const model = scriptedModel([
+      { tools: [["web_search", { query: "x" }], ["draft_document", { title: "Refund request", to: "company", body: body() }], ["draft_document", { title: "Complaint to the authority", to: "authority", body: body(" I ask the office to note the matter.") }]] },
+      { text: "Done [1]." },
+    ]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, search: foundSearch, text: "I was charged twice, invoice 4455667." });
+    expect(await read(id)).toHaveLength(2);
+  });
+
+  it("is restart-safe: the same call twice stores one document", async () => {
+    const id = await matter();
+    const call = ["draft_document", { title: "Refund request", to: "company", body: body() }] as [string, unknown];
+    for (let i = 0; i < 2; i++) {
+      const model = scriptedModel([{ tools: [["web_search", { query: "x" }], call] }, { text: "Done [1]." }]);
+      await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, search: foundSearch, text: "I was charged twice, invoice 4455667." });
+    }
+    expect(await read(id)).toHaveLength(1);
+  });
+
+  it("revises a named draft with replaces, even when the purposes look different", async () => {
+    const id = await matter();
+    const first = scriptedModel([{ tools: [["web_search", { query: "x" }], ["draft_document", { title: "Refund request", to: "company", body: body() }]] }, { text: "Done [1]." }]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: first.impl, search: foundSearch, text: "I was charged twice, invoice 4455667." });
+    const docId = (await view(id)).documents[0]!.id;
+    const second = scriptedModel([{ tools: [["web_search", { query: "x" }], ["draft_document", { title: "Totally new wording", to: "company", replaces: docId, body: "Good day. Please look at my invoice again. Thanks." }]] }, { text: "Done [1]." }]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: second.impl, search: foundSearch, text: "Shorter please." });
+    const docs = await read(id);
+    expect(docs).toMatchObject([{ name: "Totally new wording" }]);
+    expect((await view(id)).documents[0]!.id).toBe(docId);
+  });
 });
