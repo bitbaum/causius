@@ -51,6 +51,32 @@ describe("an escalating draft in history never reaches the model (item 1b, 1c)",
   });
 });
 
+describe("law first does not bring the escalating history back (round 4, item 8)", () => {
+  it("reads the law first in a Swiss matter and still sends no consumer-protection wording", async () => {
+    const id = await createMatter(db, MASTER, { ownerSub: OWNER, jurisdiction: "CH-ZH", core: { title: "Cloud billing refund", summary: "", area: "billing", facts: [], hide: [] } });
+    const m = (await openMatter(db, MASTER, id, OWNER))!;
+    await appendMessage(db, m, { actor: OWNER, role: "user", text: "Please write to the provider about the refund." });
+    await appendMessage(db, m, { actor: "agent", role: "assistant", text: `Here is your letter:\n\n${OLD_LETTER}\n\nSend it when ready.` });
+    await addDocument(db, m, { name: "Refund request", mime: "text/markdown", origin: "draft", text: OLD_LETTER, bySub: "agent" });
+    const read: string[] = [];
+    const searchSolon = (async () => []) as never;
+    const readLaw = (async ({ act, provision }: { act: string; provision: string }) => {
+      read.push(`${act} ${provision}`);
+      return { cite: act, collection: "Fedlex", result: { ok: true, article: { heading: `Art. ${provision}`, text: "Text in force.", url: `https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_${provision}`, inForceSince: "2026-01-01" } } };
+    }) as never;
+    const model = scriptedModel([{ text: "I will revise it." }]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, text: "Please write the letter again, shorter, and cite the rules.", searchSolon, readLaw });
+    expect(read.length).toBeGreaterThan(0);
+    const sent = model.messages(0);
+    const shown = sent.filter((m) => m.role !== "system").map((m) => m.content).join("\n");
+    expect(shown).toContain("Result of read_law");
+    expect(shown).not.toContain("consumer-protection");
+    expect(shown).not.toContain("further action");
+    // The rules are still last.
+    expect(sent.findLastIndex((m) => m.role === "system")).toBe(sent.length - 1);
+  });
+});
+
 describe("a letter written into the answer is tone-checked (item 1d)", () => {
   it("asks for a rewrite when a quoted letter holds consumer-protection avenues", async () => {
     const id = await createMatter(db, MASTER, { ownerSub: OWNER, core: { title: "Refund", summary: "", area: "", facts: [], hide: [] } });
