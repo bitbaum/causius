@@ -619,7 +619,7 @@
     "uploaded": "yours",
     "upload": "Add documents",
     "uploading": "Adding…",
-    "uploadHint": "Up to 20 PDF or text files, 10 MB each. Text kept encrypted, files not.",
+    "uploadHint": "Up to 20 PDF or text files, 10 MB each. Text kept encrypted; files not stored.",
     "uploadFileFailed": "Could not add {name}:",
     "uploadErrors": {
       "too_large": "This file is over 10 MB.",
