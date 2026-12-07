@@ -136,3 +136,18 @@ describe("item 9b: a task date needs a basis", () => {
     expect(tasks.map((t) => t.due).sort()).toEqual(["2026-12-09", "2026-12-14"]);
   });
 });
+
+describe("item 15: one deadline per date", () => {
+  it("refuses a second label on a date that has a deadline, keeps the same label idempotent, accepts another date", async () => {
+    const id = await matter(null);
+    const model = scriptedModel([
+      { tools: [["record_deadline", { date: "2026-12-11", label: "Reply to Google" }], ["record_deadline", { date: "2026-12-11", label: "Deadline for the refund answer" }]] },
+      { tools: [["record_deadline", { date: "2026-12-11", label: "Reply to Google" }], ["record_deadline", { date: "2026-12-18", label: "Second reminder" }]] },
+      { text: "Recorded." },
+    ]);
+    await run(id, "They want an answer by 11 December 2026; a second reminder is due on 18 December 2026.", model);
+    expect(model.seen[1]).toContain('already has the deadline "Reply to Google"');
+    const deadlines = (await view(id)).items.filter((i) => i.kind === "deadline");
+    expect(deadlines.map((i) => [i.due, i.label]).sort()).toEqual([["2026-12-11", "Reply to Google"], ["2026-12-18", "Second reminder"]]);
+  });
+});
