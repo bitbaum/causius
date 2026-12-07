@@ -26,8 +26,8 @@ describe("invented facts in a draft", () => {
     expect(check("rimborso di 250 CHF", [])).toEqual(["250 CHF"]);
   });
 
-  it("accepts a placeholder", () => {
-    expect(check("Mietrückstände von [Betrag] CHF und [CHF 800]", [])).toEqual([]);
+  it("accepts a placeholder that names the missing fact", () => {
+    expect(check("Mietrückstände von [Betrag] CHF, [INVOICE NUMBER], [DATE], [NAME-1] and [1]", [])).toEqual([]);
   });
 
   it("refuses an invented reference number and accepts a given one", () => {
@@ -51,5 +51,33 @@ describe("invented facts in a draft", () => {
   it("says what to do", () => {
     expect(factsRefusal(["800 CHF"])).toBe("not stored: 800 CHF is not in the person's documents or words; use a [placeholder] or ask");
     expect(factsRefusal(["800 CHF", "#123456"])).toContain("800 CHF, #123456 are not in");
+  });
+});
+
+describe("invented periods and guessed placeholders (round 3, item 12)", () => {
+  const INVOICE = ["Muster Telecom AG, invoice dated 20 November 2026, CHF 49.90. I dispute it."];
+  it("refuses the two live sentences", () => {
+    expect(check("Payment is usually 30 days from invoice date.", INVOICE)).toEqual(["30 days"]);
+    const placeholder = check("Please contact me within [14 days].", INVOICE);
+    expect(placeholder).toEqual(["[14 days]"]);
+    expect(factsRefusal(placeholder)).toContain("use a placeholder for the missing fact, e.g. [REPLY DATE], or a date the person gave");
+  });
+
+  it("refuses a placeholder holding a concrete value", () => {
+    expect(check("A fee of [CHF 50] applies.", [])).toEqual(["[CHF 50]"]);
+  });
+
+  it("allows a period the person's own letter or a law read this turn states", () => {
+    expect(check("Please pay within 30 days.", ["The invoice is payable within 30 days."])).toEqual([]);
+    expect(check("Bitte innert 30 Tagen.", [], { tools: ["Art. 1: Die Frist beträgt 30 Tage."] })).toEqual([]);
+    expect(check("within two weeks", ["Antwort innert 14 Tagen"])).toEqual([]);
+  });
+
+  it("reads periods in German, French and Italian, and number words", () => {
+    expect(check("in der Regel 30 Tage ab Rechnungsdatum", [])).toEqual(["30 Tage"]);
+    expect(check("üblicherweise zwei Wochen", [])).toEqual(["zwei Wochen"]);
+    expect(check("en général 30 jours", [])).toEqual(["30 jours"]);
+    expect(check("di solito 30 giorni", [])).toEqual(["30 giorni"]);
+    expect(check("typically three months", [])).toEqual(["three months"]);
   });
 });

@@ -6,6 +6,9 @@
  * law text read this turn, or be a [square-bracket placeholder]; what is not
  * found is refused and the model is told to use a placeholder or ask.
  *
+ * Periods ("30 days") count as facts too (round 3), and a placeholder may only
+ * name a missing fact, never hold a guessed value ("[14 days]").
+ *
  * Dates after today are proposals (a reply date), not facts, and are allowed;
  * today and any date recorded as a deadline are allowed.
  */
@@ -49,6 +52,51 @@ const squash = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 const withoutPlaceholders = (s: string) => s.replace(/\[[^\]]*\]/g, " ");
 const REFERENCE = /#\s?(\d{3,})\b|(?<![\p{L}\p{N}])(?:Nr\.?|No\.?|N°|Ref\.?|Reference|Referenz|Aktenzeichen|Case(?:\s+(?:number|no\.?))?|Dossier|Fall)\s*:?\s*(?!\d{1,2}\b)(?=[\w\-/.]*\d)([A-Z0-9][\w\-/.]{3,}\w)/giu;
 
+/**
+ * Periods: "30 days", "zwei Wochen", "30 jours", "30 giorni" (live, 7 Dec: "usually
+ * 30 days from invoice date", from no document). A number or a number word and a
+ * unit; weeks are also compared as days, so "two weeks" matches "14 Tagen".
+ */
+const NUMBER_WORDS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fourteen: 14, fifteen: 15, twenty: 20, thirty: 30, sixty: 60, ninety: 90,
+  ein: 1, eine: 1, einen: 1, einem: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, zwölf: 12, vierzehn: 14, zwanzig: 20, dreissig: 30, dreißig: 30,
+  un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, sept: 7, huit: 8, neuf: 9, dix: 10, douze: 12, quinze: 15, vingt: 20, trente: 30, soixante: 60,
+  uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, dodici: 12, quindici: 15, venti: 20, trenta: 30, sessanta: 60,
+};
+const UNITS: readonly [RegExp, "d" | "w" | "m" | "y"][] = [
+  [/^(?:(?:business|working|calendar)\s+)?days?$|^(?:Arbeits|Werk|Kalender)?tag(?:e|en)?$|^jours?(?:\s+(?:ouvrables|ouvrés))?$|^giorn[oi](?:\s+lavorativi)?$/i, "d"],
+  [/^weeks?$|^wochen?$|^semaines?$|^settiman[ae]$/i, "w"],
+  [/^months?$|^monat(?:e|en)?$|^mois$|^mes[ei]$/i, "m"],
+  [/^years?$|^jahr(?:e|en)?$|^ans?$|^années?$|^ann[oi]$/i, "y"],
+];
+const PERIOD = new RegExp(
+  `(?<![\\p{L}\\p{N}])(\\d{1,3}|${Object.keys(NUMBER_WORDS).join("|")})[\\s-]+((?:(?:business|working|calendar)\\s+)?days?|(?:Arbeits|Werk|Kalender)?[Tt]ag(?:e|en)?|weeks?|[Ww]ochen?|semaines?|settiman[ae]|months?|[Mm]onat(?:e|en)?|mois|mes[ei]|years?|[Jj]ahr(?:e|en)?|années?|ans?|ann[oi]|jours?(?:\\s+(?:ouvrables|ouvrés))?|giorn[oi](?:\\s+lavorativi)?)(?![\\p{L}])`,
+  "giu",
+);
+
+/** "30 days" → ["30d"]; "two weeks" → ["2w", "14d"]. Empty when it is not a period. */
+function periodKeys(count: string, unitWord: string): string[] {
+  const n = /^\d+$/.test(count) ? Number(count) : NUMBER_WORDS[count.toLowerCase()];
+  const unit = UNITS.find(([re]) => re.test(unitWord.trim()))?.[1];
+  if (!n || !unit) return [];
+  return unit === "w" ? [`${n}w`, `${n * 7}d`] : unit === "d" && n % 7 === 0 ? [`${n}d`, `${n / 7}w`] : [`${n}${unit}`];
+}
+
+const periodsIn = (texts: readonly string[]) => {
+  const out = new Set<string>();
+  for (const t of texts) for (const m of t.matchAll(PERIOD)) for (const k of periodKeys(m[1]!, m[2]!)) out.add(k);
+  return out;
+};
+
+/** A placeholder names a missing fact ([NAME], [INVOICE NUMBER]); one holding a value or a period guesses it. */
+function guessedPlaceholder(inner: string): boolean {
+  const s = inner.trim();
+  // Redaction tokens ([NAME-1]) and source numbers ([1]) are not placeholders.
+  if (/^\d+$/.test(s) || /^[A-Z]+(?:[-_][A-Z]+)*-\d+$/.test(s)) return false;
+  PERIOD.lastIndex = 0;
+  return /\d/.test(s) || PERIOD.test(s);
+}
+
 export interface FactSources {
   /** The person's own messages and uploaded documents. */
   own: readonly string[];
@@ -82,6 +130,12 @@ export function inventedFacts(body: string, src: FactSources): string[] {
     if (amountSpans.some((a) => a.includes(run)) || bad.some((b) => b.includes(run))) continue;
     if (!squashed.includes(run)) bad.push(run);
   }
+  const knownPeriods = periodsIn(known);
+  for (const m of text.matchAll(PERIOD)) {
+    const keys = periodKeys(m[1]!, m[2]!);
+    if (keys.length && !keys.some((k) => knownPeriods.has(k))) bad.push(m[0].trim());
+  }
+  for (const m of body.matchAll(/\[([^\]\n]{1,60})\]/g)) if (guessedPlaceholder(m[1]!)) bad.push(m[0]);
   const knownDates = new Set([...datesIn(known.join("\n"), src.today), ...src.recordedDates, src.today]);
   for (const d of new Set(datesIn(text, src.today))) if (d < src.today && !knownDates.has(d)) bad.push(d);
 
@@ -91,5 +145,6 @@ export function inventedFacts(body: string, src: FactSources): string[] {
 /** What the model is told when a draft is not stored for these. */
 export function factsRefusal(values: readonly string[]): string {
   const list = values.slice(0, 5).join(", ");
-  return `not stored: ${list} ${values.length > 1 ? "are" : "is"} not in the person's documents or words; use a [placeholder] or ask`;
+  const guessed = values.some((v) => v.startsWith("["));
+  return `not stored: ${list} ${values.length > 1 ? "are" : "is"} not in the person's documents or words; use a [placeholder] or ask${guessed ? ". A placeholder never holds a value or a period: use a placeholder for the missing fact, e.g. [REPLY DATE], or a date the person gave" : ""}`;
 }
