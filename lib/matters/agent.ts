@@ -813,7 +813,8 @@ async function runTurnLocked(input: {
   ];
   // An older summary without the amounts line its texts call for: said once per matter (item 4).
   if (!view.core.amountsLineAsked && lacksAmountsLine(view.core.summary, ownTexts)) {
-    conversation.push({
+    // Before the rules, which stay last (7 Dec).
+    conversation.splice(conversation.length - 1, 0, {
       role: "system",
       content:
         'The summary has no amounts line. In this turn, call update_matter with the summary rewritten to include one line "Amounts: …" that labels each amount of the person\'s texts with a role their words state.',
@@ -910,7 +911,10 @@ async function runTurnLocked(input: {
       results.push(`Result of ${call.name}: ${untrusted(call.name, hide(result))}`);
     }
     if (!lawRead) console.info("[turn] law first: nothing read");
-    conversation.push(
+    // Before the rules, which stay last for the model's first call (7 Dec).
+    conversation.splice(
+      conversation.length - 1,
+      0,
       { role: "assistant", content: `(called ${calls.map((c) => c.name).join(", ")})` },
       {
         role: "user",
