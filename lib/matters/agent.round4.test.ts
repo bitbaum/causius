@@ -151,3 +151,21 @@ describe("item 15: one deadline per date", () => {
     expect(deadlines.map((i) => [i.due, i.label]).sort()).toEqual([["2026-12-11", "Reply to Google"], ["2026-12-18", "Second reminder"]]);
   });
 });
+
+describe("item 3: letter date and sender in draft_document", () => {
+  const body = "[Your Name]\n[Your Address]\n\nZürich, 11. Dezember 2026\n\nSehr geehrte Damen und Herren\n\nBitte erklären Sie mir die Rechnung.\n\nVielen Dank; gerne bespreche ich das auch in einem kurzen Telefonat.\n\nFreundliche Grüsse\n[Your Name]";
+  it("dates the head today and signs with the account name", async () => {
+    const id = await matter(null);
+    const model = scriptedModel([{ tools: [["draft_document", { title: "Antwort", body, to: "company" }]] }, { text: "Done." }]);
+    await run(id, "Bitte antworten Sie bis 11. Dezember 2026.", model, { ownerName: "Andrea Example" });
+    const v = await view(id);
+    const draft = v.documents.find((d) => d.origin === "draft")!;
+    const { readDocument } = await import("./store");
+    const { openMatter } = await import("./store");
+    const doc = (await readDocument(db, (await openMatter(db, MASTER, id, OWNER))!, draft.id))!;
+    expect(doc.text).toContain("Zürich, 7. Dezember 2026");
+    expect(doc.text).not.toContain("[Your");
+    expect(doc.text.trimEnd().endsWith("Freundliche Grüsse\nAndrea Example")).toBe(true);
+    expect(doc.text.startsWith("Zürich, 7. Dezember 2026")).toBe(true);
+  });
+});

@@ -1,3 +1,4 @@
+import { todayInLetterHead } from "./letter-head";
 import {
   ChainExhaustedError,
   NoVisionLinkError,
@@ -204,7 +205,9 @@ export function extractJson(reply: string): unknown {
  */
 export function checkedCase(c: CaseFile, original: string, today: string): CaseFile {
   const dates = c.dates?.filter((d) => original && locateQuote(original, d.quote));
-  return nextDeadline({ ...c, dates: dates?.length ? dates : undefined }, original, today);
+  // The reply's letter head is dated today, never the deadline (round 4, item 3).
+  const draftReply = c.draftReply && { ...c.draftReply, text: todayInLetterHead(c.draftReply.text, today) };
+  return nextDeadline({ ...c, dates: dates?.length ? dates : undefined, draftReply }, original, today);
 }
 
 /** The sentence of `text` that states `iso`, trimmed; undefined when none does. */
