@@ -293,6 +293,18 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
               </ul>
             </details>
           )}
+          {planned.done.length > 0 && (
+            <details className="group grid gap-1">
+              <summary className="min-h-9 cursor-pointer rounded-control px-2 py-2 text-sm font-semibold text-fg-secondary hover:bg-surface-hover">
+                {t("doneGroup", { count: planned.done.length })}
+              </summary>
+              <ul className="grid gap-0.5">
+                {planned.done.map((i) => (
+                  <PlanRow key={i.id} item={i} locale={locale} onPick={pick} grey done={t("doneTag")} />
+                ))}
+              </ul>
+            </details>
+          )}
           <div className="flex items-center justify-between gap-2">
             <button type="button" className={btnQuiet} aria-label={t("previousMonth")} onClick={() => shiftMonth(-1)}>‹</button>
             <h3 className="text-sm font-semibold capitalize">{new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(calendarMonth)}</h3>
@@ -343,12 +355,12 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
                     <span className={`text-sm ${i.status === "done" ? "text-fg-secondary line-through" : ""}`}>
                       {i.due && (
                         <span className="block font-medium">
-                          {formatDate(i.due, locale)}
-                          {i.status === "open" && (
-                            <>
-                              {" · "}
-                              <CountdownText due={i.due} today={today} kind={i.kind} passed={isPassed(i, today)} />
-                            </>
+                          {dayWithWeekday(i.due, locale, formatDate(i.due, locale))}
+                          {" · "}
+                          {i.status === "open" ? (
+                            <CountdownText due={i.due} today={today} kind={i.kind} passed={isPassed(i, today)} />
+                          ) : (
+                            t("doneTag")
                           )}
                         </span>
                       )}
@@ -480,7 +492,7 @@ function DocumentRow({ id, doc: d }: { id: string; doc: MatterView["documents"][
   );
 }
 
-function PlanRow({ item, locale, onPick, grey = false }: { item: MatterView["items"][number]; locale: string; onPick: (day: string) => void; grey?: boolean }) {
+function PlanRow({ item, locale, onPick, grey = false, done }: { item: MatterView["items"][number]; locale: string; onPick: (day: string) => void; grey?: boolean; done?: string }) {
   return (
     <li>
       <button
@@ -489,7 +501,9 @@ function PlanRow({ item, locale, onPick, grey = false }: { item: MatterView["ite
         onClick={() => item.due && onPick(item.due)}
         disabled={!item.due}
       >
-        <span className="font-medium">{item.due ? dayWithWeekday(item.due, locale, formatDate(item.due, locale)) : "–"}</span> {item.label}
+        <span className="font-medium">{item.due ? dayWithWeekday(item.due, locale, formatDate(item.due, locale)) : "–"}</span>{" "}
+        <span className={done ? "line-through" : ""}>{item.label}</span>
+        {done && <span className="ml-2 text-xs">{done}</span>}
       </button>
     </li>
   );

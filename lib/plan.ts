@@ -28,15 +28,18 @@ const byDate = (a: { due: string | null }, b: { due: string | null }) =>
   a.due && b.due ? a.due.localeCompare(b.due) : a.due ? -1 : b.due ? 1 : 0;
 
 /**
- * Everything still open, split: what is ahead (dated first, earliest first,
- * then undated) and what has passed (most recent first), which the panel
- * keeps behind a collapsed heading instead of among what is next.
+ * Every item, split: what is ahead (dated first, earliest first, then
+ * undated), what has passed (most recent first), and what is done (newest
+ * first). The panel keeps the last two behind collapsed headings. A ticked
+ * item stays listed (live, 7 Dec: ticking one made it vanish from every list);
+ * unticking moves it back.
  */
-export function allPlanned<T extends PlanItem>(items: readonly T[], today: string | null): { open: T[]; passed: T[] } {
+export function allPlanned<T extends PlanItem>(items: readonly T[], today: string | null): { open: T[]; passed: T[]; done: T[] } {
   const live = items.filter((i) => i.status === "open");
   return {
     open: live.filter((i) => !isPassed(i, today)).sort(byDate),
     passed: live.filter((i) => isPassed(i, today)).sort((a, b) => byDate(b, a)),
+    done: items.filter((i) => i.status === "done").sort((a, b) => byDate(b, a)),
   };
 }
 

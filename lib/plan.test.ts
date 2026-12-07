@@ -12,7 +12,7 @@ describe("the plan panel", () => {
     expect(jumpTo(null, start)).toBe(start);
   });
 
-  it("lists what is open by date with undated last, groups passed ones apart, and leaves done items out", () => {
+  it("lists what is open by date with undated last, groups passed ones apart, and done ones in their own group", () => {
     const { open, passed } = allPlanned(
       [item("c", null), item("b", "2026-12-11"), item("a", "2026-12-03", { passed: true }), item("d", "2026-12-01", { status: "done" }), item("legacy", "2026-12-02")],
       "2026-12-06",
@@ -44,5 +44,18 @@ describe("the plan panel", () => {
 
   it("names the true weekday", () => {
     expect(dayWithWeekday("2026-12-11", "en", "11 Dec 2026")).toBe("Fri 11 Dec 2026");
+  });
+});
+
+describe("done items (round 3, item 6)", () => {
+  it("keeps a ticked item listed, in a Done group, newest first, and moves it back when unticked", () => {
+    const items = [item("a", "2026-12-03"), item("b", "2026-12-07", { status: "done" }), item("c", "2026-12-11"), item("d", "2026-12-01", { status: "done" })];
+    const planned = allPlanned(items, "2026-12-07");
+    expect(planned.done.map((i) => i.id)).toEqual(["b", "d"]);
+    expect(planned.open.map((i) => i.id)).toEqual(["c"]);
+    expect(planned.passed.map((i) => i.id)).toEqual(["a"]);
+    const unticked = allPlanned(items.map((i) => (i.id === "b" ? { ...i, status: "open" as const } : i)), "2026-12-07");
+    expect(unticked.done.map((i) => i.id)).toEqual(["d"]);
+    expect(unticked.open.map((i) => i.id)).toEqual(["b", "c"]);
   });
 });

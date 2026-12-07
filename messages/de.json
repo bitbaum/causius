@@ -531,7 +531,7 @@
     "pageTitle": "Fall",
     "loading": "Der Fall wird geöffnet…",
     "load": {
-      "not_found": "Diesen Fall gibt es nicht, oder Sie sind nicht beteiligt.",
+      "not_found": "Diesen Fall gibt es nicht, oder er ist nicht mit Ihnen geteilt.",
       "failed": "Der Fall konnte nicht geöffnet werden."
     },
     "backToMatters": "Zurück zu Ihren Fällen",
@@ -646,6 +646,8 @@
     "consulted": "Gelesen, nicht zitiert",
     "allPlanned": "Alles Geplante",
     "earlierVersions": "Frühere Fassungen ({count})",
+    "doneGroup": "Erledigt ({count})",
+    "doneTag": "Erledigt",
     "passedGroup": "Vergangen ({count})",
     "draftCopy": "Kopieren",
     "draftCopied": "Kopiert",

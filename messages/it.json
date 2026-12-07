@@ -531,7 +531,7 @@
     "pageTitle": "Pratica",
     "loading": "Apertura della pratica…",
     "load": {
-      "not_found": "Questa pratica non esiste, oppure lei non ne fa parte.",
+      "not_found": "Questa pratica non esiste, oppure non è condivisa con lei.",
       "failed": "Non è stato possibile aprire la pratica."
     },
     "backToMatters": "Tornare alle sue pratiche",
@@ -646,6 +646,8 @@
     "consulted": "Letto, non citato",
     "allPlanned": "Tutto il programmato",
     "earlierVersions": "Versioni precedenti ({count})",
+    "doneGroup": "Fatto ({count})",
+    "doneTag": "Fatto",
     "passedGroup": "Passati ({count})",
     "draftCopy": "Copia",
     "draftCopied": "Copiato",

@@ -531,7 +531,7 @@
     "pageTitle": "Dossier",
     "loading": "Ouverture du dossier…",
     "load": {
-      "not_found": "Ce dossier n'existe pas, ou vous n'y participez pas.",
+      "not_found": "Ce dossier n'existe pas, ou il n'est pas partagé avec vous.",
       "failed": "Le dossier n'a pas pu être ouvert."
     },
     "backToMatters": "Retour à vos dossiers",
@@ -646,6 +646,8 @@
     "consulted": "Lu, non cité",
     "allPlanned": "Tout le planning",
     "earlierVersions": "Versions antérieures ({count})",
+    "doneGroup": "Fait ({count})",
+    "doneTag": "Fait",
     "passedGroup": "Passés ({count})",
     "draftCopy": "Copier",
     "draftCopied": "Copié",
