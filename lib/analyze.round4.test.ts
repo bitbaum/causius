@@ -49,3 +49,22 @@ describe("two dates in one sentence, German ordinals (item 6)", () => {
     expect(c.deadlineQuote).toBe(hearing);
   });
 });
+
+describe("the quick-check reply ends with thanks and a call offer (item 7)", () => {
+  const letter = "Sehr geehrte Frau Muster\nBitte antworten Sie bis 15. Dezember 2026.\nFreundliche Grüsse";
+  it.each([
+    ["en", "Dear Sir or Madam,\n\nI received your letter and will reply in full.\n\nKind regards\n[NAME-1]", "Thank you, and I am happy to discuss this in a short call.\n\nKind regards"],
+    ["de", "Sehr geehrte Damen und Herren\n\nIch habe Ihr Schreiben erhalten.\n\nFreundliche Grüsse\n[NAME-1]", "Vielen Dank; gerne bespreche ich das auch in einem kurzen Telefonat.\n\nFreundliche Grüsse"],
+    ["fr", "Madame, Monsieur,\n\nJ'ai bien reçu votre lettre.\n\nCordialement\n[NAME-1]", "Je vous remercie et reste volontiers disponible pour un bref appel.\n\nCordialement"],
+    ["it", "Gentili Signore e Signori,\n\nHo ricevuto la vostra lettera.\n\nCordiali saluti\n[NAME-1]", "La ringrazio e resto volentieri a disposizione per una breve chiamata.\n\nCordiali saluti"],
+  ])("adds the %s sentence before the closing, once", async (lang, text, expected) => {
+    const c = await analyse(letter, { draftReply: { lang, label: lang, text } });
+    expect(c.draftReply!.text).toContain(expected);
+    expect(c.draftReply!.text.split(expected).length).toBe(2);
+  });
+  it("leaves a reply that already offers a call alone", async () => {
+    const text = "Dear Sir or Madam,\n\nI received your letter.\n\nThank you; I would be happy to discuss this in a short call.\n\nKind regards";
+    const c = await analyse(letter, { draftReply: { lang: "en", label: "English", text } });
+    expect(c.draftReply!.text).toBe(text);
+  });
+});

@@ -13,6 +13,12 @@ const SALUTATION =
 const CLOSING =
   /^[ \t>*_]*(?:Kind regards|Best regards|Warm regards|Regards|Yours(?: sincerely| faithfully| truly)?|Sincerely|Mit freundlichen Gr(?:ü|ue)ssen|Freundliche Gr(?:ü|ue)sse|Beste Gr(?:ü|ue)sse|Cordialement|(?:Meilleures |Sincères )?[Ss]alutations|Veuillez agréer|Cordiali saluti|Distinti saluti)\b/im;
 
+/** The index of the last closing line ("Kind regards", "Freundliche Grüsse" …) of `lines`, or -1. */
+export function closingLineIndex(lines: readonly string[]): number {
+  for (let i = lines.length - 1; i >= 0; i--) if (CLOSING.test(lines[i]!)) return i;
+  return -1;
+}
+
 /** A line that opens a letter: "Dear …", "Sehr geehrte …", "Madame, Monsieur", "Gentile …". */
 export function isSalutation(line: string): boolean {
   return SALUTATION.test(line);
