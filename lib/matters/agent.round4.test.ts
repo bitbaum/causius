@@ -1,0 +1,82 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Db } from "../db";
+import { MASTER, testDb } from "../test/db";
+import { runTurn } from "./agent";
+import { createMatter, loadMatter } from "./store";
+
+/**
+ * Dogfood round 4, agent-level: fresh synthetic matters, scripted models, no
+ * real model and no network.
+ */
+let db: Db;
+let close: () => Promise<void>;
+beforeAll(async () => ({ db, close } = await testDb()));
+afterAll(() => close());
+
+const OWNER = "actor-owner";
+const ENV = { GROQ_API_KEY: "shared-key" };
+const TODAY = "2026-12-07";
+
+type Reply = { text?: string; tools?: Array<[string, unknown]> };
+function scriptedModel(replies: Reply[]) {
+  const seen: string[] = [];
+  let n = 0;
+  const impl: typeof fetch = async (_url, init) => {
+    seen.push(String(init?.body ?? ""));
+    const r = replies[Math.min(n++, replies.length - 1)]!;
+    return Response.json({
+      choices: [
+        {
+          message: {
+            role: "assistant",
+            content: r.text ?? "",
+            tool_calls: r.tools?.map(([name, args], i) => ({ id: `c${n}_${i}`, type: "function", function: { name, arguments: JSON.stringify(args) } })),
+          },
+          finish_reason: r.tools ? "tool_calls" : "stop",
+        },
+      ],
+    });
+  };
+  return { impl, seen };
+}
+
+const matter = (jurisdiction: string | null, core: { title?: string; summary?: string; area?: string; hide?: string[] } = {}) =>
+  createMatter(db, MASTER, {
+    ownerSub: OWNER,
+    jurisdiction,
+    core: { title: core.title ?? "Invoice question", summary: core.summary ?? "An invoice is disputed.\nA reply is planned.", area: core.area ?? "telecom", facts: [], hide: core.hide ?? [] },
+  });
+const view = async (id: string) => (await loadMatter(db, MASTER, id, OWNER))!;
+const steps = async (id: string) => (await view(id)).events.flatMap((e) => (e.kind === "step" ? [e] : []));
+const lastAnswer = async (id: string) => {
+  const e = (await view(id)).events.filter((e) => e.kind === "message" && e.role === "assistant").at(-1)!;
+  return e.kind === "message" ? e.text : "";
+};
+const noSearch = async (query: string) => ({ status: "found", query, provider: "t", attempts: [], results: [] }) as never;
+const run = (id: string, text: string, model: { impl: typeof fetch }, extra: Record<string, unknown> = {}) =>
+  runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: TODAY, locale: "en", text, search: noSearch, ...extra });
+
+export { matter, view, steps, lastAnswer, run, scriptedModel, TODAY };
+
+const LETTER = "Dear Sir or Madam,\n\nI received your invoice and do not understand the charge on it. Could you please explain it to me?\n\nThank you, and I am happy to discuss this in a short call.\n\nKind regards";
+
+describe("item 12: a practical letter needs no citation and no label", () => {
+  it("drafts a letter with nothing read: corrected once, then stored without the unverified label", async () => {
+    const id = await matter(null);
+    const model = scriptedModel([
+      { tools: [["draft_document", { title: "Reply about the invoice", body: LETTER, to: "company" }]] },
+      { text: "I drafted a short reply asking them to explain the invoice. Send it this week and keep a copy." },
+      { text: "I drafted a short reply asking them to explain the invoice. Send it this week and keep a copy." },
+    ]);
+    await run(id, "Please write a short reply to Muster Telecom about the invoice.", model);
+    expect((await steps(id)).map((s) => s.tool)).not.toContain("unverified");
+  });
+
+  it("labels an answer that states a right under the law with nothing read", async () => {
+    const id = await matter(null);
+    const claim = "Under Swiss law you are entitled to get back what was charged twice, and the company must refund it. Send the letter this week, keep a copy of it, and tell me what they answer so we can plan the next step together with you. Keep the invoice, the bank statement and every email in this matter, and write down when you called them and what they said.";
+    const model = scriptedModel([{ text: claim }]);
+    await run(id, "Can I get my money back?", model);
+    expect((await steps(id)).map((s) => s.tool)).toContain("unverified");
+  });
+});
