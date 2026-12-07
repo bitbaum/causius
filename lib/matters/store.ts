@@ -22,6 +22,7 @@ import { storedKind, type StoredSourceKind } from "../deadline";
 import { applyRedactions, assignTokens, findPersonalData } from "../redact";
 import { WORKFLOW_IDS } from "../workflows";
 import { anonymiseView, anonymiser, maskParticipants } from "./anonymise";
+import { stripMarkup } from "./tool-markup";
 
 /**
  * The matter engine: everything that reads or writes a matter goes through
@@ -342,6 +343,11 @@ export async function appendMessage(
 ): Promise<number> {
   if (msg.role === "user" && m.role === "observer")
     throw new NotAllowed("observers cannot write");
+  // Tool-call markup is never an answer (live, 7 Dec): stripped, and nothing stored if nothing is left.
+  if (msg.role === "assistant") {
+    msg = { ...msg, text: stripMarkup(msg.text) };
+    if (!msg.text.trim()) return 0;
+  }
   const [row] = await db
     .insert(events)
     .values({
@@ -478,7 +484,9 @@ export async function addDocument(
 ): Promise<string> {
   if (m.role === "observer")
     throw new NotAllowed("observers cannot add documents");
-  const text = doc.text.slice(0, MAX_DOCUMENT_CHARS);
+  // A draft holds no tool-call markup; one that is nothing but markup is not stored ("" is no id).
+  const text = (doc.origin === "draft" ? stripMarkup(doc.text) : doc.text).slice(0, MAX_DOCUMENT_CHARS);
+  if (doc.origin === "draft" && !text.trim()) return "";
   // A draft with the same name and body is the same draft: a turn that runs
   // again after a restart must not store its letter twice.
   if (doc.origin === "draft") {
@@ -523,7 +531,8 @@ export async function updateDocument(
   if (m.role === "observer") throw new NotAllowed("observers cannot change documents");
   const current = await readDocumentRaw(db, m, documentId);
   if (!current || current.meta.origin !== "draft") return false;
-  const text = doc.text.slice(0, MAX_DOCUMENT_CHARS);
+  const text = stripMarkup(doc.text).slice(0, MAX_DOCUMENT_CHARS);
+  if (!text.trim()) return false;
   await db
     .update(documents)
     .set({

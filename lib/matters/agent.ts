@@ -59,6 +59,7 @@ import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, w
 import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
 import { toneProblems, toneRewrite, type LetterTo } from "./tone";
+import { parseMarkupCalls, stripMarkup } from "./tool-markup";
 
 /**
  * The agent that works a matter.
@@ -852,6 +853,14 @@ async function runTurnLocked(input: {
       throw error;
     }
     servedBy = turn.id;
+    // A call written as markup (live, 7 Dec: "[tool search_law] <parameter=…>")
+    // is run like a native one in a round that offered tools; never stored.
+    if (!last && turn.toolCalls.length === 0) {
+      const offered = canSearch ? TOOL_NAMES : TOOL_NAMES.filter((n) => n !== "web_search");
+      const marked = parseMarkupCalls(turn.text, offered);
+      if (marked.length)
+        turn = { ...turn, text: stripMarkup(turn.text), toolCalls: marked.map((c, i) => ({ id: `markup_${round}_${i}`, ...c })) };
+    }
     const trace = (problems: string[]) => {
       // Names and counts only, never text.
       console.info(`[turn] round ${round} served=${servedBy} calls=${turn.toolCalls.map((c) => c.name).join(",") || "-"} sources=${sources.length}`);
@@ -949,7 +958,7 @@ async function runTurnLocked(input: {
       if (UNTRUSTED_RESULTS.has(call.name) && call.name !== "read_document") toolTexts.push(result);
       const shownResult = hide(result);
       results.push(
-        `[tool ${call.name}] ${UNTRUSTED_RESULTS.has(call.name) ? untrusted(call.name, shownResult) : shownResult}`,
+        `Result of ${call.name}: ${UNTRUSTED_RESULTS.has(call.name) ? untrusted(call.name, shownResult) : shownResult}`,
       );
     }
     conversation.push(
@@ -1261,6 +1270,7 @@ async function runTurnLocked(input: {
             text,
             bySub: "agent",
           });
+          if (!id) return "not stored: the body held only tool-call markup. Call tools natively; write the letter itself in body";
           drafted++;
           await appendStep(db, m, {
             tool: "draft_document",
@@ -1293,7 +1303,7 @@ async function runTurnLocked(input: {
 
   // The one-tap replies come off the answer before it is stored: history,
   // copies and exports carry the words, never the block.
-  const parsed = extractReplies(unfence(fixDays(unhide(finalText))));
+  const parsed = extractReplies(unfence(fixDays(unhide(stripMarkup(finalText)))));
   let answer =
     parsed.text.trim() || "I could not finish this turn. Please try again.";
   // Search was down and the answer rests on nothing it could check: say so in words, not only in a label.

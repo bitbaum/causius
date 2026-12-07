@@ -325,7 +325,7 @@ describe("tone", () => {
       { text: "I drafted a polite letter." },
     ]);
     await run(id, "Write to my bank.", model);
-    expect(lastResult(model, 1)).toMatch(/^\[tool draft_document\] not stored: the text contains/);
+    expect(lastResult(model, 1)).toMatch(/^Result of draft_document: not stored: the text contains/);
     expect((await view(id)).documents).toHaveLength(1);
     const m = (await openMatter(db, MASTER, id, OWNER))!;
     const { readDocument } = await import("./store");

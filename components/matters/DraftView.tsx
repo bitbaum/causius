@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { btnQuiet, link } from "@/components/ui";
+import { stripMarkup } from "@/lib/matters/tool-markup";
 
 /**
  * A draft the agent wrote, read in place: wrapped paragraphs, not a download
@@ -30,7 +31,8 @@ export async function copyText(text: string, write: (text: string) => Promise<vo
 
 /** The draft as paragraphs: long lines wrap at the column, whatever the text holds. */
 export function DraftText({ text }: { text: string }) {
-  const paragraphs = text.split(/\n{2,}/).filter((p) => p.trim());
+  // A draft stored before the markup guard shows without it (live, 7 Dec).
+  const paragraphs = stripMarkup(text).split(/\n{2,}/).filter((p) => p.trim());
   return (
     <div className="grid max-w-prose gap-3 text-sm leading-relaxed">
       {paragraphs.map((p, i) => (
@@ -84,7 +86,7 @@ export function DraftView({
             type="button"
             className={btnQuiet}
             disabled={text === null}
-            onClick={async () => setState(await copyText(text ?? "", write))}
+            onClick={async () => setState(await copyText(stripMarkup(text ?? ""), write))}
           >
             {labels.copy}
           </button>

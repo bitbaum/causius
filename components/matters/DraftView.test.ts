@@ -32,3 +32,11 @@ describe("DraftView", () => {
     expect(await copyText("x", async () => Promise.reject(new Error("denied")))).toBe("failed");
   });
 });
+
+describe("DraftText and markup", () => {
+  it("never shows tool-call markup from a draft stored before the guard", () => {
+    const html = renderToStaticMarkup(createElement(DraftText, { text: "Dear Sir,\n\n<tool_call>{\"name\":\"read_law\",\"arguments\":{}}</tool_call>\n\nThank you." }));
+    expect(html).not.toContain("tool_call");
+    expect(html).toContain("Thank you.");
+  });
+});

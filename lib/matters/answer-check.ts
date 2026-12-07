@@ -33,6 +33,7 @@
  */
 import { stripToolCallLines } from "@bitbaum/ai-kit";
 import { datesIn, statedDeadlineDates } from "../dates";
+import { hasMarkup, stripMarkup } from "./tool-markup";
 
 export { datesIn };
 
@@ -147,7 +148,7 @@ export function answerProblems(
     `\\b(?:${names})\\s*\\(|[:=]\\s*"(?:${names})"|^\\s*(?:\\*\\*)?TOOL(?:\\*\\*)?\\s*[:=]`,
     "m",
   );
-  if ((names && narrated.test(text)) || /^\s*\(called [\w, ]+\)\s*$/.test(text)) problems.push("narrated");
+  if ((names && narrated.test(text)) || /^\s*\(called [\w, ]+\)\s*$/.test(text) || hasMarkup(text)) problems.push("narrated");
   if (turn.sources === 0 && CITES_LAW.test(text)) problems.push("unsourced");
   const citesAvailableSource = [...text.matchAll(SOURCE_CITATION)].some(
     (match) => Number(match[1]) >= 1 && Number(match[1]) <= turn.sources,
@@ -223,7 +224,7 @@ export function repairPrompt(
  */
 export function withoutNarration(text: string, toolNames: readonly string[]): string {
   const names = new Set(toolNames);
-  return stripToolCallLines(text)
+  return stripToolCallLines(stripMarkup(text))
     .replace(/```[a-z]*\n([\s\S]*?)```/g, (block, body: string) =>
       [...body.matchAll(/"(\w+)"/g)].some((m) => names.has(m[1])) ? "" : block,
     )
