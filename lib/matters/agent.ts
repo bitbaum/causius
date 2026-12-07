@@ -62,6 +62,7 @@ import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
 import { amountRoleProblems, amountRoleRewrite, closingProblem, letterShapeProblem, needsCallOffer, toneProblems, toneRewrite, type LetterTo } from "./tone";
 import { forModel, toneFiltered, withoutToneSentences } from "./history";
+import { fillSender, todayInLetterHead } from "../letter-head";
 import { salutationProblem } from "./salutation";
 import { parseMarkupCalls, stripMarkup } from "./tool-markup";
 import { isUsableSource, LAW_PLACES, lawConcept, lawFirst, RESEARCH_LAW_NOW, RULES_TO_CHECK } from "./law-first";
@@ -1423,7 +1424,8 @@ async function runTurnLocked(input: {
           const highest = highestSourceNumber(args.body!);
           if (highest > sources.length)
             return `not stored: the draft cites [${highest}], but only ${sources.length} source${sources.length === 1 ? " was" : "s were"} read this turn; read it first or remove the reference`;
-          const text = fixDays(args.body!);
+          // The letter head is dated today and signed with the owner's account name, never "[Your Name]" (item 3).
+          const text = fillSender(todayInLetterHead(fixDays(args.body!), today), input.ownerName);
           // One letter per purpose: a new draft that repeats an earlier one's purpose revises it in place.
           const to = args.to as LetterTo;
           const wanted = { title: args.title!, body: text, to };
