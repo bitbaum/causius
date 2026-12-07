@@ -519,10 +519,11 @@
     "helping": "Sie helfen",
     "turn": {
       "queued": "Wartet",
-      "reading": "Liest…",
-      "researching": "Recherchiert…",
+      "reading": "Liest Ihre Dokumente…",
+      "researching_law": "Liest das Gesetz…",
+      "researching_web": "Prüft Quellen…",
       "drafting": "Entwirft…",
-      "checking": "Prüft…",
+      "checking": "Prüft die Antwort…",
       "done": "Fertig",
       "failed": "Neuer Versuch nötig"
     },
@@ -568,10 +569,11 @@
     "change": "Ändern",
     "openSettings": "Modelleinstellungen",
     "working": {
-      "reading": "Liest den Fall…",
-      "researching": "Sucht, was gilt…",
-      "drafting": "Arbeitet daran…",
-      "checking": "Prüft die Einzelheiten…",
+      "reading": "Liest Ihre Dokumente…",
+      "researching_law": "Liest das Gesetz…",
+      "researching_web": "Prüft Quellen…",
+      "drafting": "Entwirft…",
+      "checking": "Prüft die Antwort…",
       "queued": "Wartet…"
     },
     "errors": {

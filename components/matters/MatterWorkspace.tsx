@@ -1,5 +1,6 @@
 "use client";
 
+import { TURN_POLL_MS } from "@/lib/matters/poll";
 import { ChatThread } from "@bitbaum/chatkit/react";
 import "@bitbaum/chatkit/styles.css";
 import { useLocale, useTranslations } from "next-intl";
@@ -29,7 +30,7 @@ import { uploadStaged, type Staged } from "./staging";
 type Load = { state: "loading" } | { state: "failed"; error: string } | { state: "ready"; matter: MatterView };
 
 /** How often the screen asks how the work is going, while it is going. */
-const POLL_MS = 3000;
+const POLL_MS = TURN_POLL_MS;
 
 /**
  * One matter: the conversation with the agent on the left, everything the

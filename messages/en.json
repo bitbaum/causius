@@ -519,10 +519,11 @@
     "helping": "You help",
     "turn": {
       "queued": "Waiting",
-      "reading": "Reading…",
-      "researching": "Looking up…",
+      "reading": "Reading your documents…",
+      "researching_law": "Reading the law…",
+      "researching_web": "Checking sources…",
       "drafting": "Drafting…",
-      "checking": "Checking…",
+      "checking": "Checking the answer…",
       "done": "Done",
       "failed": "Needs a retry"
     },
@@ -568,10 +569,11 @@
     "change": "Change",
     "openSettings": "Model settings",
     "working": {
-      "reading": "Reading the matter…",
-      "researching": "Looking up what applies…",
-      "drafting": "Working on it…",
-      "checking": "Checking the details…",
+      "reading": "Reading your documents…",
+      "researching_law": "Reading the law…",
+      "researching_web": "Checking sources…",
+      "drafting": "Drafting…",
+      "checking": "Checking the answer…",
       "queued": "Waiting its turn…"
     },
     "errors": {

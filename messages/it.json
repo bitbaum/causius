@@ -519,10 +519,11 @@
     "helping": "Lei aiuta",
     "turn": {
       "queued": "In attesa",
-      "reading": "Lettura…",
-      "researching": "Ricerca…",
+      "reading": "Lettura dei documenti…",
+      "researching_law": "Lettura della legge…",
+      "researching_web": "Verifica delle fonti…",
       "drafting": "Stesura…",
-      "checking": "Verifica…",
+      "checking": "Verifica della risposta…",
       "done": "Fatto",
       "failed": "Da riprovare"
     },
@@ -568,10 +569,11 @@
     "change": "Cambiare",
     "openSettings": "Impostazioni del modello",
     "working": {
-      "reading": "Lettura della pratica…",
-      "researching": "Ricerca di ciò che si applica…",
-      "drafting": "Al lavoro…",
-      "checking": "Verifica dei dettagli…",
+      "reading": "Lettura dei documenti…",
+      "researching_law": "Lettura della legge…",
+      "researching_web": "Verifica delle fonti…",
+      "drafting": "Stesura…",
+      "checking": "Verifica della risposta…",
       "queued": "In attesa…"
     },
     "errors": {

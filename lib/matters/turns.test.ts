@@ -109,7 +109,7 @@ describe("a turn that runs in the server", () => {
     const r = runner(model, { run: { fetchImpl: model.impl, today: TODAY, search: async () => ({ status: "found", query: "x", results: [] }) as never, onStage: (s) => stages.push(s) } });
     await r.enqueue({ matterId: id, sub: OWNER, text: "Look it up" });
     await r.idle();
-    expect(stages).toEqual(expect.arrayContaining(["reading", "researching", "drafting", "checking"]));
+    expect(stages).toEqual(expect.arrayContaining(["reading", "researching_web", "drafting", "checking"]));
     const state = (await latestTurns(db, [id])).get(id)!;
     expect(state).toMatchObject({ status: "done", error: null });
     expect(Object.keys(state).sort()).toEqual(["error", "id", "stage", "startedAt", "status"]);
@@ -263,7 +263,7 @@ describe("the status the screens show", () => {
     await db.insert(turns).values({ id: randomUUID(), matterId: b!, sub: OWNER, status: "running", stage: "researching", attempts: 1, startedAt: old, createdAt: old, leaseUntil: new Date(Date.now() + 60_000) });
     const states = await latestTurns(db, [a!, b!, c!]);
     expect(states.get(a!)).toMatchObject({ status: "done", stage: expect.any(String) });
-    expect(states.get(b!)).toEqual({ id: expect.any(String), status: "running", stage: "researching", startedAt: old.toISOString(), error: null });
+    expect(states.get(b!)).toEqual({ id: expect.any(String), status: "running", stage: "researching_web", startedAt: old.toISOString(), error: null });
     expect(states.has(c!)).toBe(false);
     expect(await db.select().from(turns).where(eq(turns.matterId, a!))).toHaveLength(2);
   });

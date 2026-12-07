@@ -36,7 +36,7 @@ const LEASE_MS = 60_000;
 const RETRY_DELAY_MS = 8_000;
 
 export type TurnStatus = "queued" | "running" | "done" | "failed" | "cancelled";
-export type TurnStage = "reading" | "researching" | "drafting" | "checking";
+export type { TurnStage } from "./agent";
 
 /** What the screens show of a turn. A state, a stage word, a time, a code: never text from the matter. */
 export interface TurnState {
@@ -52,7 +52,8 @@ const iso = (d: Date | null) => (d ? d.toISOString() : null);
 const toState = (r: typeof turns.$inferSelect): TurnState => ({
   id: r.id,
   status: r.status,
-  stage: r.stage,
+  // A row written before round 4 says "researching": the web, then (item 5).
+  stage: r.stage === "researching" ? "researching_web" : r.stage,
   startedAt: iso(r.startedAt ?? r.createdAt),
   error: r.error,
 });

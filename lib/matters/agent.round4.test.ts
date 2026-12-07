@@ -189,3 +189,30 @@ describe("item 4: the amounts line", () => {
     expect(second.seen[0]).not.toContain("The summary has no amounts line");
   });
 });
+
+describe("item 5: real stages", () => {
+  it("emits reading → researching_law → drafting → checking, in order, each before its work", async () => {
+    const id = await matter("CH-ZH", { title: "Invoice question", area: "billing" });
+    const stages: string[] = [];
+    const searchSolon = (async () => {
+      stages.push("(solon ran)");
+      return [];
+    }) as never;
+    const readLaw = (async ({ act, provision }: { act: string; provision: string }) => ({
+      cite: act,
+      collection: "Fedlex",
+      result: { ok: true, article: { heading: `Art. ${provision}`, text: "Text in force.", url: `https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_${provision}`, inForceSince: "2026-01-01" } },
+    })) as never;
+    const model = scriptedModel([
+      { tools: [["draft_document", { title: "Reply about the invoice", body: LETTER, to: "company" }]] },
+      { text: "I drafted the reply [1]." },
+    ]);
+    await run(id, "Please write a short letter to the company about the invoice.", model, {
+      searchSolon,
+      readLaw,
+      onStage: (s: string) => stages.push(s),
+    });
+    const order = stages.filter((s, i) => s !== stages[i - 1]);
+    expect(order.slice(0, 5)).toEqual(["reading", "researching_law", "(solon ran)", "drafting", "checking"]);
+  });
+});

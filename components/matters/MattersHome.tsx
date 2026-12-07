@@ -1,5 +1,6 @@
 "use client";
 
+import { TURN_POLL_MS } from "@/lib/matters/poll";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { card, chip, field, link } from "@/components/ui";
@@ -41,7 +42,7 @@ export function MattersHome({
   // A problem picked on the home page arrives in the link, already chosen.
   const [workflow, setWorkflow] = useState<WorkflowId | null>(workflowById(chosen)?.id ?? null);
 
-  // The list, and again every 3 seconds only while a matter is being worked on.
+  // The list, and again every 2 seconds only while a matter is being worked on (a short stage is seen too).
   const anyRunning = list?.some((m) => running(m.turn)) ?? false;
   useEffect(() => {
     let stale = false;
@@ -56,7 +57,7 @@ export function MattersHome({
         .catch(() => !stale && !list && setFailed("offline"));
     if (list === null) void load();
     if (!anyRunning) return () => { stale = true; };
-    const timer = setInterval(() => { setNow(Date.now()); void load(); }, 3000);
+    const timer = setInterval(() => { setNow(Date.now()); void load(); }, TURN_POLL_MS);
     return () => {
       stale = true;
       clearInterval(timer);
