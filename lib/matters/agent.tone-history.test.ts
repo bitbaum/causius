@@ -83,3 +83,18 @@ describe("today, after the history (round 3, item 3)", () => {
     expect(sent.filter((x) => x.role !== "system").every((x) => /^\[written \w+day \d{4}-\d{2}-\d{2}\] /.test(x.content) || x.content.startsWith("<untrusted"))).toBe(true);
   });
 });
+
+describe("amount roles in update_matter (round 3, item 5)", () => {
+  it("keeps the title but not a summary that nests one amount in another", async () => {
+    const id = await createMatter(db, MASTER, { ownerSub: OWNER, core: { title: "New matter", summary: "", area: "", facts: [], hide: [] } });
+    const model = scriptedModel([
+      { tools: [["update_matter", { title: "Google Cloud refund", summary: "Billed twice.\nUSD 640.17 refund (incl. USD 343.53 collected 1 Dec)\nNext: wait." }]] },
+      { text: "Noted." },
+    ]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, text: "Google billed me twice." });
+    const v = (await loadMatter(db, MASTER, id, OWNER))!;
+    expect(v.core.title).toBe("Google Cloud refund");
+    expect(v.core.summary).toBe("");
+    expect(model.messages(1).at(-1)!.content).toContain("one amount per role");
+  });
+});

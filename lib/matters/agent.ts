@@ -58,7 +58,7 @@ import { admitsNoSource, answerProblems, answerTone, answerToneRepair, datesIn, 
 import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, withCorrectWeekdays, type DateLocale } from "../dates";
 import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
-import { closingProblem, letterRecipient, letterShapeProblem, toneProblems, toneRewrite, type LetterTo } from "./tone";
+import { amountRoleProblems, amountRoleRewrite, closingProblem, letterRecipient, letterShapeProblem, toneProblems, toneRewrite, type LetterTo } from "./tone";
 import { forModel, toneFiltered, withoutToneSentences } from "./history";
 import { letterSpans } from "./letters";
 
@@ -1225,13 +1225,16 @@ async function runTurnLocked(input: {
           return "noted";
         }
         case "update_matter": {
+          // A summary that mixes amount roles is not stored; the title and area are (item 5).
+          const amounts = args.summary ? amountRoleProblems(args.summary, ownTexts) : [];
+          const summary = amounts.length ? undefined : args.summary;
           await updateCore(db, m, (c) => ({
             ...c,
             title: args.title ?? c.title,
             area: args.area ?? c.area,
-            summary: args.summary ?? c.summary,
+            summary: summary ?? c.summary,
           }));
-          let note = "";
+          let note: string = amounts.length ? `. The ${amountRoleRewrite()} Call update_matter again with the summary` : "";
           if (args.jurisdiction) {
             const code = args.jurisdiction.toUpperCase();
             const ask = "ask the person which country's law applies, in your answer";
@@ -1240,15 +1243,15 @@ async function runTurnLocked(input: {
             const known = market && (code === market.code || Object.hasOwn(market.regions, code));
             const fromBasis = basis ? jurisdictionFromText(basis) : null;
             if (jurisdiction)
-              note = `. The jurisdiction is already ${jurisdiction} and is not changed by you; if it looks wrong, say so to the person`;
+              note += `. The jurisdiction is already ${jurisdiction} and is not changed by you; if it looks wrong, say so to the person`;
             else if (!known)
-              note = `. Jurisdiction refused: ${code} is not a place Causius works in; ${ask}`;
+              note += `. Jurisdiction refused: ${code} is not a place Causius works in; ${ask}`;
             else if (!basis || !ownTexts.some((t) => locateQuote(t, basis)))
-              note = `. Jurisdiction refused: basis must be the person's own sentence, verbatim, saying where they live or where the dispute is; ${ask}`;
+              note += `. Jurisdiction refused: basis must be the person's own sentence, verbatim, saying where they live or where the dispute is; ${ask}`;
             else if (!fromBasis || !(fromBasis === code || fromBasis.startsWith(`${code}-`)))
-              note = `. Jurisdiction refused: the basis does not say ${code}; ${ask}`;
+              note += `. Jurisdiction refused: the basis does not say ${code}; ${ask}`;
             else if (await setJurisdiction(db, m, code, "model")) jurisdiction = code;
-            else note = `. The jurisdiction is already set and is not changed by you`;
+            else note += `. The jurisdiction is already set and is not changed by you`;
           }
           await appendStep(db, m, {
             tool: "update_matter",

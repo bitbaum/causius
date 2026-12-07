@@ -216,3 +216,31 @@ export function letterShapeProblem(body: string): string | null {
     return "not stored: one letter per draft_document; put guidance in your answer. Store each letter on its own, and write any how-to (when to send, what to attach) in your answer to the person.";
   return null;
 }
+
+const ROLE_WORD =
+  /\b(?:requested|asked|claimed|paid|collected|charged|billed|debited|owed|owing|due|refund(?:ed)?\s+requested)\b|verlangt|gefordert|bezahlt|abgebucht|belastet|geschuldet|demandé|réclamé|payé|prélevé|facturé|(?<!\p{L})dû(?!\p{L})|richiest|chiest|pagat|addebitat|dovut/iu;
+const NESTED = /(?<!\p{L})(?:incl\.?|including|inkl\.?|davon|dont|y\s+compris|compris|di\s+cui|inclus[oaie]?)(?!\p{L})/iu;
+
+/**
+ * Amounts in the matter summary keep their roles apart (live, 7 Dec: "USD
+ * 640.17 refund (incl. USD 343.53 collected 1 Dec)" mixed a requested refund
+ * with a collected payment). Refused: one amount nested in another, an amount
+ * on a line with no role word, and the owed-word check of a letter. The
+ * person's own words excuse an owed word as they do in a draft.
+ */
+export function amountRoleProblems(summary: string, own: readonly string[] = []): ToneProblem[] {
+  const found: ToneProblem[] = [];
+  for (const line of summary.split("\n")) {
+    const money = [...line.matchAll(MONEY)].map((m) => m[0].trim());
+    if (money.length === 0) continue;
+    if (money.length > 1 && NESTED.test(line)) found.push({ kind: "amount", found: line.trim() });
+    else if (!ROLE_WORD.test(line)) found.push({ kind: "amount", found: money[0]! });
+  }
+  found.push(...toneProblems(summary, { own, hints: false }).filter((p) => p.kind === "amount"));
+  return found;
+}
+
+/** What the model is told when a summary's amounts are refused. */
+export function amountRoleRewrite(): string {
+  return 'summary not stored: one amount per role, each labelled: requested (a refund or compensation the person asks for), paid or collected (what was paid or taken), owed (what a document says the person must pay). One line per amount, e.g. "Refund requested: USD 640.17" and "Collected 1 Dec: USD 343.53"; never one amount inside another (incl., davon, dont, di cui).';
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closingProblem, letterShapeProblem, toneProblems } from "./tone";
+import { amountRoleProblems, amountRoleRewrite, closingProblem, letterShapeProblem, toneProblems } from "./tone";
 
 /** The live sentence, 7 Dec (DCE-8 FAIL b). */
 const LIVE =
@@ -92,5 +92,28 @@ describe("one letter per draft (item 14)", () => {
   });
   it("accepts one letter with its addressee block", () => {
     expect(letterShapeProblem(`Muster Telecom AG\nKundendienst\n8000 Zürich\n\nRe: Invoice 123\n\n${one}`)).toBeNull();
+  });
+});
+
+describe("amount roles in the summary (item 5)", () => {
+  it("refuses the live summary: one amount nested in another", () => {
+    const live = "Google Cloud billed twice.\nUSD 640.17 refund (incl. USD 343.53 collected 1 Dec)\nNext: wait for the reply.";
+    expect(amountRoleProblems(live).length).toBeGreaterThan(0);
+    expect(amountRoleRewrite()).toContain("one amount per role, each labelled");
+  });
+  it("accepts one labelled amount per line", () => {
+    expect(amountRoleProblems("Refund requested: USD 640.17\nCollected 1 Dec: USD 343.53")).toEqual([]);
+    expect(amountRoleProblems("Rückerstattung verlangt: CHF 640.17\nAm 1. Dezember abgebucht: CHF 343.53")).toEqual([]);
+    expect(amountRoleProblems("Remboursement demandé : CHF 640.17\nPrélevé le 1er décembre : CHF 343.53")).toEqual([]);
+    expect(amountRoleProblems("Rimborso richiesto: CHF 640.17\nAddebitato il 1° dicembre: CHF 343.53")).toEqual([]);
+  });
+  it("refuses an amount with no role, and nesting, in de/fr/it", () => {
+    expect(amountRoleProblems("Streit um CHF 49.90.").length).toBeGreaterThan(0);
+    expect(amountRoleProblems("Verlangt: CHF 640.17, davon CHF 343.53 abgebucht").length).toBeGreaterThan(0);
+    expect(amountRoleProblems("Demandé : CHF 640.17 dont CHF 343.53 prélevés").length).toBeGreaterThan(0);
+    expect(amountRoleProblems("Richiesto: CHF 640.17 di cui CHF 343.53 addebitati").length).toBeGreaterThan(0);
+  });
+  it("keeps the owed-word check: a requested refund is never outstanding", () => {
+    expect(amountRoleProblems("Refund requested: the outstanding USD 640.17").length).toBeGreaterThan(0);
   });
 });
