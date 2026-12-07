@@ -247,9 +247,9 @@ export function datesIn(text: string, today: string): string[] {
   return found;
 }
 
-/** Words that say a date is a time limit, in the four interface languages. */
+/** Words that say a date is a time limit, or a hearing or appointment the person must attend (round 3), in the four interface languages. */
 const LIMIT_WORD =
-  /(?<![\p{L}\p{N}])(?:deadline|due(?:\s+(?:on|by|date))?|by|until|no\s+later\s+than|frist|bis(?:\s+zum|\s+spätestens)?|spätestens|innert|délai|au\s+plus\s+tard(?:\s+le)?|jusqu['’]au|avant\s+le|d['’]ici\s+le|scadenza|entro(?:\s+il)?|fino\s+al|termine)(?![\p{L}\p{N}])/giu;
+  /(?<![\p{L}\p{N}])(?:deadline|due(?:\s+(?:on|by|date))?|by|until|no\s+later\s+than|frist|bis(?:\s+zum|\s+spätestens)?|spätestens|innert|délai|au\s+plus\s+tard(?:\s+le)?|jusqu['’]au|avant\s+le|d['’]ici\s+le|scadenza|entro(?:\s+il)?|fino\s+al|termine|hearing|scheduled\s+(?:on|for)|appointment|Verhandlung|Termin|Anhörung|audience|rendez-vous|udienza|appuntamento)(?![\p{L}\p{N}])/giu;
 
 /**
  * The dates a text gives as a time limit: the first date within a short

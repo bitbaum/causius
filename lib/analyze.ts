@@ -16,6 +16,8 @@ import { byokChain, isByokConfig } from "@bitbaum/ai-kit/byok";
 import { z } from "zod";
 import { MAX_IMAGE_B64, MAX_PAGES, MAX_TEXT } from "./analyze-limits";
 import { newId, parseCase, type CaseFile } from "./case";
+import { zurichToday } from "./dates";
+import { locateQuote } from "./deadline";
 import { SITE } from "./site";
 import { localeEnglishNames, locales } from "../i18n/routing";
 
@@ -98,6 +100,7 @@ Reply with ONE JSON object and nothing else. "The reader's language" is named in
   "received": date of the letter, YYYY-MM-DD,
   "deadline": reply deadline, YYYY-MM-DD, ONLY if the document states a date,
   "deadlineQuote": the exact sentence of the document that states the deadline, copied verbatim in the document's own language,
+  "dates": [{ "date": YYYY-MM-DD, "kind": "deadline" | "hearing" | "appointment", "quote": the exact sentence that states it, verbatim }] for EVERY date the document sets for the person (each time limit, a hearing, an appointment), only dates it states,
   "summary": two or three short lines in the reader's language, one per line, separated by a newline (\n): what happened / what the person wants / the next step; at most 400 characters in all,
   "consequence": what the document says happens without a reply, in the reader's language,
   "asks": [{ "text": one thing the sender wants, in plain words in the reader's language, "evidence": [documents that would satisfy it, in the reader's language] }],
@@ -194,6 +197,15 @@ export function extractJson(reply: string): unknown {
   }
 }
 
+/**
+ * What the server checks after the model: every extra date keeps only a quote
+ * found in the original text (a date nobody can check is not shown).
+ */
+export function checkedCase(c: CaseFile, original: string, _today: string): CaseFile {
+  const dates = c.dates?.filter((d) => original && locateQuote(original, d.quote));
+  return { ...c, dates: dates?.length ? dates : undefined };
+}
+
 /** A model's reply as a case. The model does not get to choose the id or tick the checklist. */
 export function caseFromReply(reply: string): CaseFile | null {
   const parsed = extractJson(reply);
@@ -205,8 +217,9 @@ export function caseFromReply(reply: string): CaseFile | null {
 
 export async function analyzeLetter(
   request: AnalyzeRequest,
-  options: { env: Env; signal?: AbortSignal; fetchImpl?: typeof fetch },
+  options: { env: Env; signal?: AbortSignal; fetchImpl?: typeof fetch; today?: string },
 ): Promise<AnalyzeOutcome> {
+  const today = options.today ?? zurichToday();
   const ownModel = request.byok !== undefined && request.byok !== null;
   let chain: Link[];
   let env = options.env;
@@ -235,7 +248,8 @@ export async function analyzeLetter(
       signal: options.signal,
       fetchImpl: options.fetchImpl,
     });
-    const parsed = caseFromReply(result.text);
+    const reply = caseFromReply(result.text);
+    const parsed = reply && checkedCase(reply, request.text.trim() || reply.texts[0]?.text || "", today);
     return parsed
       ? { ok: true, case: parsed, servedBy: result.id, ownModel }
       : { ok: false, error: "unreadable_analysis" };

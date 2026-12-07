@@ -224,3 +224,21 @@ describe("analyzeLetter", () => {
     ).toEqual({ ok: false, error: "busy" });
   });
 });
+
+describe("every date the letter sets (round 3, item 15)", () => {
+  it("keeps a hearing whose quote is in the letter, and drops one whose quote is not", async () => {
+    const letter = "Please respond by 1 December 2026. A hearing is scheduled on 15 January 2027.";
+    const reply = JSON.stringify({
+      title: "Lease",
+      deadline: "2026-12-01",
+      deadlineQuote: "Please respond by 1 December 2026.",
+      dates: [
+        { date: "2027-01-15", kind: "hearing", quote: "A hearing is scheduled on 15 January 2027." },
+        { date: "2027-02-01", kind: "appointment", quote: "An inspection takes place on 1 February 2027." },
+      ],
+    });
+    const { impl } = vendor(reply);
+    const out = await analyzeLetter(request({ text: letter }), { env: { GROQ_API_KEY: "k" }, fetchImpl: impl, today: "2026-12-07" });
+    expect(out.ok && out.case.dates).toEqual([{ date: "2027-01-15", kind: "hearing", quote: "A hearing is scheduled on 15 January 2027." }]);
+  });
+});

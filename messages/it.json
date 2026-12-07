@@ -1394,7 +1394,9 @@
   "MatterFromCase": {
     "deadline": "Rispondere entro",
     "letter": "La lettera",
-    "reply": "Bozza di risposta"
+    "reply": "Bozza di risposta",
+    "hearing": "Udienza",
+    "appointment": "Appuntamento"
   },
   "Credentials": {
     "badge": {
