@@ -24,3 +24,28 @@ describe("the reply's letter head is dated today (item 3)", () => {
     expect(c.draftReply!.text).toContain("Ich antworte bis 11. Dezember 2026.");
   });
 });
+
+describe("two dates in one sentence, German ordinals (item 6)", () => {
+  const SENTENCE = "Senden Sie uns bitte bis 1. Dezember 2026 Fotos des Schadens und bis 15. Dezember 2026 die Reparaturofferte.";
+  const INSURER = `Sehr geehrte Frau Muster\nWir haben Ihre Schadenmeldung erhalten. ${SENTENCE} Für Fragen stehen wir gerne zur Verfügung.\nFreundliche Grüsse`;
+  it("finds the next deadline when the model gave none, and the sentence that states both", async () => {
+    const c = await analyse(INSURER, {
+      deadline: null,
+      dates: [
+        { date: "2026-12-01", kind: "deadline", quote: SENTENCE },
+        { date: "2026-12-15", kind: "deadline", quote: SENTENCE },
+      ],
+    });
+    expect(c.deadline).toBe("2026-12-15");
+    expect(c.deadlineQuote).toBe(SENTENCE);
+    expect(c.passedDeadlines).toEqual([{ date: "2026-12-01", quote: SENTENCE }]);
+  });
+
+  it("gives the landlord letter's deadline its sentence, across a German ordinal date", async () => {
+    const hearing = "Die Schlichtungsverhandlung findet am 15. Januar 2027 um 9 Uhr statt.";
+    const letter = `Sehr geehrte Frau Muster\nGemäss Art. 2 Abs. 1 der Verordnung laden wir Sie ein. ${hearing} Bitte bringen Sie den Mietvertrag mit.\nFreundliche Grüsse`;
+    const c = await analyse(letter, { deadline: "2027-01-15" });
+    expect(c.deadline).toBe("2027-01-15");
+    expect(c.deadlineQuote).toBe(hearing);
+  });
+});
