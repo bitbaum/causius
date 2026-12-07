@@ -52,6 +52,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     model: parsed.data.model,
     locale: parsed.data.locale,
     idempotencyKey: parsed.data.idempotencyKey,
+    ownerName: ctx.name,
   });
   if (!outcome.ok) return json({ error: outcome.error }, STATUS[outcome.error]);
   return json({ turn: outcome.turn }, 202);

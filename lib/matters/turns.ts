@@ -80,6 +80,8 @@ export type EnqueueInput = {
   byok?: unknown;
   model?: string;
   locale?: Locale;
+  /** The account's display name, never the email. Held in memory only, and only when the asker owns the matter. */
+  ownerName?: string | null;
 };
 
 export type EnqueueOutcome = { ok: true; turn: TurnState; created: boolean } | { ok: false; error: TurnError };
@@ -98,6 +100,7 @@ export class TurnRunner {
   private readonly active = new Map<string, AbortController>();
   /** Own keys of queued and running turns: this process's memory, nowhere else. */
   private readonly keys = new Map<string, unknown>();
+  private readonly names = new Map<string, string>();
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
   private pumping = false;
   private dead = false;
@@ -157,6 +160,7 @@ export class TurnRunner {
       return existing ? { ok: true, turn: toState(existing), created: false } : { ok: false, error: "busy" };
     }
     if (own) this.keys.set(id, input.byok);
+    if (m.role === "owner" && input.ownerName?.trim()) this.names.set(id, input.ownerName.trim());
     this.kick();
     return { ok: true, turn: toState(result.row), created: true };
   }
@@ -293,6 +297,7 @@ export class TurnRunner {
         void this.work(row, controller).finally(() => {
           this.active.delete(row.id);
           this.keys.delete(row.id);
+          this.names.delete(row.id);
           if (!this.dead) this.kick();
         });
       }
@@ -339,6 +344,7 @@ export class TurnRunner {
           byok,
           model: row.model ?? undefined,
           locale: (row.locale as Locale | null) ?? undefined,
+          ownerName: this.names.get(row.id),
           env: this.options.env,
           signal: controller.signal,
           lastAttempt: row.attempts >= MAX_ATTEMPTS,
