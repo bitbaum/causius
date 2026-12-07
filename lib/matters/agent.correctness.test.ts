@@ -217,7 +217,7 @@ describe("real deadlines and plan dates", () => {
     const { addItem } = await import("./store");
     await addItem(db, m, { kind: "deadline", due: "2026-12-11", label: "Reply" });
     const model = scriptedModel([
-      { tools: [["add_task", { label: "Send the reply", date: "2026-12-14" }]] },
+      { tools: [["add_task", { label: "Send the reply", date: "2026-12-14", basis: "3 days after the deadline of 2026-12-11" }]] },
       { text: "Added." },
     ]);
     await run(id, "Plan it.", model);

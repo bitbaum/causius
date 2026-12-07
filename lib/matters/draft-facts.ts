@@ -137,6 +137,10 @@ function inventedReasons(body: string, known: readonly string[]): string[] {
   return bad;
 }
 
+/** A referenced document and the date that follows it (en/de/fr/it). */
+const DOCUMENT_DATE =
+  /(?<![\p{L}])(?:(?:your|our|my|the)\s+(?:letter|e-?mail|invoice|message|notice|bill|statement|reminder)\s+(?:of|dated|from)|(?:Ihr(?:e|em|en)?|mein(?:e|em|en)?|unser(?:e|em|en)?)\s+(?:Schreiben|Brief|E-Mail|Rechnung|Nachricht|Mitteilung|Mahnung)\s+vom|(?:votre|ma|notre|la)\s+(?:lettre|courrier|facture|e-?mail|courriel|message|rappel)\s+du|(?:la\s+(?:sua|vostra|mia)|sua|vostra|mia)\s+(?:lettera|fattura|e-?mail|comunicazione|sollecito)\s+del)\s+([^\n]{4,40})/giu;
+
 /** The amounts, reference numbers and past dates in `body` that nothing the person gave supports, as written. */
 export function inventedFacts(body: string, src: FactSources): string[] {
   const text = withoutPlaceholders(body);
@@ -169,6 +173,12 @@ export function inventedFacts(body: string, src: FactSources): string[] {
   const knownDates = new Set([...datesIn(known.join("\n"), src.today), ...src.recordedDates, src.today]);
   for (const d of new Set(datesIn(text, src.today))) if (d < src.today && !knownDates.has(d)) bad.push(d);
   bad.push(...inventedReasons(text, known));
+  // "Your letter of <date>": the letter's own date, from the person's texts; never today or a deadline (item 9a).
+  const ownDates = new Set(datesIn(src.own.join("\n"), src.today));
+  for (const m of text.matchAll(DOCUMENT_DATE)) {
+    const d = datesIn(m[1]!, src.today)[0];
+    if (d && !ownDates.has(d)) bad.push(d);
+  }
 
   return [...new Set(bad)];
 }

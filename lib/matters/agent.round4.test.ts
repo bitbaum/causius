@@ -115,3 +115,24 @@ describe("item 10: the reply is not addressed to the user", () => {
     expect(drafts).toHaveLength(1);
   });
 });
+
+describe("item 9b: a task date needs a basis", () => {
+  it("stores add_task with a date but no basis undated, and says so", async () => {
+    const id = await matter(null);
+    const model = scriptedModel([{ tools: [["add_task", { label: "Reply", date: "2026-12-14" }]] }, { text: "Added." }]);
+    await run(id, "Plan the reply.", model);
+    expect(model.seen[1]).toContain("without a date");
+    expect((await view(id)).items.filter((i) => i.kind === "task")).toMatchObject([{ label: "Reply", due: null }]);
+  });
+  it("keeps the date with the person's own words or a rule relative to a recorded deadline", async () => {
+    const id = await matter(null);
+    const model = scriptedModel([
+      { tools: [["record_deadline", { date: "2026-12-16", label: "Reply to the landlord" }]] },
+      { tools: [["add_task", { label: "Send the reply", date: "2026-12-14", basis: "2 days before the deadline of 2026-12-16" }], ["add_task", { label: "Call the bank", date: "2026-12-09", basis: "I will call the bank on 9 December" }]] },
+      { text: "Added." },
+    ]);
+    await run(id, "Reply by 16 December 2026. I will call the bank on 9 December.", model);
+    const tasks = (await view(id)).items.filter((i) => i.kind === "task");
+    expect(tasks.map((t) => t.due).sort()).toEqual(["2026-12-09", "2026-12-14"]);
+  });
+});

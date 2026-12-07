@@ -56,7 +56,7 @@ import { samePurpose } from "./draft-match";
 import { unfence } from "./unfence";
 import { factsRefusal, inventedFacts } from "./draft-facts";
 import { highestSourceNumber, provisionsRead, ungroundedCitations, type ProvisionRead } from "./draft-grounding";
-import { admitsNoSource, answerProblems, ASKS_LAW, makesLegalClaim, answerTone, answerToneRepair, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
+import { admitsNoSource, answerProblems, ASKS_LAW, makesLegalClaim, withoutInventedDates, answerTone, answerToneRepair, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
 import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, withCorrectWeekdays, type DateLocale } from "../dates";
 import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
@@ -271,6 +271,11 @@ export const TOOLS = [
         properties: {
           label: { type: "string" },
           date: { type: "string", description: "YYYY-MM-DD, optional" },
+          basis: {
+            type: "string",
+            description:
+              "Required with a date: the person's own words that give it, verbatim, or the rule relative to a recorded deadline (\"2 days before the deadline of 2026-12-11\"). Without one the task is stored without a date.",
+          },
         },
         required: ["label"],
       },
@@ -404,6 +409,8 @@ const STAGE_OF: Partial<Record<string, "researching" | "drafting">> = {
   draft_document: "drafting",
   request_approval: "drafting",
 };
+/** A task date computed from a deadline: "2 days before the deadline of …" (en/de/fr/it). */
+const RELATIVE_TO = /\b(?:before|after|ahead\s+of|prior\s+to|vor|nach|avant|après|prima|dopo)\b/i;
 /** Searches that may come back empty before search is withdrawn for the turn. */
 const SEARCH_MISSES = 2;
 
@@ -442,6 +449,7 @@ const ARGS = {
   add_task: z.object({
     label: z.string().trim().min(1).max(300),
     date: ISO_DATE.optional(),
+    basis: z.string().trim().max(500).optional(),
   }),
   note_fact: z.object({ fact: z.string().trim().min(1).max(1000) }),
   update_matter: z.object({
@@ -847,6 +855,9 @@ async function runTurnLocked(input: {
   const lastAnswerAt = view.events.filter((e) => e.kind === "message" && e.role === "assistant").at(-1)?.at ?? "";
   const newTexts = [message, ...view.documents.filter((d) => d.origin === "upload" && d.createdAt > lastAnswerAt).map((d) => docTexts.get(d.id) ?? "")];
   const itemDates = new Set(view.items.map((i) => i.due).filter(Boolean));
+  // Every item date, held or added this turn: a checklist date may be one of them (item 9c).
+  const addedDates: string[] = [];
+  const itemDatesNow = () => [...view.items.map((i) => i.due).filter((d): d is string => !!d), ...deadlineDates, ...addedDates];
   let pastStated = [...new Set(newTexts.flatMap((t) => statedDeadlineDates(t, today)))].filter((d) => d < today && !itemDates.has(d)).sort();
   // Provisions read this turn: a draft may cite only these.
   const provisionsSeen: ProvisionRead[] = [];
@@ -982,6 +993,7 @@ async function runTurnLocked(input: {
         lawRead,
         untitled: needsTitle && !matterUpdated,
         pastStated,
+        itemDates: itemDatesNow(),
       });
       trace(problems);
       // The best real answer of the turn so far, without any narration: what
@@ -1049,6 +1061,8 @@ async function runTurnLocked(input: {
         // An answer that says it found no provision is honest, and labelled (QA, 7 Dec).
         admitsNoSource(turn.text);
       finalText = problems.includes("narrated") ? substance || bestAnswer : turn.text;
+      // A checklist date still invented after the repair loses the date, not the step (item 9c).
+      if (problems.includes("invented_date")) finalText = withoutInventedDates(finalText, { own: ownTexts, itemDates: itemDatesNow(), today });
       // A letter in the answer still failing its tone after the corrections keeps none of the flagged sentences.
       if (problems.includes("tone")) finalText = withoutToneSentences(finalText, ownTexts);
       break;
@@ -1300,18 +1314,28 @@ async function runTurnLocked(input: {
         }
         case "add_task": {
           const label = fixDays(args.label!);
+          // A date needs a basis (item 9b): the person's own words, or a rule relative to a recorded deadline.
+          const basis = args.basis?.trim() ?? "";
+          const fromOwn = !!basis && ownTexts.some((t) => locateQuote(t, basis));
+          const allDeadlines = new Set([...deadlineDates, ...view.items.filter((i) => i.kind === "deadline" && i.due).map((i) => i.due!)]);
+          const fromRule =
+            !!basis && RELATIVE_TO.test(basis) && datesIn(basis, today).some((d) => allDeadlines.has(d));
+          const date = args.date && (fromOwn || fromRule) ? args.date : undefined;
+          if (date) addedDates.push(date);
           await addItem(db, m, {
             kind: "task",
-            due: args.date ?? null,
+            due: date ?? null,
             label,
           });
           await appendStep(db, m, { tool: "add_task", summary: label });
-          const earliest = args.date
+          if (args.date && !date)
+            return "added without a date: a task date needs basis, the person's own words or a rule relative to a recorded deadline (\"2 days before the deadline of 2026-12-11\"). Do not give the person a date for it in your answer.";
+          const earliest = date
             ? [...openDeadlines].sort((x, y) => x.due!.localeCompare(y.due!))[0]
             : undefined;
-          const late = earliest && args.date! > earliest.due!;
-          return args.date
-            ? `added: ${dayLabel(args.date, dateLocale)}${late ? `. Warning: this step is dated after the deadline ${dayLabel(earliest.due!, dateLocale)} (${earliest.label}); a step must not be dated after the deadline it serves. Add it again with a date on or before ${earliest.due}.` : ""}`
+          const late = earliest && date! > earliest.due!;
+          return date
+            ? `added: ${dayLabel(date, dateLocale)}${late ? `. Warning: this step is dated after the deadline ${dayLabel(earliest.due!, dateLocale)} (${earliest.label}); a step must not be dated after the deadline it serves. Add it again with a date on or before ${earliest.due}.` : ""}`
             : "added";
         }
         case "note_fact": {
