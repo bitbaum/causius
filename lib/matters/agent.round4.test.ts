@@ -80,3 +80,21 @@ describe("item 12: a practical letter needs no citation and no label", () => {
     expect((await steps(id)).map((s) => s.tool)).toContain("unverified");
   });
 });
+
+describe("item 13: the landlord letter needs a call offer", () => {
+  const landlord = "Sehr geehrter Herr Keller\n\nIch bitte Sie, die Reparatur der Heizung in meiner Wohnung zu veranlassen.\n\nVielen Dank für Ihre Hilfe.\n\nFreundliche Grüsse";
+  it.each(["person", "company"])("refuses it sent as to:%s", async (to) => {
+    const id = await matter(null, { title: "Heating repair", area: "tenancy" });
+    const model = scriptedModel([{ tools: [["draft_document", { title: "Letter to the landlord", body: landlord, to }]] }, { text: "Done." }]);
+    await run(id, "Please write to my landlord about the heating.", model);
+    expect(model.seen[1]).toContain("offer of a call");
+    expect((await view(id)).documents.filter((d) => d.origin === "draft")).toHaveLength(0);
+  });
+  it("stores a letter to the conciliation authority without one", async () => {
+    const id = await matter(null, { title: "Heating repair", area: "tenancy" });
+    const body = "Sehr geehrte Damen und Herren\n\nHiermit reiche ich ein Schlichtungsgesuch bei der Schlichtungsbehörde für Mietsachen ein.\n\nFreundliche Grüsse";
+    const model = scriptedModel([{ tools: [["draft_document", { title: "Schlichtungsgesuch", body, to: "authority" }]] }, { text: "Done." }]);
+    await run(id, "Please write the request to the Schlichtungsbehörde.", model);
+    expect((await view(id)).documents.filter((d) => d.origin === "draft")).toHaveLength(1);
+  });
+});
