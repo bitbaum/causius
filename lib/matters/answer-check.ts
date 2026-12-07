@@ -32,11 +32,104 @@
  * stored with a visible "unverified" step, never silently.
  */
 import { stripToolCallLines } from "@bitbaum/ai-kit";
-import { datesIn, statedDeadlineDates } from "../dates";
+import { datesIn, statedDeadlineDates, weekdayIndex, weekdayOfName } from "../dates";
+import { hasMarkup, stripMarkup } from "./tool-markup";
+import { letterBlocks, replaceLetters } from "./letters";
+import { toneProblems, toneRewrite, type ToneProblem } from "./tone";
 
 export { datesIn };
 
-export type AnswerProblem = "narrated" | "unsourced" | "unsupported" | "unrecorded" | "language" | "unresearched";
+export type AnswerProblem =
+  | "narrated"
+  | "unsourced"
+  | "unsupported"
+  | "unrecorded"
+  | "language"
+  | "unresearched"
+  | "tone"
+  | "unresearched_law"
+  | "uncited"
+  | "today"
+  | "untitled"
+  | "past_unrecorded";
+
+const TODAY_WORD = /\b(?:today|heute|oggi)\b|\baujourd'hui/gi;
+const TODAY_LEAD = /^\s*(?:ist|is|war|was|est|è|,|:|\(|[-–])?\s*(?:(?:der|den|le|il)\s+)?/i;
+
+/**
+ * An answer that says today is another day than today (live, 7 Dec: "today
+ * is Sunday 2026-12-06" on a Monday, copied from the history). Only the
+ * weekday or date right after the word for today counts.
+ */
+export function wrongToday(text: string, today: string): boolean {
+  for (const m of text.matchAll(TODAY_WORD)) {
+    const after = text.slice(m.index! + m[0].length, m.index! + m[0].length + 80).replace(TODAY_LEAD, "");
+    const word = /^\p{L}+/u.exec(after);
+    const day = word ? weekdayOfName(word[0]) : null;
+    if (day !== null && day !== weekdayIndex(today)) return true;
+    const rest = day !== null ? after.slice(word![0].length).replace(/^[\s,]*(?:(?:der|den|le|il)\s+)?/i, "") : after;
+    if (/^\d/.test(rest)) {
+      const date = datesIn(rest.slice(0, 32), today)[0];
+      if (date && date !== today) return true;
+    }
+  }
+  return false;
+}
+
+/** The person's current message asks for the rules or the law (en/de/fr/it). */
+const ASKS_LAW =
+  /\b(?:cite|rules?|legal\s+basis|which\s+law|statutes?|articles?|Rechtsgrundlage|Gesetz\w*|Artikel|Bestimmung\w*|base\s+légale|loi|base\s+giuridica|legge|norma)\b/i;
+/** An answer that says which law does or does not apply: a statement of law, sourced or not. */
+const STATES_LAW_APPLIES =
+  /\b(?:statute|law|Gesetz|loi|legge)\b[^.]{0,60}\b(?:does\s+not|doesn't|not)\s+apply|rather\s+than\s+(?:Swiss|Liechtenstein)\s+(?:law|statute)|not\s+a\s+regulated|kein(?:e)?\s+gesetzlich|ne\s+s'applique\s+pas|non\s+si\s+applica/i;
+/** Places where the law reader reads the law in force. */
+const READS_LAW = /^(?:CH|LI)(?:-|$)/;
+
+/**
+ * An answer that says it found no source (QA, 7 Dec: "could not locate a
+ * specific provision ... based on general commercial practice"): honest, and
+ * shown with the unverified label.
+ */
+const NO_SOURCE =
+  /\b(?:could\s+not|couldn't|was\s+not\s+able\s+to|unable\s+to)\s+(?:locate|find|verify)\b|\bno\s+specific\s+provision\b|\bgeneral\s+(?:commercial\s+)?practice\b|\bnot\s+able\s+to\s+verify\b|\bkonnte\s+(?:ich\s+)?kein\w*\b[^.]{0,60}\bfinden\b|\bkeine\s+konkrete\s+Bestimmung\b|\ballgemeine[nr]?\s+Praxis\b|\bn'ai\s+pas\s+trouvé|\baucune\s+disposition\b|\bpratique\s+générale\b|\bnon\s+ho\s+trovato\b|\bnessuna\s+disposizione\b|\bprassi\s+generale\b/i;
+
+export function admitsNoSource(text: string): boolean {
+  return NO_SOURCE.test(text);
+}
+
+/** Escalation advice in the answer's own words (outside a letter): bodies, dispute teams, consumer protection. */
+const ESCALATION_ADVICE =
+  /\bescalat\w*|\bconsumer[\s-]+protection\b|\b(?:billing[\s-]+)?dispute[\s-]+(?:team|department|process|resolution)\b|\bsmall[\s-]+claims\b|\beskalier\w*|\bkonsumentenschutz\b|\bverbraucherschutz\b|\bstreit(?:beilegung|schlichtung)\w*|\bescalad\w*|\bprotection\s+des\s+consommateurs\b|\bservice\s+des\s+litiges\b|\btutela\s+dei\s+consumatori\b|\bufficio\s+(?:contestazioni|controversie)\b/i;
+/** The person's message asks about escalation, a regulator, a complaint or a court. */
+const ASKS_ESCALATION =
+  /escalat|regulator|ombuds|complain|consumer|court|small[\s-]+claims|sue\b|eskalier|aufsicht|beschwerde|konsumentenschutz|gericht|klage|schlichtung|escalad|régulateur|médiateur|plainte|consommat|tribunal|reclamo|mediatore|vigilanza|consumator|tribunale/i;
+
+/**
+ * The tone of an answer (live, 7 Dec): a letter written into the answer is held
+ * to a letter's tone, and the answer's own advice does not list escalation
+ * bodies or dispute teams unless the person asked about escalation.
+ */
+export function answerTone(
+  text: string,
+  turn: { own?: readonly string[]; ownMessage?: string },
+): { letter: ToneProblem[]; advice: string[] } {
+  const letter = letterBlocks(text).flatMap((b) => toneProblems(b.text, { own: turn.own, hints: true }));
+  const advice: string[] = [];
+  if (!ASKS_ESCALATION.test(turn.ownMessage ?? "")) {
+    const hit = ESCALATION_ADVICE.exec(replaceLetters(text, () => ""));
+    if (hit) advice.push(hit[0]);
+  }
+  return { letter, advice };
+}
+
+/** What the model is told when its answer fails the tone check. */
+export function answerToneRepair(found: { letter: ToneProblem[]; advice: string[] }): string {
+  const lines: string[] = [];
+  if (found.letter.length) lines.push(toneRewrite(found.letter).replace(/^not stored: /, "The letter in your answer is not accepted: "));
+  if (found.advice.length)
+    lines.push(`Your advice mentions "${found.advice[0]}", but the person did not ask about escalation. Leave escalation, consumer protection and dispute teams out of your answer; give the next practical step instead.`);
+  return lines.join("\n");
+}
 
 /** A statement of law: an article, a paragraph sign, a Swiss/Liechtenstein code or collection number. */
 const CITES_LAW =
@@ -139,6 +232,18 @@ export function answerProblems(
     acted?: boolean;
     /** Research is possible this turn: search or the law reader is reachable. */
     canResearch?: boolean;
+    /** The person's own texts (excuse an accusation word) and their current message (may ask about escalation). */
+    own?: readonly string[];
+    ownMessage?: string;
+    /** The matter's jurisdiction; with `canReadLaw` and `lawRead`, whether the law must be read. */
+    jurisdiction?: string | null;
+    canReadLaw?: boolean;
+    /** read_law or search_law returned text this turn. */
+    lawRead?: boolean;
+    /** The matter still has no title or summary of its own, and this turn did not call update_matter. */
+    untitled?: boolean;
+    /** Past time limits the text new in this turn states, with no item on that date; asked about once. */
+    pastStated?: readonly string[];
   },
 ): AnswerProblem[] {
   const problems: AnswerProblem[] = [];
@@ -147,7 +252,7 @@ export function answerProblems(
     `\\b(?:${names})\\s*\\(|[:=]\\s*"(?:${names})"|^\\s*(?:\\*\\*)?TOOL(?:\\*\\*)?\\s*[:=]`,
     "m",
   );
-  if ((names && narrated.test(text)) || /^\s*\(called [\w, ]+\)\s*$/.test(text)) problems.push("narrated");
+  if ((names && narrated.test(text)) || /^\s*\(called [\w, ]+\)\s*$/.test(text) || hasMarkup(text)) problems.push("narrated");
   if (turn.sources === 0 && CITES_LAW.test(text)) problems.push("unsourced");
   const citesAvailableSource = [...text.matchAll(SOURCE_CITATION)].some(
     (match) => Number(match[1]) >= 1 && Number(match[1]) <= turn.sources,
@@ -169,6 +274,30 @@ export function answerProblems(
     const lang = answerLanguage(text);
     if (lang && lang !== turn.locale) problems.push("language");
   }
+  // A Swiss or Liechtenstein matter where the person asks for the rules, or the
+  // answer says which law applies: the law itself must be read (live, 7 Dec:
+  // "rather than Swiss statute", with the provider's billing page as the only source).
+  if (
+    turn.jurisdiction &&
+    READS_LAW.test(turn.jurisdiction) &&
+    turn.canReadLaw &&
+    turn.lawRead === false &&
+    (ASKS_LAW.test(turn.ownMessage ?? "") || STATES_LAW_APPLIES.test(text))
+  )
+    problems.push("unresearched_law");
+  // Duties and rights stated with sources at hand, but no [n] at all.
+  if (
+    turn.sources > 0 &&
+    (text.match(/\p{L}+/gu) ?? []).length > 40 &&
+    DUTY_OR_RIGHT.test(text) &&
+    ![...text.matchAll(SOURCE_CITATION)].length
+  )
+    problems.push("uncited");
+  const tone = answerTone(text, turn);
+  if (tone.letter.length || tone.advice.length) problems.push("tone");
+  if (turn.today && wrongToday(text, turn.today)) problems.push("today");
+  if (turn.untitled) problems.push("untitled");
+  if (turn.pastStated?.length) problems.push("past_unrecorded");
   return problems;
 }
 
@@ -196,9 +325,22 @@ export function repairPrompt(
   problems: readonly AnswerProblem[],
   reader?: { language: string },
   dates: readonly string[] = [],
+  extra: { tone?: string; today?: string; past?: readonly string[] } = {},
 ): string {
   const lines = problems.map((p) =>
-    p === "language"
+    p === "past_unrecorded"
+      ? `The new text states ${extra.past?.length ? extra.past.join(", ") : "a date"}, which has passed, and no item has that date. If this was a time limit, call record_deadline with passed: true; if it is an event date (a payment or a collection), call note_fact. Then answer.`
+      : p === "untitled"
+      ? "This matter has no title or summary of its own yet: call update_matter with a short plain title (no names, no salutation) and the 2-3 line summary, then answer."
+      : p === "today"
+      ? `Today is ${extra.today ?? "the date in the last system message"} (Europe/Zurich); your answer gives another day for today. Correct it, and count any days from today.`
+      : p === "unresearched_law"
+      ? "This matter is under Swiss or Liechtenstein law, and the person asks for the rules or your answer says which law applies, but no law was read this turn. Research with search_law or read_law (for a refund or billing dispute, start with OR Art. 1 ff., Art. 97 ff. and Art. 62 ff.) and cite each rule as [n]. If nothing can be read, say so and list the candidate rules, each marked \"unverified\"."
+      : p === "uncited"
+      ? "Your answer states what a party must or may do but cites none of the sources read this turn. End each such sentence with the [n] of the source it rests on, and mark anything you cannot source as unverified."
+      : p === "tone"
+      ? extra.tone || "The letter in your answer is not accepted: rewrite it polite and factual, close with thanks and an offer of a call, and leave out further steps, rights, regulators, consumer protection, dispute teams and escalation."
+      : p === "language"
       ? `Your answer is not in the person's language. Write it again in ${reader?.language ?? "the language the person wrote in"}, keeping every fact, date and [n]; quote a letter or statute in its own language only where you quote it.`
       : p === "narrated"
       ? "Your answer describes tool calls instead of making them. Nothing you described has happened. Call the tools now (natively, or with the TOOL/ARGS lines), then answer."
@@ -223,7 +365,7 @@ export function repairPrompt(
  */
 export function withoutNarration(text: string, toolNames: readonly string[]): string {
   const names = new Set(toolNames);
-  return stripToolCallLines(text)
+  return stripToolCallLines(stripMarkup(text))
     .replace(/```[a-z]*\n([\s\S]*?)```/g, (block, body: string) =>
       [...body.matchAll(/"(\w+)"/g)].some((m) => names.has(m[1])) ? "" : block,
     )

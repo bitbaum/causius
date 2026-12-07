@@ -242,6 +242,7 @@
     "choosePhotos": "Choose photos"
   },
   "Case": {
+    "passedDeadline": "Passed: {date}",
     "replyBy": "Reply by",
     "deadlineSource": "The letter says:",
     "checkDeadline": "Check it against your letter.",
@@ -531,7 +532,7 @@
     "pageTitle": "Matter",
     "loading": "Opening the matter…",
     "load": {
-      "not_found": "No such matter, or you are not part of it.",
+      "not_found": "No such matter, or not shared with you.",
       "failed": "The matter could not be opened."
     },
     "backToMatters": "Back to your matters",
@@ -575,7 +576,7 @@
     },
     "errors": {
       "not_configured": "Connect a model to continue.",
-      "busy": "No model answered. Try again or use your own model.",
+      "busy": "No model answered. Retry, or use your own model.",
       "busy_own": "No response. Check your model key in settings.",
       "rate_limited": "Slow down and retry.",
       "bad_own_model": "Check your saved model settings.",
@@ -618,10 +619,10 @@
     "uploaded": "yours",
     "upload": "Add documents",
     "uploading": "Adding…",
-    "uploadHint": "Up to 20 PDF or text files, 10 MB each. Text kept encrypted, files not.",
+    "uploadHint": "Up to 20 PDF or text files, 10 MB each. Text kept encrypted; files not stored.",
     "uploadFileFailed": "Could not add {name}:",
     "uploadErrors": {
-      "too_large": "That file is larger than 10 MB.",
+      "too_large": "This file is over 10 MB.",
       "unsupported_type": "PDF and text files for now.",
       "scanned_pdf": "No text in this scan. Try a photo in Quick check.",
       "unreadable": "That PDF could not be read.",
@@ -636,7 +637,7 @@
     "save": "Save",
     "saved": "Saved.",
     "delete": "Delete this matter",
-    "deleteConfirm": "Delete this matter and everything in it, for good?",
+    "deleteConfirm": "Delete this matter and everything in it permanently?",
     "law": "Law that applies",
     "lawNotSet": "Not set",
     "lawByModel": "Set by Causius, change?",
@@ -645,6 +646,10 @@
     "tryAgain": "Try again",
     "consulted": "Read, not cited",
     "allPlanned": "All planned",
+    "earlierVersions": "Earlier versions ({count})",
+    "doneGroup": "Done ({count})",
+    "doneTag": "Done",
+    "rewriteIn": "Rewrite in {language}",
     "passedGroup": "Passed ({count})",
     "draftCopy": "Copy",
     "draftCopied": "Copied",
@@ -1394,7 +1399,9 @@
   "MatterFromCase": {
     "deadline": "Reply by",
     "letter": "The letter",
-    "reply": "Draft reply"
+    "reply": "Draft reply",
+    "hearing": "Hearing",
+    "appointment": "Appointment"
   },
   "Credentials": {
     "badge": {

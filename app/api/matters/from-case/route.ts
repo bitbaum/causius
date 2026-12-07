@@ -26,7 +26,7 @@ export async function POST(request: Request) {
       sub: ctx.sub,
       accountName: ctx.name,
       data,
-      words: { deadline: t("deadline"), letter: t("letter"), reply: t("reply") },
+      words: { deadline: t("deadline"), letter: t("letter"), reply: t("reply"), hearing: t("hearing"), appointment: t("appointment") },
     });
     return json({ id }, 201);
   });

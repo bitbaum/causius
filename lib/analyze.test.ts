@@ -224,3 +224,90 @@ describe("analyzeLetter", () => {
     ).toEqual({ ok: false, error: "busy" });
   });
 });
+
+describe("every date the letter sets (round 3, item 15)", () => {
+  it("keeps a hearing whose quote is in the letter, and drops one whose quote is not", async () => {
+    const letter = "Please respond by 1 December 2026. A hearing is scheduled on 15 January 2027.";
+    const reply = JSON.stringify({
+      title: "Lease",
+      deadline: "2026-12-01",
+      deadlineQuote: "Please respond by 1 December 2026.",
+      dates: [
+        { date: "2027-01-15", kind: "hearing", quote: "A hearing is scheduled on 15 January 2027." },
+        { date: "2027-02-01", kind: "appointment", quote: "An inspection takes place on 1 February 2027." },
+      ],
+    });
+    const { impl } = vendor(reply);
+    const out = await analyzeLetter(request({ text: letter }), { env: { GROQ_API_KEY: "k" }, fetchImpl: impl, today: "2026-12-07" });
+    expect(out.ok && out.case.dates).toEqual([{ date: "2027-01-15", kind: "hearing", quote: "A hearing is scheduled on 15 January 2027." }]);
+  });
+});
+
+describe("a passed deadline is not the headline (round 3, item 8)", () => {
+  const env = { GROQ_API_KEY: "k" };
+  it("takes the next stated date ahead and keeps the passed one", async () => {
+    const letter = "Dear Ms Muster,\nPlease send the photos by 1 December 2026 and the repair quote by 15 December 2026.\nKind regards";
+    const { impl } = vendor(JSON.stringify({ title: "Repair claim", deadline: "2026-12-01", deadlineQuote: "Please send the photos by 1 December 2026" }));
+    const out = await analyzeLetter(request({ text: letter }), { env, fetchImpl: impl, today: "2026-12-07" });
+    expect(out.ok && out.case.deadline).toBe("2026-12-15");
+    expect(out.ok && out.case.deadlineQuote).toContain("15 December 2026");
+    expect(out.ok && out.case.passedDeadlines).toEqual([{ date: "2026-12-01", quote: "Please send the photos by 1 December 2026" }]);
+  });
+
+  it("keeps the passed date when nothing is ahead", async () => {
+    const letter = "Please send the photos by 1 December 2026.";
+    const { impl } = vendor(JSON.stringify({ title: "Repair claim", deadline: "2026-12-01", deadlineQuote: "Please send the photos by 1 December 2026." }));
+    const out = await analyzeLetter(request({ text: letter }), { env, fetchImpl: impl, today: "2026-12-07" });
+    expect(out.ok && out.case.deadline).toBe("2026-12-01");
+    expect(out.ok && out.case.passedDeadlines).toBeUndefined();
+  });
+});
+
+describe("the reader's language (round 3, item 9)", () => {
+  const env = { GROQ_API_KEY: "k" };
+  /** A vendor that answers each call with the next reply. */
+  function replies(list: string[]) {
+    const seen: unknown[] = [];
+    const impl: typeof fetch = async (_input, init) => {
+      seen.push(JSON.parse(String(init?.body ?? "{}")));
+      return Response.json({ choices: [{ message: { role: "assistant", content: list[Math.min(seen.length - 1, list.length - 1)] } }] });
+    };
+    return { impl, seen };
+  }
+  const GERMAN = {
+    title: "Repair claim for the car",
+    summary: "The garage asks for photos.\nYou want to answer.\nSend the photos.",
+    area: "Vertragsrecht und Schadenersatz",
+    consequence: "Wenn Sie nicht antworten, wird die Versicherung den Fall schliessen und die Kosten werden nicht übernommen, und Sie müssen die Reparatur selbst bezahlen.",
+    notes: ["Senden Sie die Fotos mit der Post oder per E-Mail an die Versicherung, und bewahren Sie eine Kopie davon für Ihre Unterlagen auf.", "Die Frist ist im Brief genannt, und eine Verlängerung können Sie schriftlich beantragen, wenn Sie mehr Zeit brauchen."],
+    tierReason: "Es ist eine einfache Anfrage, die Sie mit den Unterlagen selbst beantworten können.",
+  };
+  const ENGLISH = {
+    ...GERMAN,
+    area: "Contract law and damages",
+    consequence: "If you do not answer, the insurer will close the case and the costs will not be covered.",
+    notes: ["Send the photos by post or email and keep a copy."],
+    tierReason: "A simple request you can answer with your documents.",
+  };
+
+  it("asks once for the reader's language when the reader fields are in another, and takes the second reply", async () => {
+    const { impl, seen } = replies([JSON.stringify(GERMAN), JSON.stringify(ENGLISH)]);
+    const out = await analyzeLetter(request({ locale: "en" }), { env, fetchImpl: impl, today: "2026-12-07" });
+    expect(seen).toHaveLength(2);
+    expect(JSON.stringify(seen[1])).toContain("must be in English");
+    expect(out.ok && out.case.consequence).toBe(ENGLISH.consequence);
+  });
+
+  it("makes one call when the reply is in the reader's language", async () => {
+    const { impl, seen } = replies([JSON.stringify(ENGLISH)]);
+    await analyzeLetter(request({ locale: "en" }), { env, fetchImpl: impl, today: "2026-12-07" });
+    expect(seen).toHaveLength(1);
+  });
+
+  it("never makes a third call, even when the second reply is still in another language", async () => {
+    const { impl, seen } = replies([JSON.stringify(GERMAN), JSON.stringify(GERMAN), JSON.stringify(ENGLISH)]);
+    const out = await analyzeLetter(request({ locale: "en" }), { env, fetchImpl: impl, today: "2026-12-07" });
+    expect(seen).toHaveLength(2);
+    expect(out.ok).toBe(true);
+  });
+});

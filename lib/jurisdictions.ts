@@ -77,7 +77,7 @@ const SWITZERLAND: Market = {
     "CH-GE": ["Geneva", "Genf", "Ginevra"],
   },
   agentNote:
-    "Switzerland: federal law and the law of the 26 cantons differ; a cantonal tax, permit or procedure is governed by the canton's law, not only by the federal act. read_law reads both from the official texts: a federal act by its abbreviation (OR, DBG), a cantonal act with the canton and its abbreviation, number or title (canton ZH, act StG, § 140).",
+    "Switzerland: federal law and the law of the 26 cantons differ; a cantonal tax, permit or procedure is governed by the canton's law, not only by the federal act. read_law reads both from the official texts: a federal act by its abbreviation (OR, DBG), a cantonal act with the canton and its abbreviation, number or title (canton ZH, act StG, § 140). For a refund or billing dispute, start reading: OR Art. 1 ff. (formation), Art. 97 ff. (non-performance), Art. 62 ff. (unjust enrichment), plus the provider's terms.",
 };
 
 const LIECHTENSTEIN: Market = {

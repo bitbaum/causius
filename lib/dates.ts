@@ -51,6 +51,16 @@ export function weekdayIndex(iso: string): number {
 }
 
 /** The weekday of an ISO date in a language, from the platform's calendar data (UTC, so no time zone moves it). */
+/** The weekday a full name means (Sunday = 0), in en/de/fr/it; null when it is not one. */
+export function weekdayOfName(word: string): number | null {
+  const w = word.toLowerCase();
+  for (const lang of LOCALES) {
+    const i = LONG[lang].findIndex((name) => name.toLowerCase() === w);
+    if (i >= 0) return i;
+  }
+  return null;
+}
+
 export function weekdayOf(iso: string, locale: DateLocale | string = "en", style: WeekdayStyle = "long"): string {
   const lang = (LOCALES as readonly string[]).includes(locale) ? (locale as DateLocale) : "en";
   const idx = weekdayIndex(iso);
@@ -237,9 +247,9 @@ export function datesIn(text: string, today: string): string[] {
   return found;
 }
 
-/** Words that say a date is a time limit, in the four interface languages. */
+/** Words that say a date is a time limit, or a hearing or appointment the person must attend (round 3), in the four interface languages. */
 const LIMIT_WORD =
-  /(?<![\p{L}\p{N}])(?:deadline|due(?:\s+(?:on|by|date))?|by|until|no\s+later\s+than|frist|bis(?:\s+zum|\s+spätestens)?|spätestens|innert|délai|au\s+plus\s+tard(?:\s+le)?|jusqu['’]au|avant\s+le|d['’]ici\s+le|scadenza|entro(?:\s+il)?|fino\s+al|termine)(?![\p{L}\p{N}])/giu;
+  /(?<![\p{L}\p{N}])(?:deadline|due(?:\s+(?:on|by|date))?|by|until|no\s+later\s+than|frist|bis(?:\s+zum|\s+spätestens)?|spätestens|innert|délai|au\s+plus\s+tard(?:\s+le)?|jusqu['’]au|avant\s+le|d['’]ici\s+le|scadenza|entro(?:\s+il)?|fino\s+al|termine|hearing|scheduled\s+(?:on|for)|appointment|Verhandlung|Termin|Anhörung|audience|rendez-vous|udienza|appuntamento)(?![\p{L}\p{N}])/giu;
 
 /**
  * The dates a text gives as a time limit: the first date within a short

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { toneProblems, toneRewrite } from "./tone";
 
 const flagged = (t: string, own: string[] = [], to?: "company" | "authority" | "person") => toneProblems(t, { own, to }).length > 0;
-const toAuthority = (t: string) => flagged(t, [], "authority");
+// A letter to an authority is one that names it (item 1a, round 3): hints apply to every other letter.
+const toAuthority = (t: string) => flagged(`To the cantonal office\n\n${t}`, [], "authority");
 
 describe("tone", () => {
   it("catches the Revolut-style warning", () => {
@@ -73,9 +74,10 @@ describe("hints in a letter to a company", () => {
     expect(toneProblems(sentence).some((p) => p.kind === "hint")).toBe(true);
   });
 
-  it.each(HINTS)("accepts for an authority and for a person: %s", (sentence) => {
-    expect(toneProblems(sentence, { to: "authority" })).toEqual([]);
-    expect(toneProblems(sentence, { to: "person" })).toEqual([]);
+  it.each(HINTS)("accepts for a named authority, refuses for a person: %s", (sentence) => {
+    expect(toneProblems(`An das Bezirksgericht Zürich\n\n${sentence}`, { to: "authority" })).toEqual([]);
+    expect(toneProblems(sentence, { to: "authority" }).some((p) => p.kind === "hint")).toBe(true);
+    expect(toneProblems(sentence, { to: "person" }).some((p) => p.kind === "hint")).toBe(true);
   });
 
   it("accepts a clean closing", () => {

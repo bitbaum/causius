@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
-import { Link, usePathname } from "@/i18n/navigation";
+import { languageHref, Link, usePathname } from "@/i18n/navigation";
 import { localeNames, locales } from "@/i18n/routing";
 import { ROUTES } from "@/lib/routes";
 
@@ -83,10 +83,10 @@ function Languages() {
   return (
     <nav aria-label={t("language")} className="flex items-center">
       {locales.map((l) => (
-        <Link
+        // A plain <a>, not the client Link: the switch is a full load, rendered in the new language by the server.
+        <a
           key={l}
-          href={pathname}
-          locale={l}
+          href={languageHref(pathname, l)}
           lang={l}
           hrefLang={l}
           aria-current={l === locale ? "true" : undefined}
@@ -95,7 +95,7 @@ function Languages() {
         >
           <span aria-hidden="true">{l}</span>
           <span className="sr-only">{localeNames[l]}</span>
-        </Link>
+        </a>
       ))}
     </nav>
   );

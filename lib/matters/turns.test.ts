@@ -62,6 +62,10 @@ function scriptedModel(replies: Reply[], opts: { delayMs?: number; hangFrom?: nu
 
 const matter = () =>
   createMatter(db, MASTER, { ownerSub: OWNER, core: { title: "New matter", summary: "", area: "", facts: [], hide: [] } });
+
+/** A matter that already has its title and summary: the first-turn update_matter check (round 3, item 17) does not apply. */
+const NAMED = { title: "A matter", summary: "What happened.\nWhat the person wants.\nThe next step." };
+const namedMatter = () => createMatter(db, MASTER, { ownerSub: OWNER, core: { ...NAMED, area: "", facts: [], hide: [] } });
 const runner = (model: ReturnType<typeof scriptedModel>, extra: Partial<ConstructorParameters<typeof TurnRunner>[2]> = {}) =>
   new TurnRunner(db, MASTER, { env: ENV, retryDelayMs: 5, run: { fetchImpl: model.impl, today: TODAY, locale: "en" }, ...extra });
 const view = async (id: string) => (await loadMatter(db, MASTER, id, OWNER))!;
@@ -154,7 +158,7 @@ describe("a turn that runs in the server", () => {
   });
 
   it("makes one turn and one message of two sends with the same key", async () => {
-    const id = await matter();
+    const id = await namedMatter();
     const model = scriptedModel([{ text: "Hello." }]);
     const r = runner(model);
     const key = randomUUID();

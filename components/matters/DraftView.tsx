@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { btnQuiet, link } from "@/components/ui";
+import { stripMarkup } from "@/lib/matters/tool-markup";
 
 /**
  * A draft the agent wrote, read in place: wrapped paragraphs, not a download
@@ -18,6 +19,11 @@ export interface DraftLabels {
   loadFailed: string;
 }
 
+/** The one message the "Rewrite in …" button sends through the normal turn. */
+export function rewriteMessage(title: string, language: string): string {
+  return `Please rewrite the draft '${title}' in ${language}`;
+}
+
 /** Writes `text` with `write` (the clipboard); never throws. */
 export async function copyText(text: string, write: (text: string) => Promise<void>): Promise<"copied" | "failed"> {
   try {
@@ -30,7 +36,8 @@ export async function copyText(text: string, write: (text: string) => Promise<vo
 
 /** The draft as paragraphs: long lines wrap at the column, whatever the text holds. */
 export function DraftText({ text }: { text: string }) {
-  const paragraphs = text.split(/\n{2,}/).filter((p) => p.trim());
+  // A draft stored before the markup guard shows without it (live, 7 Dec).
+  const paragraphs = stripMarkup(text).split(/\n{2,}/).filter((p) => p.trim());
   return (
     <div className="grid max-w-prose gap-3 text-sm leading-relaxed">
       {paragraphs.map((p, i) => (
@@ -52,12 +59,15 @@ export function DraftView({
     return r.text();
   },
   write = (text: string) => navigator.clipboard.writeText(text),
+  rewrite,
 }: {
   name: string;
   url: string;
   labels: DraftLabels;
   load?: (url: string) => Promise<string>;
   write?: (text: string) => Promise<void>;
+  /** For a reader who may write: the draft in their own language, asked in one message. */
+  rewrite?: { label: string; onClick: () => void };
 }) {
   const [text, setText] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -84,13 +94,18 @@ export function DraftView({
             type="button"
             className={btnQuiet}
             disabled={text === null}
-            onClick={async () => setState(await copyText(text ?? "", write))}
+            onClick={async () => setState(await copyText(stripMarkup(text ?? ""), write))}
           >
             {labels.copy}
           </button>
           <a href={url} className={link}>
             {labels.download}
           </a>
+          {rewrite && (
+            <button type="button" className={btnQuiet} onClick={rewrite.onClick}>
+              {rewrite.label}
+            </button>
+          )}
           <span aria-live="polite" className="text-xs text-fg-secondary">
             {state === "copied" ? labels.copied : state === "failed" ? labels.copyFailed : ""}
           </span>

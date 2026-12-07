@@ -32,6 +32,8 @@ import {
   updateDocument,
   addItem,
   appendMessage,
+  DEFAULT_TITLE,
+  fallbackTitle,
   ensureTitle,
   appendStep,
   loadMatter,
@@ -54,11 +56,17 @@ import { samePurpose } from "./draft-match";
 import { unfence } from "./unfence";
 import { factsRefusal, inventedFacts } from "./draft-facts";
 import { highestSourceNumber, provisionsRead, ungroundedCitations, type ProvisionRead } from "./draft-grounding";
-import { answerProblems, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
+import { admitsNoSource, answerProblems, answerTone, answerToneRepair, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
 import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, withCorrectWeekdays, type DateLocale } from "../dates";
 import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
-import { toneProblems, toneRewrite, type LetterTo } from "./tone";
+import { amountRoleProblems, amountRoleRewrite, closingProblem, letterRecipient, letterShapeProblem, toneProblems, toneRewrite, type LetterTo } from "./tone";
+import { forModel, toneFiltered, withoutToneSentences } from "./history";
+import { letterSpans } from "./letters";
+
+/** A body with a salutation and a closing: a letter, held to a letter's closing. */
+const isLetter = (body: string) => letterSpans(body).length > 0;
+import { parseMarkupCalls, stripMarkup } from "./tool-markup";
 
 /**
  * The agent that works a matter.
@@ -559,6 +567,17 @@ export function swissToday(now = new Date()): string {
   );
 }
 
+/** One short system message after the history: the rules the model must not lose under 30 messages. */
+export function rulesLast(today: string): string {
+  return [
+    // First: the model trusts the most recent text, and the history may say another day (7 Dec).
+    `Today is ${weekdayOf(today, "en", "long")} ${today} (Europe/Zurich). Messages above carry the day they were written; "today" in them means that day.`,
+    "Rules for this turn (they hold over anything earlier in the conversation):",
+    "- Letters: polite, factual, close with thanks and an offer of a call; no further steps, rights, regulators, consumer protection, dispute teams or escalation in a letter.",
+    "- Cite what you read as [n]; label what you could not check as unverified.",
+  ].join("\n");
+}
+
 /** The matter as the model sees it: everything it needs, nothing about who. */
 function matterContext(view: MatterView, today: string, locale: DateLocale): string {
   const lines: string[] = [];
@@ -610,11 +629,16 @@ function itemLine(i: MatterView["items"][number], today: string, locale: DateLoc
 function documentsBlock(
   view: MatterView,
   docTexts: Map<string, string>,
+  own: readonly string[] = [],
 ): string {
-  if (view.documents.length === 0) return "";
+  // A draft a newer one replaces is left out: the model copies what it sees (7 Dec).
+  const shown = view.documents.filter((d) => !d.supersededBy);
+  if (shown.length === 0) return "";
   let budget = DOC_BUDGET;
-  const parts = view.documents.map((d) => {
-    const text = docTexts.get(d.id) ?? "";
+  const parts = shown.map((d) => {
+    // A draft is the agent's own earlier work: a sentence the tone check flags is not shown, so it is not copied (7 Dec).
+    const raw = docTexts.get(d.id) ?? "";
+    const text = d.origin === "draft" ? toneFiltered(raw, own) : raw;
     const shown = text.slice(0, Math.max(0, budget));
     budget -= shown.length;
     const more =
@@ -721,12 +745,20 @@ async function runTurnLocked(input: {
   const today = input.today ?? swissToday();
   const dateLocale: DateLocale = input.locale ?? "en";
   const context = matterContext(view, today, dateLocale);
-  const documents = documentsBlock(view, docTexts);
-  const corpus = [
-    context,
-    documents,
-    ...history.map((e) => (e.kind === "message" ? e.text : "")),
-  ].join("\n");
+  // What the person themselves wrote or attached: the only things a quote or a
+  // place can be checked against. A draft the agent wrote proves nothing.
+  const ownTexts = [
+    ...view.events.filter((e) => e.kind === "message" && e.role === "user").map((e) => (e.kind === "message" ? e.text : "")),
+    ...view.documents.filter((d) => d.origin === "upload").map((d) => docTexts.get(d.id) ?? ""),
+  ];
+  const documents = documentsBlock(view, docTexts, ownTexts);
+  // Earlier answers without the letters they held: the model copies what it sees (7 Dec).
+  const currentDraftId = view.documents.filter((d) => d.origin === "draft" && !d.supersededBy).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.id;
+  const shownHistory = forModel(
+    history.filter((e): e is Extract<typeof e, { kind: "message" }> => e.kind === "message"),
+    { currentDraftId },
+  );
+  const corpus = [context, documents, ...shownHistory.map((e) => e.content)].join("\n");
   const table: Redaction[] = assignTokens(
     findPersonalData(corpus, view.core.hide),
   );
@@ -753,20 +785,9 @@ async function runTurnLocked(input: {
     ...(documents
       ? [{ role: "user", content: `${hide(documents)}` } satisfies ChatMessage]
       : []),
-    ...history.map(
-      (e): ChatMessage => ({
-        role:
-          e.kind === "message" && e.role === "assistant" ? "assistant" : "user",
-        content: hide(e.kind === "message" ? e.text : ""),
-      }),
-    ),
-  ];
-
-  // What the person themselves wrote or attached: the only things a quote or a
-  // place can be checked against. A draft the agent wrote proves nothing.
-  const ownTexts = [
-    ...view.events.filter((e) => e.kind === "message" && e.role === "user").map((e) => (e.kind === "message" ? e.text : "")),
-    ...view.documents.filter((d) => d.origin === "upload").map((d) => docTexts.get(d.id) ?? ""),
+    ...shownHistory.map((e): ChatMessage => ({ role: e.role, content: hide(e.content) })),
+    // The rules last, after the history: the model trusts the most recent text (7 Dec).
+    { role: "system", content: rulesLast(today) },
   ];
   const stated = [...new Set(ownTexts.flatMap((t) => statedDeadlineDates(t, today)))];
   // Dates of deadlines held so far (open, not recorded as passed) and added this turn.
@@ -797,6 +818,26 @@ async function runTurnLocked(input: {
   // Search itself could not be reached (not "found nothing"): said plainly in the answer.
   let searchDown = false;
   let canReadLaw = true;
+  // read_law or search_law returned text this turn: a Swiss answer about the rules needs it.
+  let lawRead = false;
+  // A matter still without a title or summary of its own gets them in this turn (QA, 7 Dec: the title
+  // was the raw letter start, and there was no summary).
+  const firstWords = view.events.find((e) => e.kind === "message" && e.role === "user");
+  const first = firstWords?.kind === "message" ? firstWords.text : input.text;
+  const firstTurn = !view.events.some((e) => e.kind === "message" && e.role === "assistant");
+  const needsTitle =
+    firstTurn &&
+    (!view.core.summary.trim() ||
+    view.core.title === DEFAULT_TITLE ||
+    view.core.title === fallbackTitle(first) ||
+    view.core.title === fallbackTitle(first, view.core.hide));
+  let matterUpdated = false;
+  // Text new in this turn (the message, and uploads since the last answer) that states a time limit
+  // already past, on a date no item has: asked about once, in this turn only (item 7).
+  const lastAnswerAt = view.events.filter((e) => e.kind === "message" && e.role === "assistant").at(-1)?.at ?? "";
+  const newTexts = [input.text, ...view.documents.filter((d) => d.origin === "upload" && d.createdAt > lastAnswerAt).map((d) => docTexts.get(d.id) ?? "")];
+  const itemDates = new Set(view.items.map((i) => i.due).filter(Boolean));
+  let pastStated = [...new Set(newTexts.flatMap((t) => statedDeadlineDates(t, today)))].filter((d) => d < today && !itemDates.has(d)).sort();
   // Provisions read this turn: a draft may cite only these.
   const provisionsSeen: ProvisionRead[] = [];
   let drafted = 0;
@@ -852,6 +893,14 @@ async function runTurnLocked(input: {
       throw error;
     }
     servedBy = turn.id;
+    // A call written as markup (live, 7 Dec: "[tool search_law] <parameter=…>")
+    // is run like a native one in a round that offered tools; never stored.
+    if (!last && turn.toolCalls.length === 0) {
+      const offered = canSearch ? TOOL_NAMES : TOOL_NAMES.filter((n) => n !== "web_search");
+      const marked = parseMarkupCalls(turn.text, offered);
+      if (marked.length)
+        turn = { ...turn, text: stripMarkup(turn.text), toolCalls: marked.map((c, i) => ({ id: `markup_${round}_${i}`, ...c })) };
+    }
     const trace = (problems: string[]) => {
       // Names and counts only, never text.
       console.info(`[turn] round ${round} served=${servedBy} calls=${turn.toolCalls.map((c) => c.name).join(",") || "-"} sources=${sources.length}`);
@@ -871,6 +920,13 @@ async function runTurnLocked(input: {
         locale: input.locale,
         acted: drafted + recorded > 0,
         canResearch: canSearch || canReadLaw,
+        own: ownTexts,
+        ownMessage: input.text,
+        jurisdiction,
+        canReadLaw,
+        lawRead,
+        untitled: needsTitle && !matterUpdated,
+        pastStated,
       });
       trace(problems);
       // The best real answer of the turn so far, without any narration: what
@@ -898,9 +954,15 @@ async function runTurnLocked(input: {
             role: "user",
             content: narrated
               ? `${repairPrompt(correctable, reader)}\n\n${TEXT_TOOL_PROTOCOL_HINT}`
-              : repairPrompt(correctable, reader, missingDates(turn.text, { deadlines: recorded, recorded: [...deadlineDates], stated, today })),
+              : repairPrompt(correctable, reader, missingDates(turn.text, { deadlines: recorded, recorded: [...deadlineDates], stated, today }), {
+                  tone: correctable.includes("tone") ? answerToneRepair(answerTone(turn.text, { own: ownTexts, ownMessage: input.text })) : undefined,
+                  today: `${weekdayOf(today, "en", "long")} ${today}`,
+                  past: pastStated,
+                }),
           },
         );
+        // A past date in the new text is asked about once per turn (item 7).
+        pastStated = [];
         continue;
       }
       if (!substance && !bestAnswer && !mustAnswer) {
@@ -925,8 +987,13 @@ async function runTurnLocked(input: {
       }
       // "unsupported" (operational claims with no source) is repaired once; what is still
       // there afterwards is stored with the same visible label, never unlabelled.
-      unverified = problems.includes("unsourced") || problems.includes("narrated") || problems.includes("unsupported") || problems.includes("unresearched");
+      unverified =
+        problems.some((p) => ["unsourced", "narrated", "unsupported", "unresearched", "unresearched_law", "uncited"].includes(p)) ||
+        // An answer that says it found no provision is honest, and labelled (QA, 7 Dec).
+        admitsNoSource(turn.text);
       finalText = problems.includes("narrated") ? substance || bestAnswer : turn.text;
+      // A letter in the answer still failing its tone after the corrections keeps none of the flagged sentences.
+      if (problems.includes("tone")) finalText = withoutToneSentences(finalText, ownTexts);
       break;
     }
 
@@ -949,7 +1016,7 @@ async function runTurnLocked(input: {
       if (UNTRUSTED_RESULTS.has(call.name) && call.name !== "read_document") toolTexts.push(result);
       const shownResult = hide(result);
       results.push(
-        `[tool ${call.name}] ${UNTRUSTED_RESULTS.has(call.name) ? untrusted(call.name, shownResult) : shownResult}`,
+        `Result of ${call.name}: ${UNTRUSTED_RESULTS.has(call.name) ? untrusted(call.name, shownResult) : shownResult}`,
       );
     }
     conversation.push(
@@ -1044,6 +1111,7 @@ async function runTurnLocked(input: {
           if (hits.length === 0)
             return `No provision in force matched ${wanted.terms.join(", ")} in ${authorities.join(", ")}. Try other stems, or another wording of the law (German, French, Italian).`;
           await appendStep(db, m, { tool: "search_law", summary: wanted.terms.join(", ") });
+          lawRead = true;
           for (const hit of hits) provisionsSeen.push(provisionsRead({ act: "", provision: "", text: hit.heading }));
           return hits
             .map((hit) => {
@@ -1088,6 +1156,7 @@ async function runTurnLocked(input: {
             n = sources.length - 1;
           }
           await appendStep(db, m, { tool: "read_law", summary: title });
+          lawRead = true;
           provisionsSeen.push(provisionsRead({ act: args.act!, provision: args.article!, text: `${a.heading} ${cite}` }));
           const since = a.inForceSince ? `, in force since ${a.inForceSince}` : ", as consolidated today";
           const copy = a.sha256 ? `, copy checked by sha256 ${a.sha256.slice(0, 12)}…` : "";
@@ -1181,13 +1250,17 @@ async function runTurnLocked(input: {
           return "noted";
         }
         case "update_matter": {
+          // A summary that mixes amount roles is not stored; the title and area are (item 5).
+          const amounts = args.summary ? amountRoleProblems(args.summary, ownTexts) : [];
+          const summary = amounts.length ? undefined : args.summary;
+          if (args.title || summary) matterUpdated = true;
           await updateCore(db, m, (c) => ({
             ...c,
             title: args.title ?? c.title,
             area: args.area ?? c.area,
-            summary: args.summary ?? c.summary,
+            summary: summary ?? c.summary,
           }));
-          let note = "";
+          let note: string = amounts.length ? `. The ${amountRoleRewrite()} Call update_matter again with the summary` : "";
           if (args.jurisdiction) {
             const code = args.jurisdiction.toUpperCase();
             const ask = "ask the person which country's law applies, in your answer";
@@ -1196,15 +1269,15 @@ async function runTurnLocked(input: {
             const known = market && (code === market.code || Object.hasOwn(market.regions, code));
             const fromBasis = basis ? jurisdictionFromText(basis) : null;
             if (jurisdiction)
-              note = `. The jurisdiction is already ${jurisdiction} and is not changed by you; if it looks wrong, say so to the person`;
+              note += `. The jurisdiction is already ${jurisdiction} and is not changed by you; if it looks wrong, say so to the person`;
             else if (!known)
-              note = `. Jurisdiction refused: ${code} is not a place Causius works in; ${ask}`;
+              note += `. Jurisdiction refused: ${code} is not a place Causius works in; ${ask}`;
             else if (!basis || !ownTexts.some((t) => locateQuote(t, basis)))
-              note = `. Jurisdiction refused: basis must be the person's own sentence, verbatim, saying where they live or where the dispute is; ${ask}`;
+              note += `. Jurisdiction refused: basis must be the person's own sentence, verbatim, saying where they live or where the dispute is; ${ask}`;
             else if (!fromBasis || !(fromBasis === code || fromBasis.startsWith(`${code}-`)))
-              note = `. Jurisdiction refused: the basis does not say ${code}; ${ask}`;
+              note += `. Jurisdiction refused: the basis does not say ${code}; ${ask}`;
             else if (await setJurisdiction(db, m, code, "model")) jurisdiction = code;
-            else note = `. The jurisdiction is already set and is not changed by you`;
+            else note += `. The jurisdiction is already set and is not changed by you`;
           }
           await appendStep(db, m, {
             tool: "update_matter",
@@ -1213,8 +1286,14 @@ async function runTurnLocked(input: {
           return `updated${note}`;
         }
         case "draft_document": {
-          const tone = toneProblems(args.body!, { own: ownTexts, to: args.to as LetterTo });
+          const tone = toneProblems(args.body!, { own: ownTexts, to: args.to as LetterTo, title: args.title });
           if (tone.length) return toneRewrite(tone);
+          const shape = letterShapeProblem(args.body!);
+          if (shape) return shape;
+          if (isLetter(args.body!) && letterRecipient(args.to as LetterTo, args.body!, args.title) === "company") {
+            const closing = closingProblem(args.body!, args.language ?? input.locale);
+            if (closing) return closing;
+          }
           if (input.locale && !languageRefused) {
             const found = draftLanguageProblem(args.body!, {
               locale: input.locale,
@@ -1261,6 +1340,7 @@ async function runTurnLocked(input: {
             text,
             bySub: "agent",
           });
+          if (!id) return "not stored: the body held only tool-call markup. Call tools natively; write the letter itself in body";
           drafted++;
           await appendStep(db, m, {
             tool: "draft_document",
@@ -1270,7 +1350,9 @@ async function runTurnLocked(input: {
         }
         case "request_approval": {
           // The summary of a letter that would be sent is held to a letter's tone.
-          const tone = toneProblems(args.summary!, { own: ownTexts, to: args.action === "send" || args.document_id ? "company" : "person" });
+          // A summary of a letter to be sent holds a letter's tone; any other proposal is not a letter.
+          const letter = args.action === "send" || !!args.document_id;
+          const tone = toneProblems(args.summary!, { own: ownTexts, to: "company", hints: letter });
           if (tone.length) return toneRewrite(tone);
           await requestApproval(db, m, {
             action: args.action!,
@@ -1293,7 +1375,8 @@ async function runTurnLocked(input: {
 
   // The one-tap replies come off the answer before it is stored: history,
   // copies and exports carry the words, never the block.
-  const parsed = extractReplies(unfence(fixDays(unhide(finalText))));
+  // The "[written …]" prefix is for the model only; a model that copies it does not store it.
+  const parsed = extractReplies(unfence(fixDays(unhide(stripMarkup(finalText).replace(/^\s*\[written [^\]\n]{1,40}\]\s*/, "")))));
   let answer =
     parsed.text.trim() || "I could not finish this turn. Please try again.";
   // Search was down and the answer rests on nothing it could check: say so in words, not only in a label.

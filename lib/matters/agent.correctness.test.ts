@@ -47,6 +47,10 @@ async function matter(jurisdiction?: string) {
   });
 }
 
+/** A matter that already has its title and summary: the first-turn update_matter check (round 3, item 17) does not apply. */
+const NAMED = { title: "A matter", summary: "What happened.\nWhat the person wants.\nThe next step." };
+const namedMatter = () => createMatter(db, MASTER, { ownerSub: OWNER, core: { ...NAMED, area: "", facts: [], hide: [] } });
+
 const run = (id: string, text: string, model: ReturnType<typeof scriptedModel>, extra: Record<string, unknown> = {}) =>
   runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: TODAY, locale: "en", text, ...extra });
 const view = async (id: string) => (await loadMatter(db, MASTER, id, OWNER))!;
@@ -180,7 +184,7 @@ describe("real deadlines and plan dates", () => {
   });
 
   it("asks for a deadline when a date the person states has only a plan task", async () => {
-    const id = await matter();
+    const id = await namedMatter();
     const model = scriptedModel([
       { tools: [["add_task", { label: "Send the reply", date: "2026-12-08" }]] },
       { text: "I planned the reply for 8 December." },
@@ -196,14 +200,15 @@ describe("real deadlines and plan dates", () => {
   });
 
   it("does not ask for a deadline that is already recorded, or a date that has passed", async () => {
-    const id = await matter();
+    const id = await namedMatter();
     const m = (await openMatter(db, MASTER, id, OWNER))!;
     const { addItem } = await import("./store");
     await addItem(db, m, { kind: "deadline", due: "2026-12-11", label: "Reply" });
     const model = scriptedModel([{ text: "Your reply is due 11 December." }]);
     const rounds: string[][] = [];
     await run(id, "Reply by 11 December. The old Frist 3 December is over.", model, { onRound: (r: { problems: string[] }) => rounds.push(r.problems) });
-    expect(rounds).toEqual([[]]);
+    // Never "unrecorded" for either; the past date in the new message is asked about once (round 3, item 7).
+    expect(rounds).toEqual([["past_unrecorded"], []]);
   });
 
   it("warns when a step is dated after the deadline it serves", async () => {
@@ -325,18 +330,18 @@ describe("tone", () => {
       { text: "I drafted a polite letter." },
     ]);
     await run(id, "Write to my bank.", model);
-    expect(lastResult(model, 1)).toMatch(/^\[tool draft_document\] not stored: the text contains/);
+    expect(lastResult(model, 1)).toMatch(/^Result of draft_document: not stored: the text contains/);
     expect((await view(id)).documents).toHaveLength(1);
     const m = (await openMatter(db, MASTER, id, OWNER))!;
     const { readDocument } = await import("./store");
     expect((await readDocument(db, { ...m, sees: "full" }, (await view(id)).documents[0]!.id))!.text).toContain("Thank you for your help");
   });
 
-  it("refuses the live hint in a company letter, and accepts it to an authority", async () => {
+  it("refuses the live hint in a company letter, and accepts it to a named authority", async () => {
     const id = await matter();
     const hint = "Please explain the charge. I will consider whether further action - such as consumer-protection avenues - is warranted.";
     const model = scriptedModel([
-      { tools: [["draft_document", { title: "Letter", to: "company", body: hint }], ["draft_document", { title: "Complaint", to: "authority", body: hint }]] },
+      { tools: [["draft_document", { title: "Letter", to: "company", body: hint }], ["draft_document", { title: "Complaint", to: "authority", body: `To the Banking Ombudsman's office\n\n${hint}` }]] },
       { text: "Done." },
     ]);
     await run(id, "Write to my bank.", model);

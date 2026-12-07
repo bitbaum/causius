@@ -47,6 +47,10 @@ async function matter() {
   });
 }
 
+/** A matter that already has its title and summary: the first-turn update_matter check (round 3, item 17) does not apply. */
+const NAMED = { title: "A matter", summary: "What happened.\nWhat the person wants.\nThe next step." };
+const namedMatter = () => createMatter(db, MASTER, { ownerSub: OWNER, core: { ...NAMED, area: "", facts: [], hide: ["Erika Muster"] } });
+
 describe("a turn", () => {
   it("works the matter with tools, and the model never sees who it is about", async () => {
     const id = await matter();
@@ -208,7 +212,8 @@ describe("one-tap replies", () => {
     await runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: next.impl, text: "Draft the objection" });
     const sent = JSON.parse(next.seen[0]!) as { messages: Array<{ role: string; content: string }> };
     const history = sent.messages.filter((x) => x.role !== "system").map((x) => x.content);
-    expect(history).toContain("You have 30 days to object, [NAME-1].");
+    // Each history message carries the day it was written (round 3, item 3).
+    expect(history.map((h) => h.replace(/^\[written \w+ \d{4}-\d{2}-\d{2}\] /, ""))).toContain("You have 30 days to object, [NAME-1].");
     expect(history.join("\n")).not.toContain("quick_replies");
   });
 
@@ -224,7 +229,7 @@ describe("one-tap replies", () => {
 
 describe("the answer check", () => {
   it("sends back a deadline that was not recorded, and the trace shows it", async () => {
-    const id = await matter();
+    const id = await namedMatter();
     const model = scriptedModel([
       { text: "Your deadline is **4 November 2026**." },
       { tools: [["web_search", { query: "Einsprache Frist" }], ["record_deadline", { date: "2026-11-04", label: "Objection due", quote: "innert 30 Tagen" }]] },
@@ -249,7 +254,7 @@ describe("the answer check", () => {
   });
 
   it("withdraws search when it is down; with Fedlex down too, the answer is stored unverified", async () => {
-    const id = await matter();
+    const id = await namedMatter();
     const model = scriptedModel([
       { tools: [["web_search", { query: "Art. 132 DBG Einsprachefrist" }]] },
       { text: "Under Art. 132 DBG you have 30 days." },
