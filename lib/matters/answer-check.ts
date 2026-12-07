@@ -77,7 +77,7 @@ export function wrongToday(text: string, today: string): boolean {
 }
 
 /** The person's current message asks for the rules or the law (en/de/fr/it). */
-const ASKS_LAW =
+export const ASKS_LAW =
   /\b(?:cite|rules?|legal\s+basis|which\s+law|statutes?|articles?|Rechtsgrundlage|Gesetz\w*|Artikel|Bestimmung\w*|base\s+légale|loi|base\s+giuridica|legge|norma)\b/i;
 /** An answer that says which law does or does not apply: a statement of law, sourced or not. */
 const STATES_LAW_APPLIES =
@@ -216,6 +216,12 @@ export function answerProblems(
   turn: {
     toolNames: readonly string[];
     sources: number;
+    /**
+     * Research that can stand behind a statement: read_page of a usable page,
+     * search_law hits and read_law (round 4, item 1). Web search hits are only
+     * consulted. Defaults to `sources`.
+     */
+    researched?: number;
     /** Deadlines in the matter (legacy, count-based); used only when `recorded` is not given. */
     deadlines?: number;
     locale?: string;
@@ -247,13 +253,14 @@ export function answerProblems(
   },
 ): AnswerProblem[] {
   const problems: AnswerProblem[] = [];
+  const researched = turn.researched ?? turn.sources;
   const names = turn.toolNames.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
   const narrated = new RegExp(
     `\\b(?:${names})\\s*\\(|[:=]\\s*"(?:${names})"|^\\s*(?:\\*\\*)?TOOL(?:\\*\\*)?\\s*[:=]`,
     "m",
   );
   if ((names && narrated.test(text)) || /^\s*\(called [\w, ]+\)\s*$/.test(text) || hasMarkup(text)) problems.push("narrated");
-  if (turn.sources === 0 && CITES_LAW.test(text)) problems.push("unsourced");
+  if (researched === 0 && CITES_LAW.test(text)) problems.push("unsourced");
   const citesAvailableSource = [...text.matchAll(SOURCE_CITATION)].some(
     (match) => Number(match[1]) >= 1 && Number(match[1]) <= turn.sources,
   );
@@ -262,7 +269,7 @@ export function answerProblems(
   // person what a party must or is entitled to: the model never researched
   // (live, 6 Dec: a billing dispute, no step but record_deadline and two drafts).
   if (
-    turn.sources === 0 &&
+    researched === 0 &&
     turn.canResearch &&
     !problems.includes("unsourced") &&
     !problems.includes("unsupported") &&
@@ -287,7 +294,7 @@ export function answerProblems(
     problems.push("unresearched_law");
   // Duties and rights stated with sources at hand, but no [n] at all.
   if (
-    turn.sources > 0 &&
+    researched > 0 &&
     (text.match(/\p{L}+/gu) ?? []).length > 40 &&
     DUTY_OR_RIGHT.test(text) &&
     ![...text.matchAll(SOURCE_CITATION)].length

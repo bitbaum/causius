@@ -67,6 +67,8 @@ import { letterSpans } from "./letters";
 /** A body with a salutation and a closing: a letter, held to a letter's closing. */
 const isLetter = (body: string) => letterSpans(body).length > 0;
 import { parseMarkupCalls, stripMarkup } from "./tool-markup";
+import { ASKS_LAW } from "./answer-check";
+import { isUsableSource, LAW_PLACES, lawConcept, lawFirst, RESEARCH_LAW_NOW, RULES_TO_CHECK } from "./law-first";
 
 /**
  * The agent that works a matter.
@@ -383,6 +385,12 @@ export const TOOLS = [
 const TOOL_NAMES = TOOLS.map((t) => t.function.name);
 /** Offered once search has failed for the turn, so a dead backend cannot eat every round. */
 const TOOLS_WITHOUT_SEARCH = TOOLS.filter((t) => t.function.name !== "web_search");
+/** Offered in the last rounds: they are kept for the answer and one correction, not for more browsing (round 4, item 1). */
+const TOOLS_WITHOUT_WEB = TOOLS.filter((t) => t.function.name !== "web_search" && t.function.name !== "read_page");
+/** web_search calls run from one model reply (live, 7 Dec: six a round, seven rounds long). */
+const WEB_PER_ROUND = 3;
+/** web_search calls allowed in a law-first turn before any law was read. */
+const WEB_BEFORE_LAW = 2;
 /** Said under an answer when the search could not be reached, in the reader's language. */
 const COULD_NOT_LOOK: Record<Locale, string> = {
   en: "I could not look this up: the search was not available, so this is not checked against a source.",
@@ -732,6 +740,10 @@ async function runTurnLocked(input: {
   input.onStage?.("reading");
 
   const view = (await loadMatter(db, master, matterId, sub, { raw: true }))!;
+  // The runner stores the message first and passes text "" (turns.ts): the person's message is then
+  // the last one stored. Every check of "what the person asks" reads it (round 4: ASKS_LAW never saw it).
+  const lastUser = view.events.filter((e) => e.kind === "message" && e.role === "user").at(-1);
+  const message = input.text || (lastUser?.kind === "message" ? lastUser.text : "");
   const docTexts = new Map<string, string>();
   for (const d of view.documents) {
     const doc = await readDocument(db, m, d.id);
@@ -823,7 +835,7 @@ async function runTurnLocked(input: {
   // A matter still without a title or summary of its own gets them in this turn (QA, 7 Dec: the title
   // was the raw letter start, and there was no summary).
   const firstWords = view.events.find((e) => e.kind === "message" && e.role === "user");
-  const first = firstWords?.kind === "message" ? firstWords.text : input.text;
+  const first = firstWords?.kind === "message" ? firstWords.text : message;
   const firstTurn = !view.events.some((e) => e.kind === "message" && e.role === "assistant");
   const needsTitle =
     firstTurn &&
@@ -835,7 +847,7 @@ async function runTurnLocked(input: {
   // Text new in this turn (the message, and uploads since the last answer) that states a time limit
   // already past, on a date no item has: asked about once, in this turn only (item 7).
   const lastAnswerAt = view.events.filter((e) => e.kind === "message" && e.role === "assistant").at(-1)?.at ?? "";
-  const newTexts = [input.text, ...view.documents.filter((d) => d.origin === "upload" && d.createdAt > lastAnswerAt).map((d) => docTexts.get(d.id) ?? "")];
+  const newTexts = [message, ...view.documents.filter((d) => d.origin === "upload" && d.createdAt > lastAnswerAt).map((d) => docTexts.get(d.id) ?? "")];
   const itemDates = new Set(view.items.map((i) => i.due).filter(Boolean));
   let pastStated = [...new Set(newTexts.flatMap((t) => statedDeadlineDates(t, today)))].filter((d) => d < today && !itemDates.has(d)).sort();
   // Provisions read this turn: a draft may cite only these.
@@ -848,9 +860,53 @@ async function runTurnLocked(input: {
   // Set by update_matter during the turn too: an act both countries have
   // (StGB, ZPO) is read from the matter's own.
   let jurisdiction = view.jurisdiction;
+  // A rules question or a letter in a Swiss or Liechtenstein matter: the server reads the law first (round 4, item 1).
+  const lawTurn = lawFirst({ jurisdiction: view.jurisdiction, message });
+  const asksLaw = ASKS_LAW.test(message);
+  // Research that can stand behind a statement: read_page of a usable page, search_law hits, read_law.
+  // Web search hits are only consulted.
+  let researched = 0;
+  let webCalls = 0;
+  let webThisRound = 0;
+  let nudged = false;
+  let webClosed = false;
+
+  if (lawTurn) {
+    const concept = lawConcept(view.core);
+    const calls: { name: string; args: string }[] = [
+      { name: "search_law", args: JSON.stringify({ terms: concept.terms }) },
+      // Liechtenstein reads its own acts: the Swiss Code of Obligations is not read for it.
+      ...(view.jurisdiction!.startsWith("CH") ? concept.articles.map((a) => ({ name: "read_law", args: JSON.stringify(a) })) : []),
+    ];
+    input.onStage?.("researching");
+    const results: string[] = [];
+    for (const call of calls) {
+      const result = await runTool(call.name, call.args);
+      toolTexts.push(result);
+      results.push(`Result of ${call.name}: ${untrusted(call.name, hide(result))}`);
+    }
+    if (!lawRead) console.info("[turn] law first: nothing read");
+    conversation.push(
+      { role: "assistant", content: `(called ${calls.map((c) => c.name).join(", ")})` },
+      {
+        role: "user",
+        content: `${results.join("\n\n")}\n\nThe law above was read for this matter before your first step. Rely on it and cite it as [n]; read further provisions with read_law if you need them.`,
+      },
+    );
+  }
 
   for (let round = 0; round < MAX_ROUNDS + extraRound; round++) {
     const last = round >= MAX_ROUNDS - 1 + extraRound || mustAnswer;
+    webThisRound = 0;
+    // The last rounds are for the answer and one correction: no more browsing.
+    const noWeb = round >= MAX_ROUNDS - 3;
+    webClosed = noWeb;
+    // A rules question in a Swiss matter with no law read by now: said once, before anything else.
+    if (!nudged && round >= 2 && asksLaw && lawTurn && !lawRead && canReadLaw && jurisdiction && LAW_PLACES.test(jurisdiction)) {
+      nudged = true;
+      conversation.push({ role: "user", content: RESEARCH_LAW_NOW });
+    }
+    const offeredTools = noWeb ? TOOLS_WITHOUT_WEB : canSearch ? TOOLS : TOOLS_WITHOUT_SEARCH;
     let turn;
     try {
       turn = await complete({
@@ -867,7 +923,7 @@ async function runTurnLocked(input: {
               },
             ]
           : conversation,
-        tools: last ? undefined : canSearch ? TOOLS : TOOLS_WITHOUT_SEARCH,
+        tools: last ? undefined : offeredTools,
         maxTokens: 6000,
         temperature: 0.2,
         timeoutMs: 90_000,
@@ -896,7 +952,7 @@ async function runTurnLocked(input: {
     // A call written as markup (live, 7 Dec: "[tool search_law] <parameter=…>")
     // is run like a native one in a round that offered tools; never stored.
     if (!last && turn.toolCalls.length === 0) {
-      const offered = canSearch ? TOOL_NAMES : TOOL_NAMES.filter((n) => n !== "web_search");
+      const offered = offeredTools.map((t) => t.function.name);
       const marked = parseMarkupCalls(turn.text, offered);
       if (marked.length)
         turn = { ...turn, text: stripMarkup(turn.text), toolCalls: marked.map((c, i) => ({ id: `markup_${round}_${i}`, ...c })) };
@@ -913,6 +969,7 @@ async function runTurnLocked(input: {
       const problems = answerProblems(turn.text, {
         toolNames: TOOL_NAMES,
         sources: sources.length,
+        researched,
         deadlines: recorded + view.items.filter((i) => i.kind === "deadline").length,
         recorded: [...deadlineDates],
         stated,
@@ -921,7 +978,7 @@ async function runTurnLocked(input: {
         acted: drafted + recorded > 0,
         canResearch: canSearch || canReadLaw,
         own: ownTexts,
-        ownMessage: input.text,
+        ownMessage: message,
         jurisdiction,
         canReadLaw,
         lawRead,
@@ -955,7 +1012,7 @@ async function runTurnLocked(input: {
             content: narrated
               ? `${repairPrompt(correctable, reader)}\n\n${TEXT_TOOL_PROTOCOL_HINT}`
               : repairPrompt(correctable, reader, missingDates(turn.text, { deadlines: recorded, recorded: [...deadlineDates], stated, today }), {
-                  tone: correctable.includes("tone") ? answerToneRepair(answerTone(turn.text, { own: ownTexts, ownMessage: input.text })) : undefined,
+                  tone: correctable.includes("tone") ? answerToneRepair(answerTone(turn.text, { own: ownTexts, ownMessage: message })) : undefined,
                   today: `${weekdayOf(today, "en", "long")} ${today}`,
                   past: pastStated,
                 }),
@@ -1068,6 +1125,14 @@ async function runTurnLocked(input: {
     try {
       switch (name as ToolName) {
         case "web_search": {
+          if (webClosed)
+            return "not run: web search is closed for the last rounds of this turn. Answer from what was read.";
+          if (lawTurn && !lawRead && webCalls >= WEB_BEFORE_LAW)
+            return "not run: read the law first with search_law/read_law (concept words as the law writes them, never the company's name).";
+          if (webThisRound >= WEB_PER_ROUND)
+            return `not run: at most ${WEB_PER_ROUND} web searches are run from one reply`;
+          webCalls++;
+          webThisRound++;
           const found = await search(args.query!, { limit: 6 });
           if (found.status !== "found") {
             // Agent check, 2026-10-22: with the search backends spent, a model
@@ -1083,20 +1148,23 @@ async function runTurnLocked(input: {
               ? describeEmptySearch(found)
               : `${describeEmptySearch(found)}\nSearch is not available for the rest of this turn. Do not search again: answer from what the matter holds, and say plainly which rules you could not check against a source.`;
           }
+          // A homepage or a search engine's page is never a source (live, 7 Dec: google.de as [1]).
+          const usable = found.results.filter((r) => isUsableSource(r.url));
           const start = sources.length;
-          for (const r of found.results)
+          for (const r of usable)
             sources.push({
               id: String(sources.length + 1),
               title: r.title,
               url: r.url,
             });
           await appendStep(db, m, { tool: "web_search", summary: args.query! });
-          return found.results
+          if (usable.length === 0) return "Nothing usable was found: only homepages or search pages. Try other words, or read_law.";
+          return `${usable
             .map(
               (r, i) =>
                 `[${start + i + 1}] ${r.title} — ${r.url}\n${r.snippet}`,
             )
-            .join("\n");
+            .join("\n")}\n(Search results are leads, not research: read a page with read_page before relying on it.)`;
         }
         case "search_law": {
           const wanted = parsed.data as { terms: string[]; places?: string[] };
@@ -1112,6 +1180,7 @@ async function runTurnLocked(input: {
             return `No provision in force matched ${wanted.terms.join(", ")} in ${authorities.join(", ")}. Try other stems, or another wording of the law (German, French, Italian).`;
           await appendStep(db, m, { tool: "search_law", summary: wanted.terms.join(", ") });
           lawRead = true;
+          researched += hits.length;
           for (const hit of hits) provisionsSeen.push(provisionsRead({ act: "", provision: "", text: hit.heading }));
           return hits
             .map((hit) => {
@@ -1157,17 +1226,22 @@ async function runTurnLocked(input: {
           }
           await appendStep(db, m, { tool: "read_law", summary: title });
           lawRead = true;
+          researched++;
           provisionsSeen.push(provisionsRead({ act: args.act!, provision: args.article!, text: `${a.heading} ${cite}` }));
           const since = a.inForceSince ? `, in force since ${a.inForceSince}` : ", as consolidated today";
           const copy = a.sha256 ? `, copy checked by sha256 ${a.sha256.slice(0, 12)}…` : "";
           return `[${n + 1}] ${title}, official text from ${collection}${since}${copy} — ${a.url}\n${a.text.slice(0, 6000)}`;
         }
         case "read_page": {
+          if (webClosed) return "not run: reading pages is closed for the last rounds of this turn. Answer from what was read.";
           const refused = refusesPageAddress(args.url!);
           if (refused) return `could not read the page: ${refused}`;
+          if (!isUsableSource(args.url!))
+            return "not read: a homepage or a search page is not a source. Read the page that states what you need.";
           const page = await read(args.url!, { maxChars: 12_000 });
           await appendStep(db, m, { tool: "read_page", summary: args.url! });
           if (page.ok) {
+            researched++;
             let n = sources.findIndex((s) => s.url === args.url);
             if (n < 0) {
               sources.push({
@@ -1297,7 +1371,7 @@ async function runTurnLocked(input: {
           if (input.locale && !languageRefused) {
             const found = draftLanguageProblem(args.body!, {
               locale: input.locale,
-              ownMessage: input.text,
+              ownMessage: message,
               language: args.language,
               reason: args.reason,
             });
@@ -1379,6 +1453,11 @@ async function runTurnLocked(input: {
   const parsed = extractReplies(unfence(fixDays(unhide(stripMarkup(finalText).replace(/^\s*\[written [^\]\n]{1,40}\]\s*/, "")))));
   let answer =
     parsed.text.trim() || "I could not finish this turn. Please try again.";
+  // A law-first turn that read no law: labelled, and the candidate rules named, never claimed as read (item 1 iv).
+  if (lawTurn && !lawRead) {
+    unverified = true;
+    if (jurisdiction?.startsWith("CH")) answer = `${answer}\n\n${RULES_TO_CHECK[input.locale ?? "en"]}`;
+  }
   // Search was down and the answer rests on nothing it could check: say so in words, not only in a label.
   if (searchDown && unverified && sources.length === 0) answer = `${answer}\n\n${COULD_NOT_LOOK[input.locale ?? "en"]}`;
   const cited = sources.filter((s) => answer.includes(`[${s.id}]`));
