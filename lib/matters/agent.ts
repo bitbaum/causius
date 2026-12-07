@@ -56,7 +56,7 @@ import { samePurpose } from "./draft-match";
 import { unfence } from "./unfence";
 import { factsRefusal, inventedFacts } from "./draft-facts";
 import { highestSourceNumber, provisionsRead, ungroundedCitations, type ProvisionRead } from "./draft-grounding";
-import { admitsNoSource, answerProblems, answerTone, answerToneRepair, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
+import { admitsNoSource, answerProblems, ASKS_LAW, makesLegalClaim, answerTone, answerToneRepair, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
 import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, withCorrectWeekdays, type DateLocale } from "../dates";
 import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
@@ -67,7 +67,6 @@ import { letterSpans } from "./letters";
 /** A body with a salutation and a closing: a letter, held to a letter's closing. */
 const isLetter = (body: string) => letterSpans(body).length > 0;
 import { parseMarkupCalls, stripMarkup } from "./tool-markup";
-import { ASKS_LAW } from "./answer-check";
 import { isUsableSource, LAW_PLACES, lawConcept, lawFirst, RESEARCH_LAW_NOW, RULES_TO_CHECK } from "./law-first";
 
 /**
@@ -1044,8 +1043,10 @@ async function runTurnLocked(input: {
       }
       // "unsupported" (operational claims with no source) is repaired once; what is still
       // there afterwards is stored with the same visible label, never unlabelled.
+      // "unresearched" labels only an answer that makes a legal claim: a practical letter needs no citation (item 12).
       unverified =
-        problems.some((p) => ["unsourced", "narrated", "unsupported", "unresearched", "unresearched_law", "uncited"].includes(p)) ||
+        problems.some((p) => ["unsourced", "narrated", "unsupported", "unresearched_law", "uncited"].includes(p)) ||
+        (problems.includes("unresearched") && makesLegalClaim(turn.text)) ||
         // An answer that says it found no provision is honest, and labelled (QA, 7 Dec).
         admitsNoSource(turn.text);
       finalText = problems.includes("narrated") ? substance || bestAnswer : turn.text;
@@ -1454,7 +1455,7 @@ async function runTurnLocked(input: {
   let answer =
     parsed.text.trim() || "I could not finish this turn. Please try again.";
   // A law-first turn that read no law: labelled, and the candidate rules named, never claimed as read (item 1 iv).
-  if (lawTurn && !lawRead) {
+  if (lawTurn && !lawRead && (asksLaw || makesLegalClaim(answer))) {
     unverified = true;
     if (jurisdiction?.startsWith("CH")) answer = `${answer}\n\n${RULES_TO_CHECK[input.locale ?? "en"]}`;
   }

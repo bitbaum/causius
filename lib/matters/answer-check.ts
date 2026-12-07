@@ -161,6 +161,22 @@ const DUTY_OR_RIGHT = new RegExp(
 );
 const SOURCE_CITATION = /\[(\d+)\]/g;
 
+/**
+ * A right or a duty stated as the law's (en/de/fr/it): "under Swiss law",
+ * "you are entitled to", "Anspruch auf", "vous avez droit", "ha diritto".
+ */
+const DUTY_AS_LAW =
+  /\b(?:under|according\s+to|by)\s+(?:(?:Swiss|Liechtenstein|the|applicable|consumer|contract)\s+)*(?:law|statute|code|legislation)\b|\b(?:legally|by\s+law)\s+(?:entitled|obliged|required|bound)\b|\bentitled\s+to\b|\b(?:legal|statutory)\s+(?:right|claim|obligation|duty|deadline|time\s+limit)\b|\bthe\s+law\s+(?:requires|provides|says|entitles|obliges)\b|\b(?:gem(?:ä|ae)ss|gemäß|nach)\s+(?:dem\s+)?(?:Schweizer\s+|schweizerischem\s+)?(?:Recht|Gesetz)\b|\bgesetzlich\w*|\bAnspruch\s+auf\b|\brechtlich\s+(?:verpflichtet|zustehen)|\bselon\s+(?:la\s+)?(?:loi|droit)\b|\ben\s+vertu\s+(?:de\s+la\s+loi|du\s+droit)|\b(?:avez|a)\s+(?:le\s+)?droit\s+(?:à|au|de)\b|\blégalement\b|\bla\s+loi\s+(?:prévoit|exige|oblige)\b|\bai\s+sensi\s+(?:di\s+legge|della\s+legge|del|dell)|\bper\s+legge\b|\bha\s+(?:il\s+)?diritto\b|\blegalmente\b|\bla\s+legge\s+(?:prevede|richiede|obbliga)\b/i;
+
+/**
+ * The answer makes a legal claim: it cites the law, says which law applies, or
+ * states a right or duty as the law's. Only then does it need a citation or the
+ * unverified label (round 4, item 12): practical letters and advice need neither.
+ */
+export function makesLegalClaim(text: string): boolean {
+  return CITES_LAW.test(text) || STATES_LAW_APPLIES.test(text) || DUTY_AS_LAW.test(text);
+}
+
 /** Words common in running text of each interface language, and rare in the others. */
 const FUNCTION_WORDS: Record<string, readonly string[]> = {
   en: ["the", "and", "you", "your", "is", "are", "to", "of", "with", "this", "that", "for", "not", "can"],
@@ -273,7 +289,7 @@ export function answerProblems(
     turn.canResearch &&
     !problems.includes("unsourced") &&
     !problems.includes("unsupported") &&
-    (turn.acted || ((text.match(/\p{L}+/gu) ?? []).length > 60 && DUTY_OR_RIGHT.test(text)))
+    (turn.acted || ((text.match(/\p{L}+/gu) ?? []).length > 60 && DUTY_OR_RIGHT.test(text) && makesLegalClaim(text)))
   )
     problems.push("unresearched");
   if (missingDates(text, turn).length > 0) problems.push("unrecorded");
@@ -297,6 +313,7 @@ export function answerProblems(
     researched > 0 &&
     (text.match(/\p{L}+/gu) ?? []).length > 40 &&
     DUTY_OR_RIGHT.test(text) &&
+    makesLegalClaim(text) &&
     ![...text.matchAll(SOURCE_CITATION)].length
   )
     problems.push("uncited");
