@@ -10,12 +10,12 @@ import { btnQuiet, card, eyebrow, field, link, summaryText } from "@/components/
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatDate } from "@/lib/case";
 import { resolveDeadlineSource } from "@/lib/deadline";
-import { DraftView, rewriteMessage } from "./DraftView";
+import { DraftView, rewriteChoices } from "./DraftView";
 import { toChat } from "./to-chat";
 import { patchJurisdiction, pickJurisdiction, type PickState } from "./jurisdiction-pick";
 import { allPlanned, dayWithWeekday, emptyDay, isPassed, jumpTo, openFutureDates } from "@/lib/plan";
 import { jurisdictionLabel } from "@/lib/jurisdictions";
-import { localeEnglishNames, localeNames, toLocale } from "@/i18n/routing";
+import { localeNames, toLocale } from "@/i18n/routing";
 import type { MatterView, MessageEvent } from "@/lib/matters/store";
 import type { TurnState } from "@/lib/matters/turns";
 import { API, ROUTES } from "@/lib/routes";
@@ -435,7 +435,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
         <Panel title={t("documents")}>
           <ul className="grid gap-1">
             {m.documents.filter((d) => !d.supersededBy).map((d) => (
-              <DocumentRow key={d.id} id={id} doc={d} rewrite={canWrite ? () => void send(rewriteMessage(d.name, localeEnglishNames[toLocale(locale)])) : undefined} />
+              <DocumentRow key={d.id} id={id} doc={d} send={canWrite ? (message) => void send(message) : undefined} />
             ))}
           </ul>
           {earlier.length > 0 && (
@@ -475,8 +475,9 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
   );
 }
 
-function DocumentRow({ id, doc: d, rewrite }: { id: string; doc: MatterView["documents"][number]; rewrite?: () => void }) {
+function DocumentRow({ id, doc: d, send }: { id: string; doc: MatterView["documents"][number]; send?: (message: string) => void }) {
   const t = useTranslations("Matter");
+  const nav = useTranslations("Nav");
   const locale = toLocale(useLocale());
   return (
     <li className="text-sm">
@@ -485,7 +486,11 @@ function DocumentRow({ id, doc: d, rewrite }: { id: string; doc: MatterView["doc
           name={d.name}
           url={API.matterDocument(id, d.id)}
           labels={{ copy: t("draftCopy"), copied: t("draftCopied"), copyFailed: t("draftCopyFailed"), download: t("draftDownload"), loading: t("draftLoading"), loadFailed: t("draftLoadFailed") }}
-          rewrite={rewrite ? { label: t("rewriteIn", { language: localeNames[locale] }), onClick: rewrite } : undefined}
+          rewrite={
+            send
+              ? { menuLabel: nav("language"), choices: rewriteChoices(d.name, locale, send, (l) => t("rewriteIn", { language: localeNames[l] })) }
+              : undefined
+          }
         />
       ) : (
         <a href={API.matterDocument(id, d.id)} className={`${link} inline-flex min-h-11 items-center`}>
