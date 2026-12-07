@@ -214,7 +214,7 @@ describe("duplicate drafts", () => {
 });
 
 describe("Swiss law for a cited answer (round 3, items 2 and 13)", () => {
-  const chMatter = () => createMatter(db, MASTER, { ownerSub: OWNER, jurisdiction: "CH", core: { title: "Refund", summary: "", area: "", facts: [], hide: [] } });
+  const chMatter = () => createMatter(db, MASTER, { ownerSub: OWNER, jurisdiction: "CH", core: { title: "Refund", summary: "Billed twice.\nWants a refund.\nWrite to them.", area: "", facts: [], hide: [] } });
   const LIVE = "Google's billing terms govern this refund rather than Swiss statute [1]. Ask for an itemised statement.";
 
   it("asks for the law, and stores the answer labelled unverified when it never reads any", async () => {

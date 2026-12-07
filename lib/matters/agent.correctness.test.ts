@@ -47,6 +47,10 @@ async function matter(jurisdiction?: string) {
   });
 }
 
+/** A matter that already has its title and summary: the first-turn update_matter check (round 3, item 17) does not apply. */
+const NAMED = { title: "A matter", summary: "What happened.\nWhat the person wants.\nThe next step." };
+const namedMatter = () => createMatter(db, MASTER, { ownerSub: OWNER, core: { ...NAMED, area: "", facts: [], hide: [] } });
+
 const run = (id: string, text: string, model: ReturnType<typeof scriptedModel>, extra: Record<string, unknown> = {}) =>
   runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: TODAY, locale: "en", text, ...extra });
 const view = async (id: string) => (await loadMatter(db, MASTER, id, OWNER))!;
@@ -180,7 +184,7 @@ describe("real deadlines and plan dates", () => {
   });
 
   it("asks for a deadline when a date the person states has only a plan task", async () => {
-    const id = await matter();
+    const id = await namedMatter();
     const model = scriptedModel([
       { tools: [["add_task", { label: "Send the reply", date: "2026-12-08" }]] },
       { text: "I planned the reply for 8 December." },
@@ -196,7 +200,7 @@ describe("real deadlines and plan dates", () => {
   });
 
   it("does not ask for a deadline that is already recorded, or a date that has passed", async () => {
-    const id = await matter();
+    const id = await namedMatter();
     const m = (await openMatter(db, MASTER, id, OWNER))!;
     const { addItem } = await import("./store");
     await addItem(db, m, { kind: "deadline", due: "2026-12-11", label: "Reply" });

@@ -32,6 +32,8 @@ import {
   updateDocument,
   addItem,
   appendMessage,
+  DEFAULT_TITLE,
+  fallbackTitle,
   ensureTitle,
   appendStep,
   loadMatter,
@@ -818,6 +820,18 @@ async function runTurnLocked(input: {
   let canReadLaw = true;
   // read_law or search_law returned text this turn: a Swiss answer about the rules needs it.
   let lawRead = false;
+  // A matter still without a title or summary of its own gets them in this turn (QA, 7 Dec: the title
+  // was the raw letter start, and there was no summary).
+  const firstWords = view.events.find((e) => e.kind === "message" && e.role === "user");
+  const first = firstWords?.kind === "message" ? firstWords.text : input.text;
+  const firstTurn = !view.events.some((e) => e.kind === "message" && e.role === "assistant");
+  const needsTitle =
+    firstTurn &&
+    (!view.core.summary.trim() ||
+    view.core.title === DEFAULT_TITLE ||
+    view.core.title === fallbackTitle(first) ||
+    view.core.title === fallbackTitle(first, view.core.hide));
+  let matterUpdated = false;
   // Provisions read this turn: a draft may cite only these.
   const provisionsSeen: ProvisionRead[] = [];
   let drafted = 0;
@@ -905,6 +919,7 @@ async function runTurnLocked(input: {
         jurisdiction,
         canReadLaw,
         lawRead,
+        untitled: needsTitle && !matterUpdated,
       });
       trace(problems);
       // The best real answer of the turn so far, without any narration: what
@@ -1228,6 +1243,7 @@ async function runTurnLocked(input: {
           // A summary that mixes amount roles is not stored; the title and area are (item 5).
           const amounts = args.summary ? amountRoleProblems(args.summary, ownTexts) : [];
           const summary = amounts.length ? undefined : args.summary;
+          if (args.title || summary) matterUpdated = true;
           await updateCore(db, m, (c) => ({
             ...c,
             title: args.title ?? c.title,

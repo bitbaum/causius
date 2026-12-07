@@ -67,9 +67,21 @@ export function wordsToHide(accountName: string | null | undefined, listed: read
 /** The title a matter has until it gets a better one. */
 export const DEFAULT_TITLE = "New matter";
 
-/** A title from the person's first words: what they wrote, cut at a word near 60 characters. */
-export function fallbackTitle(text: string): string {
-  const flat = text.replace(/[#*_`>\[\]]/g, " ").replace(/\s+/g, " ").trim();
+const SUBJECT_LINE = /^\s*(?:Re|Subject|Betreff|Objet|Oggetto)\s*:\s*(.+)$/im;
+/** A salutation at the start of a line or a sentence, up to its comma or the line's end (QA, 7 Dec: "Dear Mr …, We write …"). */
+const GREETING =
+  /(^|[.!?]\s+)[ \t]*(?:Dear|Sehr geehrte[rs]?|Guten Tag|Madame|Monsieur|Mesdames|Messieurs|Gentil[ei]|Egregi[oa]|Spettabile|To whom it may concern)\b[^,\n]{0,60}(?:,|\n|$)/gim;
+
+/**
+ * A title from the person's first words: the letter's subject line when it has
+ * one, else what they wrote without the salutation and the words they hide,
+ * cut at a word near 60 characters. A prefix of their own ("QA TEST") stays.
+ */
+export function fallbackTitle(text: string, hide: readonly string[] = []): string {
+  let source = SUBJECT_LINE.exec(text)?.[1] ?? text;
+  for (let i = 0; i < 2; i++) source = source.replace(GREETING, "$1");
+  for (const word of hide) if (word.trim()) source = source.split(word).join(" ");
+  const flat = source.replace(/[#*_`>\[\]]/g, " ").replace(/\s+/g, " ").trim();
   if (flat.length <= 60) return flat;
   const cut = flat.slice(0, 60);
   const at = cut.lastIndexOf(" ");
@@ -325,7 +337,7 @@ export async function ensureTitle(db: Db, m: OpenMatter): Promise<void> {
   for (const row of rows) {
     const body = m.sealer.open<{ role?: string; text?: string }>("event", row.sealed);
     if (body.role === "user" && body.text?.trim()) {
-      const title = fallbackTitle(body.text);
+      const title = fallbackTitle(body.text, core.hide);
       if (title) await updateCore(db, m, (c) => (c.title === DEFAULT_TITLE ? { ...c, title } : c));
       return;
     }

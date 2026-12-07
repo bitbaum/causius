@@ -49,7 +49,8 @@ export type AnswerProblem =
   | "tone"
   | "unresearched_law"
   | "uncited"
-  | "today";
+  | "today"
+  | "untitled";
 
 const TODAY_WORD = /\b(?:today|heute|oggi)\b|\baujourd'hui/gi;
 const TODAY_LEAD = /^\s*(?:ist|is|war|was|est|è|,|:|\(|[-–])?\s*(?:(?:der|den|le|il)\s+)?/i;
@@ -238,6 +239,8 @@ export function answerProblems(
     canReadLaw?: boolean;
     /** read_law or search_law returned text this turn. */
     lawRead?: boolean;
+    /** The matter still has no title or summary of its own, and this turn did not call update_matter. */
+    untitled?: boolean;
   },
 ): AnswerProblem[] {
   const problems: AnswerProblem[] = [];
@@ -290,6 +293,7 @@ export function answerProblems(
   const tone = answerTone(text, turn);
   if (tone.letter.length || tone.advice.length) problems.push("tone");
   if (turn.today && wrongToday(text, turn.today)) problems.push("today");
+  if (turn.untitled) problems.push("untitled");
   return problems;
 }
 
@@ -320,7 +324,9 @@ export function repairPrompt(
   extra: { tone?: string; today?: string } = {},
 ): string {
   const lines = problems.map((p) =>
-    p === "today"
+    p === "untitled"
+      ? "This matter has no title or summary of its own yet: call update_matter with a short plain title (no names, no salutation) and the 2-3 line summary, then answer."
+      : p === "today"
       ? `Today is ${extra.today ?? "the date in the last system message"} (Europe/Zurich); your answer gives another day for today. Correct it, and count any days from today.`
       : p === "unresearched_law"
       ? "This matter is under Swiss or Liechtenstein law, and the person asks for the rules or your answer says which law applies, but no law was read this turn. Research with search_law or read_law (for a refund or billing dispute, start with OR Art. 1 ff., Art. 97 ff. and Art. 62 ff.) and cite each rule as [n]. If nothing can be read, say so and list the candidate rules, each marked \"unverified\"."

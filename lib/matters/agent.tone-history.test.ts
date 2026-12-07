@@ -98,3 +98,19 @@ describe("amount roles in update_matter (round 3, item 5)", () => {
     expect(model.messages(1).at(-1)!.content).toContain("one amount per role");
   });
 });
+
+describe("the first turn names the matter (round 3, item 17)", () => {
+  it("asks for update_matter when the first answer comes without it", async () => {
+    const id = await createMatter(db, MASTER, { ownerSub: OWNER, core: { title: "New matter", summary: "", area: "", facts: [], hide: [] } });
+    const model = scriptedModel([{ text: "I read your letter. Tell me what you want to achieve." }, { text: "I read your letter." }]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, text: "Dear Mr X, We write about a disputed invoice of CHF 49.90." });
+    expect(model.seen[1]).toContain("call update_matter with a short plain title");
+  });
+
+  it("does not ask once the matter has its title and summary", async () => {
+    const id = await createMatter(db, MASTER, { ownerSub: OWNER, core: { title: "Disputed invoice", summary: "Invoice disputed.\nWants it explained.\nWrite to them.", area: "", facts: [], hide: [] } });
+    const model = scriptedModel([{ text: "Noted." }]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, text: "Any news?" });
+    expect(model.seen).toHaveLength(1);
+  });
+});

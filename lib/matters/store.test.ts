@@ -9,6 +9,7 @@ import {
   createMatter,
   decideApproval,
   deleteMatter,
+  fallbackTitle,
   listMatters,
   loadMatter,
   NotAllowed,
@@ -175,5 +176,21 @@ describe("earlier versions of a draft (round 3, item 4)", () => {
     await addDocument(db, m, { name: "Card issuer letter", mime: "text/markdown", origin: "draft", to: "company", text: NEW.replace("Google Cloud Billing Support", "Example Bank AG"), bySub: "agent" });
     const docs = (await loadMatter(db, MASTER, id, "owner-s"))!.documents;
     expect(docs.every((d) => !d.supersededBy)).toBe(true);
+  });
+});
+
+describe("a title from the first words (round 3, item 17)", () => {
+  it("drops the salutation", () => {
+    expect(fallbackTitle("Dear Mr X, We write about a disputed invoice")).not.toMatch(/^Dear/);
+    expect(fallbackTitle("Dear Mr X, We write about a disputed invoice")).toBe("We write about a disputed invoice");
+    expect(fallbackTitle("QA TEST, delete me. Dear Mr Andrew Martin, We write about a disputed invoice", ["Andrew Martin"])).toBe("QA TEST, delete me. We write about a disputed invoice");
+    expect(fallbackTitle("Sehr geehrte Frau Muster\nWir schreiben wegen Ihrer Rechnung.")).toBe("Wir schreiben wegen Ihrer Rechnung.");
+  });
+  it("prefers the subject line", () => {
+    expect(fallbackTitle("Muster Telecom AG\nDear Mr X,\nRe: Disputed invoice no. 123\nWe write about …")).toBe("Disputed invoice no. 123");
+    expect(fallbackTitle("Betreff: Mietzinserhöhung per 1. April\nSehr geehrte Damen und Herren")).toBe("Mietzinserhöhung per 1. April");
+  });
+  it("removes words the owner hides", () => {
+    expect(fallbackTitle("Invoice for Erika Muster from the gym", ["Erika Muster"])).toBe("Invoice for from the gym");
   });
 });
