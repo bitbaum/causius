@@ -242,3 +242,23 @@ describe("every date the letter sets (round 3, item 15)", () => {
     expect(out.ok && out.case.dates).toEqual([{ date: "2027-01-15", kind: "hearing", quote: "A hearing is scheduled on 15 January 2027." }]);
   });
 });
+
+describe("a passed deadline is not the headline (round 3, item 8)", () => {
+  const env = { GROQ_API_KEY: "k" };
+  it("takes the next stated date ahead and keeps the passed one", async () => {
+    const letter = "Dear Ms Muster,\nPlease send the photos by 1 December 2026 and the repair quote by 15 December 2026.\nKind regards";
+    const { impl } = vendor(JSON.stringify({ title: "Repair claim", deadline: "2026-12-01", deadlineQuote: "Please send the photos by 1 December 2026" }));
+    const out = await analyzeLetter(request({ text: letter }), { env, fetchImpl: impl, today: "2026-12-07" });
+    expect(out.ok && out.case.deadline).toBe("2026-12-15");
+    expect(out.ok && out.case.deadlineQuote).toContain("15 December 2026");
+    expect(out.ok && out.case.passedDeadlines).toEqual([{ date: "2026-12-01", quote: "Please send the photos by 1 December 2026" }]);
+  });
+
+  it("keeps the passed date when nothing is ahead", async () => {
+    const letter = "Please send the photos by 1 December 2026.";
+    const { impl } = vendor(JSON.stringify({ title: "Repair claim", deadline: "2026-12-01", deadlineQuote: "Please send the photos by 1 December 2026." }));
+    const out = await analyzeLetter(request({ text: letter }), { env, fetchImpl: impl, today: "2026-12-07" });
+    expect(out.ok && out.case.deadline).toBe("2026-12-01");
+    expect(out.ok && out.case.passedDeadlines).toBeUndefined();
+  });
+});

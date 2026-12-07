@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { formatDate, type CaseFile } from "@/lib/case";
 import { anonymisedCase } from "@/lib/case-export";
 import { resolveDeadlineSource, splitAtQuote, type DeadlineSource } from "@/lib/deadline";
+import { dayWithWeekday } from "@/lib/plan";
 import { ROUTES } from "@/lib/routes";
 import { useToday } from "@/lib/store";
 import { CalendarButton, CountdownText, LawSource, SourceLabel } from "./DeadlineBits";
@@ -28,7 +29,7 @@ interface Props {
  * also marked in the letter below), the law, or the person. The countdown is
  * red only when it has passed.
  */
-function Deadline({ deadline, source, title }: { deadline: string; source: DeadlineSource; title: string }) {
+function Deadline({ deadline, source, title, passed = [] }: { deadline: string; source: DeadlineSource; title: string; passed?: { date: string; quote: string }[] }) {
   const t = useTranslations("Case");
   const locale = useLocale();
   const today = useToday();
@@ -39,6 +40,11 @@ function Deadline({ deadline, source, title }: { deadline: string; source: Deadl
       <p className="mt-1 text-sm text-fg-secondary">
         <CountdownText due={deadline} today={today} />
       </p>
+      {passed.map((p) => (
+        <p key={p.date} className="mt-1 text-sm text-fg-secondary">
+          {t("passedDeadline", { date: dayWithWeekday(p.date, locale, formatDate(p.date, locale)) })} <span className="italic">&laquo;{p.quote}&raquo;</span>
+        </p>
+      ))}
       <p className="mt-2">
         <SourceLabel source={source} />
       </p>
@@ -161,7 +167,7 @@ export function CaseView({ data, onChange, onDelete, onSaveCopy, next }: Props) 
         </div>
         <div className="grid gap-4">
           {data.deadline ? (
-            <Deadline deadline={data.deadline} source={deadlineSource!} title={data.title} />
+            <Deadline deadline={data.deadline} source={deadlineSource!} title={data.title} passed={data.passedDeadlines} />
           ) : (
             analysed && (
               <p className="rounded-control border border-accent px-5 py-4 text-sm leading-relaxed">

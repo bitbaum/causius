@@ -242,6 +242,7 @@
     "choosePhotos": "Choose photos"
   },
   "Case": {
+    "passedDeadline": "Passed: {date}",
     "replyBy": "Reply by",
     "deadlineSource": "The letter says:",
     "checkDeadline": "Check it against your letter.",

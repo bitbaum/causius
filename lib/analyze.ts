@@ -16,7 +16,7 @@ import { byokChain, isByokConfig } from "@bitbaum/ai-kit/byok";
 import { z } from "zod";
 import { MAX_IMAGE_B64, MAX_PAGES, MAX_TEXT } from "./analyze-limits";
 import { newId, parseCase, type CaseFile } from "./case";
-import { zurichToday } from "./dates";
+import { datesIn, statedDeadlineDates, zurichToday } from "./dates";
 import { locateQuote } from "./deadline";
 import { SITE } from "./site";
 import { localeEnglishNames, locales } from "../i18n/routing";
@@ -201,9 +201,46 @@ export function extractJson(reply: string): unknown {
  * What the server checks after the model: every extra date keeps only a quote
  * found in the original text (a date nobody can check is not shown).
  */
-export function checkedCase(c: CaseFile, original: string, _today: string): CaseFile {
+export function checkedCase(c: CaseFile, original: string, today: string): CaseFile {
   const dates = c.dates?.filter((d) => original && locateQuote(original, d.quote));
-  return { ...c, dates: dates?.length ? dates : undefined };
+  return nextDeadline({ ...c, dates: dates?.length ? dates : undefined }, original, today);
+}
+
+/** The sentence of `text` that states `iso`, trimmed; undefined when none does. */
+function sentenceWith(text: string, iso: string, today: string): string | undefined {
+  return text
+    .split(/(?<=[.!?])\s+(?=\p{Lu})|\n+/u)
+    .map((s) => s.trim())
+    .find((s) => datesIn(s, today).includes(iso));
+}
+
+/**
+ * A deadline that has already passed is not the headline when the letter
+ * states another one ahead (QA, 7 Dec: "photos by 1 December and the repair
+ * quote by 15 December" read on 7 December headlined 1 December). The next
+ * stated date ahead becomes the deadline, with its sentence; the passed ones
+ * are kept to be shown grey. With nothing ahead, the passed date stays.
+ */
+function nextDeadline(c: CaseFile, original: string, today: string): CaseFile {
+  if (!c.deadline || c.deadline >= today || !original) return c;
+  const stated = statedDeadlineDates(original, today);
+  const ahead = stated.filter((d) => d >= today).sort()[0];
+  if (!ahead) return c;
+  const passed = new Map<string, string>();
+  const firstQuote = c.deadlineQuote ?? sentenceWith(original, c.deadline, today);
+  if (firstQuote) passed.set(c.deadline, firstQuote);
+  for (const d of stated.filter((d) => d < today).sort()) {
+    const quote = sentenceWith(original, d, today);
+    if (quote && !passed.has(d)) passed.set(d, quote);
+  }
+  const quote = sentenceWith(original, ahead, today);
+  return {
+    ...c,
+    deadline: ahead,
+    deadlineQuote: quote,
+    deadlineSource: quote ? "letter" : "user",
+    passedDeadlines: passed.size ? [...passed].map(([date, q]) => ({ date, quote: q })) : undefined,
+  };
 }
 
 /** A model's reply as a case. The model does not get to choose the id or tick the checklist. */

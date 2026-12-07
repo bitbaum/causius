@@ -104,6 +104,11 @@ export const CaseFileSchema = z
     deadlineSource: StoredSourceKind.optional().catch(undefined),
     /** Every other date the document sets, each with its sentence. */
     dates: listOf(CaseDateSchema, 12).optional(),
+    /**
+     * Time limits the letter states that had already passed when it was read
+     * (QA, 7 Dec): shown grey under the deadline, which is the next one ahead.
+     */
+    passedDeadlines: listOf(CaseDateSchema.pick({ date: true, quote: true }), 12).optional(),
     summary: text(3000).catch(""),
     /** What happens if nothing is done. */
     consequence: optionalText(1000),

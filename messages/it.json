@@ -242,6 +242,7 @@
     "choosePhotos": "Scegli le foto"
   },
   "Case": {
+    "passedDeadline": "Scaduto: {date}",
     "replyBy": "Rispondere entro",
     "deadlineSource": "La lettera dice:",
     "checkDeadline": "Lo verifichi sulla sua lettera.",

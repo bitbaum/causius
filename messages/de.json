@@ -242,6 +242,7 @@
     "choosePhotos": "Fotos wählen"
   },
   "Case": {
+    "passedDeadline": "Vergangen: {date}",
     "replyBy": "Antwort bis",
     "deadlineSource": "Im Brief steht:",
     "checkDeadline": "Vergleichen Sie es mit Ihrem Brief.",
