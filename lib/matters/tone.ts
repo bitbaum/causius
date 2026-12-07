@@ -205,6 +205,16 @@ export function closingProblem(body: string, _lang?: string): string | null {
   return "not stored: close with thanks and an offer of a call. End the letter with a thank-you and an offer to talk by phone (for example: \"Thank you for your help. I am happy to discuss this by phone.\"), in the letter's language, then call draft_document again.";
 }
 
+/**
+ * Every letter offers a call, except one to an authority that the letter shows
+ * is one (round 4, item 13: a letter to the landlord sent as to:"person" had
+ * thanks and no call offer). Landlords, property managers, employers and
+ * private persons are held to it like a company.
+ */
+export function needsCallOffer(to: LetterTo | undefined, body: string, title = ""): boolean {
+  return letterSpans(body).length > 0 && letterRecipient(to, body, title) !== "authority";
+}
+
 const GUIDE = /^\s*(?:#{1,6}\s|\d+[.)]\s|[-*]\s+(?:Step|Schritt|Étape|Passo)\b)|\b(?:How to|Step \d|Schritt \d|Étape \d|Passo \d|Tipp?s?:|Conseils?:|Consigli:)/im;
 
 /**

@@ -60,12 +60,8 @@ import { admitsNoSource, answerProblems, ASKS_LAW, makesLegalClaim, answerTone, 
 import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, withCorrectWeekdays, type DateLocale } from "../dates";
 import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
-import { amountRoleProblems, amountRoleRewrite, closingProblem, letterRecipient, letterShapeProblem, toneProblems, toneRewrite, type LetterTo } from "./tone";
+import { amountRoleProblems, amountRoleRewrite, closingProblem, letterShapeProblem, needsCallOffer, toneProblems, toneRewrite, type LetterTo } from "./tone";
 import { forModel, toneFiltered, withoutToneSentences } from "./history";
-import { letterSpans } from "./letters";
-
-/** A body with a salutation and a closing: a letter, held to a letter's closing. */
-const isLetter = (body: string) => letterSpans(body).length > 0;
 import { parseMarkupCalls, stripMarkup } from "./tool-markup";
 import { isUsableSource, LAW_PLACES, lawConcept, lawFirst, RESEARCH_LAW_NOW, RULES_TO_CHECK } from "./law-first";
 
@@ -1365,7 +1361,7 @@ async function runTurnLocked(input: {
           if (tone.length) return toneRewrite(tone);
           const shape = letterShapeProblem(args.body!);
           if (shape) return shape;
-          if (isLetter(args.body!) && letterRecipient(args.to as LetterTo, args.body!, args.title) === "company") {
+          if (needsCallOffer(args.to as LetterTo, args.body!, args.title)) {
             const closing = closingProblem(args.body!, args.language ?? input.locale);
             if (closing) return closing;
           }
