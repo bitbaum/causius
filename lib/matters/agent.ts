@@ -402,11 +402,14 @@ const COULD_NOT_LOOK: Record<Locale, string> = {
 };
 
 /** What a tool call says about where the work is, for the status line. */
-const STAGE_OF: Partial<Record<string, "researching" | "drafting">> = {
-  web_search: "researching",
-  read_page: "researching",
-  read_law: "researching",
-  search_law: "researching",
+/** The stages of a turn the screens show (round 4, item 5), in the order work usually takes. */
+export const TURN_STAGES = ["reading", "researching_law", "researching_web", "drafting", "checking"] as const;
+export type TurnStage = (typeof TURN_STAGES)[number];
+const STAGE_OF: Partial<Record<string, TurnStage>> = {
+  web_search: "researching_web",
+  read_page: "researching_web",
+  read_law: "researching_law",
+  search_law: "researching_law",
   draft_document: "drafting",
   request_approval: "drafting",
 };
@@ -714,8 +717,8 @@ async function runTurnLocked(input: {
   today?: string;
   /** The person's message is already stored (lib/matters/turns.ts did it once): do not append it again. */
   userMessageAppended?: boolean;
-  /** Called as the work moves on: reading, researching, drafting, checking. Never carries text. */
-  onStage?: (stage: "reading" | "researching" | "drafting" | "checking") => void;
+  /** Called before each piece of work: reading, researching_law, researching_web, drafting, checking. Never carries text. */
+  onStage?: (stage: TurnStage) => void;
   /** False while the runner will try this turn again: a failed attempt then leaves no step behind. */
   lastAttempt?: boolean;
   /** Injected in tests. */
@@ -899,7 +902,7 @@ async function runTurnLocked(input: {
       // Liechtenstein reads its own acts: the Swiss Code of Obligations is not read for it.
       ...(view.jurisdiction!.startsWith("CH") ? concept.articles.map((a) => ({ name: "read_law", args: JSON.stringify(a) })) : []),
     ];
-    input.onStage?.("researching");
+    input.onStage?.("researching_law");
     const results: string[] = [];
     for (const call of calls) {
       const result = await runTool(call.name, call.args);
@@ -1081,14 +1084,13 @@ async function runTurnLocked(input: {
     }
 
     trace([]);
-    for (const call of turn.toolCalls) {
-      const stage = STAGE_OF[call.name];
-      if (stage) input.onStage?.(stage);
-    }
     const results: string[] = [];
     const ran = new Set<string>();
     for (const [i, call] of turn.toolCalls.entries()) {
       const key = `${call.name}:${call.args}`;
+      // The stage is said before the tool runs, so a short one is seen too (item 5).
+      const stage = STAGE_OF[call.name];
+      if (stage) input.onStage?.(stage);
       const result =
         i >= MAX_CALLS_PER_ROUND
           ? `not run: at most ${MAX_CALLS_PER_ROUND} tool calls are run from one reply; call again for what is still needed`
