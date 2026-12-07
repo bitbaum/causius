@@ -1,3 +1,4 @@
+import { formatDate } from "./case";
 import { weekdayOf } from "./dates";
 
 /**
@@ -64,4 +65,9 @@ export function emptyDay(items: readonly PlanItem[], selected: string): { kind: 
 /** "Fri 11 Dec": the true weekday of a date, from the calendar, in the reader's language. */
 export function dayWithWeekday(iso: string, locale: string, formatted: string): string {
   return `${weekdayOf(iso, locale, "short")} ${formatted}`;
+}
+
+/** The next-due date of a matter's headline, with its weekday as the plan rows have it ("Fri 11 December 2026"). */
+export function headlineDate(iso: string, locale: string): string {
+  return dayWithWeekday(iso, locale, formatDate(iso, locale));
 }

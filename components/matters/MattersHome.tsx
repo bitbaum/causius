@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { card, chip, field, link } from "@/components/ui";
 import { Link, useRouter } from "@/i18n/navigation";
-import { formatDate } from "@/lib/case";
+import { headlineDate } from "@/lib/plan";
 import { daysBetween } from "@/lib/dates";
 import { jurisdictionLabel } from "@/lib/jurisdictions";
 import { JurisdictionOptions } from "@/components/JurisdictionOptions";
@@ -210,7 +210,7 @@ export function MattersHome({
                   <TurnChip turn={m.turn} now={now} />
                   {m.nextDue && (
                     <span className={nextDueTone(m.nextDue, today)}>
-                      {t(m.nextDue.passed ? "passedAgo" : "nextDue", { date: formatDate(m.nextDue.date, locale), label: m.nextDue.label })}
+                      {t(m.nextDue.passed ? "passedAgo" : "nextDue", { date: headlineDate(m.nextDue.date, locale), label: m.nextDue.label })}
                     </span>
                   )}
                   {m.pendingApprovals > 0 && (

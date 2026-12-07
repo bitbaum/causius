@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allPlanned, dayWithWeekday, emptyDay, isPassed, jumpTo, openFutureDates, type PlanItem } from "./plan";
+import { allPlanned, dayWithWeekday, emptyDay, headlineDate, isPassed, jumpTo, openFutureDates, type PlanItem } from "./plan";
 
 const item = (id: string, due: string | null, extra: Partial<PlanItem> = {}): PlanItem => ({ id, kind: "task", due, status: "open", label: id, ...extra });
 
@@ -57,5 +57,12 @@ describe("done items (round 3, item 6)", () => {
     const unticked = allPlanned(items.map((i) => (i.id === "b" ? { ...i, status: "open" as const } : i)), "2026-12-07");
     expect(unticked.done.map((i) => i.id)).toEqual(["d"]);
     expect(unticked.open.map((i) => i.id)).toEqual(["b", "c"]);
+  });
+});
+
+describe("the headline date (round 3, item 7)", () => {
+  it("carries the weekday, like the plan rows", () => {
+    expect(headlineDate("2026-12-11", "en")).toBe("Fri 11 December 2026");
+    expect(headlineDate("2026-12-11", "de")).toMatch(/^Fr\.? 11\. Dezember 2026$/);
   });
 });
