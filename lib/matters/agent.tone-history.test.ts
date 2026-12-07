@@ -114,3 +114,17 @@ describe("the first turn names the matter (round 3, item 17)", () => {
     expect(model.seen).toHaveLength(1);
   });
 });
+
+describe("a past time limit in new text (round 3, item 7)", () => {
+  it("asks once in the turn that brings it, and not in the next turn", async () => {
+    const id = await createMatter(db, MASTER, { ownerSub: OWNER, core: { title: "Landlord", summary: "Letter.\nWants to answer.\nReply.", area: "", facts: [], hide: [] } });
+    const m = (await openMatter(db, MASTER, id, OWNER))!;
+    await addDocument(db, m, { name: "Letter", mime: "text/plain", origin: "upload", text: "Please respond by 1 December 2026.", bySub: OWNER });
+    const first = scriptedModel([{ text: "Noted." }, { text: "Noted." }]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: first.impl, text: "See the letter." });
+    expect(first.seen.filter((b) => b.includes("record_deadline with passed: true"))).toHaveLength(1);
+    const next = scriptedModel([{ text: "You are welcome." }]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: next.impl, text: "Thanks." });
+    expect(next.seen).toHaveLength(1);
+  });
+});

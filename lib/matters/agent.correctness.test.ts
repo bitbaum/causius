@@ -207,7 +207,8 @@ describe("real deadlines and plan dates", () => {
     const model = scriptedModel([{ text: "Your reply is due 11 December." }]);
     const rounds: string[][] = [];
     await run(id, "Reply by 11 December. The old Frist 3 December is over.", model, { onRound: (r: { problems: string[] }) => rounds.push(r.problems) });
-    expect(rounds).toEqual([[]]);
+    // Never "unrecorded" for either; the past date in the new message is asked about once (round 3, item 7).
+    expect(rounds).toEqual([["past_unrecorded"], []]);
   });
 
   it("warns when a step is dated after the deadline it serves", async () => {

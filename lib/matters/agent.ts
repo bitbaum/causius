@@ -832,6 +832,12 @@ async function runTurnLocked(input: {
     view.core.title === fallbackTitle(first) ||
     view.core.title === fallbackTitle(first, view.core.hide));
   let matterUpdated = false;
+  // Text new in this turn (the message, and uploads since the last answer) that states a time limit
+  // already past, on a date no item has: asked about once, in this turn only (item 7).
+  const lastAnswerAt = view.events.filter((e) => e.kind === "message" && e.role === "assistant").at(-1)?.at ?? "";
+  const newTexts = [input.text, ...view.documents.filter((d) => d.origin === "upload" && d.createdAt > lastAnswerAt).map((d) => docTexts.get(d.id) ?? "")];
+  const itemDates = new Set(view.items.map((i) => i.due).filter(Boolean));
+  let pastStated = [...new Set(newTexts.flatMap((t) => statedDeadlineDates(t, today)))].filter((d) => d < today && !itemDates.has(d)).sort();
   // Provisions read this turn: a draft may cite only these.
   const provisionsSeen: ProvisionRead[] = [];
   let drafted = 0;
@@ -920,6 +926,7 @@ async function runTurnLocked(input: {
         canReadLaw,
         lawRead,
         untitled: needsTitle && !matterUpdated,
+        pastStated,
       });
       trace(problems);
       // The best real answer of the turn so far, without any narration: what
@@ -950,9 +957,12 @@ async function runTurnLocked(input: {
               : repairPrompt(correctable, reader, missingDates(turn.text, { deadlines: recorded, recorded: [...deadlineDates], stated, today }), {
                   tone: correctable.includes("tone") ? answerToneRepair(answerTone(turn.text, { own: ownTexts, ownMessage: input.text })) : undefined,
                   today: `${weekdayOf(today, "en", "long")} ${today}`,
+                  past: pastStated,
                 }),
           },
         );
+        // A past date in the new text is asked about once per turn (item 7).
+        pastStated = [];
         continue;
       }
       if (!substance && !bestAnswer && !mustAnswer) {

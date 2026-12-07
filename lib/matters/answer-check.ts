@@ -50,7 +50,8 @@ export type AnswerProblem =
   | "unresearched_law"
   | "uncited"
   | "today"
-  | "untitled";
+  | "untitled"
+  | "past_unrecorded";
 
 const TODAY_WORD = /\b(?:today|heute|oggi)\b|\baujourd'hui/gi;
 const TODAY_LEAD = /^\s*(?:ist|is|war|was|est|è|,|:|\(|[-–])?\s*(?:(?:der|den|le|il)\s+)?/i;
@@ -241,6 +242,8 @@ export function answerProblems(
     lawRead?: boolean;
     /** The matter still has no title or summary of its own, and this turn did not call update_matter. */
     untitled?: boolean;
+    /** Past time limits the text new in this turn states, with no item on that date; asked about once. */
+    pastStated?: readonly string[];
   },
 ): AnswerProblem[] {
   const problems: AnswerProblem[] = [];
@@ -294,6 +297,7 @@ export function answerProblems(
   if (tone.letter.length || tone.advice.length) problems.push("tone");
   if (turn.today && wrongToday(text, turn.today)) problems.push("today");
   if (turn.untitled) problems.push("untitled");
+  if (turn.pastStated?.length) problems.push("past_unrecorded");
   return problems;
 }
 
@@ -321,10 +325,12 @@ export function repairPrompt(
   problems: readonly AnswerProblem[],
   reader?: { language: string },
   dates: readonly string[] = [],
-  extra: { tone?: string; today?: string } = {},
+  extra: { tone?: string; today?: string; past?: readonly string[] } = {},
 ): string {
   const lines = problems.map((p) =>
-    p === "untitled"
+    p === "past_unrecorded"
+      ? `The new text states ${extra.past?.length ? extra.past.join(", ") : "a date"}, which has passed, and no item has that date. If this was a time limit, call record_deadline with passed: true; if it is an event date (a payment or a collection), call note_fact. Then answer.`
+      : p === "untitled"
       ? "This matter has no title or summary of its own yet: call update_matter with a short plain title (no names, no salutation) and the 2-3 line summary, then answer."
       : p === "today"
       ? `Today is ${extra.today ?? "the date in the last system message"} (Europe/Zurich); your answer gives another day for today. Correct it, and count any days from today.`
