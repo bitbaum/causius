@@ -20,6 +20,8 @@ import { newId, parseCase, type CaseFile } from "./case";
 import { datesIn, statedDeadlineDates, zurichToday } from "./dates";
 import { locateQuote } from "./deadline";
 import { answerLanguage } from "./matters/answer-check";
+import { closingLineIndex } from "./matters/letters";
+import { closingProblem } from "./matters/tone";
 import { SITE } from "./site";
 import { localeEnglishNames, locales } from "../i18n/routing";
 
@@ -205,8 +207,8 @@ export function extractJson(reply: string): unknown {
  */
 export function checkedCase(c: CaseFile, original: string, today: string): CaseFile {
   const dates = c.dates?.filter((d) => original && locateQuote(original, d.quote));
-  // The reply's letter head is dated today, never the deadline (round 4, item 3).
-  const draftReply = c.draftReply && { ...c.draftReply, text: todayInLetterHead(c.draftReply.text, today) };
+  // The reply's letter head is dated today, never the deadline (round 4, item 3), and it ends with thanks and a call offer (item 7).
+  const draftReply = c.draftReply && { ...c.draftReply, text: withCallOffer(todayInLetterHead(c.draftReply.text, today), c.draftReply.lang) };
   return nextDeadline({ ...c, dates: dates?.length ? dates : undefined, draftReply }, original, today);
 }
 
@@ -218,6 +220,25 @@ export function checkedCase(c: CaseFile, original: string, today: string): CaseF
  */
 const SENTENCE_END =
   /(?<=[.!?])(?<!(?:^|[^\p{L}\p{N}])\d{1,2}\.)(?<!(?:^|[^\p{L}])(?:Nr|Art|Abs|Ziff|lit|ca|bzw|vgl|Dr|Prof|z\.B|d\.h|u\.a)\.)\s+(?=\p{Lu})|\n+/u;
+
+/** The one sentence a quick-check reply gets when it does not offer a call; no extra model call (item 7). */
+const CALL_OFFER_SENTENCE: Record<string, string> = {
+  en: "Thank you, and I am happy to discuss this in a short call.",
+  de: "Vielen Dank; gerne bespreche ich das auch in einem kurzen Telefonat.",
+  fr: "Je vous remercie et reste volontiers disponible pour un bref appel.",
+  it: "La ringrazio e resto volentieri a disposizione per una breve chiamata.",
+};
+
+/** The reply with a thank-you and a call offer before its closing formula, when closingProblem finds none. */
+export function withCallOffer(text: string, lang: string): string {
+  const sentence = CALL_OFFER_SENTENCE[lang.slice(0, 2).toLowerCase()];
+  if (!sentence || !closingProblem(text, lang)) return text;
+  const lines = text.split("\n");
+  const at = closingLineIndex(lines);
+  if (at < 0) return `${text.trimEnd()}\n\n${sentence}`;
+  lines.splice(at, 0, sentence, "");
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n");
+}
 
 /** The sentence of `text` that states `iso`, trimmed; undefined when none does. */
 function sentenceWith(text: string, iso: string, today: string): string | undefined {
