@@ -649,6 +649,7 @@
     "earlierVersions": "Versioni precedenti ({count})",
     "doneGroup": "Fatto ({count})",
     "doneTag": "Fatto",
+    "rewriteIn": "Riscrivere in {language}",
     "passedGroup": "Passati ({count})",
     "draftCopy": "Copia",
     "draftCopied": "Copiato",

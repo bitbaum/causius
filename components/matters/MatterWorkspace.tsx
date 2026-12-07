@@ -10,11 +10,12 @@ import { btnQuiet, card, eyebrow, field, link, summaryText } from "@/components/
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatDate } from "@/lib/case";
 import { resolveDeadlineSource } from "@/lib/deadline";
-import { DraftView } from "./DraftView";
+import { DraftView, rewriteMessage } from "./DraftView";
 import { toChat } from "./to-chat";
 import { patchJurisdiction, pickJurisdiction, type PickState } from "./jurisdiction-pick";
 import { allPlanned, dayWithWeekday, emptyDay, isPassed, jumpTo, openFutureDates } from "@/lib/plan";
 import { jurisdictionLabel } from "@/lib/jurisdictions";
+import { localeEnglishNames, localeNames, toLocale } from "@/i18n/routing";
 import type { MatterView, MessageEvent } from "@/lib/matters/store";
 import type { TurnState } from "@/lib/matters/turns";
 import { API, ROUTES } from "@/lib/routes";
@@ -203,6 +204,8 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
     setSelectedDate(dateKey(next));
   };
   const pending = m.approvals.filter((a) => a.status === "pending");
+  // The owner and a helper may ask for a draft in their language; an observer may not.
+  const canWrite = m.role !== "observer";
   // Drafts a newer one of the same purpose replaces: kept, collapsed, newest first.
   const earlier = m.documents.filter((d) => d.supersededBy).reverse();
   const lastUser = [...m.events].reverse().find((e): e is MessageEvent => e.kind === "message" && e.role === "user");
@@ -432,7 +435,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
         <Panel title={t("documents")}>
           <ul className="grid gap-1">
             {m.documents.filter((d) => !d.supersededBy).map((d) => (
-              <DocumentRow key={d.id} id={id} doc={d} />
+              <DocumentRow key={d.id} id={id} doc={d} rewrite={canWrite ? () => void send(rewriteMessage(d.name, localeEnglishNames[toLocale(locale)])) : undefined} />
             ))}
           </ul>
           {earlier.length > 0 && (
@@ -472,8 +475,9 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
   );
 }
 
-function DocumentRow({ id, doc: d }: { id: string; doc: MatterView["documents"][number] }) {
+function DocumentRow({ id, doc: d, rewrite }: { id: string; doc: MatterView["documents"][number]; rewrite?: () => void }) {
   const t = useTranslations("Matter");
+  const locale = toLocale(useLocale());
   return (
     <li className="text-sm">
       {d.origin === "draft" ? (
@@ -481,6 +485,7 @@ function DocumentRow({ id, doc: d }: { id: string; doc: MatterView["documents"][
           name={d.name}
           url={API.matterDocument(id, d.id)}
           labels={{ copy: t("draftCopy"), copied: t("draftCopied"), copyFailed: t("draftCopyFailed"), download: t("draftDownload"), loading: t("draftLoading"), loadFailed: t("draftLoadFailed") }}
+          rewrite={rewrite ? { label: t("rewriteIn", { language: localeNames[locale] }), onClick: rewrite } : undefined}
         />
       ) : (
         <a href={API.matterDocument(id, d.id)} className={`${link} inline-flex min-h-11 items-center`}>

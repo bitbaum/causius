@@ -19,6 +19,11 @@ export interface DraftLabels {
   loadFailed: string;
 }
 
+/** The one message the "Rewrite in …" button sends through the normal turn. */
+export function rewriteMessage(title: string, language: string): string {
+  return `Please rewrite the draft '${title}' in ${language}`;
+}
+
 /** Writes `text` with `write` (the clipboard); never throws. */
 export async function copyText(text: string, write: (text: string) => Promise<void>): Promise<"copied" | "failed"> {
   try {
@@ -54,12 +59,15 @@ export function DraftView({
     return r.text();
   },
   write = (text: string) => navigator.clipboard.writeText(text),
+  rewrite,
 }: {
   name: string;
   url: string;
   labels: DraftLabels;
   load?: (url: string) => Promise<string>;
   write?: (text: string) => Promise<void>;
+  /** For a reader who may write: the draft in their own language, asked in one message. */
+  rewrite?: { label: string; onClick: () => void };
 }) {
   const [text, setText] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -93,6 +101,11 @@ export function DraftView({
           <a href={url} className={link}>
             {labels.download}
           </a>
+          {rewrite && (
+            <button type="button" className={btnQuiet} onClick={rewrite.onClick}>
+              {rewrite.label}
+            </button>
+          )}
           <span aria-live="polite" className="text-xs text-fg-secondary">
             {state === "copied" ? labels.copied : state === "failed" ? labels.copyFailed : ""}
           </span>
