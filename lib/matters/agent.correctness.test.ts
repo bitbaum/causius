@@ -332,11 +332,11 @@ describe("tone", () => {
     expect((await readDocument(db, { ...m, sees: "full" }, (await view(id)).documents[0]!.id))!.text).toContain("Thank you for your help");
   });
 
-  it("refuses the live hint in a company letter, and accepts it to an authority", async () => {
+  it("refuses the live hint in a company letter, and accepts it to a named authority", async () => {
     const id = await matter();
     const hint = "Please explain the charge. I will consider whether further action - such as consumer-protection avenues - is warranted.";
     const model = scriptedModel([
-      { tools: [["draft_document", { title: "Letter", to: "company", body: hint }], ["draft_document", { title: "Complaint", to: "authority", body: hint }]] },
+      { tools: [["draft_document", { title: "Letter", to: "company", body: hint }], ["draft_document", { title: "Complaint", to: "authority", body: `To the Banking Ombudsman's office\n\n${hint}` }]] },
       { text: "Done." },
     ]);
     await run(id, "Write to my bank.", model);

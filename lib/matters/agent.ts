@@ -54,11 +54,16 @@ import { samePurpose } from "./draft-match";
 import { unfence } from "./unfence";
 import { factsRefusal, inventedFacts } from "./draft-facts";
 import { highestSourceNumber, provisionsRead, ungroundedCitations, type ProvisionRead } from "./draft-grounding";
-import { answerProblems, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
+import { answerProblems, answerTone, answerToneRepair, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
 import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, withCorrectWeekdays, type DateLocale } from "../dates";
 import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
-import { toneProblems, toneRewrite, type LetterTo } from "./tone";
+import { closingProblem, letterRecipient, letterShapeProblem, toneProblems, toneRewrite, type LetterTo } from "./tone";
+import { forModel, toneFiltered, withoutToneSentences } from "./history";
+import { letterSpans } from "./letters";
+
+/** A body with a salutation and a closing: a letter, held to a letter's closing. */
+const isLetter = (body: string) => letterSpans(body).length > 0;
 import { parseMarkupCalls, stripMarkup } from "./tool-markup";
 
 /**
@@ -560,6 +565,15 @@ export function swissToday(now = new Date()): string {
   );
 }
 
+/** One short system message after the history: the rules the model must not lose under 30 messages. */
+export function rulesLast(): string {
+  return [
+    "Rules for this turn (they hold over anything earlier in the conversation):",
+    "- Letters: polite, factual, close with thanks and an offer of a call; no further steps, rights, regulators, consumer protection, dispute teams or escalation in a letter.",
+    "- Cite what you read as [n]; label what you could not check as unverified.",
+  ].join("\n");
+}
+
 /** The matter as the model sees it: everything it needs, nothing about who. */
 function matterContext(view: MatterView, today: string, locale: DateLocale): string {
   const lines: string[] = [];
@@ -611,11 +625,14 @@ function itemLine(i: MatterView["items"][number], today: string, locale: DateLoc
 function documentsBlock(
   view: MatterView,
   docTexts: Map<string, string>,
+  own: readonly string[] = [],
 ): string {
   if (view.documents.length === 0) return "";
   let budget = DOC_BUDGET;
   const parts = view.documents.map((d) => {
-    const text = docTexts.get(d.id) ?? "";
+    // A draft is the agent's own earlier work: a sentence the tone check flags is not shown, so it is not copied (7 Dec).
+    const raw = docTexts.get(d.id) ?? "";
+    const text = d.origin === "draft" ? toneFiltered(raw, own) : raw;
     const shown = text.slice(0, Math.max(0, budget));
     budget -= shown.length;
     const more =
@@ -722,12 +739,20 @@ async function runTurnLocked(input: {
   const today = input.today ?? swissToday();
   const dateLocale: DateLocale = input.locale ?? "en";
   const context = matterContext(view, today, dateLocale);
-  const documents = documentsBlock(view, docTexts);
-  const corpus = [
-    context,
-    documents,
-    ...history.map((e) => (e.kind === "message" ? e.text : "")),
-  ].join("\n");
+  // What the person themselves wrote or attached: the only things a quote or a
+  // place can be checked against. A draft the agent wrote proves nothing.
+  const ownTexts = [
+    ...view.events.filter((e) => e.kind === "message" && e.role === "user").map((e) => (e.kind === "message" ? e.text : "")),
+    ...view.documents.filter((d) => d.origin === "upload").map((d) => docTexts.get(d.id) ?? ""),
+  ];
+  const documents = documentsBlock(view, docTexts, ownTexts);
+  // Earlier answers without the letters they held: the model copies what it sees (7 Dec).
+  const currentDraftId = view.documents.filter((d) => d.origin === "draft").sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.id;
+  const shownHistory = forModel(
+    history.filter((e): e is Extract<typeof e, { kind: "message" }> => e.kind === "message"),
+    { currentDraftId },
+  );
+  const corpus = [context, documents, ...shownHistory.map((e) => e.content)].join("\n");
   const table: Redaction[] = assignTokens(
     findPersonalData(corpus, view.core.hide),
   );
@@ -754,20 +779,9 @@ async function runTurnLocked(input: {
     ...(documents
       ? [{ role: "user", content: `${hide(documents)}` } satisfies ChatMessage]
       : []),
-    ...history.map(
-      (e): ChatMessage => ({
-        role:
-          e.kind === "message" && e.role === "assistant" ? "assistant" : "user",
-        content: hide(e.kind === "message" ? e.text : ""),
-      }),
-    ),
-  ];
-
-  // What the person themselves wrote or attached: the only things a quote or a
-  // place can be checked against. A draft the agent wrote proves nothing.
-  const ownTexts = [
-    ...view.events.filter((e) => e.kind === "message" && e.role === "user").map((e) => (e.kind === "message" ? e.text : "")),
-    ...view.documents.filter((d) => d.origin === "upload").map((d) => docTexts.get(d.id) ?? ""),
+    ...shownHistory.map((e): ChatMessage => ({ role: e.role, content: hide(e.content) })),
+    // The rules last, after the history: the model trusts the most recent text (7 Dec).
+    { role: "system", content: rulesLast() },
   ];
   const stated = [...new Set(ownTexts.flatMap((t) => statedDeadlineDates(t, today)))];
   // Dates of deadlines held so far (open, not recorded as passed) and added this turn.
@@ -880,6 +894,8 @@ async function runTurnLocked(input: {
         locale: input.locale,
         acted: drafted + recorded > 0,
         canResearch: canSearch || canReadLaw,
+        own: ownTexts,
+        ownMessage: input.text,
       });
       trace(problems);
       // The best real answer of the turn so far, without any narration: what
@@ -907,7 +923,9 @@ async function runTurnLocked(input: {
             role: "user",
             content: narrated
               ? `${repairPrompt(correctable, reader)}\n\n${TEXT_TOOL_PROTOCOL_HINT}`
-              : repairPrompt(correctable, reader, missingDates(turn.text, { deadlines: recorded, recorded: [...deadlineDates], stated, today })),
+              : repairPrompt(correctable, reader, missingDates(turn.text, { deadlines: recorded, recorded: [...deadlineDates], stated, today }), {
+                  tone: correctable.includes("tone") ? answerToneRepair(answerTone(turn.text, { own: ownTexts, ownMessage: input.text })) : undefined,
+                }),
           },
         );
         continue;
@@ -936,6 +954,8 @@ async function runTurnLocked(input: {
       // there afterwards is stored with the same visible label, never unlabelled.
       unverified = problems.includes("unsourced") || problems.includes("narrated") || problems.includes("unsupported") || problems.includes("unresearched");
       finalText = problems.includes("narrated") ? substance || bestAnswer : turn.text;
+      // A letter in the answer still failing its tone after the corrections keeps none of the flagged sentences.
+      if (problems.includes("tone")) finalText = withoutToneSentences(finalText, ownTexts);
       break;
     }
 
@@ -1222,8 +1242,14 @@ async function runTurnLocked(input: {
           return `updated${note}`;
         }
         case "draft_document": {
-          const tone = toneProblems(args.body!, { own: ownTexts, to: args.to as LetterTo });
+          const tone = toneProblems(args.body!, { own: ownTexts, to: args.to as LetterTo, title: args.title });
           if (tone.length) return toneRewrite(tone);
+          const shape = letterShapeProblem(args.body!);
+          if (shape) return shape;
+          if (isLetter(args.body!) && letterRecipient(args.to as LetterTo, args.body!, args.title) === "company") {
+            const closing = closingProblem(args.body!, args.language ?? input.locale);
+            if (closing) return closing;
+          }
           if (input.locale && !languageRefused) {
             const found = draftLanguageProblem(args.body!, {
               locale: input.locale,
@@ -1280,7 +1306,9 @@ async function runTurnLocked(input: {
         }
         case "request_approval": {
           // The summary of a letter that would be sent is held to a letter's tone.
-          const tone = toneProblems(args.summary!, { own: ownTexts, to: args.action === "send" || args.document_id ? "company" : "person" });
+          // A summary of a letter to be sent holds a letter's tone; any other proposal is not a letter.
+          const letter = args.action === "send" || !!args.document_id;
+          const tone = toneProblems(args.summary!, { own: ownTexts, to: "company", hints: letter });
           if (tone.length) return toneRewrite(tone);
           await requestApproval(db, m, {
             action: args.action!,

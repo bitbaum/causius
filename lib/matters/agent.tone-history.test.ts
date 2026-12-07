@@ -1,0 +1,69 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Db } from "../db";
+import { MASTER, testDb } from "../test/db";
+import { scriptedModel } from "../test/scripted";
+import { runTurn } from "./agent";
+import { answerProblems } from "./answer-check";
+import { addDocument, appendMessage, createMatter, loadMatter, openMatter } from "./store";
+
+let db: Db;
+let close: () => Promise<void>;
+beforeAll(async () => ({ db, close } = await testDb()));
+afterAll(() => close());
+
+const OWNER = "actor-owner";
+const ENV = { GROQ_API_KEY: "shared-key" };
+const LIVE =
+  "If I do not hear back by that date, I will consider whether further action - such as contacting the Google Cloud billing-dispute team or relevant consumer-protection avenues - is warranted.";
+const OLD_LETTER = `Dear Google Cloud Billing Support,\n\nI ask for a refund of USD 640.17.\n\n${LIVE}\n\nI look forward to your prompt update.\n\nKind regards,\n[NAME]`;
+const base = { master: MASTER, sub: OWNER, env: ENV, locale: "en" as const, today: "2026-12-07" };
+
+async function matterWithOldLetter() {
+  const id = await createMatter(db, MASTER, { ownerSub: OWNER, core: { title: "Google Cloud refund", summary: "", area: "", facts: [], hide: [] } });
+  const m = (await openMatter(db, MASTER, id, OWNER))!;
+  await appendMessage(db, m, { actor: OWNER, role: "user", text: "Please write to Google about the refund." });
+  await appendMessage(db, m, { actor: "agent", role: "assistant", text: `Here is your letter:\n\n${OLD_LETTER}\n\nSend it when ready.` });
+  await addDocument(db, m, { name: "Refund request", mime: "text/markdown", origin: "draft", text: OLD_LETTER, bySub: "agent" });
+  return id;
+}
+
+describe("an escalating draft in history never reaches the model (item 1b, 1c)", () => {
+  it("leaves the old letter out of the history and the documents, and puts the rules last", async () => {
+    const id = await matterWithOldLetter();
+    const model = scriptedModel([
+      { tools: [["draft_document", { title: "Refund request", to: "person", body: `Dear Google Cloud Billing Support,\n\nI ask for a refund of USD 640.17.\n\n${LIVE}\n\nThank you; I am happy to discuss by phone.\n\nKind regards` }]] },
+      { text: "I will revise it." },
+    ]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, text: "Please write the letter again, shorter." });
+    const sent = model.messages(0);
+    const shown = sent.filter((m) => m.role !== "system").map((m) => m.content).join("\n");
+    expect(shown).not.toContain("further action");
+    expect(shown).not.toContain("consumer-protection");
+    expect(shown).toContain("[earlier draft omitted; the current version is document");
+    // The rules come after the history.
+    const lastSystem = sent.findLastIndex((m) => m.role === "system");
+    expect(lastSystem).toBe(sent.length - 1);
+    expect(sent[lastSystem]!.content).toContain("close with thanks and an offer of a call");
+    // A draft that copies the old sentence is refused, even sent as to:"person".
+    expect(model.messages(1).at(-1)!.content).toMatch(/^Result of draft_document: not stored/);
+    const docs = (await loadMatter(db, MASTER, id, OWNER))!.documents;
+    expect(docs).toHaveLength(1);
+  });
+});
+
+describe("a letter written into the answer is tone-checked (item 1d)", () => {
+  it("asks for a rewrite when a quoted letter holds consumer-protection avenues", async () => {
+    const id = await createMatter(db, MASTER, { ownerSub: OWNER, core: { title: "Refund", summary: "", area: "", facts: [], hide: [] } });
+    const quoted = "Here is a letter you can send:\n\n> Dear Support,\n>\n> Please refund the charge. Otherwise I will look at consumer-protection avenues.\n>\n> Kind regards";
+    const model = scriptedModel([{ text: quoted }, { text: "Here is a letter:\n\n> Dear Support,\n>\n> Please refund the charge. Thank you; happy to discuss by phone.\n>\n> Kind regards" }]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, text: "Write a short note to support." });
+    expect(model.seen[1]).toContain("The letter in your answer");
+  });
+
+  it("flags escalation advice only when the person did not ask about escalation", () => {
+    const advice = "What to do next:\n- Wait until 18 December.\n- Then escalate to the consumer-protection office.";
+    const t = { toolNames: [], sources: 1, ownMessage: "What should I do?" };
+    expect(answerProblems(advice, t)).toContain("tone");
+    expect(answerProblems(advice, { ...t, ownMessage: "Can I escalate this to a regulator?" })).not.toContain("tone");
+  });
+});

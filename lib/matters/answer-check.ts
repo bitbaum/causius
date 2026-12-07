@@ -34,10 +34,46 @@
 import { stripToolCallLines } from "@bitbaum/ai-kit";
 import { datesIn, statedDeadlineDates } from "../dates";
 import { hasMarkup, stripMarkup } from "./tool-markup";
+import { letterBlocks, replaceLetters } from "./letters";
+import { toneProblems, toneRewrite, type ToneProblem } from "./tone";
 
 export { datesIn };
 
-export type AnswerProblem = "narrated" | "unsourced" | "unsupported" | "unrecorded" | "language" | "unresearched";
+export type AnswerProblem = "narrated" | "unsourced" | "unsupported" | "unrecorded" | "language" | "unresearched" | "tone";
+
+/** Escalation advice in the answer's own words (outside a letter): bodies, dispute teams, consumer protection. */
+const ESCALATION_ADVICE =
+  /\bescalat\w*|\bconsumer[\s-]+protection\b|\b(?:billing[\s-]+)?dispute[\s-]+(?:team|department|process|resolution)\b|\bsmall[\s-]+claims\b|\beskalier\w*|\bkonsumentenschutz\b|\bverbraucherschutz\b|\bstreit(?:beilegung|schlichtung)\w*|\bescalad\w*|\bprotection\s+des\s+consommateurs\b|\bservice\s+des\s+litiges\b|\btutela\s+dei\s+consumatori\b|\bufficio\s+(?:contestazioni|controversie)\b/i;
+/** The person's message asks about escalation, a regulator, a complaint or a court. */
+const ASKS_ESCALATION =
+  /escalat|regulator|ombuds|complain|consumer|court|small[\s-]+claims|sue\b|eskalier|aufsicht|beschwerde|konsumentenschutz|gericht|klage|schlichtung|escalad|régulateur|médiateur|plainte|consommat|tribunal|reclamo|mediatore|vigilanza|consumator|tribunale/i;
+
+/**
+ * The tone of an answer (live, 7 Dec): a letter written into the answer is held
+ * to a letter's tone, and the answer's own advice does not list escalation
+ * bodies or dispute teams unless the person asked about escalation.
+ */
+export function answerTone(
+  text: string,
+  turn: { own?: readonly string[]; ownMessage?: string },
+): { letter: ToneProblem[]; advice: string[] } {
+  const letter = letterBlocks(text).flatMap((b) => toneProblems(b.text, { own: turn.own, hints: true }));
+  const advice: string[] = [];
+  if (!ASKS_ESCALATION.test(turn.ownMessage ?? "")) {
+    const hit = ESCALATION_ADVICE.exec(replaceLetters(text, () => ""));
+    if (hit) advice.push(hit[0]);
+  }
+  return { letter, advice };
+}
+
+/** What the model is told when its answer fails the tone check. */
+export function answerToneRepair(found: { letter: ToneProblem[]; advice: string[] }): string {
+  const lines: string[] = [];
+  if (found.letter.length) lines.push(toneRewrite(found.letter).replace(/^not stored: /, "The letter in your answer is not accepted: "));
+  if (found.advice.length)
+    lines.push(`Your advice mentions "${found.advice[0]}", but the person did not ask about escalation. Leave escalation, consumer protection and dispute teams out of your answer; give the next practical step instead.`);
+  return lines.join("\n");
+}
 
 /** A statement of law: an article, a paragraph sign, a Swiss/Liechtenstein code or collection number. */
 const CITES_LAW =
@@ -140,6 +176,9 @@ export function answerProblems(
     acted?: boolean;
     /** Research is possible this turn: search or the law reader is reachable. */
     canResearch?: boolean;
+    /** The person's own texts (excuse an accusation word) and their current message (may ask about escalation). */
+    own?: readonly string[];
+    ownMessage?: string;
   },
 ): AnswerProblem[] {
   const problems: AnswerProblem[] = [];
@@ -170,6 +209,8 @@ export function answerProblems(
     const lang = answerLanguage(text);
     if (lang && lang !== turn.locale) problems.push("language");
   }
+  const tone = answerTone(text, turn);
+  if (tone.letter.length || tone.advice.length) problems.push("tone");
   return problems;
 }
 
@@ -197,9 +238,12 @@ export function repairPrompt(
   problems: readonly AnswerProblem[],
   reader?: { language: string },
   dates: readonly string[] = [],
+  extra: { tone?: string } = {},
 ): string {
   const lines = problems.map((p) =>
-    p === "language"
+    p === "tone"
+      ? extra.tone || "The letter in your answer is not accepted: rewrite it polite and factual, close with thanks and an offer of a call, and leave out further steps, rights, regulators, consumer protection, dispute teams and escalation."
+      : p === "language"
       ? `Your answer is not in the person's language. Write it again in ${reader?.language ?? "the language the person wrote in"}, keeping every fact, date and [n]; quote a letter or statute in its own language only where you quote it.`
       : p === "narrated"
       ? "Your answer describes tool calls instead of making them. Nothing you described has happened. Call the tools now (natively, or with the TOOL/ARGS lines), then answer."
