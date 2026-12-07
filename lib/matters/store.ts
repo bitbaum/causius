@@ -51,6 +51,8 @@ export const MatterCore = z.object({
   workflow: z.enum(WORKFLOW_IDS).optional(),
   /** Who set the matter's jurisdiction: the person, or Causius from their words. Absent when none is set. */
   jurisdictionBy: z.enum(["owner", "model"]).optional(),
+  /** The model was told once to add the amounts line to an older summary (round 4, item 4). */
+  amountsLineAsked: z.boolean().optional(),
 });
 export type MatterCore = z.infer<typeof MatterCore>;
 
