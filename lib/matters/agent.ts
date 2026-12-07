@@ -855,6 +855,8 @@ async function runTurnLocked(input: {
   const lastAnswerAt = view.events.filter((e) => e.kind === "message" && e.role === "assistant").at(-1)?.at ?? "";
   const newTexts = [message, ...view.documents.filter((d) => d.origin === "upload" && d.createdAt > lastAnswerAt).map((d) => docTexts.get(d.id) ?? "")];
   const itemDates = new Set(view.items.map((i) => i.due).filter(Boolean));
+  // The deadline held on each date, by label: one deadline per date (item 15).
+  const deadlineLabels = new Map(view.items.filter((i) => i.kind === "deadline" && i.due).map((i) => [i.due!, i.label] as const));
   // Every item date, held or added this turn: a checklist date may be one of them (item 9c).
   const addedDates: string[] = [];
   const itemDatesNow = () => [...view.items.map((i) => i.due).filter((d): d is string => !!d), ...deadlineDates, ...addedDates];
@@ -1277,6 +1279,11 @@ async function runTurnLocked(input: {
         }
         case "record_deadline": {
           const date = args.date!;
+          // One deadline per date (item 15; branch agent-prompt 5ca5c79): two labels on one date read as two duties.
+          const sameDay = deadlineLabels.get(date);
+          const key = (l: string) => l.trim().replace(/\s+/g, " ").toLowerCase();
+          if (sameDay && key(sameDay) !== key(args.label!))
+            return `refused: ${dayLabel(date, dateLocale)} already has the deadline "${sameDay}". Keep that item and do not record the date again; if its label or quote is wrong, tell the person in your answer.`;
           const passedDate = date < today;
           if (passedDate && !(parsed.data as { passed?: boolean }).passed)
             return `refused: ${date} is already past (today is ${dayLabel(today, dateLocale)}). A past date that a document only mentions is a fact: record it with note_fact. If it is a real deadline that has already gone by, call record_deadline again with passed set to true.`;
@@ -1300,6 +1307,7 @@ async function runTurnLocked(input: {
             passed: passedDate,
           });
           recorded++;
+          deadlineLabels.set(date, label);
           if (!passedDate) {
             deadlineDates.add(date);
             openDeadlines.push({ id: "", kind: "deadline", due: date, status: "open", label });
