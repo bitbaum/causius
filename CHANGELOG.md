@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Causius researches before it drafts. A turn that drafts, records a deadline or explains what a party must do, with nothing read, is sent back once to read the law or the company's own terms first; if it still has no source, the answer is labelled "unverified". A draft may cite only a provision read in the same turn, and refers only to sources that exist. A search that failed leaves a visible "search failed" step.
+- Drafts state only what the person gave: an amount, reference number or past date that is not in their words or documents is refused (a [placeholder] is fine). Amounts keep their role (requested, paid, owed). Drafts follow the reader's language unless there is a stated reason.
+- Letters to a company are polite and factual, with no hint of further steps, rights, a regulator or a court; Causius suggests escalation to the person in the chat instead. `draft_document` now takes `to` (company, authority or person).
+- A deadline whose date has passed is shown as passed, never as the next due; the plan panel keeps passed items under a collapsed "Passed" heading.
+- A draft opens in place in the Documents panel as wrapped paragraphs with Copy and Download; a letter the model puts in a code block is shown as a quotation. Overlapping drafts revise one document instead of storing two. The jurisdiction picker changes at once and says "Saving…". The matter summary is written as two or three lines. `/api/health` reports the release commit.
+
 ## 2026-12-06
 
 - Anyone may list as a provider, with whatever credentials they have. Each credential shows one of two badges: "Checked against the register" (only once a reviewer has compared it with the public register and the signed attestation is current) or "As stated by the provider". A credential a reviewer could not confirm, or a withdrawn one, is not shown. A lawyer is labelled "checked against the register" or "as stated by the provider", never "licensed". Court representation is offered from register-checked lawyers (`/helpers?court=yes`); every other provider advises and helps, and their page points there. The listing form says which badge an entry will carry before it is added, and the review queue shows what the public sees until the decision.

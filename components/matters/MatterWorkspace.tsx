@@ -10,7 +10,9 @@ import { btnQuiet, card, eyebrow, field, link, summaryText } from "@/components/
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatDate } from "@/lib/case";
 import { resolveDeadlineSource } from "@/lib/deadline";
-import { allPlanned, dayWithWeekday, emptyDay, jumpTo } from "@/lib/plan";
+import { DraftView } from "./DraftView";
+import { patchJurisdiction, pickJurisdiction, type PickState } from "./jurisdiction-pick";
+import { allPlanned, dayWithWeekday, emptyDay, isPassed, jumpTo, openFutureDates } from "@/lib/plan";
 import { jurisdictionLabel } from "@/lib/jurisdictions";
 import type { MatterEvent, MatterView, MessageEvent, StepEvent } from "@/lib/matters/store";
 import type { TurnState } from "@/lib/matters/turns";
@@ -186,7 +188,8 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
   const weekDays = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2024, 0, i + 1)));
   const datedItems = m.items.filter((i) => i.due === selectedDate);
   const undatedItems = m.items.filter((i) => !i.due);
-  const planned = allPlanned(m.items);
+  const planned = allPlanned(m.items, today);
+  const dotDays = openFutureDates(m.items, today);
   const empty = emptyDay(m.items, selectedDate);
   const pick = (day: string) => {
     const to = jumpTo(day, { selected: selectedDate, month: calendarMonth });
@@ -265,28 +268,27 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
 
       <aside className="grid content-start gap-5" aria-label={t("panel")}>
         <Panel title={t("due")}>
-          {planned.length > 0 && (
+          {planned.open.length > 0 && (
             <div className="grid gap-1">
               <h3 className="text-sm font-semibold">{t("allPlanned")}</h3>
               <ul className="grid gap-0.5">
-                {planned.map((i) => {
-                  const gone = !!i.due && !!today && i.due < today;
-                  const grey = i.kind === "task" || i.passed;
-                  return (
-                    <li key={i.id}>
-                      <button
-                        type="button"
-                        className={`min-h-9 w-full rounded-control px-2 text-left text-sm hover:bg-surface-hover ${gone && grey ? "text-fg-secondary" : ""}`}
-                        onClick={() => i.due && pick(i.due)}
-                        disabled={!i.due}
-                      >
-                        <span className="font-medium">{i.due ? dayWithWeekday(i.due, locale, formatDate(i.due, locale)) : "–"}</span> {i.label}
-                      </button>
-                    </li>
-                  );
-                })}
+                {planned.open.map((i) => (
+                  <PlanRow key={i.id} item={i} locale={locale} onPick={pick} />
+                ))}
               </ul>
             </div>
+          )}
+          {planned.passed.length > 0 && (
+            <details className="group grid gap-1">
+              <summary className="min-h-9 cursor-pointer rounded-control px-2 py-2 text-sm font-semibold text-fg-secondary hover:bg-surface-hover">
+                {t("passedGroup", { count: planned.passed.length })}
+              </summary>
+              <ul className="grid gap-0.5">
+                {planned.passed.map((i) => (
+                  <PlanRow key={i.id} item={i} locale={locale} onPick={pick} grey />
+                ))}
+              </ul>
+            </details>
           )}
           <div className="flex items-center justify-between gap-2">
             <button type="button" className={btnQuiet} aria-label={t("previousMonth")} onClick={() => shiftMonth(-1)}>‹</button>
@@ -305,7 +307,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
                 className={`relative min-h-10 rounded-control text-sm ${day === selectedDate ? "bg-accent text-on-accent" : "hover:bg-surface-hover"}`}
               >
                 {Number(day.slice(-2))}
-                {m.items.some((item) => item.due === day && item.status === "open") && <span aria-hidden="true" className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent" />}
+                {dotDays.has(day) && <span aria-hidden="true" className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent" />}
               </button>
             ) : <span key={`blank-${i}`} aria-hidden="true" />)}
           </div>
@@ -342,7 +344,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
                           {i.status === "open" && (
                             <>
                               {" · "}
-                              <CountdownText due={i.due} today={today} kind={i.kind} passed={i.passed} />
+                              <CountdownText due={i.due} today={today} kind={i.kind} passed={isPassed(i, today)} />
                             </>
                           )}
                         </span>
@@ -416,9 +418,17 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
           <ul className="grid gap-1">
             {m.documents.map((d) => (
               <li key={d.id} className="text-sm">
-                <a href={API.matterDocument(id, d.id)} className={`${link} inline-flex min-h-11 items-center`}>
-                  {d.name}
-                </a>
+                {d.origin === "draft" ? (
+                  <DraftView
+                    name={d.name}
+                    url={API.matterDocument(id, d.id)}
+                    labels={{ copy: t("draftCopy"), copied: t("draftCopied"), copyFailed: t("draftCopyFailed"), download: t("draftDownload"), loading: t("draftLoading"), loadFailed: t("draftLoadFailed") }}
+                  />
+                ) : (
+                  <a href={API.matterDocument(id, d.id)} className={`${link} inline-flex min-h-11 items-center`}>
+                    {d.name}
+                  </a>
+                )}
                 <span className="ml-2 text-xs text-fg-secondary">{d.origin === "draft" ? t("draft") : t("uploaded")}</span>
               </li>
             ))}
@@ -448,8 +458,25 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
   );
 }
 
+function PlanRow({ item, locale, onPick, grey = false }: { item: MatterView["items"][number]; locale: string; onPick: (day: string) => void; grey?: boolean }) {
+  return (
+    <li>
+      <button
+        type="button"
+        className={`min-h-9 w-full rounded-control px-2 text-left text-sm hover:bg-surface-hover ${grey ? "text-fg-secondary" : ""}`}
+        onClick={() => item.due && onPick(item.due)}
+        disabled={!item.due}
+      >
+        <span className="font-medium">{item.due ? dayWithWeekday(item.due, locale, formatDate(item.due, locale)) : "–"}</span> {item.label}
+      </button>
+    </li>
+  );
+}
+
 const TOOL_KEYS = new Set([
   "read_law",
+  "search_law",
+  "search_failed",
   "from_case",
   "review",
   "unverified",
@@ -532,24 +559,35 @@ function thoughtFrom(steps: StepEvent[], answer: MessageEvent, t: ReturnType<typ
 /** Where the matter's law is set, by the person: Causius only fills it in from their own words, and says so. */
 function JurisdictionPicker({ id, matter, onDone }: { id: string; matter: MatterView; onDone: () => Promise<void> }) {
   const t = useTranslations("Matter");
+  // The pick shows at once; the saved value takes over once the background refresh has landed.
+  const [state, setState] = useState<PickState | null>(null);
+  const shown = state && !state.error ? state.value : (matter.jurisdiction ?? "");
   return (
     <label className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-secondary">
       <span>{t("law")}</span>
       <select
         className={`${field} w-auto max-w-full py-1`}
-        value={matter.jurisdiction ?? ""}
-        onChange={async (e) => {
-          await fetch(API.matter(id), {
-            method: "PATCH",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ jurisdiction: e.target.value || null }),
-          });
-          await onDone();
-        }}
+        value={shown}
+        disabled={state?.saving}
+        onChange={(e) =>
+          void pickJurisdiction({
+            previous: matter.jurisdiction ?? "",
+            value: e.target.value,
+            save: (value) => patchJurisdiction(API.matter(id), value),
+            set: setState,
+            refresh: async () => {
+              await onDone();
+              setState(null);
+            },
+          })
+        }
       >
         <option value="">{t("lawNotSet")}</option>
         <JurisdictionOptions />
       </select>
+      <span aria-live="polite" className="text-xs">
+        {state?.saving ? t("lawSaving") : state?.error ? t("lawSaveFailed") : ""}
+      </span>
       {matter.jurisdiction && matter.core.jurisdictionBy === "model" && <span className="text-xs">{t("lawByModel")}</span>}
     </label>
   );

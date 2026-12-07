@@ -531,7 +531,7 @@
     "pageTitle": "Fall",
     "loading": "Der Fall wird geöffnet…",
     "load": {
-      "not_found": "Diesen Fall gibt es nicht, oder Sie sind nicht daran beteiligt.",
+      "not_found": "Diesen Fall gibt es nicht, oder Sie sind nicht beteiligt.",
       "failed": "Der Fall konnte nicht geöffnet werden."
     },
     "backToMatters": "Zurück zu Ihren Fällen",
@@ -556,7 +556,9 @@
       "unverified": "ungeprüft",
       "review": "geprüft",
       "from_case": "Brief",
-      "read_law": "Gesetz"
+      "read_law": "Gesetz",
+      "search_law": "Gesetzessuche",
+      "search_failed": "Suche fehlgeschlagen"
     },
     "emptyThread": "Schreiben Sie, worum es geht. Causius beginnt mit der Arbeit.",
     "composer": "An Causius schreiben…",
@@ -578,7 +580,7 @@
       "rate_limited": "Das ist viel in kurzer Zeit. Warten Sie einen Moment oder verwenden Sie Ihr eigenes Modell.",
       "bad_own_model": "Ihre gespeicherten Modelleinstellungen konnten nicht verwendet werden.",
       "offline": "Causius ist nicht erreichbar. Ihre Nachricht ist nicht verloren: Senden Sie sie noch einmal.",
-      "not_allowed": "Sie können diesen Fall lesen, aber nicht darin schreiben.",
+      "not_allowed": "Sie können diesen Fall lesen, nicht ändern.",
       "unknown": "Dieser Schritt wurde nicht abgeschlossen. Versuchen Sie es noch einmal.",
       "stopped": "Gestoppt. Von diesem Durchgang wurde nichts gespeichert. Senden Sie es nochmals, um es erneut zu versuchen.",
       "interrupted": "Unterbrochen. Bitte erneut senden."
@@ -591,7 +593,7 @@
     "addTask": "Zum Plan hinzufügen",
     "addingTask": "Wird hinzugefügt…",
     "uploadingBatch": "{done} von {total} wird hinzugefügt…",
-    "taskError": "Die Aufgabe konnte nicht hinzugefügt werden. Versuchen Sie es nochmals.",
+    "taskError": "Aufgabe nicht hinzugefügt. Nochmals versuchen.",
     "calendar": "Kalender des Falls",
     "previousMonth": "Vorheriger Monat",
     "nextMonth": "Nächster Monat",
@@ -599,7 +601,7 @@
     "nothingOnDate": "Für dieses Datum ist nichts geplant.",
     "withoutDate": "Ohne Datum",
     "decisions": "Wartet auf Sie",
-    "noDecisions": "Im Moment braucht nichts Ihre Genehmigung. Schlägt Causius eine Handlung ausserhalb dieses Falls vor, wartet sie hier auf Sie.",
+    "noDecisions": "Keine Genehmigungen offen. Handlungen ausserhalb dieses Falls erscheinen hier.",
     "action": {
       "send": "Senden",
       "file": "Einreichen",
@@ -616,16 +618,16 @@
     "uploaded": "Ihres",
     "upload": "Dokumente hinzufügen",
     "uploading": "Wird hinzugefügt…",
-    "uploadHint": "Wählen Sie bis zu 20 PDF- oder Textdateien aus, je bis 10 MB. Sie werden einzeln hochgeladen; gespeichert wird nur der verschlüsselte Text.",
+    "uploadHint": "Bis zu 20 PDF- oder Textdateien, je 10 MB. Der Text wird verschlüsselt gespeichert, die Dateien nicht.",
     "uploadFileFailed": "{name} konnte nicht hinzugefügt werden:",
     "uploadErrors": {
       "too_large": "Die Datei ist grösser als 10 MB.",
-      "unsupported_type": "Vorerst nur PDF- und Textdateien.",
+      "unsupported_type": "Vorerst PDF- und Textdateien.",
       "scanned_pdf": "Dieses PDF ist ein Scan ohne Text. Lesen Sie ein Foto davon mit der Schnellprüfung.",
       "unreadable": "Dieses PDF konnte nicht gelesen werden.",
       "rate_limited": "Zu viele Uploads in kurzer Zeit.",
-      "too_many_files": "Wählen Sie höchstens 20 Dateien auf einmal.",
-      "unknown": "Das Dokument konnte nicht hinzugefügt werden."
+      "too_many_files": "Höchstens 20 Dateien auf einmal.",
+      "unknown": "Dokument nicht hinzugefügt."
     },
     "privacy": "Privatsphäre",
     "privacyLead": "Bevor etwas an ein Modell geht, werden Namen, Adressen und Nummern durch Platzhalter ersetzt. Ergänzen Sie weitere Wörter, die draussen bleiben sollen.",
@@ -634,15 +636,24 @@
     "save": "Speichern",
     "saved": "Gespeichert.",
     "delete": "Diesen Fall löschen",
-    "deleteConfirm": "Diesen Fall mit allem, was darin ist, löschen? Das lässt sich nicht rückgängig machen.",
+    "deleteConfirm": "Diesen Fall mit allem, was darin ist, endgültig löschen?",
     "law": "Anwendbares Recht",
     "lawNotSet": "Nicht festgelegt",
     "lawByModel": "Von Causius gesetzt, ändern?",
+    "lawSaving": "Wird gespeichert …",
+    "lawSaveFailed": "Land nicht gespeichert. Bitte erneut versuchen.",
     "tryAgain": "Erneut versuchen",
     "consulted": "Gelesen, nicht zitiert",
     "allPlanned": "Alles Geplante",
+    "passedGroup": "Vergangen ({count})",
+    "draftCopy": "Kopieren",
+    "draftCopied": "Kopiert",
+    "draftCopyFailed": "Kopieren fehlgeschlagen",
+    "draftDownload": "Herunterladen",
+    "draftLoading": "Wird geladen …",
+    "draftLoadFailed": "Entwurf nicht verfügbar.",
     "addedFor": "Hinzugefügt für {date}",
-    "nothingOnDayMore": "Nichts an diesem Tag; {count} weitere an anderen Tagen."
+    "nothingOnDayMore": "Nichts an diesem Tag; {count} an anderen Tagen."
   },
   "AuthError": {
     "kicker": "Anmeldung",

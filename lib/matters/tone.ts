@@ -33,14 +33,65 @@ const RULES: readonly Rule[] = [
   { kind: "threat", pattern: /\bvi\s+denunceremo\b|\bazioni?\s+legali?\s+(?:se|qualora|in\s+caso\s+contrario)\b|\bin\s+caso\s+contrario\b[^.]{0,60}\b(?:azioni?\s+legali|vie\s+legali)\b/i },
 ];
 
+/**
+ * Hints: a letter to a company that mentions further steps, rights, a regulator
+ * or a court reads as a veiled warning even with no threat in it (live, 6 Dec:
+ * "I will consider whether further action - such as ... consumer-protection
+ * avenues - is warranted"). Escalation is suggested to the person, in the chat
+ * answer, never inside the letter. The person's own words do not excuse a hint.
+ */
+const HINTS: readonly RegExp[] = [
+  // en
+  /\b(?:further|other|additional|more|next)\s+(?:legal\s+)?(?:action|steps|measures|remedies|avenues|options)\b/i,
+  /\b(?:consider(?:ing)?|weigh(?:ing)?|reserv(?:e|ing)|explor(?:e|ing))\b[^.]{0,40}\b(?:action|rights?|options|steps|remedies)\b/i,
+  /\bconsumer[\s-]+protection\b|\bregulators?\b|\bombuds(?:man|person|men)\b|\bsupervisory\b|\bfinancial\s+(?:authority|ombuds\w*|conduct)\b|\bsmall[\s-]+claims\b|\b(?:a|the|to|in)\s+court\b|\blawyers?\b|\blegal\s+counsel\b|\battorney\b|\bchargebacks?\b|\bcard\s+dispute\b|\bmy\s+(?:legal\s+)?rights\b/i,
+  /\b(?:take|taking|pursue|pursuing)\s+(?:this|the\s+matter|it)\s+further\b|\bpursue\s+(?:this|the\s+matter)\b|\bif\s+i\s+do\s+not\s+hear\s+back\b[^.]{0,80}\bi\s+will\b/i,
+  // de
+  /\bweitere[nrs]?\s+(?:rechtliche\s+)?(?:schritte|massnahmen|maßnahmen|vorgehen)\b|\brechtliche\s+schritte\b|\bkonsumentenschutz\b|\bverbraucherschutz\b|\bombuds(?:stelle|mann|frau)\b|\bschlichtungs(?:stelle|behörde)\b|\baufsichtsbehörde\b|\brechte\s+(?:\w+\s+)?vorbehalten\b|\bmir\s+(?:\w+\s+)?vorbehalten\b|\brückbuchung\b|\banwalt\b|\brechtsanwalt\b|\bvor\s+gericht\b|\bwenn\s+ich\s+(?:nichts|keine\s+antwort)\b[^.]{0,80}\bwerde\s+ich\b/i,
+  // fr
+  /\bautres\s+démarches\b|\bdémarches\s+(?:ultérieures|supplémentaires)\b|\bsuites\s+(?:judiciaires|juridiques|à\s+donner)\b|\bprotection\s+des\s+consommateurs\b|\bmédiateur\b|\bautorité\s+de\s+surveillance\b|\bme\s+réserve\s+(?:le\s+droit|la\s+possibilité)\b|\bmes\s+droits\b|\brétrofacturation\b|\bavocat\b|\btribunal\b/i,
+  // it
+  /\bulteriori\s+(?:azioni|passi|misure|iniziative|passaggi)\b|\btutela\s+dei\s+consumatori\b|\bmediatore\b|\bautorità\s+di\s+vigilanza\b|\bmi\s+riservo\b|\bi\s+miei\s+diritti\b|\bstorno\b|\bavvocato\b|\btribunale\b/i,
+];
+
+/**
+ * Money has three roles and a draft keeps them apart: requested (a refund or
+ * compensation the person asks for), paid (what they paid), owed (what a
+ * document says they must pay). Live, 6 Dec: "the outstanding amount totals
+ * USD 640.17" for a refund REQUESTED. A draft that calls an amount outstanding,
+ * owed or due is refused unless the person's own words use that word next to
+ * that kind of amount.
+ */
+const CURRENCY = "(?:CHF|Fr\\.|SFr\\.|USD|EUR|US\\$|\\$|€|£|Franken|francs?|Euros?|Dollars?)";
+const MONEY = new RegExp(`${CURRENCY}\\s?\\d[\\d'’.,]*|\\d[\\d'’.,\\s]*\\s?${CURRENCY}`, "giu");
+const OWED_WORD =
+  /\b(?:outstanding|owed|owing|balance|due(?!\s+(?:to|date|on|by)\b))\b|\b(?:ausstehend\w*|geschuldet\w*|restbetrag|offen\w*\s+betrag)\b|\brestant\s+dû(?!\p{L})|\bsolde\b|\bdovut[oaie]\b|\bsaldo\b/giu;
+const NEAR = 60;
+
+function owedAmounts(text: string): ToneProblem[] {
+  const found: ToneProblem[] = [];
+  const words = [...text.matchAll(OWED_WORD)];
+  for (const money of text.matchAll(MONEY)) {
+    const at = money.index!;
+    for (const w of words) {
+      const wAt = w.index!;
+      const gap = wAt >= at + money[0].length ? wAt - (at + money[0].length) : at - (wAt + w[0].length);
+      if (gap <= NEAR) found.push({ kind: "amount", found: `${w[0]} … ${money[0].trim()}` });
+    }
+  }
+  return found;
+}
+
+export type LetterTo = "company" | "authority" | "person";
+
 export interface ToneProblem {
-  kind: "escalation" | "accusation" | "threat";
+  kind: "escalation" | "accusation" | "threat" | "hint" | "amount";
   /** The words found, for the model to rewrite. */
   found: string;
 }
 
 /** The threats and accusations in `text`, except words the person's own texts use. */
-export function toneProblems(text: string, options: { own?: readonly string[] } = {}): ToneProblem[] {
+export function toneProblems(text: string, options: { own?: readonly string[]; to?: LetterTo } = {}): ToneProblem[] {
   const own = (options.own ?? []).join("\n").toLowerCase();
   const found: ToneProblem[] = [];
   for (const { kind, pattern } of RULES) {
@@ -51,11 +102,33 @@ export function toneProblems(text: string, options: { own?: readonly string[] } 
     if (own && (own.includes(word) || own.replace(/\s+/g, " ").includes(word))) continue;
     found.push({ kind: kind as ToneProblem["kind"], found: hit[0] });
   }
+  // An amount called owed, outstanding or due: only where the person's own words say so about an amount.
+  const word = (found: string) => found.split(" … ")[0]!.toLowerCase();
+  const ownOwed = new Set(owedAmounts(own).map((p) => word(p.found)));
+  const seen = new Set<string>();
+  for (const p of owedAmounts(text)) {
+    const w = word(p.found);
+    if (ownOwed.has(w) || seen.has(w)) continue;
+    seen.add(w);
+    found.push(p);
+  }
+  // Hints only in a letter to a company (the default when unsure); the person's own words do not excuse them.
+  if ((options.to ?? "company") === "company") {
+    for (const pattern of HINTS) {
+      const hit = pattern.exec(text);
+      if (hit) found.push({ kind: "hint", found: hit[0] });
+    }
+  }
   return found;
 }
 
 /** What the model is told when its text is not stored: one instruction, no apology. */
 export function toneRewrite(problems: readonly ToneProblem[]): string {
   const words = [...new Set(problems.map((p) => `"${p.found}"`))].join(", ");
-  return `not stored: the text contains ${words}, which reads as a warning or an accusation. Write it again, polite, factual and firm: the facts, what the person asks, a reasonable date, and what they will do next if there is no answer. A regulator, ombudsman or card dispute may appear only as a neutral next step ("if we do not hear back, the next step would be a complaint to X"), never as a warning, and never as an accusation of breach, fraud, sanctions or bad faith unless the person's own documents say so.`;
+  const hinted = problems.some((p) => p.kind === "hint");
+  const warned = problems.some((p) => p.kind !== "hint" && p.kind !== "amount");
+  if (problems.every((p) => p.kind === "amount"))
+    return `not stored: the text calls an amount ${words.replaceAll(" … ", " next to ")}. Say which role the amount has and use that word: requested (a refund or compensation the person asks for), paid (what the person paid), or owed (what a document says the person must pay). A refund the person asks for is requested, never outstanding, owed or due.`;
+  const why = hinted && !warned ? "which hints at further steps or rights" : warned && !hinted ? "which reads as a warning or an accusation" : "which reads as a warning, an accusation or a hint at further steps";
+  return `not stored: the text contains ${words}, ${why}. Rewrite it: polite and factual, the facts, what the person asks, a reasonable date, and close with thanks and an offer of a call or a reply. Leave out every mention of further steps, rights, regulators, consumer protection, disputes or courts, and never accuse of breach, fraud, sanctions or bad faith. If escalation is worth considering, put it in your answer to the person as a separate next step, not in the letter.`;
 }

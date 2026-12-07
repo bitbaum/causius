@@ -69,6 +69,11 @@ export function dayLabel(iso: string, locale: DateLocale | string = "en"): strin
   return `${weekdayOf(iso, locale, "short")} ${iso}`;
 }
 
+/** Today's date in Zurich, YYYY-MM-DD: the day a Swiss deadline is counted from, whatever the server's clock zone. Injected by callers that test. */
+export function zurichToday(now = new Date()): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zurich" }).format(now);
+}
+
 export function addDays(iso: string, n: number): string {
   return new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 }

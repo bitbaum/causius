@@ -126,7 +126,7 @@ describe("a matter's life", () => {
     expect(view.approvals[0]).toMatchObject({ action: "send", status: "pending", documentId: doc });
     expect((await readDocument(db, m, doc))?.text).toBe("# Objection");
 
-    const listed = (await listMatters(db, MASTER, ALICE)).find((x) => x.id === id)!;
+    const listed = (await listMatters(db, MASTER, ALICE, "2026-10-20")).find((x) => x.id === id)!;
     expect(listed).toMatchObject({
       title: "Erika Muster tax appeal",
       jurisdiction: "CH-ZH",

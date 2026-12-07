@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { isByokConfig, type ByokConfig } from "@bitbaum/ai-kit/byok";
 import { parseCase, type CaseFile } from "./case";
+import { zurichToday } from "./dates";
 
 /**
  * Things kept in THIS BROWSER and nowhere else: the cases, and the reader's
@@ -126,11 +127,11 @@ const ownWords = createBrowserStore<string[]>("causius.hide.v1", NO_WORDS, (raw)
 export const useOwnWords = ownWords.use;
 export const saveOwnWords = (words: string[]) => ownWords.write(words.length ? words : NO_WORDS);
 
-/** Today as YYYY-MM-DD on the client, null while server-rendering. */
+/** Today in Zurich as YYYY-MM-DD on the client (the day the server counts from), null while server-rendering. */
 export function useToday(): string | null {
   return useSyncExternalStore(
     () => () => {},
-    () => new Date().toISOString().slice(0, 10),
+    () => zurichToday(),
     () => null,
   );
 }
