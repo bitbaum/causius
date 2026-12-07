@@ -232,7 +232,13 @@ export function letterShapeProblem(body: string): string | null {
 }
 
 const ROLE_WORD =
-  /\b(?:requested|asked|claimed|paid|collected|charged|billed|debited|owed|owing|due|refund(?:ed)?\s+requested)\b|verlangt|gefordert|bezahlt|abgebucht|belastet|geschuldet|demandé|réclamé|payé|prélevé|facturé|(?<!\p{L})dû(?!\p{L})|richiest|chiest|pagat|addebitat|dovut/iu;
+  /\b(?:requested|asked|claimed|paid|collected|charged|billed|debited|owed|owing|due|disputed|contested|refund(?:ed)?\s+requested)\b|verlangt|gefordert|bezahlt|abgebucht|belastet|geschuldet|bestritten|beanstandet|demandé|réclamé|payé|prélevé|facturé|contesté|(?<!\p{L})dû(?!\p{L})|richiest|chiest|pagat|addebitat|dovut|contestat/iu;
+/** A refund or a claim in the summary's words: allowed only where the person's own texts ask for one (item 11). */
+const CLAIM_WORD =
+  /\b(?:refund(?:ed|s)?|reimburs\w*|requested|claimed)\b|r(?:ü|ue)ckerstatt\w*|\berstattung|\bverlangt|\bgefordert|rembours\w*|\bdemandé|\bréclamé|rimbors\w*|\brichiest[oaie]/iu;
+/** The person's own texts ask for money back or compensation. */
+const OWN_CLAIM =
+  /refund|reimburs|money\s+back|compensat|repay|pay\s+(?:me|us)\s+back|r(?:ü|ue)ckerstatt|erstatt|zur(?:ü|ue)ck(?:zahl|bezahl|erstatt|geben|fordern|verlang)|entschädig|rembours|indemni|rimbors|risarc|restitu/i;
 const NESTED = /(?<!\p{L})(?:incl\.?|including|inkl\.?|davon|dont|y\s+compris|compris|di\s+cui|inclus[oaie]?)(?!\p{L})/iu;
 
 /**
@@ -251,10 +257,16 @@ export function amountRoleProblems(summary: string, own: readonly string[] = [])
     else if (!ROLE_WORD.test(line)) found.push({ kind: "amount", found: money[0]! });
   }
   found.push(...toneProblems(summary, { own, hints: false }).filter((p) => p.kind === "amount"));
+  // A refund nobody asked for (QA, 7 Dec: "Refund requested" for an invoice the person only disputes).
+  if (own.length > 0 && !OWN_CLAIM.test(own.join("\n")))
+    for (const line of summary.split("\n")) {
+      const hit = CLAIM_WORD.exec(line);
+      if (hit) found.push({ kind: "amount", found: hit[0] });
+    }
   return found;
 }
 
 /** What the model is told when a summary's amounts are refused. */
 export function amountRoleRewrite(): string {
-  return 'summary not stored: one amount per role, each labelled: requested (a refund or compensation the person asks for), paid or collected (what was paid or taken), owed (what a document says the person must pay). One line per amount, e.g. "Refund requested: USD 640.17" and "Collected 1 Dec: USD 343.53"; never one amount inside another (incl., davon, dont, di cui).';
+  return 'summary not stored: one amount per role, each labelled with a role the person\'s own words state: requested (only a refund or compensation the person asks for), paid or collected (what was paid or taken), owed (what a document says the person must pay), disputed (an amount the person contests). One line per amount, e.g. "Refund requested: USD 640.17", "Collected 1 Dec: USD 343.53" or "Disputed: CHF 49.90 (invoice of 20 Nov 2026)"; never one amount inside another (incl., davon, dont, di cui), and never a refund the person did not ask for.';
 }
