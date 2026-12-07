@@ -13,6 +13,7 @@
  * in what they wrote or attached is not flagged.
  */
 
+import { numberValue } from "./draft-facts";
 import { letterSpans } from "./letters";
 
 type Rule = { kind: string; pattern: RegExp };
@@ -269,4 +270,38 @@ export function amountRoleProblems(summary: string, own: readonly string[] = [])
 /** What the model is told when a summary's amounts are refused. */
 export function amountRoleRewrite(): string {
   return 'summary not stored: one amount per role, each labelled with a role the person\'s own words state: requested (only a refund or compensation the person asks for), paid or collected (what was paid or taken), owed (what a document says the person must pay), disputed (an amount the person contests). One line per amount, e.g. "Refund requested: USD 640.17", "Collected 1 Dec: USD 343.53" or "Disputed: CHF 49.90 (invoice of 20 Nov 2026)"; never one amount inside another (incl., davon, dont, di cui), and never a refund the person did not ask for.';
+}
+
+/** The labelled amounts line of a summary (en/de/fr/it). */
+const AMOUNTS_LABEL = /^\s*(?:Amounts|Beträge|Montants|Importi)\s*:/i;
+const moneyValues = (text: string) =>
+  new Set(
+    [...text.matchAll(MONEY)]
+      .map((m) => numberValue(m[0].replace(/[^\d'’.,\s]/g, "").trim().replace(/[.,]+$/, "")))
+      .filter((v) => Number.isFinite(v)),
+  );
+
+/**
+ * A summary of a matter whose own texts hold two or more amounts carries one
+ * line that labels them (round 4, item 4: "USD 343.53 collected" stood only in
+ * the deadline table). Each amount comes from the person's own texts; with
+ * that line the summary may have 4 lines and 480 characters. Null when right.
+ */
+export function amountsLineProblem(summary: string, own: readonly string[]): string | null {
+  const ownValues = moneyValues(own.join("\n"));
+  if (ownValues.size < 2) return null;
+  const lines = summary.split("\n").map((l) => l.trim()).filter(Boolean);
+  const line = lines.find((l) => AMOUNTS_LABEL.test(l));
+  if (!line)
+    return `summary not stored: the person's texts hold ${ownValues.size} amounts. Add one line that labels them, each with a role the person's own words state, e.g. "Amounts: requested USD 640.17 · collected USD 343.53 (1 Dec 2026)" (Beträge: / Montants : / Importi:), then call update_matter again with the summary. With that line the summary may have up to 4 lines and 480 characters.`;
+  if ([...moneyValues(line)].some((v) => !ownValues.has(v)))
+    return "summary not stored: the amounts line holds an amount that is not in the person's texts. Use only amounts the person gave, then call update_matter again with the summary.";
+  if (lines.length > 4 || summary.trim().length > 480)
+    return "summary not stored: with the amounts line, at most 4 lines and 480 characters. Shorten the other lines, then call update_matter again with the summary.";
+  return null;
+}
+
+/** The summary of an existing matter lacks the amounts line its texts call for (asked once, item 4). */
+export function lacksAmountsLine(summary: string, own: readonly string[]): boolean {
+  return !!summary.trim() && amountsLineProblem(summary, own) !== null && !summary.split("\n").some((l) => AMOUNTS_LABEL.test(l));
 }

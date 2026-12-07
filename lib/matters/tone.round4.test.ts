@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountRoleProblems, amountRoleRewrite, closingProblem, needsCallOffer } from "./tone";
+import { amountRoleProblems, amountRoleRewrite, amountsLineProblem, closingProblem, needsCallOffer } from "./tone";
 
 /** Dogfood round 4: fresh synthetic letters only. */
 
@@ -54,5 +54,25 @@ describe("the summary states only roles the person stated (item 11)", () => {
     expect(amountRoleProblems("Router invoice disputed.\nDisputed: CHF 49.90 (invoice of 20 Nov 2026)", B)).toEqual([]);
     expect(amountRoleProblems("Bestritten: CHF 49.90 (Rechnung vom 20. Nov. 2026)", B)).toEqual([]);
     expect(amountRoleProblems("Refund requested: USD 640.17\nCollected 1 Dec 2026: USD 343.53", G)).toEqual([]);
+  });
+});
+
+describe("one labelled amounts line in the summary (item 4)", () => {
+  const own = ["I asked Example Cloud for a refund of USD 640.17. They collected USD 343.53 on 1 December 2026."];
+  it("refuses a summary without it when the person's texts hold two amounts", () => {
+    expect(amountsLineProblem("Billed twice.\nA refund is wanted.\nNext: wait for the reply.", own)).toMatch(/Amounts: requested USD 640\.17 · collected USD 343\.53 \(1 Dec 2026\)/);
+  });
+  it("accepts it, in four languages, up to 4 lines and 480 characters", () => {
+    expect(amountsLineProblem("Billed twice.\nA refund is wanted.\nAmounts: requested USD 640.17 · collected USD 343.53 (1 Dec 2026)\nNext: wait for the reply.", own)).toBeNull();
+    expect(amountsLineProblem("Doppelt belastet.\nBeträge: verlangt USD 640.17 · abgebucht USD 343.53 (1. Dez. 2026)", own)).toBeNull();
+    expect(amountsLineProblem("Montants : demandé USD 640.17 · prélevé USD 343.53", own)).toBeNull();
+    expect(amountsLineProblem("Importi: richiesto USD 640.17 · addebitato USD 343.53", own)).toBeNull();
+    expect(amountsLineProblem("A.\nB.\nC.\nD.\nAmounts: requested USD 640.17 · collected USD 343.53", own)).toMatch(/at most 4 lines/);
+  });
+  it("refuses an amount in the line that the person never gave", () => {
+    expect(amountsLineProblem("Amounts: requested USD 700.00 · collected USD 343.53", own)).toMatch(/not in the person's texts/);
+  });
+  it("asks for no line with one amount", () => {
+    expect(amountsLineProblem("Billed once.\nNext: wait.", ["I paid CHF 49.90."])).toBeNull();
   });
 });

@@ -169,3 +169,23 @@ describe("item 3: letter date and sender in draft_document", () => {
     expect(doc.text.startsWith("Zürich, 7. Dezember 2026")).toBe(true);
   });
 });
+
+describe("item 4: the amounts line", () => {
+  const own = "I asked Example Cloud for a refund of USD 640.17. They collected USD 343.53 on 1 December 2026.";
+  it("refuses an update_matter summary without the amounts line", async () => {
+    const id = await matter(null, { summary: "" });
+    const model = scriptedModel([{ tools: [["update_matter", { title: "Cloud refund", summary: "Billed twice.\nA refund is wanted.\nNext: wait." }]] }, { text: "Done." }]);
+    await run(id, own, model);
+    expect(model.seen[1]).toContain("Amounts: requested");
+    expect((await view(id)).core.summary).toBe("");
+  });
+  it("tells the model once, in an existing matter whose summary lacks it, to update the summary", async () => {
+    const id = await matter(null, { summary: "Billed twice.\nA refund is wanted." });
+    const first = scriptedModel([{ text: "Noted." }]);
+    await run(id, own, first);
+    expect(first.seen[0]).toContain("The summary has no amounts line");
+    const second = scriptedModel([{ text: "Noted." }]);
+    await run(id, "Any news?", second);
+    expect(second.seen[0]).not.toContain("The summary has no amounts line");
+  });
+});

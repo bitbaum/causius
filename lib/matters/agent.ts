@@ -60,7 +60,7 @@ import { admitsNoSource, answerProblems, ASKS_LAW, makesLegalClaim, withoutInven
 import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, withCorrectWeekdays, type DateLocale } from "../dates";
 import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
-import { amountRoleProblems, amountRoleRewrite, closingProblem, letterShapeProblem, needsCallOffer, toneProblems, toneRewrite, type LetterTo } from "./tone";
+import { amountRoleProblems, amountRoleRewrite, amountsLineProblem, closingProblem, lacksAmountsLine, letterShapeProblem, needsCallOffer, toneProblems, toneRewrite, type LetterTo } from "./tone";
 import { forModel, toneFiltered, withoutToneSentences } from "./history";
 import { fillSender, todayInLetterHead } from "../letter-head";
 import { salutationProblem } from "./salutation";
@@ -127,7 +127,7 @@ How you work:
 - Drafts and answers are written in the language the person reads (the interface language) or the language of their own message. Another language only when the person asks for it or the recipient clearly needs it (a German-speaking authority): then set language and a one-line reason on draft_document and say so in one line in your answer.
 - One letter per purpose. To revise a letter you already drafted, call draft_document again with replaces set to its document id; never store the same letter twice under another title.
 - Money: keep three amounts apart and label each: requested (a refund or compensation asked for), paid (what the person paid), owed (what a document says the person must pay). Never call a requested refund outstanding, owed or due. When you record an amount with note_fact, give its role ("Refund requested: USD 640.17").
-- The matter summary (update_matter) is 2-3 short lines, one per line: what happened / what the person wants / the next step. At most 400 characters, never one paragraph.
+- The matter summary (update_matter) is 2-3 short lines, one per line: what happened / what the person wants / the next step. At most 400 characters, never one paragraph. When the person's own texts hold two or more amounts, add one line "Amounts: requested USD 640.17 · collected USD 343.53 (1 Dec 2026)" with only the roles their words state (Beträge / Montants / Importi); then up to 4 lines and 480 characters.
 - Never put a letter or any prose in a code block: write it as plain paragraphs, or give it to draft_document. Code blocks are for code only.
 - Answer in the language of the person's own words, not the language of a letter or document they quote. Write German for Switzerland with ss, never ß.
 
@@ -137,7 +137,7 @@ ${REPLIES_INSTRUCTION}`;
 
 /** What the matter's summary line is: read at a glance on the matter page, so it is lines, not a paragraph. */
 export const SUMMARY_DESCRIPTION =
-  "2-3 short lines separated by newlines (\\n), one per line: what happened / what the person wants / the next step. At most 400 characters in all.";
+  "2-3 short lines separated by newlines (\\n), one per line: what happened / what the person wants / the next step. At most 400 characters in all. With two or more amounts in the person's texts, one more line: \"Amounts: requested USD 640.17 · collected USD 343.53 (1 Dec 2026)\" (up to 4 lines, 480 characters).";
 
 export const TOOLS = [
   {
@@ -808,6 +808,15 @@ async function runTurnLocked(input: {
     // The rules last, after the history: the model trusts the most recent text (7 Dec).
     { role: "system", content: rulesLast(today) },
   ];
+  // An older summary without the amounts line its texts call for: said once per matter (item 4).
+  if (!view.core.amountsLineAsked && lacksAmountsLine(view.core.summary, ownTexts)) {
+    conversation.push({
+      role: "system",
+      content:
+        'The summary has no amounts line. In this turn, call update_matter with the summary rewritten to include one line "Amounts: …" that labels each amount of the person\'s texts with a role their words state.',
+    });
+    await updateCore(db, m, (c) => ({ ...c, amountsLineAsked: true }));
+  }
   const stated = [...new Set(ownTexts.flatMap((t) => statedDeadlineDates(t, today)))];
   // Dates of deadlines held so far (open, not recorded as passed) and added this turn.
   const deadlineDates = new Set(view.items.filter((i) => i.kind === "deadline" && i.due && !i.passed).map((i) => i.due!));
@@ -1359,7 +1368,8 @@ async function runTurnLocked(input: {
         case "update_matter": {
           // A summary that mixes amount roles is not stored; the title and area are (item 5).
           const amounts = args.summary ? amountRoleProblems(args.summary, ownTexts) : [];
-          const summary = amounts.length ? undefined : args.summary;
+          const missingLine = args.summary && !amounts.length ? amountsLineProblem(args.summary, ownTexts) : null;
+          const summary = amounts.length || missingLine ? undefined : args.summary;
           if (args.title || summary) matterUpdated = true;
           await updateCore(db, m, (c) => ({
             ...c,
@@ -1367,7 +1377,7 @@ async function runTurnLocked(input: {
             area: args.area ?? c.area,
             summary: summary ?? c.summary,
           }));
-          let note: string = amounts.length ? `. The ${amountRoleRewrite()} Call update_matter again with the summary` : "";
+          let note: string = amounts.length ? `. The ${amountRoleRewrite()} Call update_matter again with the summary` : missingLine ? `. The ${missingLine}` : "";
           if (args.jurisdiction) {
             const code = args.jurisdiction.toUpperCase();
             const ask = "ask the person which country's law applies, in your answer";
