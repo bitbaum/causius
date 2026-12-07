@@ -242,6 +242,7 @@
     "choosePhotos": "Choisir des photos"
   },
   "Case": {
+    "passedDeadline": "Passé : {date}",
     "replyBy": "Réponse avant le",
     "deadlineSource": "Le courrier dit :",
     "checkDeadline": "Comparez-la à votre lettre.",
@@ -531,7 +532,7 @@
     "pageTitle": "Dossier",
     "loading": "Ouverture du dossier…",
     "load": {
-      "not_found": "Ce dossier n'existe pas, ou vous n'y participez pas.",
+      "not_found": "Ce dossier n'existe pas, ou il n'est pas partagé avec vous.",
       "failed": "Le dossier n'a pas pu être ouvert."
     },
     "backToMatters": "Retour à vos dossiers",
@@ -645,6 +646,10 @@
     "tryAgain": "Réessayer",
     "consulted": "Lu, non cité",
     "allPlanned": "Tout le planning",
+    "earlierVersions": "Versions antérieures ({count})",
+    "doneGroup": "Fait ({count})",
+    "doneTag": "Fait",
+    "rewriteIn": "Réécrire en {language}",
     "passedGroup": "Passés ({count})",
     "draftCopy": "Copier",
     "draftCopied": "Copié",
@@ -1394,7 +1399,9 @@
   "MatterFromCase": {
     "deadline": "Répondre avant le",
     "letter": "La lettre",
-    "reply": "Projet de réponse"
+    "reply": "Projet de réponse",
+    "hearing": "Audience",
+    "appointment": "Rendez-vous"
   },
   "Credentials": {
     "badge": {

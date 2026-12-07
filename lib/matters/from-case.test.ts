@@ -51,3 +51,34 @@ describe("a quick check brought into a matter", () => {
     expect(view.documents).toEqual([]);
   });
 });
+
+describe("every date the letter sets (round 3, item 15)", () => {
+  // QA letter A (7 Dec): a passed reply date and a future hearing.
+  const LETTER_A = "Sehr geehrte Frau [NAME-1]\nPlease respond by 1 December 2026. A hearing is scheduled on 15 January 2027 at the conciliation authority.";
+  const caseA = parseCase({
+    title: "Lease termination",
+    jurisdiction: "Switzerland · Canton of Zürich",
+    deadline: "2026-12-01",
+    deadlineQuote: "Please respond by 1 December 2026.",
+    dates: [{ date: "2027-01-15", kind: "hearing", quote: "A hearing is scheduled on 15 January 2027" }],
+    texts: [{ lang: "en", text: LETTER_A }],
+  })!;
+  const words = { ...WORDS, hearing: "Hearing", appointment: "Appointment" };
+
+  it("records the passed reply date and the future hearing, and the list shows the hearing next", async () => {
+    const id = await matterFromCase(db, MASTER, { sub: "actor-c", data: caseA, words, today: "2026-12-07" });
+    const view = (await loadMatter(db, MASTER, id, "actor-c", { raw: true }))!;
+    expect(view.items).toMatchObject([
+      { kind: "deadline", due: "2026-12-01", passed: true },
+      { kind: "deadline", due: "2027-01-15", label: "Hearing", quote: "A hearing is scheduled on 15 January 2027" },
+    ]);
+    const { listMatters } = await import("./store");
+    expect((await listMatters(db, MASTER, "actor-c", "2026-12-07")).find((m) => m.id === id)!.nextDue).toMatchObject({ date: "2027-01-15" });
+  });
+
+  it("asks the agent to record the hearing when only the reply date is recorded", async () => {
+    const { missingDates } = await import("./answer-check");
+    const { statedDeadlineDates } = await import("../dates");
+    expect(missingDates("Noted.", { recorded: ["2026-12-01"], stated: statedDeadlineDates(LETTER_A, "2026-12-07"), today: "2026-12-07" })).toEqual(["2027-01-15"]);
+  });
+});

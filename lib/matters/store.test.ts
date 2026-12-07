@@ -9,6 +9,7 @@ import {
   createMatter,
   decideApproval,
   deleteMatter,
+  fallbackTitle,
   listMatters,
   loadMatter,
   NotAllowed,
@@ -151,5 +152,45 @@ describe("words to hide", () => {
     expect(wordsToHide("J", [])).toEqual([]);
     expect(wordsToHide(null, [" Acme AG ", "Acme AG"])).toEqual(["Acme AG"]);
     expect(wordsToHide("x".repeat(200))).toEqual([]);
+  });
+});
+
+describe("earlier versions of a draft (round 3, item 4)", () => {
+  const OLD = "Google Cloud Billing Support\n\nRe: Invoice 4455667\n\nDear team,\n\nPlease explain the charge.\n\nKind regards";
+  const NEW = "Google Cloud Billing Support\n\nRe: Invoice 4455667\n\nDear team,\n\nPlease refund the second charge. Thank you; happy to discuss by phone.\n\nKind regards";
+
+  it("marks an older draft with the same purpose as superseded by the newest, without writing anything", async () => {
+    const id = await createMatter(db, MASTER, { ownerSub: "owner-s", core: { title: "Refund", summary: "", area: "", facts: [], hide: [] } });
+    const m = (await openMatter(db, MASTER, id, "owner-s"))!;
+    const old = await addDocument(db, m, { name: "Refund request", mime: "text/markdown", origin: "draft", text: OLD, bySub: "agent" });
+    const next = await addDocument(db, m, { name: "Billing dispute letter", mime: "text/markdown", origin: "draft", to: "company", text: NEW, bySub: "agent" });
+    const docs = (await loadMatter(db, MASTER, id, "owner-s"))!.documents;
+    expect(docs.find((d) => d.id === old)!.supersededBy).toBe(next);
+    expect(docs.find((d) => d.id === next)!.supersededBy).toBeUndefined();
+  });
+
+  it("keeps drafts to different addressees current, even for the same reference", async () => {
+    const id = await createMatter(db, MASTER, { ownerSub: "owner-s", core: { title: "Refund", summary: "", area: "", facts: [], hide: [] } });
+    const m = (await openMatter(db, MASTER, id, "owner-s"))!;
+    await addDocument(db, m, { name: "Refund request", mime: "text/markdown", origin: "draft", text: OLD, bySub: "agent" });
+    await addDocument(db, m, { name: "Card issuer letter", mime: "text/markdown", origin: "draft", to: "company", text: NEW.replace("Google Cloud Billing Support", "Example Bank AG"), bySub: "agent" });
+    const docs = (await loadMatter(db, MASTER, id, "owner-s"))!.documents;
+    expect(docs.every((d) => !d.supersededBy)).toBe(true);
+  });
+});
+
+describe("a title from the first words (round 3, item 17)", () => {
+  it("drops the salutation", () => {
+    expect(fallbackTitle("Dear Mr X, We write about a disputed invoice")).not.toMatch(/^Dear/);
+    expect(fallbackTitle("Dear Mr X, We write about a disputed invoice")).toBe("We write about a disputed invoice");
+    expect(fallbackTitle("QA TEST, delete me. Dear Mr Andrew Martin, We write about a disputed invoice", ["Andrew Martin"])).toBe("QA TEST, delete me. We write about a disputed invoice");
+    expect(fallbackTitle("Sehr geehrte Frau Muster\nWir schreiben wegen Ihrer Rechnung.")).toBe("Wir schreiben wegen Ihrer Rechnung.");
+  });
+  it("prefers the subject line", () => {
+    expect(fallbackTitle("Muster Telecom AG\nDear Mr X,\nRe: Disputed invoice no. 123\nWe write about …")).toBe("Disputed invoice no. 123");
+    expect(fallbackTitle("Betreff: Mietzinserhöhung per 1. April\nSehr geehrte Damen und Herren")).toBe("Mietzinserhöhung per 1. April");
+  });
+  it("removes words the owner hides", () => {
+    expect(fallbackTitle("Invoice for Erika Muster from the gym", ["Erika Muster"])).toBe("Invoice for from the gym");
   });
 });

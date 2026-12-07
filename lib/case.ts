@@ -66,6 +66,18 @@ const CaseTextSchema = z.object({
   text: text(20_000),
 });
 
+/**
+ * Another date the document sets for the person: a hearing, an appointment, a
+ * further time limit (QA, 7 Dec: a letter's hearing on 15 January 2027 was
+ * never recorded because the check returned one deadline). Kept only with the
+ * sentence it was read from; the server drops one whose quote is not in the letter.
+ */
+const CaseDateSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((s) => !Number.isNaN(Date.parse(s))),
+  kind: z.enum(["deadline", "hearing", "appointment"]).catch("deadline"),
+  quote: text(500),
+});
+
 export const CaseFileSchema = z
   .object({
     id: optionalText(60),
@@ -90,6 +102,13 @@ export const CaseFileSchema = z
      * and are read as letter when there is a quote, user otherwise.
      */
     deadlineSource: StoredSourceKind.optional().catch(undefined),
+    /** Every other date the document sets, each with its sentence. */
+    dates: listOf(CaseDateSchema, 12).optional(),
+    /**
+     * Time limits the letter states that had already passed when it was read
+     * (QA, 7 Dec): shown grey under the deadline, which is the next one ahead.
+     */
+    passedDeadlines: listOf(CaseDateSchema.pick({ date: true, quote: true }), 12).optional(),
     summary: text(3000).catch(""),
     /** What happens if nothing is done. */
     consequence: optionalText(1000),

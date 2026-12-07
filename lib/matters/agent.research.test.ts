@@ -212,3 +212,37 @@ describe("duplicate drafts", () => {
     expect((await view(id)).documents[0]!.id).toBe(docId);
   });
 });
+
+describe("Swiss law for a cited answer (round 3, items 2 and 13)", () => {
+  const chMatter = () => createMatter(db, MASTER, { ownerSub: OWNER, jurisdiction: "CH", core: { title: "Refund", summary: "Billed twice.\nWants a refund.\nWrite to them.", area: "", facts: [], hide: [] } });
+  const LIVE = "Google's billing terms govern this refund rather than Swiss statute [1]. Ask for an itemised statement.";
+
+  it("asks for the law, and stores the answer labelled unverified when it never reads any", async () => {
+    const id = await chMatter();
+    const model = scriptedModel([{ tools: [["web_search", { query: "google cloud refund" }]] }, { text: LIVE }]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, search: foundSearch, readLaw: readOr as never, text: "Please cite the rules you rely on." });
+    expect(model.seen.some((b) => b.includes("search_law or read_law"))).toBe(true);
+    expect(await tools(id)).toContain("unverified");
+  });
+
+  it("is satisfied once the law is read and cited", async () => {
+    const id = await chMatter();
+    const model = scriptedModel([
+      { tools: [["web_search", { query: "google cloud refund" }], ["read_law", { act: "OR", article: "62" }]] },
+      { text: "A payment made without a valid reason can be claimed back [2]; the provider's terms describe the process [1]." },
+    ]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, search: foundSearch, readLaw: readOr as never, text: "Please cite the rules you rely on." });
+    expect(model.seen).toHaveLength(2);
+    expect(await tools(id)).not.toContain("unverified");
+  });
+
+  it("labels an answer that admits it found no provision (QA matter B)", async () => {
+    const id = await matter();
+    const model = scriptedModel([
+      { tools: [["web_search", { query: "invoice dispute" }]] },
+      { text: "I could not locate a specific provision on payment periods; based on general commercial practice, invoices are paid on time [1]." },
+    ]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, search: foundSearch, text: "Is the invoice due?" });
+    expect(await tools(id)).toContain("unverified");
+  });
+});

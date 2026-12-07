@@ -1,6 +1,6 @@
 "use client";
 
-import { ChatThread, type ChatMessageData, type Thinking } from "@bitbaum/chatkit/react";
+import { ChatThread } from "@bitbaum/chatkit/react";
 import "@bitbaum/chatkit/styles.css";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -10,11 +10,13 @@ import { btnQuiet, card, eyebrow, field, link, summaryText } from "@/components/
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatDate } from "@/lib/case";
 import { resolveDeadlineSource } from "@/lib/deadline";
-import { DraftView } from "./DraftView";
+import { DraftView, rewriteMessage } from "./DraftView";
+import { toChat } from "./to-chat";
 import { patchJurisdiction, pickJurisdiction, type PickState } from "./jurisdiction-pick";
 import { allPlanned, dayWithWeekday, emptyDay, isPassed, jumpTo, openFutureDates } from "@/lib/plan";
 import { jurisdictionLabel } from "@/lib/jurisdictions";
-import type { MatterEvent, MatterView, MessageEvent, StepEvent } from "@/lib/matters/store";
+import { localeEnglishNames, localeNames, toLocale } from "@/i18n/routing";
+import type { MatterView, MessageEvent } from "@/lib/matters/store";
 import type { TurnState } from "@/lib/matters/turns";
 import { API, ROUTES } from "@/lib/routes";
 import { useToday } from "@/lib/store";
@@ -183,7 +185,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
 
   const m = load.matter;
   const isOwner = m.role === "owner";
-  const messages = toChat(m.events, t, m, me);
+  const messages = toChat(m.events, (key, values) => t(key as never, values as never), m, me);
   const calendarDays = monthDays(calendarMonth);
   const weekDays = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2024, 0, i + 1)));
   const datedItems = m.items.filter((i) => i.due === selectedDate);
@@ -202,6 +204,10 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
     setSelectedDate(dateKey(next));
   };
   const pending = m.approvals.filter((a) => a.status === "pending");
+  // The owner and a helper may ask for a draft in their language; an observer may not.
+  const canWrite = m.role !== "observer";
+  // Drafts a newer one of the same purpose replaces: kept, collapsed, newest first.
+  const earlier = m.documents.filter((d) => d.supersededBy).reverse();
   const lastUser = [...m.events].reverse().find((e): e is MessageEvent => e.kind === "message" && e.role === "user");
   // The real stage of the work, as the server reports it; nothing here is a guess.
   const status = turn?.status === "queued" ? t("working.queued") : t(`working.${turn?.stage ?? "reading"}`);
@@ -290,6 +296,18 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
               </ul>
             </details>
           )}
+          {planned.done.length > 0 && (
+            <details className="group grid gap-1">
+              <summary className="min-h-9 cursor-pointer rounded-control px-2 py-2 text-sm font-semibold text-fg-secondary hover:bg-surface-hover">
+                {t("doneGroup", { count: planned.done.length })}
+              </summary>
+              <ul className="grid gap-0.5">
+                {planned.done.map((i) => (
+                  <PlanRow key={i.id} item={i} locale={locale} onPick={pick} grey done={t("doneTag")} />
+                ))}
+              </ul>
+            </details>
+          )}
           <div className="flex items-center justify-between gap-2">
             <button type="button" className={btnQuiet} aria-label={t("previousMonth")} onClick={() => shiftMonth(-1)}>‹</button>
             <h3 className="text-sm font-semibold capitalize">{new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(calendarMonth)}</h3>
@@ -340,12 +358,12 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
                     <span className={`text-sm ${i.status === "done" ? "text-fg-secondary line-through" : ""}`}>
                       {i.due && (
                         <span className="block font-medium">
-                          {formatDate(i.due, locale)}
-                          {i.status === "open" && (
-                            <>
-                              {" · "}
-                              <CountdownText due={i.due} today={today} kind={i.kind} passed={isPassed(i, today)} />
-                            </>
+                          {dayWithWeekday(i.due, locale, formatDate(i.due, locale))}
+                          {" · "}
+                          {i.status === "open" ? (
+                            <CountdownText due={i.due} today={today} kind={i.kind} passed={isPassed(i, today)} />
+                          ) : (
+                            t("doneTag")
                           )}
                         </span>
                       )}
@@ -416,23 +434,22 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
 
         <Panel title={t("documents")}>
           <ul className="grid gap-1">
-            {m.documents.map((d) => (
-              <li key={d.id} className="text-sm">
-                {d.origin === "draft" ? (
-                  <DraftView
-                    name={d.name}
-                    url={API.matterDocument(id, d.id)}
-                    labels={{ copy: t("draftCopy"), copied: t("draftCopied"), copyFailed: t("draftCopyFailed"), download: t("draftDownload"), loading: t("draftLoading"), loadFailed: t("draftLoadFailed") }}
-                  />
-                ) : (
-                  <a href={API.matterDocument(id, d.id)} className={`${link} inline-flex min-h-11 items-center`}>
-                    {d.name}
-                  </a>
-                )}
-                <span className="ml-2 text-xs text-fg-secondary">{d.origin === "draft" ? t("draft") : t("uploaded")}</span>
-              </li>
+            {m.documents.filter((d) => !d.supersededBy).map((d) => (
+              <DocumentRow key={d.id} id={id} doc={d} rewrite={canWrite ? () => void send(rewriteMessage(d.name, localeEnglishNames[toLocale(locale)])) : undefined} />
             ))}
           </ul>
+          {earlier.length > 0 && (
+            <details className="group grid gap-1">
+              <summary className="min-h-9 cursor-pointer rounded-control px-2 py-2 text-sm font-semibold text-fg-secondary hover:bg-surface-hover">
+                {t("earlierVersions", { count: earlier.length })}
+              </summary>
+              <ul className="grid gap-1">
+                {earlier.map((d) => (
+                  <DocumentRow key={d.id} id={id} doc={d} />
+                ))}
+              </ul>
+            </details>
+          )}
           {m.role !== "observer" && <Upload id={id} onDone={refresh} />}
         </Panel>
 
@@ -458,7 +475,29 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
   );
 }
 
-function PlanRow({ item, locale, onPick, grey = false }: { item: MatterView["items"][number]; locale: string; onPick: (day: string) => void; grey?: boolean }) {
+function DocumentRow({ id, doc: d, rewrite }: { id: string; doc: MatterView["documents"][number]; rewrite?: () => void }) {
+  const t = useTranslations("Matter");
+  const locale = toLocale(useLocale());
+  return (
+    <li className="text-sm">
+      {d.origin === "draft" ? (
+        <DraftView
+          name={d.name}
+          url={API.matterDocument(id, d.id)}
+          labels={{ copy: t("draftCopy"), copied: t("draftCopied"), copyFailed: t("draftCopyFailed"), download: t("draftDownload"), loading: t("draftLoading"), loadFailed: t("draftLoadFailed") }}
+          rewrite={rewrite ? { label: t("rewriteIn", { language: localeNames[locale] }), onClick: rewrite } : undefined}
+        />
+      ) : (
+        <a href={API.matterDocument(id, d.id)} className={`${link} inline-flex min-h-11 items-center`}>
+          {d.name}
+        </a>
+      )}
+      <span className="ml-2 text-xs text-fg-secondary">{d.origin === "draft" ? t("draft") : t("uploaded")}</span>
+    </li>
+  );
+}
+
+function PlanRow({ item, locale, onPick, grey = false, done }: { item: MatterView["items"][number]; locale: string; onPick: (day: string) => void; grey?: boolean; done?: string }) {
   return (
     <li>
       <button
@@ -467,94 +506,16 @@ function PlanRow({ item, locale, onPick, grey = false }: { item: MatterView["ite
         onClick={() => item.due && onPick(item.due)}
         disabled={!item.due}
       >
-        <span className="font-medium">{item.due ? dayWithWeekday(item.due, locale, formatDate(item.due, locale)) : "–"}</span> {item.label}
+        <span className="font-medium">{item.due ? dayWithWeekday(item.due, locale, formatDate(item.due, locale)) : "–"}</span>{" "}
+        <span className={done ? "line-through" : ""}>{item.label}</span>
+        {done && <span className="ml-2 text-xs">{done}</span>}
       </button>
     </li>
   );
 }
 
-const TOOL_KEYS = new Set([
-  "read_law",
-  "search_law",
-  "search_failed",
-  "from_case",
-  "review",
-  "unverified",
-  "web_search",
-  "read_page",
-  "record_deadline",
-  "add_task",
-  "note_fact",
-  "update_matter",
-  "draft_document",
-  "request_approval",
-  "error",
-]);
 const ACTIONS = new Set(["send", "file", "sign", "share", "pay"]);
 const TURN_ERRORS = new Set(["interrupted", "stopped", "not_configured", "busy", "busy_own", "rate_limited", "bad_own_model", "offline", "not_allowed"]);
-
-/**
- * Messages for chatkit, with the sources an answer cited and, above an answer,
- * what the agent did on the way to it — the step events since the last
- * message, as chatkit's "Thought for …" row. Once a helper works on the
- * matter, a message from someone other than the reader carries the name they
- * go by here: the owner is "Client", a helper their public name.
- */
-function toChat(events: MatterEvent[], t: ReturnType<typeof useTranslations>, m: MatterView, me: string): ChatMessageData[] {
-  const alias = new Map(m.participants.map((p) => [p.sub, p.alias]));
-  const shared = m.participants.length > 1;
-  const agentName = t("agentName");
-  let steps: StepEvent[] = [];
-  return events.flatMap((e): ChatMessageData[] => {
-    if (e.kind === "step") {
-      steps.push(e);
-      return [];
-    }
-    let thinking = e.role === "assistant" && steps.length ? thoughtFrom(steps, e, t) : undefined;
-    // What was read but not cited sits in the same collapsed row, under the answer.
-    if (e.role === "assistant" && e.consulted?.length) {
-      const read = e.consulted.map((s) => ({ label: t("consulted"), detail: `${s.title} — ${s.url}` }));
-      thinking = { ...thinking, steps: [...(thinking?.steps ?? []), ...read] };
-    }
-    steps = [];
-    const citations = e.sources?.length
-      ? Object.fromEntries(e.sources.map((s) => [s.id, { label: s.title, detail: s.url }]))
-      : undefined;
-    return [
-      {
-        id: String(e.id),
-        role: e.role,
-        content: e.sources?.length
-          ? `${e.text}\n\n${e.sources.map((s) => `[${s.id}] [${s.title}](${s.url})`).join("  \n")}`
-          : e.text,
-        citations,
-        replies: e.replies,
-        thinking,
-        speaker:
-          e.role === "assistant"
-            ? { name: agentName }
-            : shared && e.actor !== me && e.actor !== "me"
-              ? { name: alias.get(e.actor) ?? "" }
-              : undefined,
-      },
-    ];
-  });
-}
-
-/**
- * The agent's steps as chatkit's thinking row: the tool's name as the label,
- * its one-line summary as the detail, and how long the turn took — from the
- * first step to the answer — when the stored times allow it.
- */
-function thoughtFrom(steps: StepEvent[], answer: MessageEvent, t: ReturnType<typeof useTranslations>): Thinking {
-  const from = Date.parse(steps[0].at);
-  const to = Date.parse(answer.at);
-  const durationMs = Number.isFinite(from) && Number.isFinite(to) && to >= from ? to - from : undefined;
-  return {
-    durationMs,
-    steps: steps.map((s) => ({ label: t(`tool.${TOOL_KEYS.has(s.tool) ? s.tool : "other"}`), detail: s.summary })),
-  };
-}
 
 /** Where the matter's law is set, by the person: Causius only fills it in from their own words, and says so. */
 function JurisdictionPicker({ id, matter, onDone }: { id: string; matter: MatterView; onDone: () => Promise<void> }) {

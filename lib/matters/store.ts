@@ -22,6 +22,8 @@ import { storedKind, type StoredSourceKind } from "../deadline";
 import { applyRedactions, assignTokens, findPersonalData } from "../redact";
 import { WORKFLOW_IDS } from "../workflows";
 import { anonymiseView, anonymiser, maskParticipants } from "./anonymise";
+import { stripMarkup } from "./tool-markup";
+import { supersededDrafts } from "./draft-match";
 
 /**
  * The matter engine: everything that reads or writes a matter goes through
@@ -65,9 +67,21 @@ export function wordsToHide(accountName: string | null | undefined, listed: read
 /** The title a matter has until it gets a better one. */
 export const DEFAULT_TITLE = "New matter";
 
-/** A title from the person's first words: what they wrote, cut at a word near 60 characters. */
-export function fallbackTitle(text: string): string {
-  const flat = text.replace(/[#*_`>\[\]]/g, " ").replace(/\s+/g, " ").trim();
+const SUBJECT_LINE = /^\s*(?:Re|Subject|Betreff|Objet|Oggetto)\s*:\s*(.+)$/im;
+/** A salutation at the start of a line or a sentence, up to its comma or the line's end (QA, 7 Dec: "Dear Mr …, We write …"). */
+const GREETING =
+  /(^|[.!?]\s+)[ \t]*(?:Dear|Sehr geehrte[rs]?|Guten Tag|Madame|Monsieur|Mesdames|Messieurs|Gentil[ei]|Egregi[oa]|Spettabile|To whom it may concern)\b[^,\n]{0,60}(?:,|\n|$)/gim;
+
+/**
+ * A title from the person's first words: the letter's subject line when it has
+ * one, else what they wrote without the salutation and the words they hide,
+ * cut at a word near 60 characters. A prefix of their own ("QA TEST") stays.
+ */
+export function fallbackTitle(text: string, hide: readonly string[] = []): string {
+  let source = SUBJECT_LINE.exec(text)?.[1] ?? text;
+  for (let i = 0; i < 2; i++) source = source.replace(GREETING, "$1");
+  for (const word of hide) if (word.trim()) source = source.split(word).join(" ");
+  const flat = source.replace(/[#*_`>\[\]]/g, " ").replace(/\s+/g, " ").trim();
   if (flat.length <= 60) return flat;
   const cut = flat.slice(0, 60);
   const at = cut.lastIndexOf(" ");
@@ -131,6 +145,8 @@ export interface DocumentMeta {
   origin: "upload" | "draft";
   /** Who a draft is addressed to (draft_document's `to`); absent on older drafts and uploads. */
   to?: "company" | "authority" | "person";
+  /** A draft another, newer draft of the same purpose replaces: shown under "Earlier versions", never given to the model. */
+  supersededBy?: string;
   size: number;
   createdAt: string;
 }
@@ -321,7 +337,7 @@ export async function ensureTitle(db: Db, m: OpenMatter): Promise<void> {
   for (const row of rows) {
     const body = m.sealer.open<{ role?: string; text?: string }>("event", row.sealed);
     if (body.role === "user" && body.text?.trim()) {
-      const title = fallbackTitle(body.text);
+      const title = fallbackTitle(body.text, core.hide);
       if (title) await updateCore(db, m, (c) => (c.title === DEFAULT_TITLE ? { ...c, title } : c));
       return;
     }
@@ -342,6 +358,11 @@ export async function appendMessage(
 ): Promise<number> {
   if (msg.role === "user" && m.role === "observer")
     throw new NotAllowed("observers cannot write");
+  // Tool-call markup is never an answer (live, 7 Dec): stripped, and nothing stored if nothing is left.
+  if (msg.role === "assistant") {
+    msg = { ...msg, text: stripMarkup(msg.text) };
+    if (!msg.text.trim()) return 0;
+  }
   const [row] = await db
     .insert(events)
     .values({
@@ -478,7 +499,9 @@ export async function addDocument(
 ): Promise<string> {
   if (m.role === "observer")
     throw new NotAllowed("observers cannot add documents");
-  const text = doc.text.slice(0, MAX_DOCUMENT_CHARS);
+  // A draft holds no tool-call markup; one that is nothing but markup is not stored ("" is no id).
+  const text = (doc.origin === "draft" ? stripMarkup(doc.text) : doc.text).slice(0, MAX_DOCUMENT_CHARS);
+  if (doc.origin === "draft" && !text.trim()) return "";
   // A draft with the same name and body is the same draft: a turn that runs
   // again after a restart must not store its letter twice.
   if (doc.origin === "draft") {
@@ -523,7 +546,8 @@ export async function updateDocument(
   if (m.role === "observer") throw new NotAllowed("observers cannot change documents");
   const current = await readDocumentRaw(db, m, documentId);
   if (!current || current.meta.origin !== "draft") return false;
-  const text = doc.text.slice(0, MAX_DOCUMENT_CHARS);
+  const text = stripMarkup(doc.text).slice(0, MAX_DOCUMENT_CHARS);
+  if (!text.trim()) return false;
   await db
     .update(documents)
     .set({
@@ -601,11 +625,25 @@ export async function loadMatter(
   const m = await openMatter(db, master, matterId, sub);
   if (!m) return null;
   const view = await loadView(db, m);
+  await markSuperseded(db, m, view);
   if (options.raw) return view;
   const masked = maskParticipants(view, sub);
   if (m.sees === "full") return masked;
   const hide = anonymiser(view, await documentTexts(db, m, view));
   return anonymiseView(masked, hide);
+}
+
+/** Each draft that a newer one of the same purpose replaces, marked on the view (round 3): read-only. */
+async function markSuperseded(db: Db, m: OpenMatter, view: MatterView): Promise<void> {
+  const drafts = view.documents.filter((d) => d.origin === "draft");
+  if (drafts.length < 2) return;
+  const read = [];
+  for (const d of drafts) {
+    const doc = await readDocumentRaw(db, m, d.id);
+    if (doc) read.push({ id: d.id, createdAt: d.createdAt, title: d.name, body: doc.text, to: d.to });
+  }
+  const by = supersededDrafts(read);
+  view.documents = view.documents.map((d) => (by.has(d.id) ? { ...d, supersededBy: by.get(d.id) } : d));
 }
 
 async function documentTexts(db: Db, m: OpenMatter, view: MatterView): Promise<string[]> {
