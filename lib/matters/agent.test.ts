@@ -208,7 +208,8 @@ describe("one-tap replies", () => {
     await runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: next.impl, text: "Draft the objection" });
     const sent = JSON.parse(next.seen[0]!) as { messages: Array<{ role: string; content: string }> };
     const history = sent.messages.filter((x) => x.role !== "system").map((x) => x.content);
-    expect(history).toContain("You have 30 days to object, [NAME-1].");
+    // Each history message carries the day it was written (round 3, item 3).
+    expect(history.map((h) => h.replace(/^\[written \w+ \d{4}-\d{2}-\d{2}\] /, ""))).toContain("You have 30 days to object, [NAME-1].");
     expect(history.join("\n")).not.toContain("quick_replies");
   });
 

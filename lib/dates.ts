@@ -51,6 +51,16 @@ export function weekdayIndex(iso: string): number {
 }
 
 /** The weekday of an ISO date in a language, from the platform's calendar data (UTC, so no time zone moves it). */
+/** The weekday a full name means (Sunday = 0), in en/de/fr/it; null when it is not one. */
+export function weekdayOfName(word: string): number | null {
+  const w = word.toLowerCase();
+  for (const lang of LOCALES) {
+    const i = LONG[lang].findIndex((name) => name.toLowerCase() === w);
+    if (i >= 0) return i;
+  }
+  return null;
+}
+
 export function weekdayOf(iso: string, locale: DateLocale | string = "en", style: WeekdayStyle = "long"): string {
   const lang = (LOCALES as readonly string[]).includes(locale) ? (locale as DateLocale) : "en";
   const idx = weekdayIndex(iso);

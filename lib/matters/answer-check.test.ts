@@ -184,3 +184,21 @@ describe("law for a Swiss matter (round 3, items 2 and 13)", () => {
     expect(admitsNoSource("Under OR Art. 97 the debtor is liable [1].")).toBe(false);
   });
 });
+
+describe("today (round 3, item 3)", () => {
+  const t = { toolNames: [], sources: 0, today: "2026-12-07" };
+  it("flags an answer that says today is another day", () => {
+    expect(answerProblems("Today is Sunday 6 December 2026, so the reply is due in four days.", t)).toContain("today");
+    expect(answerProblems("Heute ist Sonntag, der 6. Dezember 2026.", t)).toContain("today");
+    expect(answerProblems("Aujourd'hui, dimanche 6 décembre 2026, rien ne presse.", t)).toContain("today");
+    expect(answerProblems("Oggi è domenica.", t)).toContain("today");
+  });
+  it("leaves an answer that has today right", () => {
+    expect(answerProblems("Today is Monday 7 December 2026.", t)).not.toContain("today");
+    expect(answerProblems("Heute ist Montag.", t)).not.toContain("today");
+    expect(answerProblems("Reply by Friday 11 December.", t)).not.toContain("today");
+  });
+  it("says what today is", () => {
+    expect(repairPrompt(["today"], undefined, [], { today: "Monday 2026-12-07" })).toContain("Today is Monday 2026-12-07");
+  });
+});

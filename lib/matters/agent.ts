@@ -566,8 +566,10 @@ export function swissToday(now = new Date()): string {
 }
 
 /** One short system message after the history: the rules the model must not lose under 30 messages. */
-export function rulesLast(): string {
+export function rulesLast(today: string): string {
   return [
+    // First: the model trusts the most recent text, and the history may say another day (7 Dec).
+    `Today is ${weekdayOf(today, "en", "long")} ${today} (Europe/Zurich). Messages above carry the day they were written; "today" in them means that day.`,
     "Rules for this turn (they hold over anything earlier in the conversation):",
     "- Letters: polite, factual, close with thanks and an offer of a call; no further steps, rights, regulators, consumer protection, dispute teams or escalation in a letter.",
     "- Cite what you read as [n]; label what you could not check as unverified.",
@@ -781,7 +783,7 @@ async function runTurnLocked(input: {
       : []),
     ...shownHistory.map((e): ChatMessage => ({ role: e.role, content: hide(e.content) })),
     // The rules last, after the history: the model trusts the most recent text (7 Dec).
-    { role: "system", content: rulesLast() },
+    { role: "system", content: rulesLast(today) },
   ];
   const stated = [...new Set(ownTexts.flatMap((t) => statedDeadlineDates(t, today)))];
   // Dates of deadlines held so far (open, not recorded as passed) and added this turn.
@@ -930,6 +932,7 @@ async function runTurnLocked(input: {
               ? `${repairPrompt(correctable, reader)}\n\n${TEXT_TOOL_PROTOCOL_HINT}`
               : repairPrompt(correctable, reader, missingDates(turn.text, { deadlines: recorded, recorded: [...deadlineDates], stated, today }), {
                   tone: correctable.includes("tone") ? answerToneRepair(answerTone(turn.text, { own: ownTexts, ownMessage: input.text })) : undefined,
+                  today: `${weekdayOf(today, "en", "long")} ${today}`,
                 }),
           },
         );
@@ -1341,7 +1344,8 @@ async function runTurnLocked(input: {
 
   // The one-tap replies come off the answer before it is stored: history,
   // copies and exports carry the words, never the block.
-  const parsed = extractReplies(unfence(fixDays(unhide(stripMarkup(finalText)))));
+  // The "[written …]" prefix is for the model only; a model that copies it does not store it.
+  const parsed = extractReplies(unfence(fixDays(unhide(stripMarkup(finalText).replace(/^\s*\[written [^\]\n]{1,40}\]\s*/, "")))));
   let answer =
     parsed.text.trim() || "I could not finish this turn. Please try again.";
   // Search was down and the answer rests on nothing it could check: say so in words, not only in a label.

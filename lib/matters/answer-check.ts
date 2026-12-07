@@ -32,7 +32,7 @@
  * stored with a visible "unverified" step, never silently.
  */
 import { stripToolCallLines } from "@bitbaum/ai-kit";
-import { datesIn, statedDeadlineDates } from "../dates";
+import { datesIn, statedDeadlineDates, weekdayIndex, weekdayOfName } from "../dates";
 import { hasMarkup, stripMarkup } from "./tool-markup";
 import { letterBlocks, replaceLetters } from "./letters";
 import { toneProblems, toneRewrite, type ToneProblem } from "./tone";
@@ -48,7 +48,31 @@ export type AnswerProblem =
   | "unresearched"
   | "tone"
   | "unresearched_law"
-  | "uncited";
+  | "uncited"
+  | "today";
+
+const TODAY_WORD = /\b(?:today|heute|oggi)\b|\baujourd'hui/gi;
+const TODAY_LEAD = /^\s*(?:ist|is|war|was|est|è|,|:|\(|[-–])?\s*(?:(?:der|den|le|il)\s+)?/i;
+
+/**
+ * An answer that says today is another day than today (live, 7 Dec: "today
+ * is Sunday 2026-12-06" on a Monday, copied from the history). Only the
+ * weekday or date right after the word for today counts.
+ */
+export function wrongToday(text: string, today: string): boolean {
+  for (const m of text.matchAll(TODAY_WORD)) {
+    const after = text.slice(m.index! + m[0].length, m.index! + m[0].length + 80).replace(TODAY_LEAD, "");
+    const word = /^\p{L}+/u.exec(after);
+    const day = word ? weekdayOfName(word[0]) : null;
+    if (day !== null && day !== weekdayIndex(today)) return true;
+    const rest = day !== null ? after.slice(word![0].length).replace(/^[\s,]*(?:(?:der|den|le|il)\s+)?/i, "") : after;
+    if (/^\d/.test(rest)) {
+      const date = datesIn(rest.slice(0, 32), today)[0];
+      if (date && date !== today) return true;
+    }
+  }
+  return false;
+}
 
 /** The person's current message asks for the rules or the law (en/de/fr/it). */
 const ASKS_LAW =
@@ -265,6 +289,7 @@ export function answerProblems(
     problems.push("uncited");
   const tone = answerTone(text, turn);
   if (tone.letter.length || tone.advice.length) problems.push("tone");
+  if (turn.today && wrongToday(text, turn.today)) problems.push("today");
   return problems;
 }
 
@@ -292,10 +317,12 @@ export function repairPrompt(
   problems: readonly AnswerProblem[],
   reader?: { language: string },
   dates: readonly string[] = [],
-  extra: { tone?: string } = {},
+  extra: { tone?: string; today?: string } = {},
 ): string {
   const lines = problems.map((p) =>
-    p === "unresearched_law"
+    p === "today"
+      ? `Today is ${extra.today ?? "the date in the last system message"} (Europe/Zurich); your answer gives another day for today. Correct it, and count any days from today.`
+      : p === "unresearched_law"
       ? "This matter is under Swiss or Liechtenstein law, and the person asks for the rules or your answer says which law applies, but no law was read this turn. Research with search_law or read_law (for a refund or billing dispute, start with OR Art. 1 ff., Art. 97 ff. and Art. 62 ff.) and cite each rule as [n]. If nothing can be read, say so and list the candidate rules, each marked \"unverified\"."
       : p === "uncited"
       ? "Your answer states what a party must or may do but cites none of the sources read this turn. End each such sentence with the [n] of the source it rests on, and mark anything you cannot source as unverified."

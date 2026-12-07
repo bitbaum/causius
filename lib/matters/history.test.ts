@@ -32,3 +32,11 @@ describe("toneFiltered", () => {
     expect(out).toContain("Please refund USD 640.17.");
   });
 });
+
+describe("history dates (round 3, item 3)", () => {
+  it("prefixes each message with the Zurich day it was written", () => {
+    const out = forModel([msg("user", "Today is Sunday.", "2026-12-06T09:00:00Z"), msg("assistant", "Noted.", "2026-12-06T23:30:00Z")]);
+    expect(out[0]!.content).toBe("[written Sunday 2026-12-06] Today is Sunday.");
+    expect(out[1]!.content).toBe("[written Monday 2026-12-07] Noted.");
+  });
+});

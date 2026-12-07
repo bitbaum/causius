@@ -12,6 +12,7 @@
  * - in a draft shown as context, every sentence the tone check flags is
  *   replaced, so it cannot be copied.
  */
+import { weekdayOf, zurichToday } from "../dates";
 import { replaceLetters } from "./letters";
 import type { MessageEvent } from "./store";
 import { toneProblems } from "./tone";
@@ -24,14 +25,25 @@ export function omittedDraft(currentDraftId?: string): string {
     : "[earlier draft omitted; the current version is in Documents]";
 }
 
-/** History messages as the model sees them: the person's words as written, earlier letters left out. */
+/** "[written Monday 2026-12-07]": the Zurich day a message was written, so "today" in it is read as that day (item 3). */
+export function writtenOn(at: string): string {
+  const time = new Date(at);
+  if (Number.isNaN(time.getTime())) return "";
+  const day = zurichToday(time);
+  return `[written ${weekdayOf(day, "en", "long")} ${day}] `;
+}
+
+/**
+ * History messages as the model sees them, never stored: each with the day it
+ * was written, the person's words as written, earlier letters left out.
+ */
 export function forModel(
   history: readonly MessageEvent[],
   drafts: { currentDraftId?: string } = {},
 ): { role: "user" | "assistant"; content: string }[] {
   return history.map((e) => ({
     role: e.role,
-    content: e.role === "assistant" ? replaceLetters(e.text, () => omittedDraft(drafts.currentDraftId)) : e.text,
+    content: writtenOn(e.at) + (e.role === "assistant" ? replaceLetters(e.text, () => omittedDraft(drafts.currentDraftId)) : e.text),
   }));
 }
 

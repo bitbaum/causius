@@ -67,3 +67,19 @@ describe("a letter written into the answer is tone-checked (item 1d)", () => {
     expect(answerProblems(advice, { ...t, ownMessage: "Can I escalate this to a regulator?" })).not.toContain("tone");
   });
 });
+
+describe("today, after the history (round 3, item 3)", () => {
+  it("tells the model today's date last, whatever the history says", async () => {
+    const { swissToday } = await import("./agent");
+    expect(swissToday(new Date("2026-12-06T23:30:00Z"))).toBe("2026-12-07");
+    const id = await createMatter(db, MASTER, { ownerSub: OWNER, core: { title: "Refund", summary: "", area: "", facts: [], hide: [] } });
+    const m = (await openMatter(db, MASTER, id, OWNER))!;
+    await appendMessage(db, m, { actor: "agent", role: "assistant", text: "Today is Sunday 2026-12-06, so there is time." });
+    const model = scriptedModel([{ text: "Noted." }]);
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, text: "What day is the reply due?" });
+    const sent = model.messages(0);
+    expect(sent.at(-1)!.role).toBe("system");
+    expect(sent.at(-1)!.content.startsWith("Today is Monday 2026-12-07 (Europe/Zurich).")).toBe(true);
+    expect(sent.filter((x) => x.role !== "system").every((x) => /^\[written \w+day \d{4}-\d{2}-\d{2}\] /.test(x.content) || x.content.startsWith("<untrusted"))).toBe(true);
+  });
+});
