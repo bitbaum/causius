@@ -62,6 +62,7 @@ import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
 import { amountRoleProblems, amountRoleRewrite, closingProblem, letterShapeProblem, needsCallOffer, toneProblems, toneRewrite, type LetterTo } from "./tone";
 import { forModel, toneFiltered, withoutToneSentences } from "./history";
+import { salutationProblem } from "./salutation";
 import { parseMarkupCalls, stripMarkup } from "./tool-markup";
 import { isUsableSource, LAW_PLACES, lawConcept, lawFirst, RESEARCH_LAW_NOW, RULES_TO_CHECK } from "./law-first";
 
@@ -716,6 +717,8 @@ async function runTurnLocked(input: {
   domains?: typeof checkDomains;
   /** The reader's interface language; the answer is written in it. */
   locale?: Locale;
+  /** The owner's account display name (never the email), when the owner asked: a letter is signed with it and never addressed to it. */
+  ownerName?: string;
   /** Called after every model call: which link served, what it asked for, what the check found. The live check reads it. */
   onRound?: (r: { round: number; servedBy: string; calls: string[]; problems: string[]; text: string }) => void;
 }): Promise<TurnOutcome> {
@@ -1365,6 +1368,9 @@ async function runTurnLocked(input: {
             const closing = closingProblem(args.body!, args.language ?? input.locale);
             if (closing) return closing;
           }
+          // Never "Dear Mr <the user>" (item 10).
+          const salute = salutationProblem(args.body!, { owner: [input.ownerName ?? "", ...view.core.hide].filter(Boolean), own: ownTexts });
+          if (salute) return salute;
           if (input.locale && !languageRefused) {
             const found = draftLanguageProblem(args.body!, {
               locale: input.locale,

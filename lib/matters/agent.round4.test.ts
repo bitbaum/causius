@@ -98,3 +98,20 @@ describe("item 13: the landlord letter needs a call offer", () => {
     expect((await view(id)).documents.filter((d) => d.origin === "draft")).toHaveLength(1);
   });
 });
+
+describe("item 10: the reply is not addressed to the user", () => {
+  const incoming = "Muster Telecom AG\nKundendienst\n\nDear Mr Andrew Martin,\n\nYour invoice is enclosed.\n\nKind regards\nMuster Telecom";
+  const reply = (salutation: string) => `${salutation}\n\nI do not agree with the invoice and ask you to explain it.\n\nThank you, and I am happy to discuss this in a short call.\n\nKind regards`;
+  it("refuses 'Dear Mr Andrew Martin' and stores 'Dear Sir or Madam'", async () => {
+    const id = await matter(null, { title: "Telecom invoice" });
+    const model = scriptedModel([
+      { tools: [["draft_document", { title: "Reply to Muster Telecom", body: reply("Dear Mr Andrew Martin,"), to: "company" }]] },
+      { tools: [["draft_document", { title: "Reply to Muster Telecom", body: reply("Dear Sir or Madam,"), to: "company" }]] },
+      { text: "Done." },
+    ]);
+    await run(id, `Please reply to this letter:\n\n${incoming}`, model, { ownerName: "Andrew Martin" });
+    expect(model.seen[1]).toContain("Dear Sir or Madam");
+    const drafts = (await view(id)).documents.filter((d) => d.origin === "draft");
+    expect(drafts).toHaveLength(1);
+  });
+});
