@@ -18,6 +18,7 @@ import { MAX_IMAGE_B64, MAX_PAGES, MAX_TEXT } from "./analyze-limits";
 import { newId, parseCase, type CaseFile } from "./case";
 import { datesIn, statedDeadlineDates, zurichToday } from "./dates";
 import { locateQuote } from "./deadline";
+import { answerLanguage } from "./matters/answer-check";
 import { SITE } from "./site";
 import { localeEnglishNames, locales } from "../i18n/routing";
 
@@ -243,6 +244,21 @@ function nextDeadline(c: CaseFile, original: string, today: string): CaseFile {
   };
 }
 
+/**
+ * The language the reader fields are plainly written in when it is not the
+ * reader's (QA, 7 Dec: an English reader got the title and summary in English
+ * but area, consequence, notes and the tier reason in German); null when they
+ * are in the reader's language, or too short or mixed to tell.
+ */
+export function readerFieldsLanguage(c: CaseFile, locale: string): string | null {
+  const body = [c.area, c.consequence, ...c.asks.map((a) => a.text), ...c.notes, c.tierReason].filter(Boolean).join("\n");
+  for (const text of [[c.title, c.summary, body].join("\n"), body]) {
+    const found = answerLanguage(text);
+    if (found && found !== locale) return found;
+  }
+  return null;
+}
+
 /** A model's reply as a case. The model does not get to choose the id or tick the checklist. */
 export function caseFromReply(reply: string): CaseFile | null {
   const parsed = extractJson(reply);
@@ -285,7 +301,37 @@ export async function analyzeLetter(
       signal: options.signal,
       fetchImpl: options.fetchImpl,
     });
-    const reply = caseFromReply(result.text);
+    let reply = caseFromReply(result.text);
+    // Reader fields in another language: ONE repair call on the free chain, then the result is
+    // accepted whatever it says (never a third call; the reader's own model is not billed for it).
+    if (reply && !ownModel && readerFieldsLanguage(reply, request.locale)) {
+      const reader = localeEnglishNames[request.locale];
+      try {
+        const again = await complete({
+          chain,
+          env,
+          extraHeaders,
+          health,
+          messages: [
+            ...buildMessages(request),
+            { role: "assistant", content: result.text },
+            {
+              role: "user",
+              content: `These fields must be in ${reader}: title, area, summary, consequence, asks, notes, tierReason. Keep everything else exactly as it is (texts, draftReply, quotes, dates, placeholders). Reply with the whole JSON object again.`,
+            },
+          ],
+          maxTokens: 8000,
+          temperature: 0.1,
+          timeoutMs: 90_000,
+          signal: options.signal,
+          fetchImpl: options.fetchImpl,
+        });
+        reply = caseFromReply(again.text) ?? reply;
+      } catch (error) {
+        // The first case stands when the repair cannot be made.
+        if (!(error instanceof ChainExhaustedError)) throw error;
+      }
+    }
     const parsed = reply && checkedCase(reply, request.text.trim() || reply.texts[0]?.text || "", today);
     return parsed
       ? { ok: true, case: parsed, servedBy: result.id, ownModel }
