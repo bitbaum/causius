@@ -228,3 +228,12 @@ html {
     color: var(--public-accent);
   }
 }
+
+/* A draft the model fenced must wrap, never scroll sideways and cut a line (chatkit styles stay untouched). */
+.ck-pre.ck-pre {
+  overflow-x: visible;
+}
+.ck-pre.ck-pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -53,16 +53,18 @@ describe("a turn", () => {
     const model = scriptedModel([
       {
         tools: [
+          ["web_search", { query: "Einsprache Steueramt Zürich" }],
           ["update_matter", { title: "Tax objection for [NAME-1]", area: "Tax law", jurisdiction: "ch-zh", basis: "The Steueramt Zürich sent an assessment on 3 October" }],
           ["record_deadline", { date: "2026-11-02", label: "Objection due", quote: "innert 30 Tagen" }],
           ["draft_document", { title: "Einsprache", body: "Sehr geehrte Damen und Herren\n\n[NAME-1]" }],
           ["request_approval", { action: "send", summary: "Send the objection by registered post" }],
         ],
       },
-      { text: "I drafted your objection, [NAME-1]. It is due on 2 November." },
+      { text: "I drafted your objection, [NAME-1]. It is due on 2 November [1]." },
     ]);
     const outcome = await runTurn({
       db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: "2026-10-20",
+      search: async (query: string) => ({ status: "found", query, provider: "t", attempts: [], results: [{ title: "Source", url: "https://example.org/s", snippet: "s" }] }) as never,
       text: "I am Erika Muster. The Steueramt Zürich sent an assessment on 3 October; I want to object.",
     });
     expect(outcome).toMatchObject({ ok: true });
@@ -80,9 +82,9 @@ describe("a turn", () => {
     expect(view.documents).toMatchObject([{ name: "Einsprache", origin: "draft" }]);
     expect(view.approvals).toMatchObject([{ action: "send", status: "pending" }]);
     const messages = view.events.filter((e) => e.kind === "message");
-    expect(messages.at(-1)).toMatchObject({ role: "assistant", text: "I drafted your objection, Erika Muster. It is due on 2 November." });
+    expect(messages.at(-1)).toMatchObject({ role: "assistant", text: "I drafted your objection, Erika Muster. It is due on 2 November [1]." });
     expect(view.events.filter((e) => e.kind === "step").map((e) => e.kind === "step" && e.tool)).toEqual([
-      "update_matter", "record_deadline", "draft_document", "request_approval",
+      "web_search", "update_matter", "record_deadline", "draft_document", "request_approval",
     ]);
   });
 
@@ -225,19 +227,20 @@ describe("the answer check", () => {
     const id = await matter();
     const model = scriptedModel([
       { text: "Your deadline is **4 November 2026**." },
-      { tools: [["record_deadline", { date: "2026-11-04", label: "Objection due", quote: "innert 30 Tagen" }]] },
-      { text: "Recorded: your deadline is 4 November 2026." },
+      { tools: [["web_search", { query: "Einsprache Frist" }], ["record_deadline", { date: "2026-11-04", label: "Objection due", quote: "innert 30 Tagen" }]] },
+      { text: "Recorded: your deadline is 4 November 2026 [1]." },
     ]);
     const rounds: Array<{ calls: string[]; problems: string[] }> = [];
     const outcome = await runTurn({
       db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl,
       onRound: (r) => rounds.push({ calls: r.calls, problems: r.problems }), today: "2026-10-20",
+      search: async (query: string) => ({ status: "found", query, provider: "t", attempts: [], results: [{ title: "Source", url: "https://example.org/s", snippet: "s" }] }) as never,
       text: "When must I object?",
     });
     expect(outcome).toMatchObject({ ok: true });
     expect(rounds).toEqual([
       { calls: [], problems: ["unrecorded"] },
-      { calls: ["record_deadline"], problems: [] },
+      { calls: ["web_search", "record_deadline"], problems: [] },
       { calls: [], problems: [] },
     ]);
     expect(model.seen[1]).toContain("Call record_deadline now");

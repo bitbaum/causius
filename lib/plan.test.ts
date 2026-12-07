@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allPlanned, dayWithWeekday, emptyDay, jumpTo, type PlanItem } from "./plan";
+import { allPlanned, dayWithWeekday, emptyDay, isPassed, jumpTo, openFutureDates, type PlanItem } from "./plan";
 
 const item = (id: string, due: string | null, extra: Partial<PlanItem> = {}): PlanItem => ({ id, kind: "task", due, status: "open", label: id, ...extra });
 
@@ -12,9 +12,26 @@ describe("the plan panel", () => {
     expect(jumpTo(null, start)).toBe(start);
   });
 
-  it("lists everything open by date with undated last, and leaves done items out", () => {
-    const list = allPlanned([item("c", null), item("b", "2026-12-11"), item("a", "2026-12-03", { passed: true }), item("d", "2026-12-01", { status: "done" })]);
-    expect(list.map((i) => i.id)).toEqual(["a", "b", "c"]);
+  it("lists what is open by date with undated last, groups passed ones apart, and leaves done items out", () => {
+    const { open, passed } = allPlanned(
+      [item("c", null), item("b", "2026-12-11"), item("a", "2026-12-03", { passed: true }), item("d", "2026-12-01", { status: "done" }), item("legacy", "2026-12-02")],
+      "2026-12-06",
+    );
+    expect(open.map((i) => i.id)).toEqual(["b", "c"]);
+    // Flagged when recorded, or past by the date alone (a legacy item recorded as open): most recent first.
+    expect(passed.map((i) => i.id)).toEqual(["a", "legacy"]);
+  });
+
+  it("knows what has passed: the flag, or a date before today", () => {
+    expect(isPassed(item("x", "2026-12-05"), "2026-12-06")).toBe(true);
+    expect(isPassed(item("x", "2026-12-06"), "2026-12-06")).toBe(false);
+    expect(isPassed(item("x", "2026-12-20", { passed: true }), "2026-12-06")).toBe(true);
+    expect(isPassed(item("x", null), "2026-12-06")).toBe(false);
+  });
+
+  it("marks calendar dots only for open items that are not passed", () => {
+    const dots = openFutureDates([item("a", "2026-12-03"), item("b", "2026-12-11"), item("c", "2026-12-12", { status: "done" }), item("d", "2026-12-13", { passed: true })], "2026-12-06");
+    expect([...dots]).toEqual(["2026-12-11"]);
   });
 
   it("never says nothing is planned while an undated or later item is", () => {

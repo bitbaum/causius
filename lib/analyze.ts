@@ -98,7 +98,7 @@ Reply with ONE JSON object and nothing else. "The reader's language" is named in
   "received": date of the letter, YYYY-MM-DD,
   "deadline": reply deadline, YYYY-MM-DD, ONLY if the document states a date,
   "deadlineQuote": the exact sentence of the document that states the deadline, copied verbatim in the document's own language,
-  "summary": two or three sentences, in the reader's language,
+  "summary": two or three short lines in the reader's language, one per line, separated by a newline (\n): what happened / what the person wants / the next step; at most 400 characters in all,
   "consequence": what the document says happens without a reply, in the reader's language,
   "asks": [{ "text": one thing the sender wants, in plain words in the reader's language, "evidence": [documents that would satisfy it, in the reader's language] }],
   "texts": [{ "lang": BCP-47, "label": the language's own name, e.g. "Deutsch (Original)", "text": full transcription of every page in order }, then one faithful, complete translation per requested language],

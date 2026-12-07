@@ -124,7 +124,7 @@ describe("real deadlines and plan dates", () => {
     const { addItem } = await import("./store");
     await addItem(db, m, { kind: "task", due: "2026-12-07", label: "Gather papers" });
     await addItem(db, m, { kind: "deadline", due: "2026-12-20", label: "Appeal" });
-    const mine = (await listMatters(db, MASTER, OWNER)).find((x) => x.id === id)!;
+    const mine = (await listMatters(db, MASTER, OWNER, TODAY)).find((x) => x.id === id)!;
     expect(mine.nextDue).toEqual({ date: "2026-12-20", label: "Appeal" });
   });
 
@@ -133,10 +133,10 @@ describe("real deadlines and plan dates", () => {
     const m = (await openMatter(db, MASTER, id, OWNER))!;
     const { addItem } = await import("./store");
     await addItem(db, m, { kind: "task", due: "2026-12-07", label: "Gather papers" });
-    expect((await listMatters(db, MASTER, OWNER)).find((x) => x.id === id)!.nextDue).toBeNull();
+    expect((await listMatters(db, MASTER, OWNER, TODAY)).find((x) => x.id === id)!.nextDue).toBeNull();
     await addItem(db, m, { kind: "deadline", due: "2026-12-01", label: "Early", passed: true });
     await addItem(db, m, { kind: "deadline", due: "2026-12-03", label: "Late", passed: true });
-    expect((await listMatters(db, MASTER, OWNER)).find((x) => x.id === id)!.nextDue).toEqual({
+    expect((await listMatters(db, MASTER, OWNER, TODAY)).find((x) => x.id === id)!.nextDue).toEqual({
       date: "2026-12-03",
       label: "Late",
       passed: true,
@@ -184,11 +184,11 @@ describe("real deadlines and plan dates", () => {
     const model = scriptedModel([
       { tools: [["add_task", { label: "Send the reply", date: "2026-12-08" }]] },
       { text: "I planned the reply for 8 December." },
-      { tools: [["record_deadline", { date: "2026-12-11", label: "Reply to the bank", quote: "reply by 11 December" }]] },
-      { text: "Recorded; your deadline is 11 December." },
+      { tools: [["web_search", { query: "bank reply deadline" }], ["record_deadline", { date: "2026-12-11", label: "Reply to the bank", quote: "reply by 11 December" }]] },
+      { text: "Recorded; your deadline is 11 December [1]." },
     ]);
     const rounds: string[][] = [];
-    await run(id, "The bank says: please reply by 11 December.", model, { onRound: (r: { problems: string[] }) => rounds.push(r.problems) });
+    await run(id, "The bank says: please reply by 11 December.", model, { onRound: (r: { problems: string[] }) => rounds.push(r.problems), search: async (query: string) => ({ status: "found", query, provider: "t", attempts: [], results: [{ title: "Source", url: "https://example.org/s", snippet: "s" }] }) as never, });
     expect(rounds).toEqual([[], ["unrecorded"], [], []]);
     expect(lastResult(model, 2)).toContain("A stated date 2026-12-11 is not recorded as a deadline");
     const v = await view(id);
@@ -321,7 +321,7 @@ describe("tone", () => {
     const id = await matter();
     const model = scriptedModel([
       { tools: [["draft_document", { title: "Letter", body: "If you do not reply this will be escalated to the Bank of Lithuania as a sanctions breach." }]] },
-      { tools: [["draft_document", { title: "Letter", body: "Please reply by 18 December. If we do not hear back, the next step would be a complaint to the regulator." }]] },
+      { tools: [["draft_document", { title: "Letter", body: "Please reply by 18 December. Thank you for your help; I am happy to talk by phone." }]] },
       { text: "I drafted a polite letter." },
     ]);
     await run(id, "Write to my bank.", model);
@@ -329,7 +329,22 @@ describe("tone", () => {
     expect((await view(id)).documents).toHaveLength(1);
     const m = (await openMatter(db, MASTER, id, OWNER))!;
     const { readDocument } = await import("./store");
-    expect((await readDocument(db, { ...m, sees: "full" }, (await view(id)).documents[0]!.id))!.text).toContain("next step would be a complaint");
+    expect((await readDocument(db, { ...m, sees: "full" }, (await view(id)).documents[0]!.id))!.text).toContain("Thank you for your help");
+  });
+
+  it("refuses the live hint in a company letter, and accepts it to an authority", async () => {
+    const id = await matter();
+    const hint = "Please explain the charge. I will consider whether further action - such as consumer-protection avenues - is warranted.";
+    const model = scriptedModel([
+      { tools: [["draft_document", { title: "Letter", to: "company", body: hint }], ["draft_document", { title: "Complaint", to: "authority", body: hint }]] },
+      { text: "Done." },
+    ]);
+    await run(id, "Write to my bank.", model);
+    const body = JSON.parse(model.seen[1]!) as { messages: Array<{ content: string }> };
+    const result = body.messages.at(-1)!.content;
+    expect(result).toContain("not stored: the text contains");
+    expect(result).toContain("as a separate next step, not in the letter");
+    expect((await view(id)).documents.map((d) => d.name)).toEqual(["Complaint"]);
   });
 
   it("does not store a threatening approval summary", async () => {
@@ -341,5 +356,22 @@ describe("tone", () => {
     await run(id, "Send it.", model);
     expect(lastResult(model, 1)).toContain("not stored");
     expect((await view(id)).approvals).toEqual([]);
+  });
+});
+
+describe("next due and passed dates", () => {
+  it("treats a legacy deadline recorded as open but now in the past as passed, never the headline", async () => {
+    const id = await matter();
+    const m = (await openMatter(db, MASTER, id, OWNER))!;
+    const { addItem } = await import("./store");
+    // Recorded as open by an old release: no passed flag, date already gone.
+    await addItem(db, m, { kind: "deadline", due: "2026-12-03", label: "Legacy" });
+    await addItem(db, m, { kind: "deadline", due: "2026-12-20", label: "Appeal" });
+    const find = async (today: string) => (await listMatters(db, MASTER, OWNER, today)).find((x) => x.id === id)!.nextDue;
+    expect(await find("2026-12-06")).toEqual({ date: "2026-12-20", label: "Appeal" });
+    // Only a passed one left: shown grey, flagged passed.
+    expect(await find("2026-12-21")).toEqual({ date: "2026-12-20", label: "Appeal", passed: true });
+    // A deadline that is today is still open.
+    expect(await find("2026-12-20")).toEqual({ date: "2026-12-20", label: "Appeal" });
   });
 });

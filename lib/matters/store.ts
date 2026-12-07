@@ -16,6 +16,8 @@ import {
   matters,
   participants,
 } from "../db/schema";
+import { zurichToday } from "../dates";
+import { isPassed } from "../plan";
 import { storedKind, type StoredSourceKind } from "../deadline";
 import { applyRedactions, assignTokens, findPersonalData } from "../redact";
 import { WORKFLOW_IDS } from "../workflows";
@@ -127,6 +129,8 @@ export interface DocumentMeta {
   name: string;
   mime: string;
   origin: "upload" | "draft";
+  /** Who a draft is addressed to (draft_document's `to`); absent on older drafts and uploads. */
+  to?: "company" | "authority" | "person";
   size: number;
   createdAt: string;
 }
@@ -467,6 +471,7 @@ export async function addDocument(
     name: string;
     mime: string;
     origin: "upload" | "draft";
+    to?: "company" | "authority" | "person";
     text: string;
     bySub: string;
   },
@@ -495,6 +500,7 @@ export async function addDocument(
       name: doc.name.slice(0, 200),
       mime: doc.mime,
       origin: doc.origin,
+      ...(doc.to ? { to: doc.to } : {}),
     }),
     sealedText: m.sealer.seal("document-text", text),
     size: Buffer.byteLength(text, "utf8"),
@@ -502,6 +508,37 @@ export async function addDocument(
   });
   await touch(db, m.id);
   return id;
+}
+
+/**
+ * A draft revised in place: the same document id, new name and text, resealed.
+ * Only drafts, and only where documents may be added.
+ */
+export async function updateDocument(
+  db: Db,
+  m: OpenMatter,
+  documentId: string,
+  doc: { name: string; text: string; to?: "company" | "authority" | "person" },
+): Promise<boolean> {
+  if (m.role === "observer") throw new NotAllowed("observers cannot change documents");
+  const current = await readDocumentRaw(db, m, documentId);
+  if (!current || current.meta.origin !== "draft") return false;
+  const text = doc.text.slice(0, MAX_DOCUMENT_CHARS);
+  await db
+    .update(documents)
+    .set({
+      sealedMeta: m.sealer.seal("document-meta", {
+        name: doc.name.slice(0, 200),
+        mime: current.meta.mime,
+        origin: "draft",
+        ...((doc.to ?? current.meta.to) ? { to: doc.to ?? current.meta.to } : {}),
+      }),
+      sealedText: m.sealer.seal("document-text", text),
+      size: Buffer.byteLength(text, "utf8"),
+    })
+    .where(and(eq(documents.id, documentId), eq(documents.matterId, m.id)));
+  await touch(db, m.id);
+  return true;
 }
 
 /**
@@ -698,6 +735,8 @@ export async function listMatters(
   db: Db,
   master: Buffer,
   sub: string,
+  /** Today in Zurich; injected in tests. */
+  today: string = zurichToday(),
 ): Promise<MatterSummary[]> {
   const rows = await db
     .select({
@@ -747,12 +786,14 @@ export async function listMatters(
   return rows.map((r) => {
     const sealer = matterSealer(openMatterKey(master, r.sealedKey, r.id), r.id);
     const core = MatterCore.parse(sealer.open("core", r.sealed));
-    // The next due is the earliest open deadline that is not recorded as
-    // passed; failing that, the latest one that is (shown grey). A task is a
-    // plan date and never the next due.
+    // The next due is the earliest open deadline that has not passed; failing
+    // that, the latest one that has (shown grey). Passed is the flag set when
+    // the item was recorded OR a date before today: a deadline recorded as
+    // open that has since gone by is not next. A task is a plan date and
+    // never the next due.
     const mine = dues
       .filter((d) => d.matterId === r.id)
-      .map((d) => ({ ...d, passed: sealer.open<{ passed?: boolean }>("item", d.sealed).passed === true }));
+      .map((d) => ({ ...d, passed: isPassed({ due: d.due, passed: sealer.open<{ passed?: boolean }>("item", d.sealed).passed }, today) }));
     const next = mine.find((d) => !d.passed) ?? mine.filter((d) => d.passed).at(-1);
     const label = next?.due ? sealer.open<{ label: string }>("item", next.sealed).label : "";
     // A list line is anonymised by what it shows, against the owner's words to hide.
