@@ -35,3 +35,15 @@ describe("invented reasons (item 2b)", () => {
     expect(inventedFacts("Dear Sir or Madam,\n\nPlease explain the second charge.\n\nKind regards", src())).toEqual([]);
   });
 });
+
+describe("a referenced document date (item 9a)", () => {
+  const own = ["Letter from the landlord, Zürich, 20 November 2026: the rent rises from 1 January."];
+  it("refuses 'your letter of <today>' when the letter is dated otherwise", () => {
+    expect(inventedFacts("Dear Mr Keller,\n\nThank you for your letter of 7 December 2026.\n\nKind regards", src(own))).toContain("2026-12-07");
+    expect(inventedFacts("Sehr geehrter Herr Keller\n\nBesten Dank für Ihr Schreiben vom 7. Dezember 2026.\n\nFreundliche Grüsse", src(own))).toContain("2026-12-07");
+  });
+  it("accepts the letter's own date", () => {
+    expect(inventedFacts("Dear Mr Keller,\n\nThank you for your letter of 20 November 2026.\n\nKind regards", src(own))).toEqual([]);
+    expect(inventedFacts("Madame, Monsieur,\n\nJe vous remercie de votre lettre du 20 novembre 2026.\n\nCordialement", src(own))).toEqual([]);
+  });
+});
