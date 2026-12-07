@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closingProblem, needsCallOffer } from "./tone";
+import { amountRoleProblems, amountRoleRewrite, closingProblem, needsCallOffer } from "./tone";
 
 /** Dogfood round 4: fresh synthetic letters only. */
 
@@ -39,5 +39,20 @@ describe("a call offer in every letter except to an authority (item 13)", () => 
     const authority = "Sehr geehrte Damen und Herren\n\nHiermit reiche ich ein Schlichtungsgesuch bei der Schlichtungsbehörde für Mietsachen ein.\n\nFreundliche Grüsse";
     expect(needsCallOffer("authority", authority)).toBe(false);
     expect(needsCallOffer("authority", "Contract between A and B. Clause 1.")).toBe(false);
+  });
+});
+
+describe("the summary states only roles the person stated (item 11)", () => {
+  const B = ["Muster Telecom AG, invoice of 20 November 2026: CHF 49.90 for a router rental. I never rented a router and I dispute this invoice."];
+  const G = ["Google collected USD 343.53 on 1 December 2026. I asked them for a refund of USD 640.17."];
+  it("refuses 'Refund requested' when the person only disputes the invoice", () => {
+    expect(amountRoleProblems("Router invoice disputed.\nRefund requested: CHF 49.90", B)).not.toEqual([]);
+    expect(amountRoleProblems("Die Rückerstattung von CHF 49.90 wird verlangt.", B)).not.toEqual([]);
+    expect(amountRoleRewrite()).toMatch(/Disputed/);
+  });
+  it("accepts the disputed role, and keeps 'requested' where the person asked for a refund", () => {
+    expect(amountRoleProblems("Router invoice disputed.\nDisputed: CHF 49.90 (invoice of 20 Nov 2026)", B)).toEqual([]);
+    expect(amountRoleProblems("Bestritten: CHF 49.90 (Rechnung vom 20. Nov. 2026)", B)).toEqual([]);
+    expect(amountRoleProblems("Refund requested: USD 640.17\nCollected 1 Dec 2026: USD 343.53", G)).toEqual([]);
   });
 });
