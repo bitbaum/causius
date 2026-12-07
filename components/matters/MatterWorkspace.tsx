@@ -203,6 +203,8 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
     setSelectedDate(dateKey(next));
   };
   const pending = m.approvals.filter((a) => a.status === "pending");
+  // Drafts a newer one of the same purpose replaces: kept, collapsed, newest first.
+  const earlier = m.documents.filter((d) => d.supersededBy).reverse();
   const lastUser = [...m.events].reverse().find((e): e is MessageEvent => e.kind === "message" && e.role === "user");
   // The real stage of the work, as the server reports it; nothing here is a guess.
   const status = turn?.status === "queued" ? t("working.queued") : t(`working.${turn?.stage ?? "reading"}`);
@@ -417,23 +419,22 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
 
         <Panel title={t("documents")}>
           <ul className="grid gap-1">
-            {m.documents.map((d) => (
-              <li key={d.id} className="text-sm">
-                {d.origin === "draft" ? (
-                  <DraftView
-                    name={d.name}
-                    url={API.matterDocument(id, d.id)}
-                    labels={{ copy: t("draftCopy"), copied: t("draftCopied"), copyFailed: t("draftCopyFailed"), download: t("draftDownload"), loading: t("draftLoading"), loadFailed: t("draftLoadFailed") }}
-                  />
-                ) : (
-                  <a href={API.matterDocument(id, d.id)} className={`${link} inline-flex min-h-11 items-center`}>
-                    {d.name}
-                  </a>
-                )}
-                <span className="ml-2 text-xs text-fg-secondary">{d.origin === "draft" ? t("draft") : t("uploaded")}</span>
-              </li>
+            {m.documents.filter((d) => !d.supersededBy).map((d) => (
+              <DocumentRow key={d.id} id={id} doc={d} />
             ))}
           </ul>
+          {earlier.length > 0 && (
+            <details className="group grid gap-1">
+              <summary className="min-h-9 cursor-pointer rounded-control px-2 py-2 text-sm font-semibold text-fg-secondary hover:bg-surface-hover">
+                {t("earlierVersions", { count: earlier.length })}
+              </summary>
+              <ul className="grid gap-1">
+                {earlier.map((d) => (
+                  <DocumentRow key={d.id} id={id} doc={d} />
+                ))}
+              </ul>
+            </details>
+          )}
           {m.role !== "observer" && <Upload id={id} onDone={refresh} />}
         </Panel>
 
@@ -456,6 +457,26 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
 
       <DocumentReview matter={m} onDone={refresh} />
     </div>
+  );
+}
+
+function DocumentRow({ id, doc: d }: { id: string; doc: MatterView["documents"][number] }) {
+  const t = useTranslations("Matter");
+  return (
+    <li className="text-sm">
+      {d.origin === "draft" ? (
+        <DraftView
+          name={d.name}
+          url={API.matterDocument(id, d.id)}
+          labels={{ copy: t("draftCopy"), copied: t("draftCopied"), copyFailed: t("draftCopyFailed"), download: t("draftDownload"), loading: t("draftLoading"), loadFailed: t("draftLoadFailed") }}
+        />
+      ) : (
+        <a href={API.matterDocument(id, d.id)} className={`${link} inline-flex min-h-11 items-center`}>
+          {d.name}
+        </a>
+      )}
+      <span className="ml-2 text-xs text-fg-secondary">{d.origin === "draft" ? t("draft") : t("uploaded")}</span>
+    </li>
   );
 }
 

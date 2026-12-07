@@ -645,6 +645,7 @@
     "tryAgain": "Erneut versuchen",
     "consulted": "Gelesen, nicht zitiert",
     "allPlanned": "Alles Geplante",
+    "earlierVersions": "Frühere Fassungen ({count})",
     "passedGroup": "Vergangen ({count})",
     "draftCopy": "Kopieren",
     "draftCopied": "Kopiert",

@@ -13,6 +13,11 @@ const SALUTATION =
 const CLOSING =
   /^[ \t>*_]*(?:Kind regards|Best regards|Warm regards|Regards|Yours(?: sincerely| faithfully| truly)?|Sincerely|Mit freundlichen Gr(?:ü|ue)ssen|Freundliche Gr(?:ü|ue)sse|Beste Gr(?:ü|ue)sse|Cordialement|(?:Meilleures |Sincères )?[Ss]alutations|Veuillez agréer|Cordiali saluti|Distinti saluti)\b/im;
 
+/** A line that opens a letter: "Dear …", "Sehr geehrte …", "Madame, Monsieur", "Gentile …". */
+export function isSalutation(line: string): boolean {
+  return SALUTATION.test(line);
+}
+
 export interface LetterBlock {
   start: number;
   end: number;

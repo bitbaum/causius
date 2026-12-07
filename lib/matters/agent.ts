@@ -629,9 +629,11 @@ function documentsBlock(
   docTexts: Map<string, string>,
   own: readonly string[] = [],
 ): string {
-  if (view.documents.length === 0) return "";
+  // A draft a newer one replaces is left out: the model copies what it sees (7 Dec).
+  const shown = view.documents.filter((d) => !d.supersededBy);
+  if (shown.length === 0) return "";
   let budget = DOC_BUDGET;
-  const parts = view.documents.map((d) => {
+  const parts = shown.map((d) => {
     // A draft is the agent's own earlier work: a sentence the tone check flags is not shown, so it is not copied (7 Dec).
     const raw = docTexts.get(d.id) ?? "";
     const text = d.origin === "draft" ? toneFiltered(raw, own) : raw;
@@ -749,7 +751,7 @@ async function runTurnLocked(input: {
   ];
   const documents = documentsBlock(view, docTexts, ownTexts);
   // Earlier answers without the letters they held: the model copies what it sees (7 Dec).
-  const currentDraftId = view.documents.filter((d) => d.origin === "draft").sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.id;
+  const currentDraftId = view.documents.filter((d) => d.origin === "draft" && !d.supersededBy).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.id;
   const shownHistory = forModel(
     history.filter((e): e is Extract<typeof e, { kind: "message" }> => e.kind === "message"),
     { currentDraftId },

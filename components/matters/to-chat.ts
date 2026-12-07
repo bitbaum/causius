@@ -1,13 +1,17 @@
 import type { ChatMessageData, Thinking } from "@bitbaum/chatkit/react";
 import type { MatterEvent, MatterView, MessageEvent, StepEvent } from "@/lib/matters/store";
 import { stripMarkup } from "@/lib/matters/tool-markup";
+import { unfence } from "@/lib/matters/unfence";
 
 /** The translator toChat needs: next-intl's, or a stub in tests. */
 type T = (key: string, values?: Record<string, string | number>) => string;
 
-/** What an old stored answer shows: never tool-call markup (live, 7 Dec), whatever was stored before the guard. */
+/**
+ * What an old stored answer shows: never tool-call markup (live, 7 Dec), and a
+ * letter fenced before unfence ran at store time shows as wrapped, quoted prose.
+ */
 export function shownText(text: string): string {
-  return stripMarkup(text);
+  return unfence(stripMarkup(text));
 }
 
 const TOOL_KEYS = new Set([

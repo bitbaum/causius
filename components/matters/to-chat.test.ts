@@ -13,3 +13,12 @@ describe("toChat", () => {
     expect(msg!.content).toBe("Let me check.");
   });
 });
+
+describe("toChat and old fenced letters (round 3, item 4)", () => {
+  it("renders a stored fenced prose answer without a code block", () => {
+    const body = "Dear Sir or Madam,\n\nI was charged twice for the November subscription and ask you to refund the second payment. Thank you for your help, and I am happy to discuss it by phone at any time.\n\nKind regards";
+    const [msg] = toChat([answer("Here is the letter:\n\n```\n" + body + "\n```")], t, matter, "me");
+    expect(msg!.content).not.toContain("```");
+    expect(msg!.content).toContain("> Dear Sir or Madam,");
+  });
+});

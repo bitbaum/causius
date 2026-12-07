@@ -153,3 +153,27 @@ describe("words to hide", () => {
     expect(wordsToHide("x".repeat(200))).toEqual([]);
   });
 });
+
+describe("earlier versions of a draft (round 3, item 4)", () => {
+  const OLD = "Google Cloud Billing Support\n\nRe: Invoice 4455667\n\nDear team,\n\nPlease explain the charge.\n\nKind regards";
+  const NEW = "Google Cloud Billing Support\n\nRe: Invoice 4455667\n\nDear team,\n\nPlease refund the second charge. Thank you; happy to discuss by phone.\n\nKind regards";
+
+  it("marks an older draft with the same purpose as superseded by the newest, without writing anything", async () => {
+    const id = await createMatter(db, MASTER, { ownerSub: "owner-s", core: { title: "Refund", summary: "", area: "", facts: [], hide: [] } });
+    const m = (await openMatter(db, MASTER, id, "owner-s"))!;
+    const old = await addDocument(db, m, { name: "Refund request", mime: "text/markdown", origin: "draft", text: OLD, bySub: "agent" });
+    const next = await addDocument(db, m, { name: "Billing dispute letter", mime: "text/markdown", origin: "draft", to: "company", text: NEW, bySub: "agent" });
+    const docs = (await loadMatter(db, MASTER, id, "owner-s"))!.documents;
+    expect(docs.find((d) => d.id === old)!.supersededBy).toBe(next);
+    expect(docs.find((d) => d.id === next)!.supersededBy).toBeUndefined();
+  });
+
+  it("keeps drafts to different addressees current, even for the same reference", async () => {
+    const id = await createMatter(db, MASTER, { ownerSub: "owner-s", core: { title: "Refund", summary: "", area: "", facts: [], hide: [] } });
+    const m = (await openMatter(db, MASTER, id, "owner-s"))!;
+    await addDocument(db, m, { name: "Refund request", mime: "text/markdown", origin: "draft", text: OLD, bySub: "agent" });
+    await addDocument(db, m, { name: "Card issuer letter", mime: "text/markdown", origin: "draft", to: "company", text: NEW.replace("Google Cloud Billing Support", "Example Bank AG"), bySub: "agent" });
+    const docs = (await loadMatter(db, MASTER, id, "owner-s"))!.documents;
+    expect(docs.every((d) => !d.supersededBy)).toBe(true);
+  });
+});

@@ -23,6 +23,7 @@ import { applyRedactions, assignTokens, findPersonalData } from "../redact";
 import { WORKFLOW_IDS } from "../workflows";
 import { anonymiseView, anonymiser, maskParticipants } from "./anonymise";
 import { stripMarkup } from "./tool-markup";
+import { supersededDrafts } from "./draft-match";
 
 /**
  * The matter engine: everything that reads or writes a matter goes through
@@ -132,6 +133,8 @@ export interface DocumentMeta {
   origin: "upload" | "draft";
   /** Who a draft is addressed to (draft_document's `to`); absent on older drafts and uploads. */
   to?: "company" | "authority" | "person";
+  /** A draft another, newer draft of the same purpose replaces: shown under "Earlier versions", never given to the model. */
+  supersededBy?: string;
   size: number;
   createdAt: string;
 }
@@ -610,11 +613,25 @@ export async function loadMatter(
   const m = await openMatter(db, master, matterId, sub);
   if (!m) return null;
   const view = await loadView(db, m);
+  await markSuperseded(db, m, view);
   if (options.raw) return view;
   const masked = maskParticipants(view, sub);
   if (m.sees === "full") return masked;
   const hide = anonymiser(view, await documentTexts(db, m, view));
   return anonymiseView(masked, hide);
+}
+
+/** Each draft that a newer one of the same purpose replaces, marked on the view (round 3): read-only. */
+async function markSuperseded(db: Db, m: OpenMatter, view: MatterView): Promise<void> {
+  const drafts = view.documents.filter((d) => d.origin === "draft");
+  if (drafts.length < 2) return;
+  const read = [];
+  for (const d of drafts) {
+    const doc = await readDocumentRaw(db, m, d.id);
+    if (doc) read.push({ id: d.id, createdAt: d.createdAt, title: d.name, body: doc.text, to: d.to });
+  }
+  const by = supersededDrafts(read);
+  view.documents = view.documents.map((d) => (by.has(d.id) ? { ...d, supersededBy: by.get(d.id) } : d));
 }
 
 async function documentTexts(db: Db, m: OpenMatter, view: MatterView): Promise<string[]> {
