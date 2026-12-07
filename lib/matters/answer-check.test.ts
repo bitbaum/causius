@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerLanguage, answerProblems, draftLanguageProblem, draftLanguageRewrite, repairPrompt, withoutNarration } from "./answer-check";
+import { admitsNoSource, answerLanguage, answerProblems, draftLanguageProblem, draftLanguageRewrite, repairPrompt, withoutNarration } from "./answer-check";
 
 const TOOLS = ["web_search", "read_page", "record_deadline", "update_matter", "draft_document"];
 const none = { toolNames: TOOLS, sources: 0 };
@@ -98,8 +98,8 @@ describe("the answer's language", () => {
   });
 
   it("sends back an answer in another language than the reader's", () => {
-    expect(answerProblems(de, { ...none, sources: 1, locale: "en" })).toEqual(["language"]);
-    expect(answerProblems(de, { ...none, sources: 1, locale: "de" })).toEqual([]);
+    expect(answerProblems(`${de} [1]`, { ...none, sources: 1, locale: "en" })).toEqual(["language"]);
+    expect(answerProblems(`${de} [1]`, { ...none, sources: 1, locale: "de" })).toEqual([]);
     expect(repairPrompt(["language"], { language: "English" })).toMatch(/Write it again in English/);
   });
 });
@@ -148,5 +148,39 @@ describe("draft language", () => {
   it("says nothing about a short draft or when no reader language is known", () => {
     expect(draftLanguageProblem("Guten Tag, bitte um Rückruf.", { locale: "en" })).toBeNull();
     expect(draftLanguageProblem(german, {})).toBeNull();
+  });
+});
+
+describe("law for a Swiss matter (round 3, items 2 and 13)", () => {
+  // The live answer (7 Dec): web sources only, no law read, and a statement that Swiss statute does not apply.
+  const LIVE =
+    "Google's billing terms govern this refund rather than Swiss statute, so this is not a regulated consumer-protection case. The provider must reconcile the charges under its own terms [1], and you are entitled to ask for an itemised statement of every charge on the account [1].";
+  const ch = { toolNames: [], sources: 1, jurisdiction: "CH", canReadLaw: true, lawRead: false, ownMessage: "cite the rules you rely on" };
+
+  it("asks for the law when the person asks for rules and only the web was read", () => {
+    expect(answerProblems(LIVE, ch)).toContain("unresearched_law");
+    expect(answerProblems(LIVE, { ...ch, ownMessage: "What now?" })).toContain("unresearched_law");
+    expect(answerProblems("The refund follows the provider's process [1].", { ...ch, ownMessage: "Welche Rechtsgrundlage gilt?" })).toContain("unresearched_law");
+  });
+
+  it("is satisfied once the law was read, and does not ask it of a non-Swiss matter", () => {
+    expect(answerProblems(LIVE, { ...ch, lawRead: true })).not.toContain("unresearched_law");
+    expect(answerProblems(LIVE, { ...ch, jurisdiction: "DE" })).not.toContain("unresearched_law");
+    expect(answerProblems(LIVE, { ...ch, jurisdiction: null })).not.toContain("unresearched_law");
+    expect(answerProblems("Under OR Art. 62 a refund of money paid without a reason can be claimed [1].", { ...ch, lawRead: true })).toEqual([]);
+  });
+
+  it("calls an answer that states duties with sources but no [n] uncited", () => {
+    const duties = "The provider must explain each charge and you are entitled to a refund of amounts billed in error. The terms say that disputes are handled by the billing team, and the provider is obliged to answer within a reasonable time. You should keep every invoice and the card statement.";
+    expect(answerProblems(duties, { toolNames: [], sources: 2 })).toContain("uncited");
+    expect(answerProblems(`${duties} [1]`, { toolNames: [], sources: 2 })).not.toContain("uncited");
+  });
+
+  it("knows an answer that admits it found no source", () => {
+    expect(admitsNoSource("I could not locate a specific provision on this; based on general commercial practice, invoices are paid on time.")).toBe(true);
+    expect(admitsNoSource("Ich konnte keine Bestimmung dazu finden.")).toBe(true);
+    expect(admitsNoSource("Je n'ai pas trouvé de disposition précise.")).toBe(true);
+    expect(admitsNoSource("Non ho trovato nessuna disposizione specifica.")).toBe(true);
+    expect(admitsNoSource("Under OR Art. 97 the debtor is liable [1].")).toBe(false);
   });
 });

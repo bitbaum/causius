@@ -39,7 +39,37 @@ import { toneProblems, toneRewrite, type ToneProblem } from "./tone";
 
 export { datesIn };
 
-export type AnswerProblem = "narrated" | "unsourced" | "unsupported" | "unrecorded" | "language" | "unresearched" | "tone";
+export type AnswerProblem =
+  | "narrated"
+  | "unsourced"
+  | "unsupported"
+  | "unrecorded"
+  | "language"
+  | "unresearched"
+  | "tone"
+  | "unresearched_law"
+  | "uncited";
+
+/** The person's current message asks for the rules or the law (en/de/fr/it). */
+const ASKS_LAW =
+  /\b(?:cite|rules?|legal\s+basis|which\s+law|statutes?|articles?|Rechtsgrundlage|Gesetz\w*|Artikel|Bestimmung\w*|base\s+légale|loi|base\s+giuridica|legge|norma)\b/i;
+/** An answer that says which law does or does not apply: a statement of law, sourced or not. */
+const STATES_LAW_APPLIES =
+  /\b(?:statute|law|Gesetz|loi|legge)\b[^.]{0,60}\b(?:does\s+not|doesn't|not)\s+apply|rather\s+than\s+(?:Swiss|Liechtenstein)\s+(?:law|statute)|not\s+a\s+regulated|kein(?:e)?\s+gesetzlich|ne\s+s'applique\s+pas|non\s+si\s+applica/i;
+/** Places where the law reader reads the law in force. */
+const READS_LAW = /^(?:CH|LI)(?:-|$)/;
+
+/**
+ * An answer that says it found no source (QA, 7 Dec: "could not locate a
+ * specific provision ... based on general commercial practice"): honest, and
+ * shown with the unverified label.
+ */
+const NO_SOURCE =
+  /\b(?:could\s+not|couldn't|was\s+not\s+able\s+to|unable\s+to)\s+(?:locate|find|verify)\b|\bno\s+specific\s+provision\b|\bgeneral\s+(?:commercial\s+)?practice\b|\bnot\s+able\s+to\s+verify\b|\bkonnte\s+(?:ich\s+)?kein\w*\b[^.]{0,60}\bfinden\b|\bkeine\s+konkrete\s+Bestimmung\b|\ballgemeine[nr]?\s+Praxis\b|\bn'ai\s+pas\s+trouvé|\baucune\s+disposition\b|\bpratique\s+générale\b|\bnon\s+ho\s+trovato\b|\bnessuna\s+disposizione\b|\bprassi\s+generale\b/i;
+
+export function admitsNoSource(text: string): boolean {
+  return NO_SOURCE.test(text);
+}
 
 /** Escalation advice in the answer's own words (outside a letter): bodies, dispute teams, consumer protection. */
 const ESCALATION_ADVICE =
@@ -179,6 +209,11 @@ export function answerProblems(
     /** The person's own texts (excuse an accusation word) and their current message (may ask about escalation). */
     own?: readonly string[];
     ownMessage?: string;
+    /** The matter's jurisdiction; with `canReadLaw` and `lawRead`, whether the law must be read. */
+    jurisdiction?: string | null;
+    canReadLaw?: boolean;
+    /** read_law or search_law returned text this turn. */
+    lawRead?: boolean;
   },
 ): AnswerProblem[] {
   const problems: AnswerProblem[] = [];
@@ -209,6 +244,25 @@ export function answerProblems(
     const lang = answerLanguage(text);
     if (lang && lang !== turn.locale) problems.push("language");
   }
+  // A Swiss or Liechtenstein matter where the person asks for the rules, or the
+  // answer says which law applies: the law itself must be read (live, 7 Dec:
+  // "rather than Swiss statute", with the provider's billing page as the only source).
+  if (
+    turn.jurisdiction &&
+    READS_LAW.test(turn.jurisdiction) &&
+    turn.canReadLaw &&
+    turn.lawRead === false &&
+    (ASKS_LAW.test(turn.ownMessage ?? "") || STATES_LAW_APPLIES.test(text))
+  )
+    problems.push("unresearched_law");
+  // Duties and rights stated with sources at hand, but no [n] at all.
+  if (
+    turn.sources > 0 &&
+    (text.match(/\p{L}+/gu) ?? []).length > 40 &&
+    DUTY_OR_RIGHT.test(text) &&
+    ![...text.matchAll(SOURCE_CITATION)].length
+  )
+    problems.push("uncited");
   const tone = answerTone(text, turn);
   if (tone.letter.length || tone.advice.length) problems.push("tone");
   return problems;
@@ -241,7 +295,11 @@ export function repairPrompt(
   extra: { tone?: string } = {},
 ): string {
   const lines = problems.map((p) =>
-    p === "tone"
+    p === "unresearched_law"
+      ? "This matter is under Swiss or Liechtenstein law, and the person asks for the rules or your answer says which law applies, but no law was read this turn. Research with search_law or read_law (for a refund or billing dispute, start with OR Art. 1 ff., Art. 97 ff. and Art. 62 ff.) and cite each rule as [n]. If nothing can be read, say so and list the candidate rules, each marked \"unverified\"."
+      : p === "uncited"
+      ? "Your answer states what a party must or may do but cites none of the sources read this turn. End each such sentence with the [n] of the source it rests on, and mark anything you cannot source as unverified."
+      : p === "tone"
       ? extra.tone || "The letter in your answer is not accepted: rewrite it polite and factual, close with thanks and an offer of a call, and leave out further steps, rights, regulators, consumer protection, dispute teams and escalation."
       : p === "language"
       ? `Your answer is not in the person's language. Write it again in ${reader?.language ?? "the language the person wrote in"}, keeping every fact, date and [n]; quote a letter or statute in its own language only where you quote it.`

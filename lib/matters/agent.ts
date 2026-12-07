@@ -54,7 +54,7 @@ import { samePurpose } from "./draft-match";
 import { unfence } from "./unfence";
 import { factsRefusal, inventedFacts } from "./draft-facts";
 import { highestSourceNumber, provisionsRead, ungroundedCitations, type ProvisionRead } from "./draft-grounding";
-import { answerProblems, answerTone, answerToneRepair, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
+import { admitsNoSource, answerProblems, answerTone, answerToneRepair, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
 import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, withCorrectWeekdays, type DateLocale } from "../dates";
 import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
@@ -812,6 +812,8 @@ async function runTurnLocked(input: {
   // Search itself could not be reached (not "found nothing"): said plainly in the answer.
   let searchDown = false;
   let canReadLaw = true;
+  // read_law or search_law returned text this turn: a Swiss answer about the rules needs it.
+  let lawRead = false;
   // Provisions read this turn: a draft may cite only these.
   const provisionsSeen: ProvisionRead[] = [];
   let drafted = 0;
@@ -896,6 +898,9 @@ async function runTurnLocked(input: {
         canResearch: canSearch || canReadLaw,
         own: ownTexts,
         ownMessage: input.text,
+        jurisdiction,
+        canReadLaw,
+        lawRead,
       });
       trace(problems);
       // The best real answer of the turn so far, without any narration: what
@@ -952,7 +957,10 @@ async function runTurnLocked(input: {
       }
       // "unsupported" (operational claims with no source) is repaired once; what is still
       // there afterwards is stored with the same visible label, never unlabelled.
-      unverified = problems.includes("unsourced") || problems.includes("narrated") || problems.includes("unsupported") || problems.includes("unresearched");
+      unverified =
+        problems.some((p) => ["unsourced", "narrated", "unsupported", "unresearched", "unresearched_law", "uncited"].includes(p)) ||
+        // An answer that says it found no provision is honest, and labelled (QA, 7 Dec).
+        admitsNoSource(turn.text);
       finalText = problems.includes("narrated") ? substance || bestAnswer : turn.text;
       // A letter in the answer still failing its tone after the corrections keeps none of the flagged sentences.
       if (problems.includes("tone")) finalText = withoutToneSentences(finalText, ownTexts);
@@ -1073,6 +1081,7 @@ async function runTurnLocked(input: {
           if (hits.length === 0)
             return `No provision in force matched ${wanted.terms.join(", ")} in ${authorities.join(", ")}. Try other stems, or another wording of the law (German, French, Italian).`;
           await appendStep(db, m, { tool: "search_law", summary: wanted.terms.join(", ") });
+          lawRead = true;
           for (const hit of hits) provisionsSeen.push(provisionsRead({ act: "", provision: "", text: hit.heading }));
           return hits
             .map((hit) => {
@@ -1117,6 +1126,7 @@ async function runTurnLocked(input: {
             n = sources.length - 1;
           }
           await appendStep(db, m, { tool: "read_law", summary: title });
+          lawRead = true;
           provisionsSeen.push(provisionsRead({ act: args.act!, provision: args.article!, text: `${a.heading} ${cite}` }));
           const since = a.inForceSince ? `, in force since ${a.inForceSince}` : ", as consolidated today";
           const copy = a.sha256 ? `, copy checked by sha256 ${a.sha256.slice(0, 12)}…` : "";
