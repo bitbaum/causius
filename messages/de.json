@@ -27,7 +27,8 @@
     "sections": {
       "product": "Produkt",
       "platform": "Plattform",
-      "open": "Öffentlich"
+      "open": "Öffentlich",
+      "solutions": "Lösungen"
     },
     "links": {
       "matters": "Angelegenheiten",
@@ -46,7 +47,11 @@
       "cases": "Ihre Fälle",
       "settlement": "KI-Einigung",
       "clause": "Vertragsklausel",
-      "investors": "Investoren"
+      "investors": "Investoren",
+      "forClients": "Für Klienten & Gründer",
+      "forLawyers": "Für Anwälte & Kanzleien",
+      "helperDesk": "Praxisbereich",
+      "solonLaw": "Offizielles Recht via Solon"
     },
     "disclaimer": "Beta: in Betrieb, nicht veröffentlicht. Was Causius selbst schreibt, ist rechtliche Information, keine Rechtsberatung. Für Beratung verbindet es Sie mit Menschen, die ihre Qualifikationen angeben; die Vertretung vor Gericht übernehmen Anwältinnen und Anwälte, im Register geprüft.",
     "openSource": "Open Source unter der MIT-Lizenz. Gebaut in Zürich.",
@@ -1511,7 +1516,8 @@
       "alternative": "Alternative Option",
       "litigationRisk": "Warum eine Einigung vor der Eskalation lohnt",
       "uncertainty": "Was Gericht oder Schiedsgericht abwägen müssten",
-      "draftTitle": "Unverbindlicher Entwurf einer Einigungsvereinbarung"
+      "draftTitle": "Unverbindlicher Entwurf einer Einigungsvereinbarung",
+      "solonSources": "Geprüfte amtliche Erlasse aus Solon"
     },
     "errors": {
       "empty": "Bitte beschreiben Sie die Sicht von Partei A und Partei B, bevor Sie die Analyse starten.",
@@ -1737,6 +1743,180 @@
     "modelSection": {
       "kicker": "Modellwahl",
       "title": "Eigener KI-Modellschlüssel"
+    }
+  },
+  "MegaNav": {
+    "groups": {
+      "product": "Produkt",
+      "solutions": "Lösungen",
+      "trust": "Vertrauen & Recht"
+    },
+    "investors": "Investoren",
+    "profileHub": "Profil & Datenschutz",
+    "items": {
+      "settlement": {
+        "title": "KI-Einigung",
+        "desc": "Volle Offensive, volle Defensive und faire Einigung in versiegelten Zweiparteien-Räumen."
+      },
+      "clause": {
+        "title": "Vertragsklausel",
+        "desc": "Einigungsklausel für Term Sheets, Gründerverträge und B2B-Verträge zum Kopieren."
+      },
+      "matters": {
+        "title": "Sachen-Portal",
+        "desc": "Verschlüsselter Arbeitsbereich mit quellenbasierter Rechtsrecherche, Fristen und Freigaben."
+      },
+      "quick": {
+        "title": "Schneller Brief-Check",
+        "desc": "Behördenbrief oder PDF kostenlos ohne Konto prüfen — persönliche Daten bleiben im Browser."
+      },
+      "cases": {
+        "title": "Ihre Fälle",
+        "desc": "Schnell-Checks, privat in diesem Browser gespeichert."
+      },
+      "forClients": {
+        "title": "Für Klienten & Gründer",
+        "desc": "Vertragskonflikte lösen, Briefe verstehen und Fachpersonen zu Ihren Bedingungen beiziehen."
+      },
+      "forLawyers": {
+        "title": "Für Anwälte, Kanzleien & Mediatoren",
+        "desc": "Vorstrukturierte Mandate erhalten, in versiegelten Räumen arbeiten und Nachweise zeigen."
+      },
+      "helpers": {
+        "title": "Verzeichnis",
+        "desc": "Anwälte, Kanzleien, Mediatoren und Rechtsassistenten mit klaren Nachweis-Abzeichen."
+      },
+      "helperDesk": {
+        "title": "Praxisbereich",
+        "desc": "Kanzlei, Mediationspraxis oder Profil eintragen und Mandatsanfragen verwalten."
+      },
+      "security": {
+        "title": "Sicherheit & Datenschutz",
+        "desc": "Browser-Anonymisierung, AES-256-GCM-Versiegelung und #token=-Zugangslinks."
+      },
+      "solon": {
+        "title": "Solon-Gesetzesbibliothek",
+        "desc": "Amtliche Erlasse als prüfbare, gehashte öffentliche Daten aus über 90 Behörden."
+      },
+      "platform": {
+        "title": "So ist es gebaut",
+        "desc": "Architektur, Open Source und ehrlicher Funktionsstatus."
+      },
+      "ecosystem": {
+        "title": "Ökosystem",
+        "desc": "Wie Causius, Solon, OrangeCat und Loki zusammenspielen."
+      }
+    }
+  },
+  "ForClients": {
+    "metaTitle": "Für Klienten & Gründer — Causius",
+    "metaDescription": "Konflikte vor der ersten Anwaltsstunde lösen, Briefe privat verstehen und mit geprüften Anwälten in einem versiegelten Raum arbeiten.",
+    "kicker": "Für Klienten & Gründer",
+    "title": "Konflikte lösen, bevor Anwaltsstunden laufen.",
+    "lede": "Ob blockierte Meilenstein-Zahlung, Gründerstreit oder amtlicher Brief mit kurzer Frist: Causius ordnet Fakten, Vertrag und Recht, bevor hohe Kosten entstehen.",
+    "ctaSettlement": "KI-Einigung öffnen",
+    "ctaLetter": "Brief kostenlos prüfen",
+    "ctaPortal": "Sachen-Portal öffnen",
+    "paths": {
+      "kicker": "Drei Wege mit Causius",
+      "title": "Ein ruhiger Arbeitsbereich vom ersten Schreiben bis zur Lösung.",
+      "settlement": {
+        "title": "Vertrags- und Zahlungskonflikte",
+        "body": "Vertrags-PDF laden und einen versiegelten Zweiparteien-Raum starten. Beide Seiten reichen vertraulich ein; Causius erstellt Offensive, Defensive und faire Optionen mit doppelblinder Zustimmung.",
+        "cta": "Versiegelten Raum starten"
+      },
+      "letters": {
+        "title": "Amtliche Briefe & Fristen",
+        "body": "Brief fotografieren oder als PDF laden. Namen, IBANs und Referenzen werden im Browser verborgen — Sie erhalten Frist, Quellsatz und Antwortentwurf.",
+        "cta": "Schnell-Check starten"
+      },
+      "collaborate": {
+        "title": "Anwälte zu Ihren Bedingungen beiziehen",
+        "body": "Wenn Rechtsberatung oder Prozessvertretung nötig ist, teilen Sie Ihre vorstrukturierte Sache standardmässig anonymisiert mit einer registergeprüften Anwältin oder Kanzlei.",
+        "cta": "Verzeichnis öffnen"
+      }
+    },
+    "day": {
+      "kicker": "Für den echten Alltag gebaut",
+      "title": "Rechtsstress aus dem Alltag nehmen.",
+      "morning": {
+        "when": "Vor der Arbeit",
+        "body": "In zwei Minuten Klarheit statt Morgenstress: echte Frist, Vertragsposition und ob heute überhaupt Handlungsbedarf besteht."
+      },
+      "workday": {
+        "when": "Während der Arbeit",
+        "body": "Statt zwanzig emotionaler Mails senden Sie einen privaten Einladungslink zur KI-Einigung und bleiben bei Ihrer eigentlichen Arbeit."
+      },
+      "evening": {
+        "when": "Nach der Arbeit",
+        "body": "Fristen, Entwürfe und Freigaben sind versiegelt an einem Ort — Laptop zuklappen mit ruhigem Kopf."
+      }
+    },
+    "solon": {
+      "kicker": "Auf amtlichem Recht aufgebaut",
+      "title": "Gestützt auf Solons prüfbare Gesetzesbibliothek.",
+      "liveBody": "Causius greift auf Solons offene Gesetzesdatenbank zu ({acts} Erlasse aus {authorities} Behörden, darunter Schweiz, Liechtenstein, Grossbritannien, EU, Deutschland, Österreich, Estland und Luxemburg) — mit amtlichen Links und SHA-256-Hashes.",
+      "fallbackBody": "Causius nutzt Solons prüfbare Gesetzesbibliothek, damit Zitate auf amtliche Quellen mit kryptografischen Hashes verweisen.",
+      "cta": "Solon entdecken",
+      "clauseCta": "Nächsten Vertrag absichern"
+    }
+  },
+  "ForLawyers": {
+    "metaTitle": "Für Anwälte, Kanzleien & Mediatoren — Causius",
+    "metaDescription": "Vorstrukturierte Mandate erhalten, in versiegelten Räumen zusammenarbeiten und registergeprüfte Zulassungen ohne Honorarteilung zeigen.",
+    "kicker": "Für Anwälte, Kanzleien & Mediatoren",
+    "title": "Schluss mit chaotischer Aufnahme. Zeit für juristisches Urteil.",
+    "lede": "Klienten kommen mit extrahierten Dokumenten, geprüften Fristen und strukturierten Offensiv-/Defensiv-Dossiers in einem versiegelten Arbeitsbereich zu Ihnen.",
+    "ctaList": "Kanzlei oder Praxis eintragen",
+    "ctaDirectory": "Verzeichnis ansehen",
+    "ctaSettlement": "KI-Einigung testen",
+    "pillars": {
+      "kicker": "Für anspruchsvolle Rechtspraxen",
+      "title": "Infrastruktur, die berufliche Grenzen respektiert.",
+      "intake": {
+        "title": "Strukturierte Aufnahme statt PDF-Chaos",
+        "body": "Kein Entziffern unscharfer Screenshots mehr. Mandate treffen mit extrahierten PDFs, belegten Fristen, unbestrittenen Fakten und offenen Fragen ein."
+      },
+      "sharedRoom": {
+        "title": "Klient + Anwalt + KI in einem versiegelten Raum",
+        "body": "Arbeiten Sie in einem verschlüsselten Verlauf zusammen — der Klient steuert Anonymisierung oder Offenlegung, und jeder Schritt nach aussen verlangt menschliche Freigabe."
+      },
+      "credentials": {
+        "title": "Kryptografische Nachweise, keine Honorarteilung",
+        "body": "Anwaltszulassungen werden im öffentlichen Register geprüft und als Ed25519-SD-JWT bestätigt (Ihr Klarname bleibt bis zum Mandat privat). Abrechnung direkt über Ihre Seite oder OrangeCat — Causius nimmt keinen Prozentanteil."
+      },
+      "solonLaw": {
+        "title": "Geprüfte Gesetzesrecherche über Solon",
+        "body": "Gesetzeszitate stammen live aus Solon oder amtlichen Quellen (Fedlex, LexFind, gesetze.li) mit Quell-URL und Inhalts-Hash."
+      }
+    },
+    "collab": {
+      "kicker": "So arbeiten Klient und Anwalt zusammen",
+      "title": "Vier Schritte von der Aufnahme bis zum Abschluss.",
+      "lead": "Beide Seiten bleiben in einem versiegelten Arbeitsbereich ohne doppelte E-Mail-Anhänge.",
+      "w1": {
+        "title": "1. Klient bereitet die Sache vor",
+        "body": "Brief-Check, versiegelte Sache oder Zweiparteien-Einigungsraum ordnen Fakten und Fristen vorab."
+      },
+      "w2": {
+        "title": "2. Kontrollierte Übergabe an Ihre Praxis",
+        "body": "Der Klient fragt über Ihr Profil an — zunächst anonymisiert oder direkt mit vollem Dossier."
+      },
+      "w3": {
+        "title": "3. Gemeinsamer Raum mit KI-Recherche",
+        "body": "Nach Annahme arbeiten Sie im selben verschlüsselten Verlauf mit Klient und quellenbasierter Recherche."
+      },
+      "w4": {
+        "title": "4. Direkte Abrechnung & sauberer Abschluss",
+        "body": "Sie beraten, verhandeln oder vertreten vor Gericht und rechnen direkt zum transparenten Preis ab."
+      }
+    },
+    "solon": {
+      "kicker": "Amtliche Rechtsgrundlage",
+      "title": "Direkt mit Solon verbunden.",
+      "liveBody": "Solon stellt aktuell {acts} vollständige Erlasse aus {authorities} Behörden mit amtlichen Links und SHA-256-Hashes bereit.",
+      "fallbackBody": "Solon hält amtliche Erlasse als gehashte, prüfbare Daten für Causius bereit.",
+      "cta": "Solon ansehen"
     }
   }
 }

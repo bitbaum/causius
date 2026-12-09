@@ -4,55 +4,69 @@ import { FLEET_SLUG, loadFleetPresence } from "@/lib/fleet";
 import { EXTERNAL, ROUTES } from "@/lib/routes";
 import { Logo } from "./Logo";
 
-/** Every page on the site, one scroll away. The header carries four. */
 const SECTIONS = [
   {
     key: "product",
     links: [
-      { key: "matters", href: ROUTES.matters },
       { key: "settlement", href: ROUTES.settlement },
       { key: "clause", href: ROUTES.clause },
+      { key: "matters", href: ROUTES.matters },
       { key: "quick", href: ROUTES.newCase },
       { key: "cases", href: ROUTES.cases },
+    ],
+  },
+  {
+    key: "solutions",
+    links: [
+      { key: "forClients", href: ROUTES.forClients },
+      { key: "forLawyers", href: ROUTES.forLawyers },
       { key: "helpers", href: ROUTES.helpers },
-      { key: "settings", href: ROUTES.settings },
+      { key: "helperDesk", href: ROUTES.helperDesk },
     ],
   },
   {
     key: "platform",
     links: [
-      { key: "platform", href: ROUTES.platform },
       { key: "security", href: ROUTES.security },
+      { key: "platform", href: ROUTES.platform },
       { key: "ecosystem", href: ROUTES.ecosystem },
+      { key: "settings", href: ROUTES.settings },
     ],
   },
   {
     key: "open",
     links: [
+      { key: "investors", href: ROUTES.investors },
       { key: "roadmap", href: ROUTES.roadmap },
       { key: "changelog", href: ROUTES.changelog },
-      { key: "investors", href: ROUTES.investors },
     ],
   },
 ] as const;
 
-const linkClass = "inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-fg-primary";
+const linkClass = "inline-flex min-h-10 items-center transition-colors hover:text-fg-primary";
 
 export async function SiteFooter() {
   const t = await getTranslations("Footer");
-  // The sibling products, from the fleet map: a footer that typed them would
-  // be a copy of the portfolio. And whether Causius has its own OrangeCat
-  // profile and Solon organisation: linked only when the map reports one.
   const { pillars, orangecatUrl, solonUrl } = await loadFleetPresence();
   const siblings = pillars.filter((p) => p.slug !== FLEET_SLUG && p.url);
 
   return (
     <footer className="mt-24 border-t border-border-subtle bg-surface-public">
       <div className="section-shell py-16">
-        <div className="grid grid-cols-2 gap-10 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
           <div className="col-span-2 md:col-span-1">
             <Logo size="sm" />
-            <p className="mt-4 max-w-xs text-sm text-fg-secondary">{t("tagline")}</p>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-fg-secondary">{t("tagline")}</p>
+            <p className="mt-4 text-xs text-fg-tertiary">
+              <a
+                href={EXTERNAL.solon}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link"
+              >
+                {t("links.solonLaw")} ↗
+              </a>
+            </p>
           </div>
           {SECTIONS.map((section) => (
             <div key={section.key}>

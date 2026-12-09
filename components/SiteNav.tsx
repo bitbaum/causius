@@ -1,82 +1,228 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { languageHref, Link, usePathname } from "@/i18n/navigation";
 import { localeNames, locales } from "@/i18n/routing";
-import { ROUTES } from "@/lib/routes";
+import { EXTERNAL, ROUTES } from "@/lib/routes";
 
-/** The places in the header. Everything else is one scroll away, in the footer. */
-const NAV = [
-  { href: ROUTES.matters, key: "matters" },
-  { href: ROUTES.settlement, key: "settlement" },
-  { href: ROUTES.cases, key: "cases" },
-  { href: ROUTES.helpers, key: "helpers" },
-  { href: ROUTES.platform, key: "platform" },
-  { href: ROUTES.security, key: "security" },
-  { href: ROUTES.ecosystem, key: "ecosystem" },
-] as const;
+type MenuId = "product" | "solutions" | "trust";
 
-const item =
-  "inline-flex min-h-11 items-center px-3 text-sm font-semibold text-fg-secondary transition-colors hover:text-fg-primary aria-[current=page]:text-fg-primary aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8";
+interface MenuItem {
+  key: string;
+  href: string;
+  external?: boolean;
+}
+
+const MENUS: { id: MenuId; items: readonly MenuItem[] }[] = [
+  {
+    id: "product",
+    items: [
+      { key: "settlement", href: ROUTES.settlement },
+      { key: "clause", href: ROUTES.clause },
+      { key: "matters", href: ROUTES.matters },
+      { key: "quick", href: ROUTES.newCase },
+      { key: "cases", href: ROUTES.cases },
+    ],
+  },
+  {
+    id: "solutions",
+    items: [
+      { key: "forClients", href: ROUTES.forClients },
+      { key: "forLawyers", href: ROUTES.forLawyers },
+      { key: "helpers", href: ROUTES.helpers },
+      { key: "helperDesk", href: ROUTES.helperDesk },
+    ],
+  },
+  {
+    id: "trust",
+    items: [
+      { key: "security", href: ROUTES.security },
+      { key: "solon", href: EXTERNAL.solon, external: true },
+      { key: "platform", href: ROUTES.platform },
+      { key: "ecosystem", href: ROUTES.ecosystem },
+    ],
+  },
+];
+
+const triggerClass =
+  "inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-semibold text-fg-secondary transition-colors hover:text-fg-primary aria-expanded:text-fg-primary aria-[current=page]:text-fg-primary aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8";
 
 /**
- * The main nav and the language switcher. Fleet nav contract: the active link
- * carries `aria-current`, every target is at least 44px, and every href comes
- * from the routes constant. On a phone the same links fold into a menu.
+ * Main navigation megamenu + mobile drawer + language switcher.
+ * Keeps top-level chrome to 4 scannable slots (Product, Solutions, Trust & Law,
+ * Investors) while putting every product workflow and audience path one click away.
  */
 export function SiteNav() {
   const t = useTranslations("Nav");
+  const m = useTranslations("MegaNav");
   const pathname = usePathname();
-  const menu = useRef<HTMLDetailsElement>(null);
+  const [openMenu, setOpenMenu] = useState<MenuId | null>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+  const mobileMenu = useRef<HTMLDetailsElement>(null);
+
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-  // A tap on a link in the folded menu navigates; close the menu behind it.
+  // Close menus on outside click or Escape key.
   useEffect(() => {
-    if (menu.current) menu.current.open = false;
-  }, [pathname]);
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpenMenu(null);
+        if (mobileMenu.current) mobileMenu.current.open = false;
+      }
+    }
+    function onPointer(e: MouseEvent) {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onPointer);
+    };
+  }, []);
 
-  const links = NAV.map((n) => (
-    <Link key={n.href} href={n.href} aria-current={isCurrent(n.href) ? "page" : undefined} className={item}>
-      {t(n.key)}
-    </Link>
-  ));
+  function closeAll() {
+    setOpenMenu(null);
+    if (mobileMenu.current) mobileMenu.current.open = false;
+  }
 
   return (
-    <>
+    <div ref={navRef} className="flex items-center gap-1">
       <nav aria-label={t("main")} className="hidden items-center lg:flex">
-        {links}
-      </nav>
-      <div className="flex items-center gap-1">
-        <div className="hidden sm:block">
-          <Languages />
-        </div>
-        <details ref={menu} className="relative lg:hidden">
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center px-3 text-sm font-semibold text-fg-primary [&::-webkit-details-marker]:hidden">
-            {t("menu")}
-          </summary>
-          <nav
-            aria-label={t("main")}
-            className="absolute right-0 top-full z-50 mt-2 grid min-w-56 border border-border bg-surface-overlay p-2"
-          >
-            {links}
-            <Link href={ROUTES.newCase} className={item}>
-              {t("quick")}
-            </Link>
-            <div className="mt-2 border-t border-border-subtle pt-2 sm:hidden">
-              <Languages />
+        {MENUS.map((group) => {
+          const active = group.items.some((item) => !item.external && isCurrent(item.href));
+          const isOpen = openMenu === group.id;
+          return (
+            <div key={group.id} className="relative">
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-current={active ? "page" : undefined}
+                onClick={() => setOpenMenu(isOpen ? null : group.id)}
+                className={triggerClass}
+              >
+                <span>{m(`groups.${group.id}`)}</span>
+                <span aria-hidden="true" className="text-[0.65rem] text-fg-tertiary">
+                  {isOpen ? "▴" : "▾"}
+                </span>
+              </button>
+
+              {isOpen && (
+                <div className="absolute right-0 top-full z-50 mt-2 w-[26rem] rounded-surface border border-border bg-surface-overlay p-4 shadow-lg">
+                  <div className="kicker mb-3 px-2">{m(`groups.${group.id}`)}</div>
+                  <ul className="grid gap-1">
+                    {group.items.map((item) => {
+                      const inner = (
+                        <>
+                          <span className="block text-sm font-semibold text-fg-primary">
+                            {m(`items.${item.key}.title`)}
+                            {item.external ? " ↗" : ""}
+                          </span>
+                          <span className="mt-0.5 block text-xs leading-snug text-fg-secondary">
+                            {m(`items.${item.key}.desc`)}
+                          </span>
+                        </>
+                      );
+                      const cls =
+                        "block rounded-control px-3 py-2.5 transition-colors hover:bg-surface-public";
+                      return (
+                        <li key={item.key}>
+                          {item.external ? (
+                            <a
+                              href={item.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={closeAll}
+                              className={cls}
+                            >
+                              {inner}
+                            </a>
+                          ) : (
+                            <Link href={item.href} onClick={closeAll} className={cls}>
+                              {inner}
+                            </Link>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
             </div>
-          </nav>
-        </details>
+          );
+        })}
+
+        <Link
+          href={ROUTES.investors}
+          aria-current={isCurrent(ROUTES.investors) ? "page" : undefined}
+          onClick={closeAll}
+          className={triggerClass}
+        >
+          {m("investors")}
+        </Link>
+      </nav>
+
+      <div className="hidden sm:block">
+        <Languages />
       </div>
-    </>
+
+      <details ref={mobileMenu} className="relative lg:hidden">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center px-3 text-sm font-semibold text-fg-primary [&::-webkit-details-marker]:hidden">
+          {t("menu")}
+        </summary>
+        <nav
+          aria-label={t("main")}
+          className="absolute right-0 top-full z-50 mt-2 grid max-h-[80vh] w-72 gap-4 overflow-y-auto rounded-surface border border-border bg-surface-overlay p-4 shadow-lg"
+        >
+          {MENUS.map((group) => (
+            <div key={group.id} className="grid gap-1">
+              <div className="kicker px-2">{m(`groups.${group.id}`)}</div>
+              {group.items.map((item) =>
+                item.external ? (
+                  <a
+                    key={item.key}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={closeAll}
+                    className="inline-flex min-h-10 items-center rounded-control px-2 text-sm text-fg-secondary hover:bg-surface-public hover:text-fg-primary"
+                  >
+                    {m(`items.${item.key}.title`)} ↗
+                  </a>
+                ) : (
+                  <Link
+                    key={item.key}
+                    href={item.href}
+                    onClick={closeAll}
+                    className="inline-flex min-h-10 items-center rounded-control px-2 text-sm text-fg-secondary hover:bg-surface-public hover:text-fg-primary"
+                  >
+                    {m(`items.${item.key}.title`)}
+                  </Link>
+                ),
+              )}
+            </div>
+          ))}
+          <div className="border-t border-border-subtle pt-2">
+            <Link
+              href={ROUTES.investors}
+              onClick={closeAll}
+              className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-fg-primary"
+            >
+              {m("investors")}
+            </Link>
+          </div>
+          <div className="border-t border-border-subtle pt-2 sm:hidden">
+            <Languages />
+          </div>
+        </nav>
+      </details>
+    </div>
   );
 }
 
-/**
- * Plain links, so the language changes with JavaScript off and a reader can
- * open another language in a new tab.
- */
 function Languages() {
   const t = useTranslations("Nav");
   const locale = useLocale();
@@ -84,7 +230,6 @@ function Languages() {
   return (
     <nav aria-label={t("language")} className="flex items-center">
       {locales.map((l) => (
-        // A plain <a>, not the client Link: the switch is a full load, rendered in the new language by the server.
         <a
           key={l}
           href={languageHref(pathname, l)}

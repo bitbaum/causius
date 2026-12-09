@@ -141,6 +141,95 @@ export interface SolonHit {
  * Italian), `authorities` are Solon's keys ("ch", "gr", "li"). Null when Solon
  * cannot be reached, so the caller can say so instead of answering from memory.
  */
+export interface SolonCoverageSummary {
+  authoritiesWithText: number;
+  totalActs: number;
+  featured: { key: string; name: string; withText: number }[];
+}
+
+const FEATURED_KEYS = ["ch", "li", "uk", "eu", "de", "at", "ee", "lux"] as const;
+
+/**
+ * Maps a human jurisdiction string (e.g. "England & Wales", "Germany", "Switzerland")
+ * to the live Solon authority keys that hold full statute text today.
+ */
+export function solonAuthoritiesForJurisdiction(jurisdiction: string | null | undefined): string[] {
+  const j = (jurisdiction ?? "").toLowerCase();
+  if (!j) return [];
+  if (/\bswitzerland\b|\bschweiz\b|\bsuisse\b|\bsvizzera\b|\bch\b|\bzürich\b|\bzurich\b|\bgeneva\b|\bgenève\b|\bzug\b/.test(j)) {
+    return ["ch"];
+  }
+  if (/\bliechtenstein\b|\bvaduz\b/.test(j)) return ["li"];
+  if (/\bengland\b|\bwales\b|\bunited kingdom\b|\buk\b|\bbritish\b|\blondon\b/.test(j)) return ["uk"];
+  if (/\bgermany\b|\bdeutschland\b|\ballemagne\b|\bgermania\b/.test(j)) return ["de", "eu"];
+  if (/\baustria\b|\bösterreich\b|\bautriche\b/.test(j)) return ["at", "eu"];
+  if (/\bestonia\b|\bestland\b|\bestonie\b/.test(j)) return ["ee", "eu"];
+  if (/\bluxembourg\b|\bluxemburg\b/.test(j)) return ["lux", "eu"];
+  if (/\bnew hampshire\b/.test(j)) return ["us-nh"];
+  if (/\bwyoming\b/.test(j)) return ["us-wy"];
+  if (/\beuropean union\b|\beu\b|\bfrance\b|\bitaly\b|\bitalien\b|\bnetherlands\b|\bireland\b|\bspain\b|\bpoland\b/.test(j)) {
+    return ["eu"];
+  }
+  return [];
+}
+
+const LEGAL_STEMS: readonly { pattern: RegExp; stem: string }[] = [
+  { pattern: /\b(contract|agreement|vertrag|contrat|contratto)\b/i, stem: "contract" },
+  { pattern: /\b(payment|invoice|fee|milestone|zahlung|rechnung|paiement)\b/i, stem: "payment" },
+  { pattern: /\b(delay|late|deadline|frist|verzug|retard)\b/i, stem: "delay" },
+  { pattern: /\b(terminat\w*|cancel\w*|kündigung|résiliation)\b/i, stem: "termination" },
+  { pattern: /\b(warranty|defect|mangel|garantie|défaut)\b/i, stem: "warranty" },
+  { pattern: /\b(liability|damage|schaden|haftung|responsabilité)\b/i, stem: "liability" },
+  { pattern: /\b(lease|rent|tenancy|miete|bail)\b/i, stem: "rent" },
+  { pattern: /\b(employment|dismissal|salary|arbeit|lohn|travail)\b/i, stem: "employment" },
+  { pattern: /\b(intellectual property|copyright|patent|ip\b|urheberrecht)\b/i, stem: "copyright" },
+  { pattern: /\b(arbitration|mediation|settlement|vergleich|schieds)\b/i, stem: "arbitration" },
+];
+
+/** Extracts up to 4 concise search stems for Solon's live statute search. */
+export function solonStatuteKeywords(text: string): string[] {
+  const stems: string[] = [];
+  for (const entry of LEGAL_STEMS) {
+    if (entry.pattern.test(text)) stems.push(entry.stem);
+    if (stems.length >= 4) break;
+  }
+  return stems.length > 0 ? stems : ["contract", "payment"];
+}
+
+/**
+ * Live statute counts from Solon's `/api/v1/law/coverage` endpoint.
+ * Returns null when unreachable so pages never invent numbers.
+ */
+export async function loadSolonCoverage(
+  options: { fetchImpl?: typeof fetch; baseUrl?: string } = {},
+): Promise<SolonCoverageSummary | null> {
+  const base = options.baseUrl ?? SOLON_URL;
+  const doFetch = options.fetchImpl ?? fetch;
+  try {
+    const response = await doFetch(`${base}/api/v1/law/coverage`, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      next: { revalidate: 3600 },
+    } as RequestInit);
+    if (!response.ok) return null;
+    const data = (await response.json()) as {
+      authorities?: { key: string; name: string; withText: number }[];
+    };
+    const list = (data.authorities ?? []).filter((a) => a.withText > 0);
+    if (list.length === 0) return null;
+    const totalActs = list.reduce((sum, a) => sum + a.withText, 0);
+    const featured = FEATURED_KEYS.map((k) => list.find((a) => a.key === k)).filter(
+      (a): a is { key: string; name: string; withText: number } => Boolean(a),
+    );
+    return {
+      authoritiesWithText: list.length,
+      totalActs,
+      featured,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function searchSolon(input: {
   terms: readonly string[];
   authorities: readonly string[];

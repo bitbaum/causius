@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { readLaw } from ".";
-import { humanUrl, readFromSolon, solonPaths } from "./solon";
+import {
+  humanUrl,
+  loadSolonCoverage,
+  readFromSolon,
+  solonAuthoritiesForJurisdiction,
+  solonPaths,
+  solonStatuteKeywords,
+} from "./solon";
 
 const FILESTORE =
   "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/27/317_321_377/20260101/de/html/fedlex-data-admin-ch-eli-cc-27-317_321_377-20260101-de-html-3.html";
@@ -162,5 +169,45 @@ describe("read_law prefers Solon's copy", () => {
       fetchImpl: doFetch,
     });
     expect(seen.some((u) => u.includes("sparqlendpoint"))).toBe(true);
+  });
+});
+
+describe("global Solon authority routing and coverage", () => {
+  it("maps jurisdictions to live Solon authority keys", () => {
+    expect(solonAuthoritiesForJurisdiction("England & Wales")).toEqual(["uk"]);
+    expect(solonAuthoritiesForJurisdiction("Germany")).toEqual(["de", "eu"]);
+    expect(solonAuthoritiesForJurisdiction("Switzerland")).toEqual(["ch"]);
+    expect(solonAuthoritiesForJurisdiction("Estonia")).toEqual(["ee", "eu"]);
+    expect(solonAuthoritiesForJurisdiction("Delaware, USA")).toEqual([]);
+  });
+
+  it("extracts concise legal search stems from dispute text", () => {
+    expect(solonStatuteKeywords("Milestone payment delay and warranty termination")).toEqual([
+      "payment",
+      "delay",
+      "termination",
+      "warranty",
+    ]);
+  });
+
+  it("aggregates live Solon coverage cleanly and returns null on network error", async () => {
+    const okFetch = (async () =>
+      Response.json({
+        authorities: [
+          { key: "ch", name: "Confederation", withText: 5345 },
+          { key: "uk", name: "United Kingdom", withText: 7210 },
+          { key: "empty", name: "Empty", withText: 0 },
+        ],
+      })) as unknown as typeof fetch;
+
+    const summary = await loadSolonCoverage({ fetchImpl: okFetch });
+    expect(summary).toMatchObject({
+      authoritiesWithText: 2,
+      totalActs: 12555,
+    });
+    expect(summary?.featured.map((a) => a.key)).toEqual(["ch", "uk"]);
+
+    const badFetch = (async () => new Response("", { status: 503 })) as unknown as typeof fetch;
+    expect(await loadSolonCoverage({ fetchImpl: badFetch })).toBeNull();
   });
 });

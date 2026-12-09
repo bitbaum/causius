@@ -461,6 +461,31 @@ export function SettlementRoomView({ roomId }: { roomId: string }) {
                 </div>
               )}
 
+              {room.analysis.solonSources && room.analysis.solonSources.length > 0 && (
+                <div className={card}>
+                  <h3 className="kicker">{t("sections.solonSources")}</h3>
+                  <ul className="mt-4 grid gap-3 text-sm text-fg-secondary">
+                    {room.analysis.solonSources.map((src, idx) => (
+                      <li key={idx} className="flex flex-wrap items-baseline justify-between gap-2 border-l-2 border-border pl-3">
+                        <a
+                          href={src.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={link}
+                        >
+                          [{src.authority}] {src.title} — {src.heading} ↗
+                        </a>
+                        {src.sha256 && (
+                          <span className="font-mono text-[0.7rem] text-fg-tertiary">
+                            sha256:{src.sha256.slice(0, 12)}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               <div className={`${card} bg-surface-public`}>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
                   <span className="kicker">{t("sections.draftTitle")}</span>
