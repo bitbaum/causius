@@ -1556,5 +1556,76 @@
         "body": "Causius sviluppa entrambe le tesi, evidenzia i punti d'incontro e redige una bozza non vincolante. Diventa vincolante solo con entrambe le firme."
       }
     }
+  },
+  "SettlementRoom": {
+    "metaTitle": "Stanza di accordo sigillata — Causius",
+    "metaDescription": "Stanza privata di accordo IA per due parti: ciascuna invia la propria versione in modo riservato prima che Causius costruisca accusa, difesa e proposta equa.",
+    "kicker": "Stanza sigillata a due parti",
+    "title": "Stanza di accordo riservata.",
+    "loading": "Apertura della stanza sigillata…",
+    "refresh": "Aggiorna stato",
+    "backToSettlement": "Torna all'accordo IA",
+    "youAre": "Accesso tramite link privato come {me}. Controparte: {other}.",
+    "privacyGuarantee": "La dichiarazione privata di ciascuna parte è cifrata a riposo e non viene mai mostrata all'altra parte. I dati personali vengono oscurati prima di ogni chiamata a un modello IA.",
+    "sharedContract": "Contratto e condizioni condivisi",
+    "yourPrivateStatement": "{party} — la tua dichiarazione privata, prove e risultato atteso",
+    "yourPrivatePlaceholder": "Descrivi cosa è successo dal tuo punto di vista, le prove disponibili e quale accordo sarebbe equo. L'altra parte non vede mai questa nota grezza.",
+    "otherHasSubmitted": "{other} ha già inviato la propria versione in privato.",
+    "waitingForOther": "In attesa che {other} apra il link di invito e invii la propria versione.",
+    "saving": "Sigillatura…",
+    "submitMyStatement": "Sigilla la mia dichiarazione",
+    "updateMyStatement": "Aggiorna la mia dichiarazione",
+    "readyKicker": "Entrambe le parti hanno inviato",
+    "readyBody": "Entrambe le dichiarazioni private sono sigillate. Avvia Causius per costruire accusa, difesa e opzioni di accordo equo.",
+    "settledKicker": "Accordo reciproco raggiunto",
+    "settledBody": "Entrambe le parti hanno scelto indipendentemente la stessa opzione. Copia la bozza qui sotto, falla rivedere se necessario e firma.",
+    "declinedKicker": "Accordo rifiutato",
+    "declinedBody": "Una parte ha scelto di non concludere qui. Le analisi strutturate restano scaricabili qui sotto per mediazione, arbitrato o consulenza.",
+    "mismatchNotice": "Le due parti hanno scelto opzioni diverse. Puoi selezionare un'altra opzione per convergere o rifiutare.",
+    "waitingOtherDecision": "La tua scelta è registrata in privato. In attesa di {other} — nessuno vede la scelta dell'altro finché non coincide o viene rifiutata.",
+    "agreedBadge": "Concordata da entrambi",
+    "selectedOption": "Selezionata da te",
+    "acceptOption": "Accetta questa opzione",
+    "doubleBlindHint": "Conferma a doppio cieco: l'altra parte vede la tua scelta solo se selezionate entrambi la stessa opzione.",
+    "declineAndEscalate": "Rifiuta e procedi oltre",
+    "status": {
+      "waiting_b": "In attesa della controparte",
+      "ready": "Pronta per l'accordo IA",
+      "proposed": "Proposta pronta",
+      "settled": "Accordo raggiunto",
+      "declined": "Rifiutata"
+    },
+    "modes": {
+      "room": "Stanza privata a due parti"
+    },
+    "create": {
+      "explainer": "Avvia una stanza sigillata a due parti: inserisci il contratto condiviso e la tua versione privata, poi invia un link di invito separato all'altra parte. Nessuna vede le note grezze dell'altra.",
+      "titleLabel": "Titolo della controversia",
+      "yourPrivateFacts": "Parte A — la tua dichiarazione privata (nascosta alla Parte B)",
+      "submit": "Crea stanza sigillata",
+      "creating": "Creazione stanza…",
+      "empty": "Inserisci un titolo e la tua dichiarazione privata (almeno 10 caratteri).",
+      "failed": "Impossibile creare la stanza di accordo. Riprova.",
+      "createdKicker": "Stanza sigillata",
+      "createdTitle": "Salva il tuo link e invia l'invito alla Parte B.",
+      "createdHint": "Ogni link contiene una chiave segreta nel frammento URL (mai registrata nei log del server). Salva ora il link della Parte A.",
+      "partyALinkLabel": "Il tuo link privato (Parte A)",
+      "partyALinkHint": "Conservalo riservato. Chi possiede questo link vede il tuo lato e può registrare la decisione della Parte A.",
+      "partyBLinkLabel": "Link di invito per la Parte B",
+      "partyBLinkHint": "Invialo all'altra parte. Vedrà solo il contratto condiviso e invierà la propria versione in privato.",
+      "openMyRoom": "Apri la mia stanza",
+      "copyLink": "Copia il mio link",
+      "copyInvite": "Copia invito Parte B",
+      "copied": "Copiato",
+      "startAnother": "Crea un'altra stanza"
+    },
+    "errors": {
+      "missingToken": "A questo link manca la chiave di accesso privata.",
+      "notFound": "Stanza non trovata o chiave di accesso non valida.",
+      "notConfigured": "Le stanze sigillate richiedono database e chiave di cifratura su questo server.",
+      "shortFacts": "Scrivi almeno 10 caratteri per la tua dichiarazione.",
+      "submitFailed": "Impossibile salvare la dichiarazione al momento.",
+      "decideFailed": "Impossibile registrare la decisione al momento."
+    }
   }
 }

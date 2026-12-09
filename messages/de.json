@@ -1556,5 +1556,76 @@
         "body": "Causius baut beide Positionen voll aus, zeigt Schnittmengen und entwirft eine unverbindliche Einigung. Verbindlich wird sie erst mit beiden Unterschriften."
       }
     }
+  },
+  "SettlementRoom": {
+    "metaTitle": "Versiegelter Einigungsraum — Causius",
+    "metaDescription": "Privater KI-Einigungsraum für zwei Parteien: jede Seite reicht vertraulich ein, bevor Causius Offensive, Defensive und einen fairen Vorschlag erstellt.",
+    "kicker": "Versiegelter Zweiparteien-Raum",
+    "title": "Vertraulicher Einigungsraum.",
+    "loading": "Versiegelter Raum wird geöffnet…",
+    "refresh": "Status aktualisieren",
+    "backToSettlement": "Zurück zur KI-Einigung",
+    "youAre": "Über privaten Link angemeldet als {me}. Gegenseite: {other}.",
+    "privacyGuarantee": "Die private Darstellung jeder Partei wird verschlüsselt gespeichert und der Gegenseite nie gezeigt. Persönliche Angaben werden vor jedem KI-Aufruf unkenntlich gemacht.",
+    "sharedContract": "Gemeinsamer Vertrag und Bedingungen",
+    "yourPrivateStatement": "{party} — Ihre private Darstellung, Belege und gewünschtes Ergebnis",
+    "yourPrivatePlaceholder": "Beschreiben Sie den Sachverhalt aus Ihrer Sicht, vorhandene Belege und eine faire Lösung. Die Gegenseite sieht diesen Rohtext nie.",
+    "otherHasSubmitted": "{other} hat bereits vertraulich eingereicht.",
+    "waitingForOther": "Warten darauf, dass {other} den Einladungslink öffnet und vertraulich einreicht.",
+    "saving": "Wird versiegelt…",
+    "submitMyStatement": "Meine Darstellung versiegeln",
+    "updateMyStatement": "Meine Darstellung aktualisieren",
+    "readyKicker": "Beide Seiten haben eingereicht",
+    "readyBody": "Beide privaten Darstellungen sind versiegelt. Starten Sie Causius für volle Offensive, volle Defensive und faire Einigungsoptionen.",
+    "settledKicker": "Gemeinsame Einigung erreicht",
+    "settledBody": "Beide Parteien haben unabhängig dieselbe Option gewählt. Kopieren Sie den Entwurf unten, lassen Sie ihn bei Bedarf prüfen und unterzeichnen Sie.",
+    "declinedKicker": "Einigung abgelehnt",
+    "declinedBody": "Eine Partei hat die Einigung hier abgelehnt. Ihre strukturierten Unterlagen bleiben unten für Mediation, Schiedsverfahren oder Rechtsbeistand abrufbar.",
+    "mismatchNotice": "Beide Parteien haben unterschiedliche Optionen gewählt. Sie können eine andere Option wählen oder ablehnen.",
+    "waitingOtherDecision": "Ihre Wahl ist vertraulich gespeichert. Warten auf {other} — keine Seite sieht die Wahl der anderen, bis Übereinstimmung oder Ablehnung vorliegt.",
+    "agreedBadge": "Beidseitig angenommen",
+    "selectedOption": "Von Ihnen gewählt",
+    "acceptOption": "Diese Option annehmen",
+    "doubleBlindHint": "Doppelblindes Verfahren: Die Gegenseite erfährt Ihre Wahl nur, wenn beide dieselbe Option wählen.",
+    "declineAndEscalate": "Ablehnen und eskalieren",
+    "status": {
+      "waiting_b": "Warten auf Gegenseite",
+      "ready": "Bereit für KI-Einigung",
+      "proposed": "Vorschlag bereit",
+      "settled": "Geeinigt",
+      "declined": "Abgelehnt"
+    },
+    "modes": {
+      "room": "Privater Zweiparteien-Raum"
+    },
+    "create": {
+      "explainer": "Starten Sie einen versiegelten Zweiparteien-Raum: Sie geben Vertrag und Ihre private Sicht ein und senden der Gegenseite einen eigenen Einladungslink. Keine Seite sieht die Rohnotizen der anderen.",
+      "titleLabel": "Titel des Konflikts",
+      "yourPrivateFacts": "Partei A — Ihre private Darstellung (für Partei B unsichtbar)",
+      "submit": "Versiegelten Raum erstellen",
+      "creating": "Raum wird versiegelt…",
+      "empty": "Bitte geben Sie einen Titel und Ihre private Darstellung (mindestens 10 Zeichen) an.",
+      "failed": "Der Einigungsraum konnte nicht erstellt werden. Bitte erneut versuchen.",
+      "createdKicker": "Raum versiegelt",
+      "createdTitle": "Speichern Sie Ihren Link und senden Sie die Einladung an Partei B.",
+      "createdHint": "Jeder Link trägt einen einmaligen geheimen Schlüssel im URL-Fragment (nie in Server-Logs). Speichern Sie Ihren Link für Partei A jetzt — er wird nicht erneut angezeigt.",
+      "partyALinkLabel": "Ihr privater Link (Partei A)",
+      "partyALinkHint": "Vertraulich aufbewahren. Wer diesen Link hat, sieht Ihre Seite und kann für Partei A entscheiden.",
+      "partyBLinkLabel": "Einladungslink für Partei B",
+      "partyBLinkHint": "An die Gegenseite senden. Sie sieht nur den gemeinsamen Vertrag und reicht ihre eigene Sicht vertraulich ein.",
+      "openMyRoom": "Meinen Raum öffnen",
+      "copyLink": "Meinen Link kopieren",
+      "copyInvite": "Einladung für Partei B kopieren",
+      "copied": "Kopiert",
+      "startAnother": "Weiteren Raum erstellen"
+    },
+    "errors": {
+      "missingToken": "Diesem Raumlink fehlt der private Zugangsschlüssel.",
+      "notFound": "Raum nicht gefunden oder Zugangsschlüssel ungültig.",
+      "notConfigured": "Versiegelte Räume benötigen Datenbank- und Verschlüsselungsschlüssel auf diesem Server.",
+      "shortFacts": "Bitte schreiben Sie mindestens 10 Zeichen für Ihre Darstellung.",
+      "submitFailed": "Ihre Darstellung konnte gerade nicht gespeichert werden.",
+      "decideFailed": "Ihre Entscheidung konnte gerade nicht gespeichert werden."
+    }
   }
 }

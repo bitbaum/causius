@@ -18,11 +18,18 @@ import {
 } from "@/lib/settlement";
 import { useOwnModel, useOwnWords } from "@/lib/store";
 
-type Mode = "example" | "custom";
+type Mode = "example" | "room" | "custom";
 type ResultTab = "overview" | "offense" | "defense" | "settlement";
+
+interface CreatedRoomLinks {
+  id: string;
+  partyAUrl: string;
+  partyBUrl: string;
+}
 
 export function SettlementWorkbench() {
   const t = useTranslations("Settlement");
+  const tr = useTranslations("SettlementRoom");
   const locale = toLocale(useLocale());
   const ownModel = useOwnModel();
   const savedWords = useOwnWords();
@@ -30,7 +37,7 @@ export function SettlementWorkbench() {
   const [mode, setMode] = useState<Mode>("example");
   const [tab, setTab] = useState<ResultTab>("settlement");
 
-  // Custom dispute form fields
+  // Shared / custom dispute form fields
   const [title, setTitle] = useState("");
   const [jurisdiction, setJurisdiction] = useState<string>(JURISDICTION_PRESETS[0]);
   const [contract, setContract] = useState("");
@@ -43,6 +50,8 @@ export function SettlementWorkbench() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [customResult, setCustomResult] = useState<SettlementAnalysis | null>(null);
+  const [createdRoom, setCreatedRoom] = useState<CreatedRoomLinks | null>(null);
+  const [copiedLink, setCopiedLink] = useState<"a" | "b" | null>(null);
   const [copiedDraft, setCopiedDraft] = useState(false);
 
   const combinedInput = useMemo(
@@ -56,7 +65,62 @@ export function SettlementWorkbench() {
     return assignTokens(found);
   }, [anonymise, combinedInput, savedWords]);
 
-  const activeResult = mode === "example" ? SAMPLE_SETTLEMENT_RESULT : customResult;
+  const activeResult = mode === "example" ? SAMPLE_SETTLEMENT_RESULT : mode === "custom" ? customResult : null;
+
+  async function createPrivateRoom(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (title.trim().length < 2 || partyAFacts.trim().length < 10) {
+      setError(tr("create.empty"));
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch(API.settlementRooms, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title,
+          jurisdiction,
+          contract,
+          partyALabel: partyALabel || "Party A",
+          partyBLabel: partyBLabel || "Party B",
+          partyAFacts,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        id?: string;
+        partyAToken?: string;
+        partyBToken?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.id || !data.partyAToken || !data.partyBToken) {
+        setError(data.error === "not_configured" ? tr("errors.notConfigured") : tr("create.failed"));
+        return;
+      }
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const base = `${origin}/${locale}${ROUTES.settlementRoom(data.id)}`;
+      setCreatedRoom({
+        id: data.id,
+        partyAUrl: `${base}#token=${encodeURIComponent(data.partyAToken)}`,
+        partyBUrl: `${base}#token=${encodeURIComponent(data.partyBToken)}`,
+      });
+    } catch {
+      setError(t("errors.offline"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copyRoomUrl(which: "a" | "b", url: string) {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(which);
+      setTimeout(() => setCopiedLink(null), 2500);
+    } catch {
+      setCopiedLink(null);
+    }
+  }
 
   function loadExampleIntoEditor() {
     setTitle(SAMPLE_SETTLEMENT_INPUT.title);
@@ -151,6 +215,14 @@ export function SettlementWorkbench() {
           </button>
           <button
             type="button"
+            aria-pressed={mode === "room"}
+            onClick={() => setMode("room")}
+            className={chip}
+          >
+            {tr("modes.room")}
+          </button>
+          <button
+            type="button"
             aria-pressed={mode === "custom"}
             onClick={() => setMode("custom")}
             className={chip}
@@ -170,6 +242,172 @@ export function SettlementWorkbench() {
           </Link>
         </div>
       </div>
+
+      {mode === "room" && (
+        <div className="grid gap-6">
+          <p className={notice}>{tr("create.explainer")}</p>
+
+          {createdRoom ? (
+            <div className={`${card} bg-surface-public grid gap-6`}>
+              <div>
+                <span className="kicker">{tr("create.createdKicker")}</span>
+                <h2 className="headline mt-2 text-2xl">{tr("create.createdTitle")}</h2>
+                <p className="mt-2 text-sm text-fg-secondary">{tr("create.createdHint")}</p>
+              </div>
+
+              <div className="grid gap-4 lg:grid-cols-2">
+                <div className={`${card} grid gap-3`}>
+                  <span className="kicker">{tr("create.partyALinkLabel")}</span>
+                  <p className="text-xs text-fg-secondary">{tr("create.partyALinkHint")}</p>
+                  <code className="break-all rounded-control border border-border bg-surface-public p-2 text-xs text-fg-primary">
+                    {createdRoom.partyAUrl}
+                  </code>
+                  <div className="flex flex-wrap gap-2">
+                    <a href={createdRoom.partyAUrl} className={btnPrimary}>
+                      {tr("create.openMyRoom")}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => void copyRoomUrl("a", createdRoom.partyAUrl)}
+                      className={btnQuiet}
+                    >
+                      {copiedLink === "a" ? tr("create.copied") : tr("create.copyLink")}
+                    </button>
+                  </div>
+                </div>
+
+                <div className={`${card} border-accent grid gap-3`}>
+                  <span className="kicker">{tr("create.partyBLinkLabel")}</span>
+                  <p className="text-xs text-fg-secondary">{tr("create.partyBLinkHint")}</p>
+                  <code className="break-all rounded-control border border-border bg-surface-public p-2 text-xs text-fg-primary">
+                    {createdRoom.partyBUrl}
+                  </code>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void copyRoomUrl("b", createdRoom.partyBUrl)}
+                      className={btnPrimary}
+                    >
+                      {copiedLink === "b" ? tr("create.copied") : tr("create.copyInvite")}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <button type="button" onClick={() => setCreatedRoom(null)} className={btnQuiet}>
+                  {tr("create.startAnother")}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={createPrivateRoom} className={`${card} grid gap-6`}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="r-title" className={label}>
+                    {tr("create.titleLabel")}
+                  </label>
+                  <input
+                    id="r-title"
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder={t("form.titlePlaceholder")}
+                    className={`${field} mt-2 w-full`}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="r-jurisdiction" className={label}>
+                    {t("form.jurisdiction")}
+                  </label>
+                  <input
+                    id="r-jurisdiction"
+                    type="text"
+                    value={jurisdiction}
+                    onChange={(e) => setJurisdiction(e.target.value)}
+                    placeholder={t("form.jurisdictionPlaceholder")}
+                    className={`${field} mt-2 w-full`}
+                  />
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {JURISDICTION_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        aria-pressed={jurisdiction === preset}
+                        onClick={() => setJurisdiction(preset)}
+                        className="rounded-control border border-border px-2.5 py-1 text-xs text-fg-secondary transition-colors hover:border-fg-muted hover:text-fg-primary aria-pressed:border-accent aria-pressed:bg-accent/10 aria-pressed:text-fg-primary"
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="r-party-a" className={label}>
+                    {t("form.partyALabel")}
+                  </label>
+                  <input
+                    id="r-party-a"
+                    type="text"
+                    value={partyALabel}
+                    onChange={(e) => setPartyALabel(e.target.value)}
+                    className={`${field} mt-2 w-full`}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="r-party-b" className={label}>
+                    {t("form.partyBLabel")}
+                  </label>
+                  <input
+                    id="r-party-b"
+                    type="text"
+                    value={partyBLabel}
+                    onChange={(e) => setPartyBLabel(e.target.value)}
+                    className={`${field} mt-2 w-full`}
+                  />
+                </div>
+              </div>
+
+              <TextBox
+                id="r-contract"
+                label={t("form.contract")}
+                value={contract}
+                onChange={(e) => setContract(e.target.value)}
+                placeholder={t("form.contractPlaceholder")}
+                rows={5}
+                voiceNote={false}
+              />
+
+              <TextBox
+                id="r-party-a-facts"
+                label={tr("create.yourPrivateFacts")}
+                value={partyAFacts}
+                onChange={(e) => setPartyAFacts(e.target.value)}
+                placeholder={t("form.partyAFactsPlaceholder")}
+                rows={6}
+                voiceNote={false}
+              />
+
+              <VoiceNote />
+
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border-subtle pt-4">
+                <button type="submit" disabled={busy} className={btnPrimary}>
+                  {busy ? tr("create.creating") : tr("create.submit")}
+                </button>
+              </div>
+
+              {error && (
+                <p role="alert" className={errorText}>
+                  {error}
+                </p>
+              )}
+            </form>
+          )}
+        </div>
+      )}
 
       {mode === "custom" && (
         <form onSubmit={runSettlement} className={`${card} grid gap-6`}>

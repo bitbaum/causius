@@ -1556,5 +1556,76 @@
         "body": "Causius élabore les deux argumentaires, identifie le terrain d'entente et rédige un projet non contraignant. L'accord ne lie que s'il est signé."
       }
     }
+  },
+  "SettlementRoom": {
+    "metaTitle": "Salle de règlement scellée — Causius",
+    "metaDescription": "Salle privée de règlement IA à deux parties : chaque côté soumet son dossier confidentiellement avant que Causius construise l'offensive, la défense et un accord équitable.",
+    "kicker": "Salle scellée à deux parties",
+    "title": "Salle de règlement confidentielle.",
+    "loading": "Ouverture de la salle scellée…",
+    "refresh": "Actualiser le statut",
+    "backToSettlement": "Retour au règlement IA",
+    "youAre": "Connecté via lien privé en tant que {me}. Autre partie : {other}.",
+    "privacyGuarantee": "La déclaration privée de chaque partie est chiffrée au repos et n'est jamais montrée à l'autre côté. Les données personnelles sont masquées avant tout appel à un modèle IA.",
+    "sharedContract": "Contrat et conditions partagés",
+    "yourPrivateStatement": "{party} — votre déclaration privée, preuves et résultat souhaité",
+    "yourPrivatePlaceholder": "Décrivez ce qui s'est passé de votre point de vue, vos pièces et une issue juste. L'autre partie ne voit jamais ce texte brut.",
+    "otherHasSubmitted": "{other} a déjà soumis sa déclaration confidentiellement.",
+    "waitingForOther": "En attente que {other} ouvre son lien d'invitation et soumette sa version.",
+    "saving": "Scellement…",
+    "submitMyStatement": "Sceller ma déclaration privée",
+    "updateMyStatement": "Mettre à jour ma déclaration",
+    "readyKicker": "Les deux parties ont soumis",
+    "readyBody": "Les deux déclarations privées sont scellées. Lancez Causius pour élaborer toute l'offensive, toute la défense et des options équitables.",
+    "settledKicker": "Accord mutuel atteint",
+    "settledBody": "Les deux parties ont indépendamment accepté la même option. Copiez le projet ci-dessous, faites-le relire si nécessaire et signez.",
+    "declinedKicker": "Règlement refusé",
+    "declinedBody": "Une partie a refusé de régler ici. Vos dossiers structurés restent téléchargeables ci-dessous pour médiation, arbitrage ou conseil.",
+    "mismatchNotice": "Les deux parties ont choisi des options différentes. Vous pouvez sélectionner une autre option pour converger ou refuser.",
+    "waitingOtherDecision": "Votre choix est enregistré en privé. En attente de {other} — aucune partie ne voit le choix de l'autre avant accord ou refus.",
+    "agreedBadge": "Accepté par les deux parties",
+    "selectedOption": "Sélectionnée par vous",
+    "acceptOption": "Accepter cette option",
+    "doubleBlindHint": "Validation en double aveugle : l'autre partie ne voit votre choix que si vous choisissez la même option.",
+    "declineAndEscalate": "Refuser et escalader",
+    "status": {
+      "waiting_b": "En attente de l'autre partie",
+      "ready": "Prêt pour le règlement IA",
+      "proposed": "Proposition prête",
+      "settled": "Réglé",
+      "declined": "Refusé"
+    },
+    "modes": {
+      "room": "Salle privée à deux parties"
+    },
+    "create": {
+      "explainer": "Créez une salle scellée à deux parties : saisissez le contrat partagé et votre version privée, puis envoyez un lien d'invitation distinct à l'autre partie. Aucune ne voit les notes brutes de l'autre.",
+      "titleLabel": "Titre du litige",
+      "yourPrivateFacts": "Partie A — votre déclaration privée (masquée à la partie B)",
+      "submit": "Créer une salle scellée",
+      "creating": "Création de la salle…",
+      "empty": "Indiquez un titre et votre déclaration privée (au moins 10 caractères).",
+      "failed": "Impossible de créer la salle de règlement. Veuillez réessayer.",
+      "createdKicker": "Salle scellée",
+      "createdTitle": "Enregistrez votre lien et envoyez l'invitation à la partie B.",
+      "createdHint": "Chaque lien contient une clé secrète unique dans le fragment d'URL (jamais journalisée côté serveur). Enregistrez votre lien Partie A maintenant.",
+      "partyALinkLabel": "Votre lien privé (Partie A)",
+      "partyALinkHint": "Gardez-le confidentiel. Toute personne disposant de ce lien peut voir votre côté et enregistrer la décision de la partie A.",
+      "partyBLinkLabel": "Lien d'invitation pour la partie B",
+      "partyBLinkHint": "Envoyez-le à l'autre partie. Elle voit uniquement le contrat partagé et soumet sa version en privé.",
+      "openMyRoom": "Ouvrir ma salle",
+      "copyLink": "Copier mon lien",
+      "copyInvite": "Copier l'invitation Partie B",
+      "copied": "Copié",
+      "startAnother": "Créer une autre salle"
+    },
+    "errors": {
+      "missingToken": "La clé d'accès privée manque dans ce lien.",
+      "notFound": "Salle introuvable ou clé d'accès invalide.",
+      "notConfigured": "Les salles scellées nécessitent une base de données et une clé de chiffrement sur ce serveur.",
+      "shortFacts": "Veuillez rédiger au moins 10 caractères pour votre déclaration.",
+      "submitFailed": "Impossible d'enregistrer votre déclaration pour l'instant.",
+      "decideFailed": "Impossible d'enregistrer votre décision pour l'instant."
+    }
   }
 }

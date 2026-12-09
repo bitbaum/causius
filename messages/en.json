@@ -1556,5 +1556,76 @@
         "body": "Causius builds each side's strongest case, maps the overlap, and drafts a non-binding settlement. Both sign only if they agree; otherwise they escalate with the record already organised."
       }
     }
+  },
+  "SettlementRoom": {
+    "metaTitle": "Sealed Settlement Room — Causius",
+    "metaDescription": "Private two-party AI settlement room: each side submits confidentially before Causius builds offense, defense, and a fair settlement.",
+    "kicker": "Sealed two-party room",
+    "title": "Confidential settlement room.",
+    "loading": "Opening sealed room…",
+    "refresh": "Refresh status",
+    "backToSettlement": "Back to AI settlement",
+    "youAre": "Signed in via private link as {me}. Counterparty: {other}.",
+    "privacyGuarantee": "Each party's raw private statement is encrypted at rest and never shown to the other side. Personal details are masked before anything reaches an AI model.",
+    "sharedContract": "Shared contract & terms",
+    "yourPrivateStatement": "{party} — your private statement, evidence & desired outcome",
+    "yourPrivatePlaceholder": "Describe what happened from your side, what records exist, and what settlement would be fair. The other side never sees this raw note.",
+    "otherHasSubmitted": "{other} has already submitted privately.",
+    "waitingForOther": "Waiting for {other} to open their invite link and submit privately.",
+    "saving": "Sealing…",
+    "submitMyStatement": "Seal my private statement",
+    "updateMyStatement": "Update my private statement",
+    "readyKicker": "Both sides submitted",
+    "readyBody": "Both private statements are sealed. Run Causius to build full offense, full defense, and balanced settlement options.",
+    "settledKicker": "Mutual settlement reached",
+    "settledBody": "Both parties independently accepted the same option. Copy the term sheet draft below, review with counsel if needed, and sign.",
+    "declinedKicker": "Settlement declined",
+    "declinedBody": "One party declined to settle here. Your structured briefs and evidence remain downloadable below for mediation, arbitration, or counsel.",
+    "mismatchNotice": "Both parties accepted different options. You can select another option to align, or decline to escalate.",
+    "waitingOtherDecision": "Your choice is recorded privately. Waiting for {other} to decide — neither side sees the other's pick until you match or decline.",
+    "agreedBadge": "Mutually agreed",
+    "selectedOption": "Selected by you",
+    "acceptOption": "Accept this option",
+    "doubleBlindHint": "Double-blind sign-off: the other side only sees your choice if you both select the same option.",
+    "declineAndEscalate": "Decline & escalate",
+    "status": {
+      "waiting_b": "Waiting for counterparty",
+      "ready": "Ready for AI settlement",
+      "proposed": "Proposal ready",
+      "settled": "Settled",
+      "declined": "Declined"
+    },
+    "modes": {
+      "room": "Two-party private room"
+    },
+    "create": {
+      "explainer": "Start a sealed two-party room: you enter the shared contract and your private side, then send a separate invite link to the other party. Neither side sees the other's raw notes.",
+      "titleLabel": "Dispute title",
+      "yourPrivateFacts": "Party A — your private statement (hidden from Party B)",
+      "submit": "Create sealed two-party room",
+      "creating": "Creating sealed room…",
+      "empty": "Enter a dispute title and your private statement (at least 10 characters).",
+      "failed": "Could not create the settlement room. Try again.",
+      "createdKicker": "Room sealed",
+      "createdTitle": "Save your link and send the invite to Party B.",
+      "createdHint": "Each link holds a one-time secret key in the URL fragment (never logged on the server). Save your Party A link now — it is not shown again.",
+      "partyALinkLabel": "Your private link (Party A)",
+      "partyALinkHint": "Keep this private. Anyone with this link can view your side and record Party A's decision.",
+      "partyBLinkLabel": "Invite link for Party B",
+      "partyBLinkHint": "Send this to the other party. They see only the shared contract and submit their own private side.",
+      "openMyRoom": "Open my room",
+      "copyLink": "Copy my link",
+      "copyInvite": "Copy Party B invite",
+      "copied": "Copied",
+      "startAnother": "Create another room"
+    },
+    "errors": {
+      "missingToken": "This room link is missing its private access key.",
+      "notFound": "Room not found or access key does not match.",
+      "notConfigured": "Sealed rooms require database and encryption keys on this host.",
+      "shortFacts": "Please write at least 10 characters for your statement.",
+      "submitFailed": "Could not save your statement right now.",
+      "decideFailed": "Could not record your decision right now."
+    }
   }
 }
