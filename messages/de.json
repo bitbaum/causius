@@ -6,7 +6,7 @@
   "Nav": {
     "main": "Hauptnavigation",
     "cases": "Ihre Fälle",
-    "helpers": "Fachpersonen",
+    "helpers": "Marktplatz",
     "settings": "Einstellungen",
     "newCase": "Neuer Fall",
     "beta": "Beta",
@@ -19,7 +19,7 @@
     "menu": "Menü",
     "skip": "Zum Inhalt springen",
     "dark": "Dunkler Modus",
-    "helperDesk": "Für Kanzleien & Fachpersonen",
+    "helperDesk": "Beraten & mitwirken",
     "settlement": "Einigung"
   },
   "Footer": {
@@ -33,7 +33,7 @@
     "links": {
       "matters": "Angelegenheiten",
       "quick": "Schnellprüfung eines Briefs",
-      "helpers": "Kanzleien & Fachpersonen",
+      "helpers": "Globaler Marktplatz",
       "settings": "Einstellungen",
       "platform": "Wie es gebaut ist",
       "security": "Sicherheit",
@@ -49,8 +49,8 @@
       "clause": "Vertragsklausel",
       "investors": "Investoren",
       "forClients": "Für Klienten & Gründer",
-      "forLawyers": "Für Anwälte & Kanzleien",
-      "helperDesk": "Praxisbereich",
+      "forLawyers": "Für Berater, Kanzleien & Anwälte",
+      "helperDesk": "Berater- & Kanzleibereich",
       "solonLaw": "Offizielles Recht via Solon"
     },
     "disclaimer": "Beta: in Betrieb, nicht veröffentlicht. Was Causius selbst schreibt, ist rechtliche Information, keine Rechtsberatung. Für Beratung verbindet es Sie mit Menschen, die ihre Qualifikationen angeben; die Vertretung vor Gericht übernehmen Anwältinnen und Anwälte, im Register geprüft.",
@@ -276,10 +276,10 @@
     "whoEyebrow": "Wer sich das ansehen sollte",
     "tier": {
       "ai": "Causius KI",
-      "assistant": "Rechtshelferin oder Rechtshelfer",
+      "assistant": "Rechtsassistenz",
       "lawyer": "Anwältin oder Anwalt, im Register geprüft"
     },
-    "findHelper": "Hilfe finden",
+    "findHelper": "Fachperson finden",
     "aiNotice": "Von einem KI-Modell geschrieben; es kann sich irren. Massgebend ist der Brief.",
     "export": "Vollständige Falldatei exportieren",
     "saveCopy": "Kopie in Ihren Fällen speichern",
@@ -289,7 +289,7 @@
     "notHereTitle": "Dieser Fall ist nicht auf diesem Gerät",
     "notHereBody": "Fälle bleiben in dem Browser, der sie erstellt hat. Importieren Sie stattdessen eine exportierte Datei.",
     "goCases": "Zu Ihren Fällen",
-    "exportAnon": "Für Helfende exportieren (anonymisiert)"
+    "exportAnon": "Für Beratung exportieren (anonymisiert)"
   },
   "Deadline": {
     "source": {
@@ -319,11 +319,11 @@
     "addToCalendar": "Zum Kalender hinzufügen"
   },
   "Helpers": {
-    "metaTitle": "Helfende",
+    "metaTitle": "Globaler Marktplatz",
     "metaDescription": "Hilfe in einer Rechtssache finden: Causius KI und Menschen, die ihre Qualifikationen angeben, jede davon markiert als im Register geprüft oder laut eigener Angabe.",
-    "eyebrow": "Anwälte, Kanzleien & Mediatoren",
-    "title": "Wählen Sie Ihre Beratung",
-    "lead": "Alle können sich eintragen, unter Namen oder Pseudonym, mit den Qualifikationen, die sie haben. Bei jeder steht, ob Causius sie im Register geprüft hat oder ob es eine eigene Angabe ist. Sie wählen.",
+    "eyebrow": "Globaler Marktplatz",
+    "title": "Echte Expertise. Weltweit und ohne Hürden.",
+    "lead": "Pseudonyme Spezialisten aus aller Welt, Mediatoren, KI-Dienste, Kanzleien und registergeprüfte Anwälte — mit transparenten Nachweisen und ohne Zunftzwang.",
     "search": "Nach Namen oder Tätigkeit suchen",
     "filters": {
       "kind": "Art",
@@ -332,13 +332,13 @@
       "area": "Gebiet",
       "court": "Kann vor Gericht vertreten"
     },
-    "count": "{count, plural, =0 {Niemand passt} one {# helfende Person} other {# helfende Personen}}",
+    "count": "{count, plural, =0 {Niemand passt} one {# Anbieter} other {# Anbieter}}",
     "clear": "Filter zurücksetzen",
     "noneYet": "Es ist noch niemand aufgeführt.",
     "unavailable": "Das Verzeichnis kann gerade nicht gelesen werden.",
-    "offerTitle": "Für Kanzleien & Fachpersonen",
-    "offerBody": "Tragen Sie Ihre Kanzlei, Mediationspraxis, Nachweise oder Ihren KI-Dienst ein und erhalten Sie strukturierte Anfragen.",
-    "offerCta": "Praxis eintragen",
+    "offerTitle": "Weltweit beraten & mitwirken",
+    "offerBody": "Tragen Sie sich unter Namen oder Pseudonym ein — von unabhängigen globalen Beratern über Mediatoren bis zu Kanzleien und KI-Diensten.",
+    "offerCta": "Im Marktplatz eintragen",
     "ai": {
       "line": "Liest, recherchiert, entwirft und hält Fristen ein, in einem versiegelten Fall. Kostenlos.",
       "start": "Einen Fall eröffnen"
@@ -354,7 +354,7 @@
         "body": "Name und Registernummer einer Anwältin oder eines Anwalts bleiben versiegelt. Die Öffentlichkeit sieht eine signierte Bestätigung, dass die Zulassung geprüft wurde; eine Klientin oder ein Klient sieht den Namen, sobald der Fall übernommen wird."
       },
       "share": {
-        "title": "Sie bestimmen, was eine helfende Person sieht",
+        "title": "Sie entscheiden, was ein Anbieter sieht",
         "body": "Standardmässig ohne Ihre Personendaten; Sie können den Zugriff jederzeit beenden."
       },
       "court": {
@@ -362,7 +362,7 @@
         "body": "Die Vertretung vor Gericht übernehmen Anwältinnen und Anwälte, die im Register eingetragen sind. Andere beraten und helfen und übergeben, wenn Sie eine Vertretung brauchen."
       }
     },
-    "soon": "Helfende erscheinen hier, sobald sie sich eintragen.",
+    "soon": "Berater, Kanzleien und Mediatoren erscheinen hier, sobald sie sich eintragen.",
     "courtCta": "Brauchen Sie eine Vertretung vor Gericht? Im Register geprüfte Anwältinnen und Anwälte ansehen"
   },
   "Settings": {
@@ -456,7 +456,7 @@
     "role": "Rolle",
     "roles": {
       "customer": "Kundin oder Kunde",
-      "helper": "Helferin oder Helfer",
+      "helper": "Berater",
       "professional": "Fachperson",
       "staff": "Team",
       "admin": "Administration"
@@ -788,7 +788,7 @@
       },
       "honest": {
         "title": "Nichts behauptet, was nicht stimmt",
-        "body": "Kein erfundenes Gesetz, keine erfundene Frist, keine erfundenen Helfenden oder Erfahrungsberichte. Was Causius selbst schreibt, ist rechtliche Information, keine Rechtsberatung."
+        "body": "Kein erfundenes Gesetz, keine erfundene Frist, kein erfundener Anbieter und keine erfundene Bewertung. Eigene Ausgaben sind Rechtsinformation, keine Rechtsberatung."
       },
       "open": {
         "title": "Open Source",
@@ -1121,6 +1121,10 @@
       "firm": {
         "name": "Kanzlei / Rechtspraxis",
         "does": "Kanzlei oder Team für Beratung, strukturierte Mandatsaufnahme und Vertretung durch registergeprüfte Anwälte."
+      },
+      "advisor": {
+        "name": "Globaler Berater / Spezialist",
+        "does": "Teilt praktische Erfahrung, Recherche oder Strategie weltweit — mit Namen oder Pseudonym. Vertritt Sie nicht vor Gericht."
       }
     },
     "causius": "Causius KI",
@@ -1144,11 +1148,12 @@
       "lawyerChecked": "Anwältin oder Anwalt · im Register geprüft",
       "lawyerStated": "Anwältin oder Anwalt · laut eigener Angabe",
       "mediator": "Mediatorin / Mediator",
-      "firm": "Kanzlei / Rechtspraxis"
+      "firm": "Kanzlei / Rechtspraxis",
+      "advisor": "Globaler Berater"
     }
   },
   "Helper": {
-    "metaTitle": "{name} · Helfende Person",
+    "metaTitle": "{name} · Marktplatz",
     "places": "Wo",
     "languages": "Sprachen",
     "areas": "Gebiete",
@@ -1157,7 +1162,7 @@
     "checkedBody": "Causius hat am {date} das öffentliche Register für {place} gelesen. Die Bestätigung unten ist signiert und nennt den Ort, nicht die Person.",
     "checkIt": "Signatur prüfen",
     "valid": "Gültig bis {date}",
-    "back": "Alle Helfenden",
+    "back": "Alle Berater & Anwälte",
     "ask": {
       "title": "Um Hilfe bitten",
       "matter": "Ihr Fall",
@@ -1176,7 +1181,7 @@
       "errors": {
         "already_asked": "Sie haben diese Person zu diesem Fall schon gefragt.",
         "own_profile": "Das ist Ihr eigenes Profil.",
-        "helper_unavailable": "Diese helfende Person ist nicht mehr verfügbar.",
+        "helper_unavailable": "Diese Person ist nicht mehr verfügbar.",
         "rate_limited": "Zu viele Anfragen in kurzer Zeit. Warten Sie einen Moment.",
         "not_configured": "Anfragen sind für diese Website noch nicht eingeschaltet.",
         "unknown": "Das hat nicht geklappt. Versuchen Sie es noch einmal."
@@ -1190,10 +1195,10 @@
     "inspectToken": "Kryptografischen Nachweis anzeigen"
   },
   "HelperDesk": {
-    "metaTitle": "Praxis- und Fachbereich",
-    "title": "Für Kanzleien & Fachpersonen",
-    "lead": "Tragen Sie Ihre Kanzlei, Mediationspraxis oder Ihr Profil unter Namen oder Pseudonym ein und erhalten Sie vorstrukturierte Sachen.",
-    "signIn": "Anmelden, um helfende Person zu werden",
+    "metaTitle": "Berater- & Kanzleibereich",
+    "title": "Beraten, mediieren oder Kanzlei eintragen",
+    "lead": "Offen für alle weltweit — pseudonyme Spezialisten, Mediatoren, KI-Betreiber sowie registergeprüfte Anwälte und Kanzleien.",
+    "signIn": "Anmelden, um im Marktplatz mitzuwirken",
     "public": "Alles in diesem Abschnitt ist öffentlich.",
     "kind": "Ich bin",
     "name": "Öffentlicher Name",
@@ -1222,8 +1227,8 @@
       "listing": "Verborgen. Wählen Sie «Aufgeführt», um zu erscheinen.",
       "language": "Geben Sie mindestens eine Sprache an, um zu erscheinen."
     },
-    "delete": "Mein Profil als helfende Person löschen",
-    "deleteConfirm": "Ihr Profil als helfende Person löschen? Ihre Anfragen und geprüften Zulassungen werden mitgelöscht. Ihre eigenen Fälle bleiben.",
+    "delete": "Mein Anbieterprofil löschen",
+    "deleteConfirm": "Ihr Anbieterprofil löschen? Anfragen und geprüfte Einträge gehen damit weg. Ihre eigenen Sachen bleiben.",
     "credential": {
       "title": "Ihre Qualifikationen",
       "lead": "Tragen Sie ein, was Sie haben. Jede Qualifikation ist öffentlich mit dem Kennzeichen «Laut Angabe der anbietenden Person». Eine Anwaltszulassung kann geprüft werden: Ein Mensch bei Causius liest das öffentliche Register, danach steht dort «Im Register geprüft». Name und Nummer bleiben versiegelt, bis Sie den Fall einer Klientin oder eines Klienten übernehmen.",
@@ -1264,12 +1269,12 @@
       "no_profile": "Speichern Sie zuerst Ihr Profil.",
       "already_answered": "Diese Anfrage wurde schon beantwortet.",
       "rate_limited": "Zu viele Änderungen in kurzer Zeit. Warten Sie einen Moment.",
-      "not_configured": "Profile für Helfende sind für diese Website noch nicht eingeschaltet.",
+      "not_configured": "Anbieterprofile sind auf dieser Seite noch nicht aktiviert.",
       "unknown": "Das hat nicht geklappt. Versuchen Sie es noch einmal."
     },
     "roleLegend": "Wofür ist dieses Konto?",
     "forClient": "Ich brauche Hilfe in einer Rechtsfrage",
-    "forHelper": "Ich helfe anderen"
+    "forHelper": "Ich berate andere"
   },
   "Review": {
     "metaTitle": "Prüfung",
@@ -1464,7 +1469,7 @@
       "copyDraft": "Entwurf kopieren",
       "copiedDraft": "Kopiert",
       "addClause": "Diese Klausel in den nächsten Vertrag aufnehmen",
-      "findHelper": "Mit einer Fachperson prüfen",
+      "findHelper": "Mit menschlicher Beratung oder Anwalt prüfen",
       "downloadDraft": "Entwurf herunterladen (.txt)"
     },
     "form": {
@@ -1779,16 +1784,16 @@
         "desc": "Vertragskonflikte lösen, Briefe verstehen und Fachpersonen zu Ihren Bedingungen beiziehen."
       },
       "forLawyers": {
-        "title": "Für Anwälte, Kanzleien & Mediatoren",
-        "desc": "Vorstrukturierte Mandate erhalten, in versiegelten Räumen arbeiten und Nachweise zeigen."
+        "title": "Für Berater, Kanzleien & Anwälte",
+        "desc": "Offener globaler Marktplatz für pseudonyme Spezialisten, Mediatoren, Kanzleien und registergeprüfte Anwälte."
       },
       "helpers": {
-        "title": "Verzeichnis",
-        "desc": "Anwälte, Kanzleien, Mediatoren und Rechtsassistenten mit klaren Nachweis-Abzeichen."
+        "title": "Globaler Marktplatz",
+        "desc": "Berater weltweit, Mediatoren, Kanzleien, KI-Dienste und registergeprüfte Anwälte."
       },
       "helperDesk": {
-        "title": "Praxisbereich",
-        "desc": "Kanzlei, Mediationspraxis oder Profil eintragen und Mandatsanfragen verwalten."
+        "title": "Berater- & Kanzleibereich",
+        "desc": "Profil oder Kanzlei (mit Namen oder Pseudonym) eintragen und strukturierte Anfragen erhalten."
       },
       "security": {
         "title": "Sicherheit & Datenschutz",
@@ -1862,28 +1867,28 @@
     }
   },
   "ForLawyers": {
-    "metaTitle": "Für Anwälte, Kanzleien & Mediatoren — Causius",
-    "metaDescription": "Vorstrukturierte Mandate erhalten, in versiegelten Räumen zusammenarbeiten und registergeprüfte Zulassungen ohne Honorarteilung zeigen.",
-    "kicker": "Für Anwälte, Kanzleien & Mediatoren",
-    "title": "Schluss mit chaotischer Aufnahme. Zeit für juristisches Urteil.",
-    "lede": "Klienten kommen mit extrahierten Dokumenten, geprüften Fristen und strukturierten Offensiv-/Defensiv-Dossiers in einem versiegelten Arbeitsbereich zu Ihnen.",
-    "ctaList": "Kanzlei oder Praxis eintragen",
-    "ctaDirectory": "Verzeichnis ansehen",
+    "metaTitle": "Für Berater, Kanzleien & Anwälte — Causius",
+    "metaDescription": "Offener globaler Marktplatz ohne Eintrittsbarrieren: pseudonyme Spezialisten weltweit, Mediatoren, KI-Dienste und registergeprüfte Anwälte.",
+    "kicker": "Für globale Berater, Kanzleien & Anwälte",
+    "title": "Barrieren sprengen. Weltweit helfen.",
+    "lede": "Rechtswissen gehört keinem geschlossenen Kartell. Ob pseudonymer Spezialist irgendwo auf der Welt, Mediator, KI-Betreiber oder registergeprüfte Kanzlei: Causius verbindet Sie mit vorstrukturierten Sachen und prüfbarem Vertrauen.",
+    "ctaList": "Im Marktplatz eintragen",
+    "ctaDirectory": "Marktplatz ansehen",
     "ctaSettlement": "KI-Einigung testen",
     "pillars": {
-      "kicker": "Für anspruchsvolle Rechtspraxen",
-      "title": "Infrastruktur, die berufliche Grenzen respektiert.",
+      "kicker": "Für globale Berater & Praxen",
+      "title": "Offener Zugang, prüfbares Vertrauen, kein Gatekeeping.",
       "intake": {
         "title": "Strukturierte Aufnahme statt PDF-Chaos",
         "body": "Kein Entziffern unscharfer Screenshots mehr. Mandate treffen mit extrahierten PDFs, belegten Fristen, unbestrittenen Fakten und offenen Fragen ein."
       },
       "sharedRoom": {
-        "title": "Klient + Anwalt + KI in einem versiegelten Raum",
+        "title": "Klient + Berater + KI in einem versiegelten Raum",
         "body": "Arbeiten Sie in einem verschlüsselten Verlauf zusammen — der Klient steuert Anonymisierung oder Offenlegung, und jeder Schritt nach aussen verlangt menschliche Freigabe."
       },
       "credentials": {
-        "title": "Kryptografische Nachweise, keine Honorarteilung",
-        "body": "Anwaltszulassungen werden im öffentlichen Register geprüft und als Ed25519-SD-JWT bestätigt (Ihr Klarname bleibt bis zum Mandat privat). Abrechnung direkt über Ihre Seite oder OrangeCat — Causius nimmt keinen Prozentanteil."
+        "title": "Offener Zugang + prüfbares Vertrauen, keine Honorarteilung",
+        "body": "Weltweit kann sich jeder mit Klarnamen oder Pseudonym eintragen. Anwaltszulassungen werden per Ed25519-SD-JWT im Register geprüft (für Gericht); offene, prüfbare Reputationssignale für alle Anbieter folgen als Nächstes. Direkte Abrechnung ohne Prozente."
       },
       "solonLaw": {
         "title": "Geprüfte Gesetzesrecherche über Solon",
@@ -1891,7 +1896,7 @@
       }
     },
     "collab": {
-      "kicker": "So arbeiten Klient und Anwalt zusammen",
+      "kicker": "So arbeiten Klient und Berater zusammen",
       "title": "Vier Schritte von der Aufnahme bis zum Abschluss.",
       "lead": "Beide Seiten bleiben in einem versiegelten Arbeitsbereich ohne doppelte E-Mail-Anhänge.",
       "w1": {
@@ -1899,7 +1904,7 @@
         "body": "Brief-Check, versiegelte Sache oder Zweiparteien-Einigungsraum ordnen Fakten und Fristen vorab."
       },
       "w2": {
-        "title": "2. Kontrollierte Übergabe an Ihre Praxis",
+        "title": "2. Kontrollierte Übergabe an Ihren Desk",
         "body": "Der Klient fragt über Ihr Profil an — zunächst anonymisiert oder direkt mit vollem Dossier."
       },
       "w3": {

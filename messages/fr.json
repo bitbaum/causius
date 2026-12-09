@@ -6,7 +6,7 @@
   "Nav": {
     "main": "Navigation principale",
     "cases": "Vos dossiers",
-    "helpers": "Professionnels",
+    "helpers": "Place de marché",
     "settings": "Réglages",
     "newCase": "Nouveau dossier",
     "beta": "Bêta",
@@ -19,7 +19,7 @@
     "menu": "Menu",
     "skip": "Aller au contenu",
     "dark": "Mode sombre",
-    "helperDesk": "Cabinets & professionnels",
+    "helperDesk": "Conseiller & contribuer",
     "settlement": "Règlement"
   },
   "Footer": {
@@ -33,7 +33,7 @@
     "links": {
       "matters": "Dossiers",
       "quick": "Vérifier une lettre",
-      "helpers": "Cabinets & professionnels",
+      "helpers": "Place de marché mondiale",
       "settings": "Réglages",
       "platform": "Comment c'est construit",
       "security": "Sécurité",
@@ -49,8 +49,8 @@
       "clause": "Clause contractuelle",
       "investors": "Investisseurs",
       "forClients": "Pour clients & fondateurs",
-      "forLawyers": "Pour avocats & cabinets",
-      "helperDesk": "Espace cabinet",
+      "forLawyers": "Pour conseillers, cabinets & avocats",
+      "helperDesk": "Espace conseiller & cabinet",
       "solonLaw": "Droit officiel via Solon"
     },
     "disclaimer": "Bêta : en service, pas encore publié. Ce que Causius écrit lui-même est de l'information juridique, pas du conseil juridique. Pour un conseil, il vous met en relation avec des personnes qui indiquent leurs titres ; la représentation devant un tribunal revient aux avocates et avocats vérifiés dans le registre.",
@@ -279,7 +279,7 @@
       "assistant": "Assistante ou assistant juridique",
       "lawyer": "Avocate ou avocat vérifié dans le registre"
     },
-    "findHelper": "Trouver de l'aide",
+    "findHelper": "Trouver un conseiller",
     "aiNotice": "Écrit par un modèle d'IA ; il peut se tromper. C'est la lettre qui fait foi.",
     "export": "Exporter le dossier complet",
     "saveCopy": "Enregistrer une copie dans vos dossiers",
@@ -289,7 +289,7 @@
     "notHereTitle": "Ce dossier n'est pas sur cet appareil",
     "notHereBody": "Les dossiers restent dans le navigateur qui les a créés. Importez plutôt un fichier exporté.",
     "goCases": "Aller à vos dossiers",
-    "exportAnon": "Exporter pour un aidant (anonymisé)"
+    "exportAnon": "Exporter pour un conseiller (anonymisé)"
   },
   "Deadline": {
     "source": {
@@ -319,11 +319,11 @@
     "addToCalendar": "Ajouter au calendrier"
   },
   "Helpers": {
-    "metaTitle": "Aidants",
+    "metaTitle": "Conseillers & Avocats",
     "metaDescription": "Trouver de l'aide pour une affaire juridique : Causius IA et des personnes qui indiquent leurs titres, chacun marqué comme vérifié dans le registre ou selon le prestataire.",
-    "eyebrow": "Avocats, cabinets & médiateurs",
-    "title": "Choisissez votre conseil",
-    "lead": "Chacun peut s'inscrire, sous un nom ou un pseudonyme, avec les titres qu'il possède. Pour chaque titre, il est indiqué si Causius l'a vérifié dans le registre ou si le prestataire le déclare. Vous choisissez.",
+    "eyebrow": "Place de marché mondiale",
+    "title": "Une vraie expertise. Partout dans le monde.",
+    "lead": "Spécialistes pseudonymes partout sur terre, médiateurs, services IA, cabinets et avocats vérifiés au registre — titres transparents et zéro barrière artificielle.",
     "search": "Chercher par nom ou par activité",
     "filters": {
       "kind": "Type",
@@ -332,13 +332,13 @@
       "area": "Domaine",
       "court": "Peut représenter devant un tribunal"
     },
-    "count": "{count, plural, =0 {Aucun résultat} one {# aidant} other {# aidants}}",
+    "count": "{count, plural, =0 {Aucun résultat} one {# prestataire} other {# prestataires}}",
     "clear": "Effacer les filtres",
     "noneYet": "Personne n'est encore listé.",
     "unavailable": "L'annuaire ne peut pas être lu pour le moment.",
-    "offerTitle": "Cabinets & professionnels",
-    "offerBody": "Référencez votre cabinet, votre pratique de médiation, vos titres ou votre service IA et recevez des dossiers structurés.",
-    "offerCta": "Référencer votre pratique",
+    "offerTitle": "Conseiller dans le monde entier",
+    "offerBody": "Inscrivez-vous sous votre nom ou un pseudonyme — du spécialiste indépendant au cabinet d'avocats ou opérateur IA.",
+    "offerCta": "Rejoindre la place de marché",
     "ai": {
       "line": "Lit, recherche, rédige et tient les délais, dans un dossier scellé. Gratuit.",
       "start": "Ouvrir un dossier"
@@ -354,7 +354,7 @@
         "body": "Le nom et le numéro de registre d'un avocat restent scellés. Le public voit une déclaration signée attestant que l'admission a été vérifiée ; un client voit le nom quand l'avocat prend son dossier."
       },
       "share": {
-        "title": "Vous choisissez ce que voit un aidant",
+        "title": "Vous choisissez ce qu'un conseiller voit",
         "body": "Sans vos données personnelles par défaut ; vous pouvez mettre fin à son accès à tout moment."
       },
       "court": {
@@ -362,7 +362,7 @@
         "body": "Vous représenter devant un tribunal revient aux avocates et avocats inscrits au registre. Les autres prestataires conseillent et aident, et passent le relais quand il vous en faut un."
       }
     },
-    "soon": "Les aidants apparaîtront ici dès qu'ils s'inscriront.",
+    "soon": "Conseillers, cabinets et médiateurs apparaîtront ici dès leur inscription.",
     "courtCta": "Besoin d'être représenté devant un tribunal ? Voir les avocates et avocats vérifiés dans le registre"
   },
   "Settings": {
@@ -456,7 +456,7 @@
     "role": "Rôle",
     "roles": {
       "customer": "Client·e",
-      "helper": "Aide",
+      "helper": "Conseiller",
       "professional": "Professionnel·le",
       "staff": "Équipe",
       "admin": "Administration"
@@ -788,7 +788,7 @@
       },
       "honest": {
         "title": "Rien d'affirmé qui ne soit vrai",
-        "body": "Aucune loi, aucun délai, aucune aide ni aucun témoignage inventés. Ce que Causius écrit lui-même est de l'information juridique, pas du conseil juridique."
+        "body": "Aucune loi, délai, prestataire ou témoignage inventé. Ses propres réponses sont de l'information juridique, pas un conseil juridique."
       },
       "open": {
         "title": "Open source",
@@ -1121,6 +1121,10 @@
       "firm": {
         "name": "Cabinet d'avocats / Étude",
         "does": "Cabinet ou équipe offrant conseil, accueil de dossiers structurés et représentation par des avocats vérifiés au registre."
+      },
+      "advisor": {
+        "name": "Conseiller mondial / Spécialiste",
+        "does": "Partage une expertise pratique, de la recherche ou une stratégie depuis n'importe où dans le monde, sous nom ou pseudonyme. Ne représente pas au tribunal."
       }
     },
     "causius": "Causius IA",
@@ -1144,11 +1148,12 @@
       "lawyerChecked": "Avocate ou avocat · vérifié dans le registre",
       "lawyerStated": "Avocate ou avocat · selon le prestataire",
       "mediator": "Médiateur",
-      "firm": "Cabinet d'avocats / Étude"
+      "firm": "Cabinet d'avocats / Étude",
+      "advisor": "Conseiller mondial"
     }
   },
   "Helper": {
-    "metaTitle": "{name} · Aidant",
+    "metaTitle": "{name} · Place de marché",
     "places": "Où",
     "languages": "Langues",
     "areas": "Domaines",
@@ -1157,7 +1162,7 @@
     "checkedBody": "Causius a lu le registre public de {place} le {date}. La déclaration ci-dessous est signée et nomme le lieu, pas la personne.",
     "checkIt": "Vérifier la signature",
     "valid": "Valable jusqu'au {date}",
-    "back": "Tous les aidants",
+    "back": "Tous les conseillers & avocats",
     "ask": {
       "title": "Demander de l'aide",
       "matter": "Votre dossier",
@@ -1176,7 +1181,7 @@
       "errors": {
         "already_asked": "Vous lui avez déjà posé la question pour ce dossier.",
         "own_profile": "C'est votre propre profil.",
-        "helper_unavailable": "Cet aidant n'est plus disponible.",
+        "helper_unavailable": "Ce conseiller n'est plus disponible.",
         "rate_limited": "Trop de demandes en peu de temps. Attendez un peu.",
         "not_configured": "Les demandes ne sont pas encore activées pour ce site.",
         "unknown": "Cela n'a pas marché. Réessayez."
@@ -1190,10 +1195,10 @@
     "inspectToken": "Inspecter l'attestation cryptographique"
   },
   "HelperDesk": {
-    "metaTitle": "Espace cabinet & professionnel",
-    "title": "Cabinets & professionnels",
-    "lead": "Référencez votre cabinet, votre pratique de médiation ou votre profil sous votre nom ou un pseudonyme et recevez des dossiers pré-structurés.",
-    "signIn": "Se connecter pour devenir aidant",
+    "metaTitle": "Espace conseiller & cabinet",
+    "title": "Conseiller, médier ou inscrire votre cabinet",
+    "lead": "Ouvert à tous dans le monde — spécialistes pseudonymes, médiateurs, opérateurs IA et avocats ou cabinets vérifiés au registre.",
+    "signIn": "Connectez-vous pour rejoindre la place de marché",
     "public": "Tout ce qui figure dans cette section est public.",
     "kind": "Je suis",
     "name": "Nom public",
@@ -1222,8 +1227,8 @@
       "listing": "Masqué. Choisissez « Listé » pour apparaître.",
       "language": "Ajoutez au moins une langue pour apparaître."
     },
-    "delete": "Supprimer mon profil d'aidant",
-    "deleteConfirm": "Supprimer votre profil d'aidant ? Vos demandes et vos admissions vérifiées disparaissent avec lui. Vos propres dossiers restent.",
+    "delete": "Supprimer mon profil prestataire",
+    "deleteConfirm": "Supprimer votre profil prestataire ? Vos demandes et vérifications disparaîtront. Vos propres dossiers restent.",
     "credential": {
       "title": "Vos titres",
       "lead": "Indiquez ce que vous avez. Chaque titre est public avec la mention « Selon le prestataire ». Une admission au barreau peut être vérifiée : une personne chez Causius lit le registre public, puis la mention devient « Vérifié dans le registre ». Votre nom et votre numéro restent scellés jusqu'à ce que vous preniez le dossier d'un client.",
@@ -1264,12 +1269,12 @@
       "no_profile": "Enregistrez d'abord votre profil.",
       "already_answered": "Cette demande a déjà reçu une réponse.",
       "rate_limited": "Trop de modifications en peu de temps. Attendez un peu.",
-      "not_configured": "Les profils d'aidant ne sont pas encore activés pour ce site.",
+      "not_configured": "Les profils prestataires ne sont pas encore activés sur ce site.",
       "unknown": "Cela n'a pas marché. Réessayez."
     },
     "roleLegend": "À quoi sert ce compte ?",
     "forClient": "J'ai besoin d'aide pour une affaire juridique",
-    "forHelper": "J'aide les autres"
+    "forHelper": "Je conseille d'autres personnes"
   },
   "Review": {
     "metaTitle": "Vérification",
@@ -1464,7 +1469,7 @@
       "copyDraft": "Copier le projet d'accord",
       "copiedDraft": "Copié",
       "addClause": "Ajouter cette clause à votre prochain contrat",
-      "findHelper": "Relire avec un professionnel",
+      "findHelper": "Relire avec un conseiller humain ou un avocat",
       "downloadDraft": "Télécharger le projet (.txt)"
     },
     "form": {
@@ -1779,16 +1784,16 @@
         "desc": "Réglez les litiges contractuels, décodez les courriers et choisissez votre conseil."
       },
       "forLawyers": {
-        "title": "Pour Avocats, Cabinets & Médiateurs",
-        "desc": "Recevez des dossiers pré-structurés, collaborez en salle scellée et affichez vos titres."
+        "title": "Pour Conseillers, Cabinets & Avocats",
+        "desc": "Place de marché ouverte aux spécialistes pseudonymes mondiaux, médiateurs, cabinets et avocats vérifiés."
       },
       "helpers": {
-        "title": "Annuaire",
-        "desc": "Trouvez avocats, cabinets, médiateurs et assistants juridiques avec badges clairs."
+        "title": "Place de marché mondiale",
+        "desc": "Conseillers mondiaux, médiateurs, cabinets, services IA et avocats vérifiés au registre."
       },
       "helperDesk": {
-        "title": "Espace cabinet",
-        "desc": "Référencez votre cabinet, pratique de médiation ou profil et gérez les demandes."
+        "title": "Espace Conseiller & Cabinet",
+        "desc": "Inscrivez votre profil ou cabinet (nom ou pseudonyme) et recevez des dossiers structurés."
       },
       "security": {
         "title": "Sécurité & Confidentialité",
@@ -1862,28 +1867,28 @@
     }
   },
   "ForLawyers": {
-    "metaTitle": "Pour Avocats, Cabinets & Médiateurs — Causius",
-    "metaDescription": "Recevez des dossiers structurés, collaborez en salle scellée et affichez des titres vérifiés sans partage d'honoraires.",
-    "kicker": "Pour avocats, cabinets & médiateurs",
-    "title": "Oubliez l'accueil chaotique. Consacrez votre temps au jugement juridique.",
-    "lede": "Vos clients arrivent avec documents extraits, délais vérifiés et synthèses offensive/défense déjà structurés dans un espace chiffré.",
-    "ctaList": "Référencer votre cabinet",
-    "ctaDirectory": "Voir l'annuaire",
+    "metaTitle": "Pour Conseillers, Cabinets & Avocats — Causius",
+    "metaDescription": "Place de marché mondiale ouverte brisant les barrières : spécialistes pseudonymes, médiateurs, opérateurs IA et avocats vérifiés.",
+    "kicker": "Pour conseillers mondiaux, cabinets & avocats",
+    "title": "Brisez les barrières. Aidez partout dans le monde.",
+    "lede": "L'intelligence juridique n'appartient pas à un cartel fermé. Spécialiste pseudonyme à l'autre bout du monde, médiateur, opérateur IA ou cabinet vérifié : Causius vous connecte à des dossiers pré-structurés avec une confiance vérifiable.",
+    "ctaList": "Rejoindre la place de marché",
+    "ctaDirectory": "Voir la place de marché",
     "ctaSettlement": "Tester le règlement IA",
     "pillars": {
-      "kicker": "Conçu pour les cabinets exigeants",
-      "title": "Une infrastructure qui respecte la déontologie.",
+      "kicker": "Conçu pour les conseillers mondiaux & cabinets",
+      "title": "Accès ouvert, confiance vérifiable, zéro barrière.",
       "intake": {
         "title": "Dossiers structurés dès le premier jour",
         "body": "Fini les captures floues sans dates : chaque mandat arrive avec PDF extraits, délais sourcés, faits incontestés et points ouverts."
       },
       "sharedRoom": {
-        "title": "Client + Avocat + IA dans une salle scellée",
+        "title": "Client + Conseiller + IA dans une salle scellée",
         "body": "Collaborez dans un fil chiffré unique où le client maîtrise l'anonymisation et où chaque envoi exige une validation humaine."
       },
       "credentials": {
-        "title": "Attestations cryptographiques, zéro commission",
-        "body": "Les admissions au barreau sont vérifiées au registre public et signées en Ed25519 SD-JWT (votre nom légal reste privé jusqu'au mandat). Facturez directement — Causius ne prélève aucun pourcentage."
+        "title": "Accès ouvert + confiance vérifiable, zéro commission",
+        "body": "Chacun dans le monde peut s'inscrire sous son nom ou un pseudonyme. Les admissions au barreau sont signées en Ed25519 SD-JWT (pour le tribunal) ; des signaux de réputation ouverts et vérifiables pour tous les prestataires sont prévus ensuite. Facturation directe sans pourcentage."
       },
       "solonLaw": {
         "title": "Recherche statutaire vérifiée via Solon",
@@ -1891,7 +1896,7 @@
       }
     },
     "collab": {
-      "kicker": "Comment client et avocat travaillent ensemble",
+      "kicker": "Comment client et conseiller travaillent ensemble",
       "title": "Quatre étapes de la prise en charge à la résolution.",
       "lead": "Les deux parties travaillent dans le même dossier scellé sans multiplier les pièces jointes.",
       "w1": {
@@ -1899,7 +1904,7 @@
         "body": "Vérification de courrier, dossier scellé ou règlement IA posent les faits et les délais."
       },
       "w2": {
-        "title": "2. Transmission maîtrisée à votre cabinet",
+        "title": "2. Transmission maîtrisée à votre bureau",
         "body": "Le client vous sollicite depuis votre profil, en mode anonymisé ou complet."
       },
       "w3": {
