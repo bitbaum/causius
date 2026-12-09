@@ -19,7 +19,8 @@
     "menu": "Menu",
     "skip": "Vai al contenuto",
     "dark": "Modalità scura",
-    "helperDesk": "Aiutare altri"
+    "helperDesk": "Aiutare altri",
+    "settlement": "Accordo"
   },
   "Footer": {
     "tagline": "Informazioni giuridiche, le persone giuste e un unico luogo per seguire una pratica.",
@@ -42,7 +43,9 @@
       "license": "Licenza MIT",
       "orangecat": "Causius su OrangeCat",
       "solon": "Causius su Solon",
-      "cases": "I suoi casi"
+      "cases": "I suoi casi",
+      "settlement": "Accordo IA",
+      "clause": "Clausola contrattuale"
     },
     "disclaimer": "Beta: in funzione, non ancora rilasciato. Ciò che Causius scrive è informazione giuridica, non consulenza legale. Per una consulenza la mette in contatto con persone che indicano le proprie qualifiche; la rappresentanza in tribunale spetta alle avvocate e agli avvocati verificati nel registro.",
     "openSource": "Open source con licenza MIT. Costruito a Zurigo.",
@@ -1424,5 +1427,134 @@
     "court": "Può rappresentarla in tribunale: {places}",
     "noCourt": "Consiglia e aiuta. Per la rappresentanza in tribunale scelga un'avvocata o un avvocato verificato nel registro.",
     "courtLink": "Avvocate e avvocati verificati nel registro"
+  },
+  "Settlement": {
+    "metaTitle": "Accordo IA — Causius",
+    "metaDescription": "Costruisci l'intera accusa, l'intera difesa e una proposta di accordo equo e non vincolante prima di arbitrato o tribunale.",
+    "kicker": "Prima linea di difesa",
+    "title": "Intera accusa. Intera difesa. Accordo equo.",
+    "lede": "Prima di ricorrere ad arbitrato o tribunale, raccogli contratto ed entrambe le versioni in un unico spazio. Causius prepara la migliore argomentazione per ciascuna parte, separa i fatti pacifici dai punti controversi e propone un accordo equo non vincolante.",
+    "modeLabel": "Vista dell'accordo",
+    "modes": {
+      "example": "Esempio startup commentato",
+      "custom": "Analizza la tua controversia"
+    },
+    "actions": {
+      "editExample": "Carica l'esempio nell'editor",
+      "getClause": "Ottieni la clausola contrattuale",
+      "exportJson": "Scarica JSON",
+      "copyDraft": "Copia bozza di accordo",
+      "copiedDraft": "Copiato",
+      "addClause": "Inserisci questa clausola nel prossimo contratto",
+      "findHelper": "Verifica con un professionista"
+    },
+    "form": {
+      "title": "Titolo della controversia (facoltativo)",
+      "titlePlaceholder": "es. Milestone 2: consegna e pagamento",
+      "jurisdiction": "Legge applicabile / giurisdizione",
+      "jurisdictionPlaceholder": "es. Svizzera o Delaware, USA",
+      "contract": "Contratto o clausole principali (facoltativo)",
+      "contractPlaceholder": "Incolla le sezioni rilevanti del term sheet, del contratto o delle condizioni di fatturazione.",
+      "partyALabel": "Nome parte A",
+      "partyAFacts": "Parte A — fatti, prove e risultato atteso",
+      "partyAFactsPlaceholder": "Cosa è successo dal punto di vista della parte A, quali prove esistono e quale soluzione sarebbe equa?",
+      "partyBLabel": "Nome parte B",
+      "partyBFacts": "Parte B — fatti, prove e risultato atteso",
+      "partyBFactsPlaceholder": "Cosa è successo dal punto di vista della parte B, quali prove esistono e quale soluzione sarebbe equa?",
+      "anonymise": "Nascondi i dati personali prima dell'invio",
+      "hiddenCount": "{count} nascosti",
+      "sharedModel": "Catena gratuita condivisa",
+      "submit": "Costruisci accusa, difesa e accordo",
+      "running": "Preparazione di entrambe le posizioni…"
+    },
+    "result": {
+      "exampleBadge": "Esempio inventato",
+      "liveBadge": "Analisi dal vivo · informazione legale non vincolante"
+    },
+    "tabs": {
+      "label": "Sezioni dell'accordo",
+      "settlement": "Accordo equo",
+      "offense": "Intera accusa",
+      "defense": "Intera difesa",
+      "overview": "Fatti e contratto"
+    },
+    "brief": {
+      "offenseRole": "Intera accusa",
+      "defenseRole": "Intera difesa",
+      "requested": "Risultato richiesto",
+      "arguments": "Argomenti più solidi",
+      "vulnerabilities": "Punti deboli principali"
+    },
+    "sections": {
+      "undisputed": "Fatti non contestati",
+      "contested": "Punti controversi",
+      "sourceContract": "Estratto contrattuale (esempio inventato)",
+      "recommended": "Punto d'incontro consigliato",
+      "alternative": "Opzione alternativa",
+      "litigationRisk": "Perché conviene cercare un accordo prima",
+      "uncertainty": "Cosa dovrebbe valutare un giudice o un arbitro",
+      "draftTitle": "Bozza non vincolante di accordo transattivo"
+    },
+    "errors": {
+      "empty": "Descrivi le posizioni di Parte A e Parte B prima di avviare l'analisi.",
+      "not_configured": "Nessun modello condiviso è configurato su questo server. Collega la tua chiave nelle impostazioni.",
+      "busy": "Tutti i modelli sono occupati al momento. Riprova tra poco o usa la tua chiave.",
+      "rate_limited": "Limite orario raggiunto per il livello condiviso. Attendi o usa la tua chiave.",
+      "bad_own_model": "Configurazione del modello personale non valida. Controlla le impostazioni.",
+      "unreadable_analysis": "Il modello non ha restituito una struttura completa. Riprova.",
+      "offline": "Impossibile contattare Causius. Verifica la connessione.",
+      "unknown": "Si è verificato un errore durante l'analisi.",
+      "useOwnModel": "Collega il tuo modello nelle impostazioni"
+    }
+  },
+  "Clause": {
+    "metaTitle": "Clausola di accordo IA — Causius",
+    "metaDescription": "Una clausola chiara che rende l'accordo IA equo la prima linea di difesa in term sheet, patti tra fondatori e contratti commerciali.",
+    "kicker": "Clausola contrattuale",
+    "title": "Rendi l'accordo IA la prima linea di difesa.",
+    "lede": "Inserisci una breve clausola nei term sheet, nei patti tra fondatori e nei contratti commerciali per ricevere una proposta simmetrica prima di arbitrato o tribunale.",
+    "controls": {
+      "kind": "Tipo di contratto",
+      "window": "Finestra di invio",
+      "fallback": "Se l'accordo non viene firmato",
+      "jurisdiction": "Legge applicabile",
+      "jurisdictionPlaceholder": "es. Svizzera o Delaware, USA"
+    },
+    "kinds": {
+      "termSheet": "Term sheet VC",
+      "founders": "Patto tra fondatori",
+      "commercial": "Contratto commerciale"
+    },
+    "fallbacks": {
+      "arbitration": "Arbitrato",
+      "court": "Tribunale"
+    },
+    "days": "{count} giorni",
+    "preview": {
+      "kicker": "Pronta da rivedere e copiare",
+      "copy": "Copia clausola",
+      "copied": "Copiata",
+      "disclaimer": "Bozza fornita come informazione legale, non come consulenza legale. Fai rivedere ogni clausola prima di inserirla in un contratto vincolante."
+    },
+    "actions": {
+      "tryDemo": "Prova il banco di accordo IA",
+      "findLawyer": "Chiedi a un avvocato verificato nel registro"
+    },
+    "how": {
+      "kicker": "Come funziona",
+      "title": "Tre passi prima della prima ora fatturabile.",
+      "s1": {
+        "title": "Inseriscila alla firma",
+        "body": "Entrambe le parti concordano di richiedere una proposta di accordo IA entro un breve termine fisso prima di arbitrato o tribunale."
+      },
+      "s2": {
+        "title": "Invio riservato di entrambe le parti",
+        "body": "Ogni parte fornisce contratto, documenti e fatti. I dati personali vengono oscurati nel browser prima dell'invio."
+      },
+      "s3": {
+        "title": "Accusa, difesa e accordo equo",
+        "body": "Causius sviluppa entrambe le tesi, evidenzia i punti d'incontro e redige una bozza non vincolante. Diventa vincolante solo con entrambe le firme."
+      }
+    }
   }
 }

@@ -19,7 +19,8 @@
     "menu": "Menu",
     "skip": "Skip to content",
     "dark": "Dark mode",
-    "helperDesk": "Help others"
+    "helperDesk": "Help others",
+    "settlement": "Settlement"
   },
   "Footer": {
     "tagline": "Legal information, the right people, and one place to run a matter.",
@@ -42,7 +43,9 @@
       "license": "MIT licence",
       "orangecat": "Causius on OrangeCat",
       "solon": "Causius on Solon",
-      "cases": "Your cases"
+      "cases": "Your cases",
+      "settlement": "AI settlement",
+      "clause": "Contract clause"
     },
     "disclaimer": "Beta: running, not released. What Causius itself writes is legal information, not legal advice. For advice it connects you to people who list their credentials; representation in court is for lawyers checked against the register.",
     "openSource": "Open source under the MIT licence. Built in Zürich.",
@@ -1424,5 +1427,134 @@
     "court": "Can represent you in court: {places}",
     "noCourt": "Advises and helps. For representation in court, choose a lawyer checked against the register.",
     "courtLink": "Lawyers checked against the register"
+  },
+  "Settlement": {
+    "metaTitle": "AI Settlement — Causius",
+    "metaDescription": "Build the full offense, the full defense, and a fair non-binding settlement proposal before arbitration or court.",
+    "kicker": "First line of defense",
+    "title": "Full offense. Full defense. Fair settlement.",
+    "lede": "Before arbitration or court, put the contract and both sides in one place. Causius builds each party's strongest case, separates undisputed facts from contested issues, and proposes a balanced, non-binding settlement.",
+    "modeLabel": "Settlement view",
+    "modes": {
+      "example": "Worked startup example",
+      "custom": "Run your own dispute"
+    },
+    "actions": {
+      "editExample": "Load example into editor",
+      "getClause": "Get the contract clause",
+      "exportJson": "Download JSON",
+      "copyDraft": "Copy term sheet draft",
+      "copiedDraft": "Copied",
+      "addClause": "Put this clause in your next contract",
+      "findHelper": "Review with a human helper"
+    },
+    "form": {
+      "title": "Dispute title (optional)",
+      "titlePlaceholder": "e.g. Milestone 2 delivery & payment dispute",
+      "jurisdiction": "Governing law / jurisdiction",
+      "jurisdictionPlaceholder": "e.g. Delaware, USA or Switzerland",
+      "contract": "Contract or key terms (optional)",
+      "contractPlaceholder": "Paste the relevant sections of the term sheet, agreement, or invoice terms.",
+      "partyALabel": "Party A label",
+      "partyAFacts": "Party A — facts, evidence & desired outcome",
+      "partyAFactsPlaceholder": "What happened from Party A's side, what records exist, and what outcome would make it right?",
+      "partyBLabel": "Party B label",
+      "partyBFacts": "Party B — facts, evidence & desired outcome",
+      "partyBFactsPlaceholder": "What happened from Party B's side, what records exist, and what outcome would make it right?",
+      "anonymise": "Hide personal details before sending",
+      "hiddenCount": "{count} hidden",
+      "sharedModel": "Shared free model chain",
+      "submit": "Build offense, defense & settlement",
+      "running": "Building both sides…"
+    },
+    "result": {
+      "exampleBadge": "Example, invented",
+      "liveBadge": "Live analysis · non-binding legal information"
+    },
+    "tabs": {
+      "label": "Settlement sections",
+      "settlement": "Fair settlement",
+      "offense": "Full offense",
+      "defense": "Full defense",
+      "overview": "Facts & contract"
+    },
+    "brief": {
+      "offenseRole": "Full offense",
+      "defenseRole": "Full defense",
+      "requested": "Requested outcome",
+      "arguments": "Strongest grounded arguments",
+      "vulnerabilities": "Key vulnerabilities"
+    },
+    "sections": {
+      "undisputed": "Undisputed facts",
+      "contested": "Contested issues",
+      "sourceContract": "Contract excerpt (invented example)",
+      "recommended": "Recommended middle ground",
+      "alternative": "Alternative option",
+      "litigationRisk": "Why settling first beats escalation",
+      "uncertainty": "What a judge or arbitrator would weigh",
+      "draftTitle": "Non-binding settlement term sheet draft"
+    },
+    "errors": {
+      "empty": "Describe both Party A's and Party B's positions before running settlement analysis.",
+      "not_configured": "No shared model is keyed on this host yet. Connect your own model key in Settings.",
+      "busy": "Every model in the chain is busy right now. Try again shortly or use your own model key.",
+      "rate_limited": "You have reached the hourly limit for the shared tier. Wait a little or use your own model key.",
+      "bad_own_model": "Your own model configuration could not be read. Check it in Settings.",
+      "unreadable_analysis": "The model did not return a complete settlement structure. Try again.",
+      "offline": "Could not reach Causius. Check your connection and try again.",
+      "unknown": "Something went wrong while running the settlement analysis.",
+      "useOwnModel": "Connect your own model in Settings"
+    }
+  },
+  "Clause": {
+    "metaTitle": "AI Settlement Clause — Causius",
+    "metaDescription": "A plain-language clause making AI fair settlement the first line of defense in term sheets, founder agreements, and commercial contracts.",
+    "kicker": "Contract clause",
+    "title": "Make AI settlement the first line of defense.",
+    "lede": "Add a short first-line settlement clause to term sheets, founder agreements, and commercial contracts so disputes get a symmetric, fair settlement proposal before anyone pays for arbitration or court.",
+    "controls": {
+      "kind": "Agreement type",
+      "window": "Submission window",
+      "fallback": "If settlement is declined",
+      "jurisdiction": "Governing law",
+      "jurisdictionPlaceholder": "e.g. Delaware, USA or Switzerland"
+    },
+    "kinds": {
+      "termSheet": "VC term sheet",
+      "founders": "Founder agreement",
+      "commercial": "Commercial contract"
+    },
+    "fallbacks": {
+      "arbitration": "Arbitration",
+      "court": "Court"
+    },
+    "days": "{count} days",
+    "preview": {
+      "kicker": "Ready to review & copy",
+      "copy": "Copy clause",
+      "copied": "Copied",
+      "disclaimer": "Draft wording provided as legal information, not legal advice. Have counsel review any clause before adding it to a binding contract."
+    },
+    "actions": {
+      "tryDemo": "Try the live settlement workbench",
+      "findLawyer": "Ask a lawyer checked against the register"
+    },
+    "how": {
+      "kicker": "How the clause works",
+      "title": "Three steps before a single billable hour.",
+      "s1": {
+        "title": "Include it when you sign",
+        "body": "Both parties agree that before arbitration or court, they will run a structured AI settlement review within a short fixed window."
+      },
+      "s2": {
+        "title": "Both sides submit privately",
+        "body": "Each party submits the contract, key records, and their side of what happened. Personal details are redacted before leaving the browser."
+      },
+      "s3": {
+        "title": "Offense, defense & fair settlement",
+        "body": "Causius builds each side's strongest case, maps the overlap, and drafts a non-binding settlement. Both sign only if they agree; otherwise they escalate with the record already organised."
+      }
+    }
   }
 }

@@ -10,6 +10,8 @@ const SECTIONS = [
     key: "product",
     links: [
       { key: "matters", href: ROUTES.matters },
+      { key: "settlement", href: ROUTES.settlement },
+      { key: "clause", href: ROUTES.clause },
       { key: "quick", href: ROUTES.newCase },
       { key: "cases", href: ROUTES.cases },
       { key: "helpers", href: ROUTES.helpers },
