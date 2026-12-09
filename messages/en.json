@@ -45,7 +45,8 @@
       "solon": "Causius on Solon",
       "cases": "Your cases",
       "settlement": "AI settlement",
-      "clause": "Contract clause"
+      "clause": "Contract clause",
+      "investors": "Investors"
     },
     "disclaimer": "Beta: running, not released. What Causius itself writes is legal information, not legal advice. For advice it connects you to people who list their credentials; representation in court is for lawyers checked against the register.",
     "openSource": "Open source under the MIT licence. Built in Zürich.",
@@ -1556,5 +1557,16 @@
         "body": "Causius builds each side's strongest case, maps the overlap, and drafts a non-binding settlement. Both sign only if they agree; otherwise they escalate with the record already organised."
       }
     }
+  },
+  "Investors": {
+    "metaTitle": "Investors — Causius",
+    "metaDescription": "Verifiable facts, live architecture, and multi-market thesis for Causius AI Settlement.",
+    "kicker": "Investor brief",
+    "title": "AI settlement as the first line of defense.",
+    "lede": "Every claim below links to live code or a verifiable screen. Written once in English so numbers and wording never drift across translations.",
+    "ctaSettlement": "Open AI settlement",
+    "ctaClause": "Get the contract clause",
+    "metricsTitle": "Verifiable today",
+    "metricsDate": "Counted {date}"
   }
 }

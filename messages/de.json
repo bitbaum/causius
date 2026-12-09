@@ -45,7 +45,8 @@
       "solon": "Causius auf Solon",
       "cases": "Ihre Fälle",
       "settlement": "KI-Einigung",
-      "clause": "Vertragsklausel"
+      "clause": "Vertragsklausel",
+      "investors": "Investoren"
     },
     "disclaimer": "Beta: in Betrieb, nicht veröffentlicht. Was Causius selbst schreibt, ist rechtliche Information, keine Rechtsberatung. Für Beratung verbindet es Sie mit Menschen, die ihre Qualifikationen angeben; die Vertretung vor Gericht übernehmen Anwältinnen und Anwälte, im Register geprüft.",
     "openSource": "Open Source unter der MIT-Lizenz. Gebaut in Zürich.",
@@ -1556,5 +1557,16 @@
         "body": "Causius baut beide Positionen voll aus, zeigt Schnittmengen und entwirft eine unverbindliche Einigung. Verbindlich wird sie erst mit beiden Unterschriften."
       }
     }
+  },
+  "Investors": {
+    "metaTitle": "Investoren — Causius",
+    "metaDescription": "Prüfbare Fakten, Live-Architektur und Marktstrategie für Causius KI-Einigung.",
+    "kicker": "Investoren-Kurzprofil",
+    "title": "KI-Einigung als erste Verteidigungslinie.",
+    "lede": "Jede Angabe unten verweist auf laufenden Code oder eine prüfbare Seite. Einmal auf Englisch verfasst, damit Zahlen und Aussagen nicht auseinanderlaufen.",
+    "ctaSettlement": "KI-Einigung öffnen",
+    "ctaClause": "Vertragsklausel holen",
+    "metricsTitle": "Heute prüfbar",
+    "metricsDate": "Stand {date}"
   }
 }

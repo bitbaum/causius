@@ -45,7 +45,8 @@
       "solon": "Causius sur Solon",
       "cases": "Vos dossiers",
       "settlement": "Règlement IA",
-      "clause": "Clause contractuelle"
+      "clause": "Clause contractuelle",
+      "investors": "Investisseurs"
     },
     "disclaimer": "Bêta : en service, pas encore publié. Ce que Causius écrit lui-même est de l'information juridique, pas du conseil juridique. Pour un conseil, il vous met en relation avec des personnes qui indiquent leurs titres ; la représentation devant un tribunal revient aux avocates et avocats vérifiés dans le registre.",
     "openSource": "Open source sous licence MIT. Construit à Zurich.",
@@ -1556,5 +1557,16 @@
         "body": "Causius élabore les deux argumentaires, identifie le terrain d'entente et rédige un projet non contraignant. L'accord ne lie que s'il est signé."
       }
     }
+  },
+  "Investors": {
+    "metaTitle": "Investisseurs — Causius",
+    "metaDescription": "Faits vérifiables, architecture en direct et thèse multi-marchés pour Causius Règlement IA.",
+    "kicker": "Dossier investisseurs",
+    "title": "Le règlement IA comme première ligne de défense.",
+    "lede": "Chaque point ci-dessous renvoie au code ou à un écran vérifiable. Rédigé une seule fois en anglais pour éviter toute dérive.",
+    "ctaSettlement": "Ouvrir le règlement IA",
+    "ctaClause": "Obtenir la clause",
+    "metricsTitle": "Vérifiable aujourd'hui",
+    "metricsDate": "Relevé le {date}"
   }
 }

@@ -45,7 +45,8 @@
       "solon": "Causius su Solon",
       "cases": "I suoi casi",
       "settlement": "Accordo IA",
-      "clause": "Clausola contrattuale"
+      "clause": "Clausola contrattuale",
+      "investors": "Investitori"
     },
     "disclaimer": "Beta: in funzione, non ancora rilasciato. Ciò che Causius scrive è informazione giuridica, non consulenza legale. Per una consulenza la mette in contatto con persone che indicano le proprie qualifiche; la rappresentanza in tribunale spetta alle avvocate e agli avvocati verificati nel registro.",
     "openSource": "Open source con licenza MIT. Costruito a Zurigo.",
@@ -1556,5 +1557,16 @@
         "body": "Causius sviluppa entrambe le tesi, evidenzia i punti d'incontro e redige una bozza non vincolante. Diventa vincolante solo con entrambe le firme."
       }
     }
+  },
+  "Investors": {
+    "metaTitle": "Investitori — Causius",
+    "metaDescription": "Fatti verificabili, architettura dal vivo e tesi multi-mercato per Causius Accordo IA.",
+    "kicker": "Profilo investitori",
+    "title": "Accordo IA come prima linea di difesa.",
+    "lede": "Ogni dato qui sotto rimanda a codice o schermate verificabili. Scritto una sola volta in inglese per evitare scostamenti tra traduzioni.",
+    "ctaSettlement": "Apri accordo IA",
+    "ctaClause": "Ottieni la clausola",
+    "metricsTitle": "Verificabile oggi",
+    "metricsDate": "Rilevato il {date}"
   }
 }
