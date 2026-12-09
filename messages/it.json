@@ -1556,5 +1556,87 @@
         "body": "Causius sviluppa entrambe le tesi, evidenzia i punti d'incontro e redige una bozza non vincolante. Diventa vincolante solo con entrambe le firme."
       }
     }
+  },
+  "AccountHub": {
+    "kicker": "Profilo personale",
+    "staffReview": "Coda di verifica",
+    "securityScore": "Sicurezza {done}/{total}",
+    "calm": {
+      "all_clear": {
+        "title": "Nulla di urgente oggi.",
+        "detail": "Nessuna scadenza superata né conferme in sospeso. Avvia una pratica, un accordo IA o un controllo rapido quando vuoi."
+      },
+      "upcoming": {
+        "title": "Tutto tranquillo — prossima scadenza in vista.",
+        "detail": "La prossima scadenza aperta è tra {days} giorni ({title}). Oggi non serve agire."
+      },
+      "action_needed": {
+        "title": "Elementi in attesa della tua attenzione.",
+        "detail": "{approvals} conferme in attesa · {overdue} scadenze passate · {requests} richieste di aiuto."
+      }
+    },
+    "actions": {
+      "matters": "Apri le mie pratiche",
+      "settlement": "Accordo IA",
+      "clause": "Clausola contrattuale",
+      "quickCheck": "Controllo rapido lettera"
+    },
+    "matters": {
+      "kicker": "Pratiche e scadenze",
+      "viewAll": "Tutte le pratiche",
+      "open": "Aperte",
+      "approvals": "Conferme",
+      "helping": "In supporto",
+      "nextDeadlines": "Prossime scadenze",
+      "daysLeft": "tra {count}g",
+      "noDeadlines": "Nessuna scadenza legale imminente registrata sulle pratiche aperte."
+    },
+    "helper": {
+      "kicker": "Profilo collaboratore",
+      "status": {
+        "listed": "Visibile nell'elenco pubblico",
+        "paused": "In pausa — nascosto nell'elenco",
+        "draft": "Bozza — non ancora pubblico"
+      },
+      "checked": "Verificato nel registro",
+      "stated": "Dichiarato",
+      "requests": "Richieste in attesa",
+      "openDesk": "Apri spazio collaboratore",
+      "viewPublic": "Vedi profilo pubblico",
+      "emptyTitle": "Non ancora registrato come collaboratore",
+      "emptyBody": "Assistenti legali, mediatori e avvocati possono elencare i propri titoli e aiutare dentro pratiche sigillate.",
+      "becomeHelper": "Configura profilo collaboratore"
+    },
+    "privacy": {
+      "kicker": "Scudo privacy",
+      "title": "Parole sempre nascoste all'IA",
+      "body": "Aggiungi una volta nomi, datori di lavoro, locatori o codici. Salvati solo in questo browser e oscurati automaticamente prima di ogni controllo rapido.",
+      "addPlaceholder": "Aggiungi parola o nome (separati da virgola)…",
+      "addButton": "Nascondi",
+      "autoHidden": "nome account (nascosto nelle pratiche)",
+      "removeWord": "Rimuovi {word}",
+      "empty": "Nessuna parola personalizzata salvata in questo browser."
+    },
+    "device": {
+      "kicker": "Questo browser",
+      "title": "Archivio locale del dispositivo",
+      "quickCases": "Controlli rapidi nel browser",
+      "hiddenWords": "Parole nascoste personalizzate",
+      "model": "Modello IA",
+      "sharedModel": "Catena gratuita condivisa",
+      "openCases": "Apri i tuoi casi",
+      "manageModel": "Gestisci modello IA"
+    },
+    "securitySection": {
+      "kicker": "Accesso e sicurezza",
+      "title": "Sicurezza e account",
+      "email": "E-mail confermata",
+      "twoFactor": "Autenticazione a due fattori",
+      "methods": "Metodo di accesso attivo"
+    },
+    "modelSection": {
+      "kicker": "Scelta del modello",
+      "title": "La tua chiave per il modello IA"
+    }
   }
 }

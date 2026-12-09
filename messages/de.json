@@ -1556,5 +1556,87 @@
         "body": "Causius baut beide Positionen voll aus, zeigt Schnittmengen und entwirft eine unverbindliche Einigung. Verbindlich wird sie erst mit beiden Unterschriften."
       }
     }
+  },
+  "AccountHub": {
+    "kicker": "Persönliches Profil",
+    "staffReview": "Prüfwarteschlange",
+    "securityScore": "Sicherheit {done}/{total}",
+    "calm": {
+      "all_clear": {
+        "title": "Heute nichts Dringendes.",
+        "detail": "Keine überfälligen Fristen oder offenen Freigaben. Starten Sie eine Sache, eine KI-Einigung oder einen Brief-Check, wann immer es nötig ist."
+      },
+      "upcoming": {
+        "title": "Alles ruhig — nächste Frist im Blick.",
+        "detail": "Die nächste offene Frist ist in {days} Tagen ({title}). Heute ist kein Handeln nötig."
+      },
+      "action_needed": {
+        "title": "Punkte warten auf Ihre Aufmerksamkeit.",
+        "detail": "{approvals} offene Freigaben · {overdue} abgelaufene Fristen · {requests} Anfragen als Fachperson."
+      }
+    },
+    "actions": {
+      "matters": "Meine Sachen öffnen",
+      "settlement": "KI-Einigung",
+      "clause": "Vertragsklausel",
+      "quickCheck": "Schneller Brief-Check"
+    },
+    "matters": {
+      "kicker": "Sachen und Fristen",
+      "viewAll": "Alle Sachen",
+      "open": "Offen",
+      "approvals": "Freigaben",
+      "helping": "Mitwirkung",
+      "nextDeadlines": "Nächste Fristen",
+      "daysLeft": "noch {count} T.",
+      "noDeadlines": "Für Ihre offenen Sachen sind keine bevorstehenden gesetzlichen Fristen erfasst."
+    },
+    "helper": {
+      "kicker": "Profil als Fachperson",
+      "status": {
+        "listed": "Im öffentlichen Verzeichnis gelistet",
+        "paused": "Pausiert — im Verzeichnis ausgeblendet",
+        "draft": "Entwurf — noch nicht öffentlich"
+      },
+      "checked": "Registergeprüft",
+      "stated": "Nach eigener Angabe",
+      "requests": "Offene Anfragen",
+      "openDesk": "Arbeitsbereich öffnen",
+      "viewPublic": "Öffentliches Profil",
+      "emptyTitle": "Noch nicht als Fachperson gelistet",
+      "emptyBody": "Rechtsassistentinnen, Mediatorinnen und Anwältinnen können ihre Nachweise eintragen und in versiegelten Sachen helfen.",
+      "becomeHelper": "Profil als Fachperson einrichten"
+    },
+    "privacy": {
+      "kicker": "Datenschutz-Schild",
+      "title": "Wörter immer vor der KI verbergen",
+      "body": "Fügen Sie Namen, Arbeitgeber, Vermieter oder Aktenzeichen einmalig hinzu. Nur in diesem Browser gespeichert und vor jedem Schnell-Check automatisch verborgen.",
+      "addPlaceholder": "Wort oder Name hinzufügen (kommagetrennt)…",
+      "addButton": "Verbergen",
+      "autoHidden": "Kontoname (in Sachen verborgen)",
+      "removeWord": "{word} entfernen",
+      "empty": "Noch keine eigenen Wörter in diesem Browser gespeichert."
+    },
+    "device": {
+      "kicker": "Dieser Browser",
+      "title": "Lokaler Gerätespeicher",
+      "quickCases": "Schnell-Checks im Browser",
+      "hiddenWords": "Eigene verborgene Wörter",
+      "model": "KI-Modell",
+      "sharedModel": "Gemeinsame kostenlose Modellkette",
+      "openCases": "Ihre Fälle öffnen",
+      "manageModel": "KI-Modell verwalten"
+    },
+    "securitySection": {
+      "kicker": "Anmeldung und Zugang",
+      "title": "Sicherheit und Konto",
+      "email": "E-Mail bestätigt",
+      "twoFactor": "Zwei-Faktor-Anmeldung",
+      "methods": "Anmeldemethode aktiv"
+    },
+    "modelSection": {
+      "kicker": "Modellwahl",
+      "title": "Eigener KI-Modellschlüssel"
+    }
   }
 }

@@ -1556,5 +1556,87 @@
         "body": "Causius élabore les deux argumentaires, identifie le terrain d'entente et rédige un projet non contraignant. L'accord ne lie que s'il est signé."
       }
     }
+  },
+  "AccountHub": {
+    "kicker": "Profil personnel",
+    "staffReview": "File de vérification",
+    "securityScore": "Sécurité {done}/{total}",
+    "calm": {
+      "all_clear": {
+        "title": "Rien d'urgent aujourd'hui.",
+        "detail": "Aucun délai dépassé ni aucune validation en attente. Ouvrez un dossier, lancez un règlement IA ou vérifiez un courrier à tout moment."
+      },
+      "upcoming": {
+        "title": "Tout est calme — prochain délai en vue.",
+        "detail": "Le prochain délai ouvert est dans {days} jours ({title}). Rien n'est requis aujourd'hui."
+      },
+      "action_needed": {
+        "title": "Des éléments attendent votre attention.",
+        "detail": "{approvals} validations en attente · {overdue} délais dépassés · {requests} demandes d'aide."
+      }
+    },
+    "actions": {
+      "matters": "Ouvrir mes dossiers",
+      "settlement": "Règlement IA",
+      "clause": "Clause contractuelle",
+      "quickCheck": "Vérification rapide"
+    },
+    "matters": {
+      "kicker": "Dossiers et délais",
+      "viewAll": "Tous les dossiers",
+      "open": "Ouverts",
+      "approvals": "Validations",
+      "helping": "En soutien",
+      "nextDeadlines": "Prochains délais",
+      "daysLeft": "J-{count}",
+      "noDeadlines": "Aucun délai légal à venir n'est enregistré sur vos dossiers ouverts."
+    },
+    "helper": {
+      "kicker": "Profil d'accompagnant",
+      "status": {
+        "listed": "Visible dans l'annuaire public",
+        "paused": "En pause — masqué dans l'annuaire",
+        "draft": "Brouillon — pas encore public"
+      },
+      "checked": "Vérifié au registre",
+      "stated": "Déclaré",
+      "requests": "Demandes en attente",
+      "openDesk": "Ouvrir l'espace pro",
+      "viewPublic": "Voir le profil public",
+      "emptyTitle": "Pas encore listé comme accompagnant",
+      "emptyBody": "Assistants juridiques, médiateurs et avocats peuvent présenter leurs titres et intervenir dans des dossiers scellés.",
+      "becomeHelper": "Créer un profil d'accompagnant"
+    },
+    "privacy": {
+      "kicker": "Bouclier de confidentialité",
+      "title": "Mots toujours masqués à l'IA",
+      "body": "Ajoutez une fois vos noms, employeurs, bailleurs ou références. Conservés uniquement dans ce navigateur et masqués avant chaque vérification rapide.",
+      "addPlaceholder": "Ajouter un mot ou un nom (séparés par virgule)…",
+      "addButton": "Masquer",
+      "autoHidden": "nom du compte (masqué dans les dossiers)",
+      "removeWord": "Retirer {word}",
+      "empty": "Aucun mot personnalisé enregistré dans ce navigateur."
+    },
+    "device": {
+      "kicker": "Ce navigateur",
+      "title": "Coffre local de l'appareil",
+      "quickCases": "Vérifications rapides locales",
+      "hiddenWords": "Mots masqués personnalisés",
+      "model": "Modèle IA",
+      "sharedModel": "Chaîne gratuite partagée",
+      "openCases": "Ouvrir vos cas",
+      "manageModel": "Gérer le modèle IA"
+    },
+    "securitySection": {
+      "kicker": "Connexion et accès",
+      "title": "Sécurité et compte",
+      "email": "E-mail confirmé",
+      "twoFactor": "Double authentification",
+      "methods": "Méthode de connexion active"
+    },
+    "modelSection": {
+      "kicker": "Choix du modèle",
+      "title": "Votre propre clé de modèle IA"
+    }
   }
 }

@@ -1556,5 +1556,87 @@
         "body": "Causius builds each side's strongest case, maps the overlap, and drafts a non-binding settlement. Both sign only if they agree; otherwise they escalate with the record already organised."
       }
     }
+  },
+  "AccountHub": {
+    "kicker": "Personal profile",
+    "staffReview": "Admissions review queue",
+    "securityScore": "Security {done}/{total}",
+    "calm": {
+      "all_clear": {
+        "title": "Nothing urgent today.",
+        "detail": "No overdue deadlines or approvals waiting. Start a matter, run an AI settlement, or check a letter whenever you need."
+      },
+      "upcoming": {
+        "title": "All calm — next deadline ahead.",
+        "detail": "Next open deadline is in {days} days ({title}). Nothing needs attention today."
+      },
+      "action_needed": {
+        "title": "Items waiting for your attention.",
+        "detail": "{approvals} approvals waiting · {overdue} passed deadlines · {requests} helper requests."
+      }
+    },
+    "actions": {
+      "matters": "Open my matters",
+      "settlement": "AI settlement",
+      "clause": "Contract clause",
+      "quickCheck": "Quick letter check"
+    },
+    "matters": {
+      "kicker": "Matters & deadlines",
+      "viewAll": "All matters",
+      "open": "Open",
+      "approvals": "Approvals",
+      "helping": "Helping on",
+      "nextDeadlines": "Upcoming deadlines",
+      "daysLeft": "{count}d left",
+      "noDeadlines": "No upcoming legal deadlines recorded on your open matters."
+    },
+    "helper": {
+      "kicker": "Helper & provider profile",
+      "status": {
+        "listed": "Listed in the public directory",
+        "paused": "Paused — hidden from the directory",
+        "draft": "Draft — not listed publicly yet"
+      },
+      "checked": "Register-checked",
+      "stated": "As stated",
+      "requests": "Pending requests",
+      "openDesk": "Open Helper Desk",
+      "viewPublic": "View public profile",
+      "emptyTitle": "Not listed as a helper yet",
+      "emptyBody": "Legal assistants, mediators, and lawyers can list their credentials and help people inside sealed matters without exposing personal data.",
+      "becomeHelper": "Set up a helper profile"
+    },
+    "privacy": {
+      "kicker": "Privacy shield",
+      "title": "Words always hidden from AI",
+      "body": "Add names, employers, landlords, or reference numbers once. Stored only in this browser and masked automatically before every quick check.",
+      "addPlaceholder": "Add a word or name (comma-separated)…",
+      "addButton": "Hide word",
+      "autoHidden": "account name (hidden in matters)",
+      "removeWord": "Remove {word}",
+      "empty": "No extra words saved in this browser yet."
+    },
+    "device": {
+      "kicker": "This browser",
+      "title": "Local device vault",
+      "quickCases": "Quick-check cases in browser",
+      "hiddenWords": "Custom hidden words",
+      "model": "AI model",
+      "sharedModel": "Shared free model chain",
+      "openCases": "Open your cases",
+      "manageModel": "Manage AI model"
+    },
+    "securitySection": {
+      "kicker": "Sign-in & access",
+      "title": "Security & account lifecycle",
+      "email": "Email confirmed",
+      "twoFactor": "Two-factor sign-in",
+      "methods": "Sign-in method active"
+    },
+    "modelSection": {
+      "kicker": "Model choice",
+      "title": "Your own AI model key"
+    }
   }
 }

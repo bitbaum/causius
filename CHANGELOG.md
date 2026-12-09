@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Signed-in profile hub (`/account`): calm daily overview of active matters, pending approvals and upcoming deadlines, helper/provider status card, interactive browser privacy shield for personal words always hidden from AI, local device vault counts, security posture checklist, and one-tap links to matters, AI settlement, contract clause, and quick check.
 - Two-sided AI settlement (`/settlement`, `POST /api/settlement`) and a copy-pasteable first-line settlement clause builder (`/clause`) for term sheets, founder agreements and commercial contracts. Builds full offense, full defense and non-binding fair settlement options from a contract and both parties' statements, with an invented worked startup example ready to inspect and client-side personal-data redaction before anything leaves the browser.
 - Causius researches before it drafts. A turn that drafts, records a deadline or explains what a party must do, with nothing read, is sent back once to read the law or the company's own terms first; if it still has no source, the answer is labelled "unverified". A draft may cite only a provision read in the same turn, and refers only to sources that exist. A search that failed leaves a visible "search failed" step.
 - Drafts state only what the person gave: an amount, reference number or past date that is not in their words or documents is refused (a [placeholder] is fine). Amounts keep their role (requested, paid, owed). Drafts follow the reader's language unless there is a stated reason.
