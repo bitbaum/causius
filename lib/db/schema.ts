@@ -291,3 +291,51 @@ export const engagements = pgTable(
       .where(sql`status in ('requested', 'accepted')`),
   ],
 );
+
+/**
+ * Two-party sealed settlement rooms: Party A and Party B each hold a distinct
+ * capability token (stored only as SHA-256 hex digest). Each party's private
+ * statement is sealed under the room's own AES-256-GCM key with party-specific
+ * AAD and is never returned to the other side. Only the shared contract,
+ * symmetric AI analysis, and mutual agreement status are visible to both.
+ */
+export const settlementRooms = pgTable(
+  "settlement_rooms",
+  {
+    id: uuid("id").primaryKey(),
+    /** The room's data key, sealed with CAUSIUS_MASTER_KEY. */
+    sealedKey: text("sealed_key").notNull(),
+    /** SHA-256 hex hashes of the two capability tokens (plaintext never stored). */
+    partyATokenHash: text("party_a_token_hash").notNull(),
+    partyBTokenHash: text("party_b_token_hash").notNull(),
+    /** Plain lifecycle status: waiting_b -> ready -> proposed -> settled | declined. */
+    status: text("status", {
+      enum: ["waiting_b", "ready", "proposed", "settled", "declined"],
+    })
+      .notNull()
+      .default("waiting_b"),
+    /** Shared context visible to both parties: { title, jurisdiction, contract, partyALabel, partyBLabel }. */
+    sealedShared: text("sealed_shared").notNull(),
+    /** Party A private submission: { facts, submittedAt }. Never returned to Party B. */
+    sealedPartyA: text("sealed_party_a").notNull(),
+    /** Party B private submission: { facts, submittedAt }. Null until Party B submits; never returned to Party A. */
+    sealedPartyB: text("sealed_party_b"),
+    /** Symmetric Offense / Defense / Fair Settlement result once generated. */
+    sealedAnalysis: text("sealed_analysis"),
+    partyADecision: text("party_a_decision", {
+      enum: ["pending", "accepted", "declined"],
+    })
+      .notNull()
+      .default("pending"),
+    partyAOptionId: text("party_a_option_id"),
+    partyBDecision: text("party_b_decision", {
+      enum: ["pending", "accepted", "declined"],
+    })
+      .notNull()
+      .default("pending"),
+    partyBOptionId: text("party_b_option_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("settlement_rooms_status_idx").on(t.status, t.createdAt)],
+);

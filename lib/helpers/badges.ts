@@ -63,7 +63,7 @@ export function representsIn(h: WithCredentials): string[] {
  * vouching for it, so a lawyer is always one of two: checked, or as stated.
  * The key is under `Professions.label`.
  */
-export type KindLabel = "ai" | "assistant" | "lawyerChecked" | "lawyerStated";
+export type KindLabel = "ai" | "assistant" | "mediator" | "firm" | "lawyerChecked" | "lawyerStated";
 
 export function kindLabel(kind: HelperKind, h: WithCredentials): KindLabel {
   if (kind !== "lawyer") return kind;

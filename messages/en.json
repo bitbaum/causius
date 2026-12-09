@@ -6,7 +6,7 @@
   "Nav": {
     "main": "Main",
     "cases": "Your cases",
-    "helpers": "Helpers",
+    "helpers": "Professionals",
     "settings": "Settings",
     "newCase": "New case",
     "beta": "Beta",
@@ -19,7 +19,7 @@
     "menu": "Menu",
     "skip": "Skip to content",
     "dark": "Dark mode",
-    "helperDesk": "Help others",
+    "helperDesk": "For firms & professionals",
     "settlement": "Settlement"
   },
   "Footer": {
@@ -32,7 +32,7 @@
     "links": {
       "matters": "Matters",
       "quick": "Quick letter check",
-      "helpers": "Helpers",
+      "helpers": "Professionals & firms",
       "settings": "Settings",
       "platform": "How it is built",
       "security": "Security",
@@ -45,7 +45,8 @@
       "solon": "Causius on Solon",
       "cases": "Your cases",
       "settlement": "AI settlement",
-      "clause": "Contract clause"
+      "clause": "Contract clause",
+      "investors": "Investors"
     },
     "disclaimer": "Beta: running, not released. What Causius itself writes is legal information, not legal advice. For advice it connects you to people who list their credentials; representation in court is for lawyers checked against the register.",
     "openSource": "Open source under the MIT licence. Built in Zürich.",
@@ -315,8 +316,8 @@
   "Helpers": {
     "metaTitle": "Helpers",
     "metaDescription": "Find help with a legal matter: Causius AI and people who list the credentials they have, each marked as checked against the register or as stated by the provider.",
-    "eyebrow": "Helpers",
-    "title": "Choose who helps you",
+    "eyebrow": "Lawyers, firms & mediators",
+    "title": "Choose who advises you",
     "lead": "Anyone may list, under a name or a pseudonym, with the credentials they have. Each credential says whether Causius checked it against the register or the provider states it. You choose.",
     "search": "Search by name or what they do",
     "filters": {
@@ -330,9 +331,9 @@
     "clear": "Clear filters",
     "noneYet": "No one is listed yet.",
     "unavailable": "The directory cannot be read right now.",
-    "offerTitle": "Help others",
-    "offerBody": "List yourself with whatever credentials you have, or an AI service you run.",
-    "offerCta": "Become a helper",
+    "offerTitle": "For firms & professionals",
+    "offerBody": "List your law firm, mediation practice, individual credentials, or AI service and receive structured client intakes.",
+    "offerCta": "List your practice",
     "ai": {
       "line": "Reads, researches, drafts and keeps deadlines, on a sealed matter. Free.",
       "start": "Start a matter"
@@ -1107,6 +1108,14 @@
       "lawyer": {
         "name": "Lawyer",
         "does": "Advises and helps. Represents you in court where their admission is checked against the register."
+      },
+      "mediator": {
+        "name": "Mediator",
+        "does": "Facilitates neutral settlement and structured negotiation between parties. Does not represent either side in court."
+      },
+      "firm": {
+        "name": "Law firm / Practice",
+        "does": "A legal practice or team offering advice, structured intake, and representation where register-checked lawyers act."
       }
     },
     "causius": "Causius AI",
@@ -1128,7 +1137,9 @@
       "ai": "AI service",
       "assistant": "Legal assistant",
       "lawyerChecked": "Lawyer · checked against the register",
-      "lawyerStated": "Lawyer · as stated by the provider"
+      "lawyerStated": "Lawyer · as stated by the provider",
+      "mediator": "Mediator",
+      "firm": "Law firm / Practice"
     }
   },
   "Helper": {
@@ -1167,14 +1178,16 @@
       },
       "preview": "Your request, as they will read it",
       "alsoHide": "A name or word to hide too",
-      "hide": "Hide"
+      "hide": "Hide",
+      "privacyHint": "You choose what is shared. Send your matter anonymised by default and reveal your name only if you engage."
     },
-    "credentials": "Credentials"
+    "credentials": "Credentials",
+    "inspectToken": "Inspect cryptographic attestation"
   },
   "HelperDesk": {
-    "metaTitle": "Your helper profile",
-    "title": "Help others",
-    "lead": "List yourself under your name or a pseudonym. People find you in the directory and ask you about their matter.",
+    "metaTitle": "Practice & professional desk",
+    "title": "For firms & professionals",
+    "lead": "List your firm, mediation practice, or individual profile under your name or a pseudonym and receive pre-structured matters.",
     "signIn": "Sign in to become a helper",
     "public": "Everything in this section is public.",
     "kind": "I am",
@@ -1446,7 +1459,8 @@
       "copyDraft": "Copy term sheet draft",
       "copiedDraft": "Copied",
       "addClause": "Put this clause in your next contract",
-      "findHelper": "Review with a human helper"
+      "findHelper": "Review with a human helper",
+      "downloadDraft": "Download draft (.txt)"
     },
     "form": {
       "title": "Dispute title (optional)",
@@ -1465,7 +1479,11 @@
       "hiddenCount": "{count} hidden",
       "sharedModel": "Shared free model chain",
       "submit": "Build offense, defense & settlement",
-      "running": "Building both sides…"
+      "running": "Building both sides…",
+      "pdfHint": "Paste contract text or load a PDF (read in memory, never stored).",
+      "pdfUpload": "Upload contract PDF",
+      "pdfReading": "Reading PDF…",
+      "pdfFailed": "Could not read text from that PDF. Paste the contract clauses directly instead."
     },
     "result": {
       "exampleBadge": "Example, invented",
@@ -1555,6 +1573,170 @@
         "title": "Offense, defense & fair settlement",
         "body": "Causius builds each side's strongest case, maps the overlap, and drafts a non-binding settlement. Both sign only if they agree; otherwise they escalate with the record already organised."
       }
+    }
+  },
+  "SettlementRoom": {
+    "metaTitle": "Sealed Settlement Room — Causius",
+    "metaDescription": "Private two-party AI settlement room: each side submits confidentially before Causius builds offense, defense, and a fair settlement.",
+    "kicker": "Sealed two-party room",
+    "title": "Confidential settlement room.",
+    "loading": "Opening sealed room…",
+    "refresh": "Refresh status",
+    "backToSettlement": "Back to AI settlement",
+    "youAre": "Signed in via private link as {me}. Counterparty: {other}.",
+    "privacyGuarantee": "Each party's raw private statement is encrypted at rest and never shown to the other side. Personal details are masked before anything reaches an AI model.",
+    "sharedContract": "Shared contract & terms",
+    "yourPrivateStatement": "{party} — your private statement, evidence & desired outcome",
+    "yourPrivatePlaceholder": "Describe what happened from your side, what records exist, and what settlement would be fair. The other side never sees this raw note.",
+    "otherHasSubmitted": "{other} has already submitted privately.",
+    "waitingForOther": "Waiting for {other} to open their invite link and submit privately.",
+    "saving": "Sealing…",
+    "submitMyStatement": "Seal my private statement",
+    "updateMyStatement": "Update my private statement",
+    "readyKicker": "Both sides submitted",
+    "readyBody": "Both private statements are sealed. Run Causius to build full offense, full defense, and balanced settlement options.",
+    "settledKicker": "Mutual settlement reached",
+    "settledBody": "Both parties independently accepted the same option. Copy the term sheet draft below, review with counsel if needed, and sign.",
+    "declinedKicker": "Settlement declined",
+    "declinedBody": "One party declined to settle here. Your structured briefs and evidence remain downloadable below for mediation, arbitration, or counsel.",
+    "mismatchNotice": "Both parties accepted different options. You can select another option to align, or decline to escalate.",
+    "waitingOtherDecision": "Your choice is recorded privately. Waiting for {other} to decide — neither side sees the other's pick until you match or decline.",
+    "agreedBadge": "Mutually agreed",
+    "selectedOption": "Selected by you",
+    "acceptOption": "Accept this option",
+    "doubleBlindHint": "Double-blind sign-off: the other side only sees your choice if you both select the same option.",
+    "declineAndEscalate": "Decline & escalate",
+    "status": {
+      "waiting_b": "Waiting for counterparty",
+      "ready": "Ready for AI settlement",
+      "proposed": "Proposal ready",
+      "settled": "Settled",
+      "declined": "Declined"
+    },
+    "modes": {
+      "room": "Two-party private room"
+    },
+    "create": {
+      "explainer": "Start a sealed two-party room: you enter the shared contract and your private side, then send a separate invite link to the other party. Neither side sees the other's raw notes.",
+      "titleLabel": "Dispute title",
+      "yourPrivateFacts": "Party A — your private statement (hidden from Party B)",
+      "submit": "Create sealed two-party room",
+      "creating": "Creating sealed room…",
+      "empty": "Enter a dispute title and your private statement (at least 10 characters).",
+      "failed": "Could not create the settlement room. Try again.",
+      "createdKicker": "Room sealed",
+      "createdTitle": "Save your link and send the invite to Party B.",
+      "createdHint": "Each link holds a one-time secret key in the URL fragment (never logged on the server). Save your Party A link now — it is not shown again.",
+      "partyALinkLabel": "Your private link (Party A)",
+      "partyALinkHint": "Keep this private. Anyone with this link can view your side and record Party A's decision.",
+      "partyBLinkLabel": "Invite link for Party B",
+      "partyBLinkHint": "Send this to the other party. They see only the shared contract and submit their own private side.",
+      "openMyRoom": "Open my room",
+      "copyLink": "Copy my link",
+      "copyInvite": "Copy Party B invite",
+      "copied": "Copied",
+      "startAnother": "Create another room"
+    },
+    "errors": {
+      "missingToken": "This room link is missing its private access key.",
+      "notFound": "Room not found or access key does not match.",
+      "notConfigured": "Sealed rooms require database and encryption keys on this host.",
+      "shortFacts": "Please write at least 10 characters for your statement.",
+      "submitFailed": "Could not save your statement right now.",
+      "decideFailed": "Could not record your decision right now."
+    }
+  },
+  "Investors": {
+    "metaTitle": "Investors — Causius",
+    "metaDescription": "Verifiable facts, live architecture, and multi-market thesis for Causius AI Settlement.",
+    "kicker": "Investor brief",
+    "title": "AI settlement as the first line of defense.",
+    "lede": "Every claim below links to live code or a verifiable screen. Written once in English so numbers and wording never drift across translations.",
+    "ctaSettlement": "Open AI settlement",
+    "ctaClause": "Get the contract clause",
+    "metricsTitle": "Verifiable today",
+    "metricsDate": "Counted {date}"
+  },
+  "AccountHub": {
+    "kicker": "Personal profile",
+    "staffReview": "Admissions review queue",
+    "securityScore": "Security {done}/{total}",
+    "calm": {
+      "all_clear": {
+        "title": "Nothing urgent today.",
+        "detail": "No overdue deadlines or approvals waiting. Start a matter, run an AI settlement, or check a letter whenever you need."
+      },
+      "upcoming": {
+        "title": "All calm — next deadline ahead.",
+        "detail": "Next open deadline is in {days} days ({title}). Nothing needs attention today."
+      },
+      "action_needed": {
+        "title": "Items waiting for your attention.",
+        "detail": "{approvals} approvals waiting · {overdue} passed deadlines · {requests} client requests."
+      }
+    },
+    "actions": {
+      "matters": "Open my matters",
+      "settlement": "AI settlement",
+      "clause": "Contract clause",
+      "quickCheck": "Quick letter check"
+    },
+    "matters": {
+      "kicker": "Matters & deadlines",
+      "viewAll": "All matters",
+      "open": "Open",
+      "approvals": "Approvals",
+      "helping": "Advising on",
+      "nextDeadlines": "Upcoming deadlines",
+      "daysLeft": "{count}d left",
+      "noDeadlines": "No upcoming legal deadlines recorded on your open matters."
+    },
+    "helper": {
+      "kicker": "Firm & professional profile",
+      "status": {
+        "listed": "Listed in the public directory",
+        "paused": "Paused — hidden from the directory",
+        "draft": "Draft — not listed publicly yet"
+      },
+      "checked": "Register-checked",
+      "stated": "As stated",
+      "requests": "Pending requests",
+      "openDesk": "Open Practice Desk",
+      "viewPublic": "View public profile",
+      "emptyTitle": "Not listed as a firm or professional yet",
+      "emptyBody": "Law firms, lawyers, mediators, and legal assistants can list credentials and receive pre-structured client matters.",
+      "becomeHelper": "List your practice"
+    },
+    "privacy": {
+      "kicker": "Privacy shield",
+      "title": "Words always hidden from AI",
+      "body": "Add names, employers, landlords, or reference numbers once. Stored only in this browser and masked automatically before every quick check.",
+      "addPlaceholder": "Add a word or name (comma-separated)…",
+      "addButton": "Hide word",
+      "autoHidden": "account name (hidden in matters)",
+      "removeWord": "Remove {word}",
+      "empty": "No extra words saved in this browser yet."
+    },
+    "device": {
+      "kicker": "This browser",
+      "title": "Local device vault",
+      "quickCases": "Quick-check cases in browser",
+      "hiddenWords": "Custom hidden words",
+      "model": "AI model",
+      "sharedModel": "Shared free model chain",
+      "openCases": "Open your cases",
+      "manageModel": "Manage AI model"
+    },
+    "securitySection": {
+      "kicker": "Sign-in & access",
+      "title": "Security & account lifecycle",
+      "email": "Email confirmed",
+      "twoFactor": "Two-factor sign-in",
+      "methods": "Sign-in method active"
+    },
+    "modelSection": {
+      "kicker": "Model choice",
+      "title": "Your own AI model key"
     }
   }
 }

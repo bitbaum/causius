@@ -28,10 +28,20 @@ export const JURISDICTION_PRESETS = [
   "England & Wales",
   "Singapore",
   "Delaware, USA",
+  "New York, USA",
+  "California, USA",
+  "Hong Kong",
   "UAE (DIFC)",
   "Germany",
+  "France",
+  "Italy",
+  "Netherlands",
+  "Canada",
+  "Estonia",
+  "Cayman Islands",
   "India",
   "Brazil",
+  "Mexico",
 ] as const;
 
 export const DEFAULT_CLAUSE_OPTIONS: ClauseOptions = {
