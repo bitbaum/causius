@@ -10,6 +10,8 @@ export const ROUTES = {
   newCase: "/cases/new",
   sampleCase: "/cases/sample",
   caseById: (id: string) => `/cases/${id}`,
+  settlement: "/settlement",
+  clause: "/clause",
   helpers: "/helpers",
   helperById: (id: string) => `/helpers/${id}`,
   helperDesk: "/helper",
@@ -46,6 +48,7 @@ export function safeNext(value: string | null | undefined): string {
 
 export const API = {
   analyze: "/api/analyze",
+  settlement: "/api/settlement",
   extractPdf: "/api/extract-pdf",
   modelCheck: "/api/model/check",
   health: "/api/health",

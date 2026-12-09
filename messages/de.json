@@ -19,7 +19,8 @@
     "menu": "Menü",
     "skip": "Zum Inhalt springen",
     "dark": "Dunkler Modus",
-    "helperDesk": "Anderen helfen"
+    "helperDesk": "Anderen helfen",
+    "settlement": "Einigung"
   },
   "Footer": {
     "tagline": "Rechtliche Information, die richtigen Menschen und ein Ort für Ihre Rechtssache.",
@@ -42,7 +43,9 @@
       "license": "MIT-Lizenz",
       "orangecat": "Causius auf OrangeCat",
       "solon": "Causius auf Solon",
-      "cases": "Ihre Fälle"
+      "cases": "Ihre Fälle",
+      "settlement": "KI-Einigung",
+      "clause": "Vertragsklausel"
     },
     "disclaimer": "Beta: in Betrieb, nicht veröffentlicht. Was Causius selbst schreibt, ist rechtliche Information, keine Rechtsberatung. Für Beratung verbindet es Sie mit Menschen, die ihre Qualifikationen angeben; die Vertretung vor Gericht übernehmen Anwältinnen und Anwälte, im Register geprüft.",
     "openSource": "Open Source unter der MIT-Lizenz. Gebaut in Zürich.",
@@ -1424,5 +1427,134 @@
     "court": "Kann Sie vor Gericht vertreten: {places}",
     "noCourt": "Berät und hilft. Für die Vertretung vor Gericht wählen Sie eine Anwältin oder einen Anwalt, im Register geprüft.",
     "courtLink": "Im Register geprüfte Anwältinnen und Anwälte"
+  },
+  "Settlement": {
+    "metaTitle": "KI-Einigung — Causius",
+    "metaDescription": "Volle Offensive, volle Defensive und ein fairer, unverbindlicher Einigungsvorschlag vor Schiedsverfahren oder Gericht.",
+    "kicker": "Erste Verteidigungslinie",
+    "title": "Volle Offensive. Volle Defensive. Faire Einigung.",
+    "lede": "Bringen Sie Vertrag und beide Seiten an einen Ort, bevor ein Schiedsverfahren oder Gericht startet. Causius baut für jede Partei die stärkste Argumentation, trennt unbestrittene Fakten von Streitpunkten und schlägt eine faire, unverbindliche Einigung vor.",
+    "modeLabel": "Ansicht der Einigung",
+    "modes": {
+      "example": "Startup-Beispiel ansehen",
+      "custom": "Eigenen Konflikt prüfen"
+    },
+    "actions": {
+      "editExample": "Beispiel in Editor laden",
+      "getClause": "Vertragsklausel holen",
+      "exportJson": "JSON herunterladen",
+      "copyDraft": "Entwurf kopieren",
+      "copiedDraft": "Kopiert",
+      "addClause": "Diese Klausel in den nächsten Vertrag aufnehmen",
+      "findHelper": "Mit einer Fachperson prüfen"
+    },
+    "form": {
+      "title": "Titel des Konflikts (optional)",
+      "titlePlaceholder": "z. B. Meilenstein 2: Lieferung und Zahlung",
+      "jurisdiction": "Anwendbares Recht / Gerichtsstand",
+      "jurisdictionPlaceholder": "z. B. Schweiz oder Delaware, USA",
+      "contract": "Vertrag oder zentrale Abmachungen (optional)",
+      "contractPlaceholder": "Relevante Abschnitte aus Term Sheet, Vertrag oder Rechnungsbedingungen einfügen.",
+      "partyALabel": "Bezeichnung Partei A",
+      "partyAFacts": "Partei A — Sachverhalt, Belege und gewünschtes Ergebnis",
+      "partyAFactsPlaceholder": "Was ist aus Sicht von Partei A passiert, welche Belege gibt es und was wäre eine faire Lösung?",
+      "partyBLabel": "Bezeichnung Partei B",
+      "partyBFacts": "Partei B — Sachverhalt, Belege und gewünschtes Ergebnis",
+      "partyBFactsPlaceholder": "Was ist aus Sicht von Partei B passiert, welche Belege gibt es und was wäre eine faire Lösung?",
+      "anonymise": "Persönliche Angaben vor dem Senden verbergen",
+      "hiddenCount": "{count} verborgen",
+      "sharedModel": "Gemeinsame kostenlose Modellkette",
+      "submit": "Offensive, Defensive und Einigung erstellen",
+      "running": "Beide Seiten werden ausgearbeitet…"
+    },
+    "result": {
+      "exampleBadge": "Beispiel, erfunden",
+      "liveBadge": "Live-Analyse · unverbindliche Rechtsinformation"
+    },
+    "tabs": {
+      "label": "Abschnitte der Einigung",
+      "settlement": "Faire Einigung",
+      "offense": "Volle Offensive",
+      "defense": "Volle Defensive",
+      "overview": "Fakten und Vertrag"
+    },
+    "brief": {
+      "offenseRole": "Volle Offensive",
+      "defenseRole": "Volle Defensive",
+      "requested": "Gewünschtes Ergebnis",
+      "arguments": "Stärkste begründete Argumente",
+      "vulnerabilities": "Zentrale Schwachstellen"
+    },
+    "sections": {
+      "undisputed": "Unbestrittene Fakten",
+      "contested": "Strittige Punkte",
+      "sourceContract": "Vertragsauszug (erfundenes Beispiel)",
+      "recommended": "Empfohlener Mittelweg",
+      "alternative": "Alternative Option",
+      "litigationRisk": "Warum eine Einigung vor der Eskalation lohnt",
+      "uncertainty": "Was Gericht oder Schiedsgericht abwägen müssten",
+      "draftTitle": "Unverbindlicher Entwurf einer Einigungsvereinbarung"
+    },
+    "errors": {
+      "empty": "Bitte beschreiben Sie die Sicht von Partei A und Partei B, bevor Sie die Analyse starten.",
+      "not_configured": "Auf diesem Server ist noch kein gemeinsames Modell hinterlegt. Verbinden Sie Ihren eigenen Schlüssel in den Einstellungen.",
+      "busy": "Alle Modelle der Kette sind gerade ausgelastet. Versuchen Sie es kurz später erneut oder nutzen Sie ein eigenes Modell.",
+      "rate_limited": "Das Stundenlimit für die kostenlose Stufe ist erreicht. Warten Sie kurz oder nutzen Sie ein eigenes Modell.",
+      "bad_own_model": "Ihre eigene Modellkonfiguration konnte nicht gelesen werden. Prüfen Sie die Einstellungen.",
+      "unreadable_analysis": "Das Modell hat keine vollständige Einigungsstruktur geliefert. Bitte erneut versuchen.",
+      "offline": "Causius konnte nicht erreicht werden. Prüfen Sie Ihre Verbindung.",
+      "unknown": "Bei der Erstellung des Einigungsvorschlags ist ein Fehler aufgetreten.",
+      "useOwnModel": "Eigenes Modell in den Einstellungen verbinden"
+    }
+  },
+  "Clause": {
+    "metaTitle": "KI-Einigungsklausel — Causius",
+    "metaDescription": "Eine klare Klausel für Term Sheets, Gründerverträge und Geschäftsverträge: KI-Einigung als erster Schritt vor Schiedsverfahren oder Gericht.",
+    "kicker": "Vertragsklausel",
+    "title": "KI-Einigung als erste Verteidigungslinie.",
+    "lede": "Nehmen Sie eine kurze Einigungsklausel in Term Sheets, Gründerverträge und Geschäftsverträge auf, damit Konflikte zuerst einen symmetrischen, fairen Vorschlag erhalten.",
+    "controls": {
+      "kind": "Vertragsart",
+      "window": "Frist zur Einreichung",
+      "fallback": "Falls keine Einigung entsteht",
+      "jurisdiction": "Anwendbares Recht",
+      "jurisdictionPlaceholder": "z. B. Schweiz oder Delaware, USA"
+    },
+    "kinds": {
+      "termSheet": "VC-Term-Sheet",
+      "founders": "Gründervertrag",
+      "commercial": "Geschäftsvertrag"
+    },
+    "fallbacks": {
+      "arbitration": "Schiedsverfahren",
+      "court": "Gericht"
+    },
+    "days": "{count} Tage",
+    "preview": {
+      "kicker": "Bereit zum Prüfen und Kopieren",
+      "copy": "Klausel kopieren",
+      "copied": "Kopiert",
+      "disclaimer": "Textvorschlag als Rechtsinformation, nicht als Rechtsberatung. Lassen Sie jede Klausel vor der Unterzeichnung rechtlich prüfen."
+    },
+    "actions": {
+      "tryDemo": "Einigungs-Werkbank ausprobieren",
+      "findLawyer": "Anwältin oder Anwalt mit geprüftem Registereintrag fragen"
+    },
+    "how": {
+      "kicker": "So wirkt die Klausel",
+      "title": "Drei Schritte vor der ersten Anwaltsstunde.",
+      "s1": {
+        "title": "Bei Vertragsschluss aufnehmen",
+        "body": "Beide Parteien vereinbaren, vor einem Schiedsverfahren oder Gericht innerhalb einer kurzen Frist eine strukturierte KI-Einigung einzuholen."
+      },
+      "s2": {
+        "title": "Beide Seiten reichen getrennt ein",
+        "body": "Jede Partei bringt Vertrag, Belege und ihre Darstellung ein. Persönliche Daten werden im Browser vor dem Senden unkenntlich gemacht."
+      },
+      "s3": {
+        "title": "Offensive, Defensive und faire Einigung",
+        "body": "Causius baut beide Positionen voll aus, zeigt Schnittmengen und entwirft eine unverbindliche Einigung. Verbindlich wird sie erst mit beiden Unterschriften."
+      }
+    }
   }
 }

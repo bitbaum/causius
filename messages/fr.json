@@ -19,7 +19,8 @@
     "menu": "Menu",
     "skip": "Aller au contenu",
     "dark": "Mode sombre",
-    "helperDesk": "Aider les autres"
+    "helperDesk": "Aider les autres",
+    "settlement": "Règlement"
   },
   "Footer": {
     "tagline": "De l'information juridique, les bonnes personnes et un seul endroit pour suivre une affaire.",
@@ -42,7 +43,9 @@
       "license": "Licence MIT",
       "orangecat": "Causius sur OrangeCat",
       "solon": "Causius sur Solon",
-      "cases": "Vos dossiers"
+      "cases": "Vos dossiers",
+      "settlement": "Règlement IA",
+      "clause": "Clause contractuelle"
     },
     "disclaimer": "Bêta : en service, pas encore publié. Ce que Causius écrit lui-même est de l'information juridique, pas du conseil juridique. Pour un conseil, il vous met en relation avec des personnes qui indiquent leurs titres ; la représentation devant un tribunal revient aux avocates et avocats vérifiés dans le registre.",
     "openSource": "Open source sous licence MIT. Construit à Zurich.",
@@ -1424,5 +1427,134 @@
     "court": "Peut vous représenter devant un tribunal : {places}",
     "noCourt": "Conseille et aide. Pour être représenté devant un tribunal, choisissez une avocate ou un avocat vérifié dans le registre.",
     "courtLink": "Avocates et avocats vérifiés dans le registre"
+  },
+  "Settlement": {
+    "metaTitle": "Règlement IA — Causius",
+    "metaDescription": "Construisez toute l'offensive, toute la défense et une proposition de règlement équitable et non contraignante avant arbitrage ou tribunal.",
+    "kicker": "Première ligne de défense",
+    "title": "Toute l'offensive. Toute la défense. Un règlement équitable.",
+    "lede": "Avant l'arbitrage ou le tribunal, rassemblez le contrat et les deux versions. Causius construit le meilleur dossier pour chaque partie, sépare les faits incontestés des points litigieux et propose un règlement équitable non contraignant.",
+    "modeLabel": "Vue du règlement",
+    "modes": {
+      "example": "Exemple startup commenté",
+      "custom": "Analyser votre litige"
+    },
+    "actions": {
+      "editExample": "Charger l'exemple dans l'éditeur",
+      "getClause": "Obtenir la clause contractuelle",
+      "exportJson": "Télécharger le JSON",
+      "copyDraft": "Copier le projet d'accord",
+      "copiedDraft": "Copié",
+      "addClause": "Ajouter cette clause à votre prochain contrat",
+      "findHelper": "Relire avec un professionnel"
+    },
+    "form": {
+      "title": "Titre du litige (facultatif)",
+      "titlePlaceholder": "ex. Jalon 2 : livraison et paiement",
+      "jurisdiction": "Droit applicable / juridiction",
+      "jurisdictionPlaceholder": "ex. Suisse ou Delaware, USA",
+      "contract": "Contrat ou clauses clés (facultatif)",
+      "contractPlaceholder": "Collez les sections pertinentes du term sheet, du contrat ou des conditions de facturation.",
+      "partyALabel": "Nom de la partie A",
+      "partyAFacts": "Partie A — faits, preuves et résultat souhaité",
+      "partyAFactsPlaceholder": "Que s'est-il passé selon la partie A, quelles preuves existent et quelle issue serait juste ?",
+      "partyBLabel": "Nom de la partie B",
+      "partyBFacts": "Partie B — faits, preuves et résultat souhaité",
+      "partyBFactsPlaceholder": "Que s'est-il passé selon la partie B, quelles preuves existent et quelle issue serait juste ?",
+      "anonymise": "Masquer les données personnelles avant l'envoi",
+      "hiddenCount": "{count} masquées",
+      "sharedModel": "Chaîne de modèles gratuits partagée",
+      "submit": "Construire offensive, défense et règlement",
+      "running": "Construction des deux dossiers…"
+    },
+    "result": {
+      "exampleBadge": "Exemple inventé",
+      "liveBadge": "Analyse en direct · information juridique non contraignante"
+    },
+    "tabs": {
+      "label": "Sections du règlement",
+      "settlement": "Règlement équitable",
+      "offense": "Toute l'offensive",
+      "defense": "Toute la défense",
+      "overview": "Faits et contrat"
+    },
+    "brief": {
+      "offenseRole": "Toute l'offensive",
+      "defenseRole": "Toute la défense",
+      "requested": "Résultat demandé",
+      "arguments": "Arguments les plus solides",
+      "vulnerabilities": "Faiblesses principales"
+    },
+    "sections": {
+      "undisputed": "Faits incontestés",
+      "contested": "Points contestés",
+      "sourceContract": "Extrait de contrat (exemple inventé)",
+      "recommended": "Compromis recommandé",
+      "alternative": "Option alternative",
+      "litigationRisk": "Pourquoi régler avant d'escalader",
+      "uncertainty": "Ce qu'un juge ou arbitre devrait trancher",
+      "draftTitle": "Projet d'accord de règlement non contraignant"
+    },
+    "errors": {
+      "empty": "Décrivez les positions de la partie A et de la partie B avant de lancer l'analyse.",
+      "not_configured": "Aucun modèle partagé n'est configuré sur ce serveur. Ajoutez votre propre clé dans les paramètres.",
+      "busy": "Tous les modèles sont occupés actuellement. Réessayez bientôt ou utilisez votre propre clé.",
+      "rate_limited": "Limite horaire atteinte pour le niveau partagé. Patientez ou utilisez votre propre clé.",
+      "bad_own_model": "Impossible de lire votre configuration de modèle. Vérifiez les paramètres.",
+      "unreadable_analysis": "Le modèle n'a pas renvoyé une structure complète. Veuillez réessayer.",
+      "offline": "Impossible de joindre Causius. Vérifiez votre connexion.",
+      "unknown": "Une erreur est survenue lors de l'analyse.",
+      "useOwnModel": "Connecter votre propre modèle dans les paramètres"
+    }
+  },
+  "Clause": {
+    "metaTitle": "Clause de règlement IA — Causius",
+    "metaDescription": "Une clause simple faisant du règlement IA équitable la première ligne de défense dans vos term sheets, pactes de fondateurs et contrats commerciaux.",
+    "kicker": "Clause contractuelle",
+    "title": "Faites du règlement IA la première ligne de défense.",
+    "lede": "Ajoutez une courte clause de règlement à vos term sheets, pactes de fondateurs et contrats commerciaux afin d'obtenir une proposition symétrique avant tout arbitrage ou procès.",
+    "controls": {
+      "kind": "Type de contrat",
+      "window": "Délai de soumission",
+      "fallback": "En cas de refus du règlement",
+      "jurisdiction": "Droit applicable",
+      "jurisdictionPlaceholder": "ex. Suisse ou Delaware, USA"
+    },
+    "kinds": {
+      "termSheet": "Term sheet VC",
+      "founders": "Pacte de fondateurs",
+      "commercial": "Contrat commercial"
+    },
+    "fallbacks": {
+      "arbitration": "Arbitrage",
+      "court": "Tribunal"
+    },
+    "days": "{count} jours",
+    "preview": {
+      "kicker": "Prêt à relire et copier",
+      "copy": "Copier la clause",
+      "copied": "Copiée",
+      "disclaimer": "Projet rédigé à titre d'information juridique, non de conseil juridique. Faites relire toute clause par un conseil avant signature."
+    },
+    "actions": {
+      "tryDemo": "Essayer l'atelier de règlement",
+      "findLawyer": "Consulter un avocat vérifié au registre"
+    },
+    "how": {
+      "kicker": "Fonctionnement",
+      "title": "Trois étapes avant la première heure facturable.",
+      "s1": {
+        "title": "Incluez-la à la signature",
+        "body": "Les deux parties conviennent d'obtenir une analyse de règlement IA structurée dans un court délai avant arbitrage ou tribunal."
+      },
+      "s2": {
+        "title": "Chaque partie soumet son dossier",
+        "body": "Chacune transmet le contrat, les pièces et sa version. Les données personnelles sont masquées dans le navigateur avant l'envoi."
+      },
+      "s3": {
+        "title": "Offensive, défense et règlement équitable",
+        "body": "Causius élabore les deux argumentaires, identifie le terrain d'entente et rédige un projet non contraignant. L'accord ne lie que s'il est signé."
+      }
+    }
   }
 }
