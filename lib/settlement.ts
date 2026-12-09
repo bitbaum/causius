@@ -11,6 +11,13 @@ import { z } from "zod";
 import { localeEnglishNames, locales } from "../i18n/routing";
 import { extractJson, freeLinks, type AnalyzeError } from "./analyze";
 import { newId } from "./case";
+import {
+  searchSolon,
+  SOLON_URL,
+  solonAuthoritiesForJurisdiction,
+  solonStatuteKeywords,
+  type SolonHit,
+} from "./law/solon";
 import { SITE } from "./site";
 
 /**
@@ -84,6 +91,16 @@ export const SettlementOptionSchema = z.object({
 
 export type SettlementOption = z.output<typeof SettlementOptionSchema>;
 
+export const SolonSourceSchema = z.object({
+  authority: trimmed(40),
+  title: trimmed(200),
+  heading: trimmed(120),
+  url: trimmed(500),
+  sha256: trimmed(128).optional().catch(undefined),
+});
+
+export type SolonSource = z.output<typeof SolonSourceSchema>;
+
 export const SettlementAnalysisSchema = z.object({
   id: trimmed(60),
   createdAt: trimmed(40),
@@ -101,6 +118,7 @@ export const SettlementAnalysisSchema = z.object({
   options: listOf(SettlementOptionSchema, 3).refine((arr) => arr.length >= 1),
   agreementDraft: trimmed(6000),
   escalationNote: trimmed(500),
+  solonSources: listOf(SolonSourceSchema, 6).optional(),
 });
 
 export type SettlementAnalysis = z.output<typeof SettlementAnalysisSchema>;
@@ -165,11 +183,25 @@ Reply with ONE JSON object and nothing else matching this exact shape:
   "escalationNote": when to bring in a neutral mediator, arbitrator, or a lawyer checked against the register
 }`;
 
-export function buildSettlementMessages(request: SettlementRequest): ChatMessage[] {
+export function buildSettlementMessages(
+  request: SettlementRequest,
+  solonHits: readonly SolonHit[] = [],
+): ChatMessage[] {
   const reader = localeEnglishNames[request.locale];
   const contractBlock = request.contract.trim()
     ? `<contract>\n${request.contract.trim()}\n</contract>`
     : "<contract>\n(No written contract excerpt provided.)\n</contract>";
+
+  const lawBlock = solonHits.length
+    ? [
+        "<solon_statutes>",
+        ...solonHits.slice(0, 4).map(
+          (h) =>
+            `[${h.authority.toUpperCase()}] ${h.title ?? h.systematicNumber ?? h.actId} — ${h.heading}:\n${h.text.slice(0, 600)}`,
+        ),
+        "</solon_statutes>",
+      ].join("\n")
+    : null;
 
   const prompt = [
     `The reader's language: ${reader}.`,
@@ -177,6 +209,7 @@ export function buildSettlementMessages(request: SettlementRequest): ChatMessage
     request.title ? `Dispute title: ${request.title}.` : null,
     "",
     contractBlock,
+    lawBlock ? `\n${lawBlock}` : null,
     "",
     `<party_a label="${request.partyALabel}">`,
     request.partyAFacts.trim(),
@@ -233,13 +266,24 @@ export async function analyzeSettlement(
     if (chain.length === 0) return { ok: false, error: "not_configured" };
   }
 
+  // Query Solon's live statute library when the dispute falls in an authority Solon holds.
+  const authorities = solonAuthoritiesForJurisdiction(request.jurisdiction);
+  let solonHits: SolonHit[] = [];
+  if (authorities.length > 0 && !options.fetchImpl) {
+    const terms = solonStatuteKeywords(
+      [request.title, request.contract, request.partyAFacts, request.partyBFacts].join("\n"),
+    );
+    const hits = await searchSolon({ terms, authorities, limit: 4 }).catch(() => null);
+    if (hits?.length) solonHits = hits;
+  }
+
   try {
     const result = await complete({
       chain,
       env,
       extraHeaders,
       health: ownModel ? undefined : health,
-      messages: buildSettlementMessages(request),
+      messages: buildSettlementMessages(request, solonHits),
       maxTokens: 8000,
       temperature: 0.15,
       timeoutMs: 90_000,
@@ -247,9 +291,20 @@ export async function analyzeSettlement(
       fetchImpl: options.fetchImpl,
     });
     const settlement = settlementFromReply(result.text);
-    return settlement
-      ? { ok: true, settlement, servedBy: result.id, ownModel }
-      : { ok: false, error: "unreadable_analysis" };
+    if (!settlement) return { ok: false, error: "unreadable_analysis" };
+    const solonSources: SolonSource[] = solonHits.slice(0, 4).map((h) => ({
+      authority: h.authority.toUpperCase(),
+      title: h.title ?? h.systematicNumber ?? h.actId,
+      heading: h.heading,
+      url: h.sourceUrl ?? `${SOLON_URL}/en/law`,
+      sha256: h.contentSha256,
+    }));
+    return {
+      ok: true,
+      settlement: solonSources.length ? { ...settlement, solonSources } : settlement,
+      servedBy: result.id,
+      ownModel,
+    };
   } catch (error) {
     if (error instanceof ChainExhaustedError) return { ok: false, error: "busy" };
     throw error;

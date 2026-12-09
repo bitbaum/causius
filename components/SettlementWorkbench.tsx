@@ -770,6 +770,31 @@ export function SettlementWorkbench() {
                 </pre>
               </div>
 
+              {activeResult.solonSources && activeResult.solonSources.length > 0 && (
+                <div className={card}>
+                  <h3 className="kicker">{t("sections.solonSources")}</h3>
+                  <ul className="mt-4 grid gap-3 text-sm text-fg-secondary">
+                    {activeResult.solonSources.map((src, idx) => (
+                      <li key={idx} className="flex flex-wrap items-baseline justify-between gap-2 border-l-2 border-border pl-3">
+                        <a
+                          href={src.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={link}
+                        >
+                          [{src.authority}] {src.title} — {src.heading} ↗
+                        </a>
+                        {src.sha256 && (
+                          <span className="font-mono text-[0.7rem] text-fg-tertiary">
+                            sha256:{src.sha256.slice(0, 12)}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               <div className={notice}>
                 <p>{activeResult.escalationNote}</p>
                 <div className="mt-4 flex flex-wrap gap-3">

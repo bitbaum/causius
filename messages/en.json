@@ -27,7 +27,8 @@
     "sections": {
       "product": "Product",
       "platform": "Platform",
-      "open": "In the open"
+      "open": "In the open",
+      "solutions": "Solutions"
     },
     "links": {
       "matters": "Matters",
@@ -46,7 +47,11 @@
       "cases": "Your cases",
       "settlement": "AI settlement",
       "clause": "Contract clause",
-      "investors": "Investors"
+      "investors": "Investors",
+      "forClients": "For clients & founders",
+      "forLawyers": "For lawyers & firms",
+      "helperDesk": "Practice desk",
+      "solonLaw": "Official law via Solon"
     },
     "disclaimer": "Beta: running, not released. What Causius itself writes is legal information, not legal advice. For advice it connects you to people who list their credentials; representation in court is for lawyers checked against the register.",
     "openSource": "Open source under the MIT licence. Built in Zürich.",
@@ -1511,7 +1516,8 @@
       "alternative": "Alternative option",
       "litigationRisk": "Why settling first beats escalation",
       "uncertainty": "What a judge or arbitrator would weigh",
-      "draftTitle": "Non-binding settlement term sheet draft"
+      "draftTitle": "Non-binding settlement term sheet draft",
+      "solonSources": "Verified official statutes read from Solon"
     },
     "errors": {
       "empty": "Describe both Party A's and Party B's positions before running settlement analysis.",
@@ -1737,6 +1743,180 @@
     "modelSection": {
       "kicker": "Model choice",
       "title": "Your own AI model key"
+    }
+  },
+  "MegaNav": {
+    "groups": {
+      "product": "Product",
+      "solutions": "Solutions",
+      "trust": "Trust & Law"
+    },
+    "investors": "Investors",
+    "profileHub": "Profile & privacy",
+    "items": {
+      "settlement": {
+        "title": "AI Settlement",
+        "desc": "Full offense, full defense, and fair non-binding settlement in sealed two-party rooms."
+      },
+      "clause": {
+        "title": "Contract Clause",
+        "desc": "Drop-in first-line AI settlement clause for term sheets, founder deals, and B2B contracts."
+      },
+      "matters": {
+        "title": "Matters Portal",
+        "desc": "Encrypted case workspace with grounded legal research, deadlines, and human approvals."
+      },
+      "quick": {
+        "title": "Quick Letter Check",
+        "desc": "Read an official letter or PDF free with no account and personal details hidden in browser."
+      },
+      "cases": {
+        "title": "Your Cases",
+        "desc": "Quick-check cases stored privately in this browser."
+      },
+      "forClients": {
+        "title": "For Clients & Founders",
+        "desc": "Resolve contract disputes, decode official letters, and engage counsel on your terms."
+      },
+      "forLawyers": {
+        "title": "For Lawyers, Firms & Mediators",
+        "desc": "Receive pre-structured client matters, collaborate in sealed rooms, and list verified credentials."
+      },
+      "helpers": {
+        "title": "Directory",
+        "desc": "Find lawyers, law firms, mediators, and legal assistants with clear credential badges."
+      },
+      "helperDesk": {
+        "title": "Practice Desk",
+        "desc": "List your firm, mediation practice, or individual profile and manage client requests."
+      },
+      "security": {
+        "title": "Security & Privacy",
+        "desc": "Browser redaction, per-matter AES-256-GCM sealing, and #token= capability links."
+      },
+      "solon": {
+        "title": "Solon Law Library",
+        "desc": "Official statutes kept as verifiable, hashed public data across 90+ authorities."
+      },
+      "platform": {
+        "title": "How It Is Built",
+        "desc": "Architecture, open source, and honest capability status."
+      },
+      "ecosystem": {
+        "title": "Ecosystem",
+        "desc": "How Causius, Solon, OrangeCat, and Loki fit together."
+      }
+    }
+  },
+  "ForClients": {
+    "metaTitle": "For Clients & Founders — Causius",
+    "metaDescription": "Resolve contract disputes before billable hours, decode official letters privately, and work with vetted counsel in one encrypted room.",
+    "kicker": "For clients & founders",
+    "title": "Resolve disputes before billable hours begin.",
+    "lede": "Whether you are facing a stalled milestone payment, a co-founder disagreement, or an official letter with a tight deadline, Causius puts facts, contracts, and law in order before you spend a cent on retainers.",
+    "ctaSettlement": "Open AI settlement",
+    "ctaLetter": "Read a letter, free",
+    "ctaPortal": "Open matters portal",
+    "paths": {
+      "kicker": "Three ways Causius works for you",
+      "title": "One calm workspace from first notice to signed resolution.",
+      "settlement": {
+        "title": "Contract & payment disputes",
+        "body": "Upload your contract PDF and open a sealed two-party room. Each side submits privately; Causius builds full offense, full defense, and fair settlement options with double-blind sign-off.",
+        "cta": "Start a sealed room"
+      },
+      "letters": {
+        "title": "Official letters & deadlines",
+        "body": "Photograph or upload an official letter. Names, IBANs, and reference numbers are masked in your browser before analysis, giving you the exact deadline, source sentence, and a grounded reply draft.",
+        "cta": "Run a quick check"
+      },
+      "collaborate": {
+        "title": "Bring in a lawyer on your terms",
+        "body": "When a matter needs legal advice or court representation, share your already-structured matter anonymised by default with a lawyer, firm, or mediator checked against the public register.",
+        "cta": "Browse directory"
+      }
+    },
+    "day": {
+      "kicker": "Built for real life",
+      "title": "Take legal stress out of your day.",
+      "morning": {
+        "when": "Before work",
+        "body": "Turn a stressful email or mailbox envelope into a 2-minute clarity check: exact deadline, contract leverage, and whether anything actually needs action today."
+      },
+      "workday": {
+        "when": "During work",
+        "body": "Skip trading 20 emotional emails. Send a private settlement invite link so both sides present facts calmly while you stay focused on your business."
+      },
+      "evening": {
+        "when": "After work",
+        "body": "Keep deadlines, drafts, and approvals sealed in one portal so you can close your laptop knowing nothing was forgotten."
+      }
+    },
+    "solon": {
+      "kicker": "Grounded in official law",
+      "title": "Powered by Solon's verifiable statute library.",
+      "liveBody": "Causius queries Solon's live open-law database ({acts} acts across {authorities} authorities including Switzerland, Liechtenstein, the UK, EU, Germany, Austria, Estonia, and Luxembourg) so statutory citations link back to official texts with SHA-256 hashes.",
+      "fallbackBody": "Causius connects to Solon's verifiable open-law library so statutory citations link back to official publishers with cryptographic hashes rather than model memory.",
+      "cta": "Explore Solon",
+      "clauseCta": "Protect your next contract"
+    }
+  },
+  "ForLawyers": {
+    "metaTitle": "For Lawyers, Firms & Mediators — Causius",
+    "metaDescription": "Receive pre-structured client matters, collaborate in encrypted shared rooms, and list register-checked bar credentials with zero fee splitting.",
+    "kicker": "For lawyers, law firms & mediators",
+    "title": "Skip messy intake. Spend your time on legal judgment.",
+    "lede": "Causius brings you clients whose documents, timelines, verified deadlines, and symmetric offense/defense briefs are already organised inside an encrypted workspace.",
+    "ctaList": "List your firm or practice",
+    "ctaDirectory": "View directory",
+    "ctaSettlement": "Try AI settlement",
+    "pillars": {
+      "kicker": "Built for serious legal practices",
+      "title": "Infrastructure that respects professional boundaries.",
+      "intake": {
+        "title": "Structured intake, zero PDF chaos",
+        "body": "Stop decoding blurry screenshots and 3-page emails with no dates. Matters arrive with extracted PDFs, verified source-quoted deadlines, undisputed facts, and open questions ready for your review."
+      },
+      "sharedRoom": {
+        "title": "Client + Lawyer + AI in one sealed room",
+        "body": "Work together in a single encrypted thread where the client controls anonymised vs. full identity reveal, and every outward filing or reply requires explicit human approval."
+      },
+      "credentials": {
+        "title": "Cryptographic badges, zero fee-splitting",
+        "body": "Bar admissions are checked against public registers and published as verifiable Ed25519 SD-JWT attestations (your legal name stays private until engagement). Link directly to your own billing or OrangeCat service — Causius never takes a cut of legal fees."
+      },
+      "solonLaw": {
+        "title": "Verified statute research via Solon",
+        "body": "Every statutory reference is read live from Solon or official publishers (Fedlex, LexFind, gesetze.li) with source URLs and content hashes — eliminating fabricated citations."
+      }
+    },
+    "collab": {
+      "kicker": "How client and lawyer work together",
+      "title": "Four steps from initial intake to resolution.",
+      "lead": "Both sides stay in one encrypted matter workspace without duplicating files across email threads.",
+      "w1": {
+        "title": "1. Client prepares the matter",
+        "body": "The client runs a quick letter check, opens an encrypted matter, or runs a two-party AI settlement room to map the facts and deadlines."
+      },
+      "w2": {
+        "title": "2. Permissioned handoff to your practice",
+        "body": "The client sends an engagement request from your directory profile — sharing either an anonymised brief first or their full file."
+      },
+      "w3": {
+        "title": "3. Joint workspace with AI research",
+        "body": "Once you accept, you join the exact same encrypted matter thread alongside the client and Causius's grounded research tools."
+      },
+      "w4": {
+        "title": "4. Direct billing & clean closeout",
+        "body": "You advise, draft, mediate, or represent in court where admitted, and bill directly through your own page or OrangeCat at a transparent flat fee."
+      }
+    },
+    "solon": {
+      "kicker": "Live official-law foundation",
+      "title": "Connected directly to Solon.",
+      "liveBody": "Solon currently serves {acts} full official acts across {authorities} authorities with publisher links and SHA-256 hashes.",
+      "fallbackBody": "Solon keeps official statutes as hashed, verifiable public data for Causius's research and settlement workflows.",
+      "cta": "Inspect Solon"
     }
   }
 }

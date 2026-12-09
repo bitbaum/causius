@@ -27,7 +27,8 @@
     "sections": {
       "product": "Prodotto",
       "platform": "Piattaforma",
-      "open": "Allo scoperto"
+      "open": "Allo scoperto",
+      "solutions": "Soluzioni"
     },
     "links": {
       "matters": "Pratiche",
@@ -46,7 +47,11 @@
       "cases": "I suoi casi",
       "settlement": "Accordo IA",
       "clause": "Clausola contrattuale",
-      "investors": "Investitori"
+      "investors": "Investitori",
+      "forClients": "Per clienti & fondatori",
+      "forLawyers": "Per avvocati & studi",
+      "helperDesk": "Spazio studio",
+      "solonLaw": "Legge ufficiale via Solon"
     },
     "disclaimer": "Beta: in funzione, non ancora rilasciato. Ciò che Causius scrive è informazione giuridica, non consulenza legale. Per una consulenza la mette in contatto con persone che indicano le proprie qualifiche; la rappresentanza in tribunale spetta alle avvocate e agli avvocati verificati nel registro.",
     "openSource": "Open source con licenza MIT. Costruito a Zurigo.",
@@ -1511,7 +1516,8 @@
       "alternative": "Opzione alternativa",
       "litigationRisk": "Perché conviene cercare un accordo prima",
       "uncertainty": "Cosa dovrebbe valutare un giudice o un arbitro",
-      "draftTitle": "Bozza non vincolante di accordo transattivo"
+      "draftTitle": "Bozza non vincolante di accordo transattivo",
+      "solonSources": "Norme ufficiali verificate lette da Solon"
     },
     "errors": {
       "empty": "Descrivi le posizioni di Parte A e Parte B prima di avviare l'analisi.",
@@ -1737,6 +1743,180 @@
     "modelSection": {
       "kicker": "Scelta del modello",
       "title": "La tua chiave per il modello IA"
+    }
+  },
+  "MegaNav": {
+    "groups": {
+      "product": "Prodotto",
+      "solutions": "Soluzioni",
+      "trust": "Fiducia & Legge"
+    },
+    "investors": "Investitori",
+    "profileHub": "Profilo & privacy",
+    "items": {
+      "settlement": {
+        "title": "Accordo IA",
+        "desc": "Accusa, difesa e proposta equa in stanze sigillate per due parti."
+      },
+      "clause": {
+        "title": "Clausola contrattuale",
+        "desc": "Clausola di accordo IA pronta per term sheet, patti tra fondatori e contratti B2B."
+      },
+      "matters": {
+        "title": "Portale pratiche",
+        "desc": "Spazio cifrato con ricerca legale verificata, scadenze e approvazioni umane."
+      },
+      "quick": {
+        "title": "Controllo rapido",
+        "desc": "Leggi una lettera ufficiale o un PDF gratis senza account e con dati oscurati."
+      },
+      "cases": {
+        "title": "I tuoi casi",
+        "desc": "Controlli rapidi salvati privatamente in questo browser."
+      },
+      "forClients": {
+        "title": "Per Clienti & Fondatori",
+        "desc": "Risolvi controversie contrattuali, decodifica lettere ufficiali e scegli il tuo consulente."
+      },
+      "forLawyers": {
+        "title": "Per Avvocati, Studi & Mediatori",
+        "desc": "Ricevi pratiche già strutturate, collabora in stanze sigillate e mostra titoli verificati."
+      },
+      "helpers": {
+        "title": "Elenco",
+        "desc": "Trova avvocati, studi legali, mediatori e assistenti con badge chiari."
+      },
+      "helperDesk": {
+        "title": "Spazio studio",
+        "desc": "Registra studio, attività di mediazione o profilo individuale e gestisci le richieste."
+      },
+      "security": {
+        "title": "Sicurezza & Privacy",
+        "desc": "Oscuramento nel browser, cifratura AES-256-GCM e link #token=."
+      },
+      "solon": {
+        "title": "Biblioteca Solon",
+        "desc": "Leggi ufficiali conservate come dati pubblici verificabili e con hash."
+      },
+      "platform": {
+        "title": "Come è costruito",
+        "desc": "Architettura, open source e stato reale delle funzioni."
+      },
+      "ecosystem": {
+        "title": "Ecosistema",
+        "desc": "Come si collegano Causius, Solon, OrangeCat e Loki."
+      }
+    }
+  },
+  "ForClients": {
+    "metaTitle": "Per Clienti & Fondatori — Causius",
+    "metaDescription": "Risolvi le controversie prima delle ore fatturabili, leggi le lettere ufficiali in privato e lavora con avvocati verificati.",
+    "kicker": "Per clienti & fondatori",
+    "title": "Risolvi le controversie prima che inizino le ore fatturabili.",
+    "lede": "Pagamento bloccato, disaccordo tra fondatori o lettera ufficiale urgente: Causius ordina fatti, contratto e legge prima di spese legali sproporzionate.",
+    "ctaSettlement": "Apri accordo IA",
+    "ctaLetter": "Leggi una lettera, gratis",
+    "ctaPortal": "Apri portale pratiche",
+    "paths": {
+      "kicker": "Tre modi in cui Causius ti aiuta",
+      "title": "Uno spazio calmo dal primo avviso fino all'accordo firmato.",
+      "settlement": {
+        "title": "Controversie contrattuali & pagamenti",
+        "body": "Carica il PDF del contratto e avvia una stanza sigillata a due parti. Ciascuno invia in privato; Causius elabora accusa, difesa e opzioni eque a doppio cieco.",
+        "cta": "Avvia stanza sigillata"
+      },
+      "letters": {
+        "title": "Lettere ufficiali & scadenze",
+        "body": "Fotografa o carica un PDF. Nomi, IBAN e codici vengono oscurati nel browser prima dell'analisi, restituendo scadenza esatta, frase fonte e bozza di risposta.",
+        "cta": "Avvia controllo rapido"
+      },
+      "collaborate": {
+        "title": "Coinvolgi un avvocato alle tue condizioni",
+        "body": "Condividi la pratica già organizzata, anonimizzata di base, con un avvocato, studio o mediatore verificato nel registro pubblico.",
+        "cta": "Esplora elenco"
+      }
+    },
+    "day": {
+      "kicker": "Pensato per la vita reale",
+      "title": "Togli lo stress legale dalla tua giornata.",
+      "morning": {
+        "when": "Prima del lavoro",
+        "body": "Trasforma una busta o un'e-mail tesa in chiarezza in 2 minuti: scadenza reale e se serve agire oggi."
+      },
+      "workday": {
+        "when": "Durante il lavoro",
+        "body": "Basta venti e-mail accese: invia un link privato di accordo IA e resta concentrato sul tuo lavoro."
+      },
+      "evening": {
+        "when": "Dopo il lavoro",
+        "body": "Scadenze, bozze e conferme restano sigillate in un unico portale per chiudere il computer con serenità."
+      }
+    },
+    "solon": {
+      "kicker": "Ancorato alla legge ufficiale",
+      "title": "Collegato alla biblioteca verificabile Solon.",
+      "liveBody": "Causius consulta la banca dati aperta Solon ({acts} atti su {authorities} autorità tra cui Svizzera, Liechtenstein, Regno Unito, UE, Germania, Austria, Estonia e Lussemburgo) con link ufficiali e hash SHA-256.",
+      "fallbackBody": "Causius si collega a Solon affinché ogni citazione rimandi all'editore ufficiale con hash crittografico.",
+      "cta": "Esplora Solon",
+      "clauseCta": "Proteggi il prossimo contratto"
+    }
+  },
+  "ForLawyers": {
+    "metaTitle": "Per Avvocati, Studi & Mediatori — Causius",
+    "metaDescription": "Ricevi pratiche strutturate, collabora in stanze sigillate e mostra titoli verificati senza commissioni sugli onorari.",
+    "kicker": "Per avvocati, studi legali & mediatori",
+    "title": "Basta raccolta caotica. Dedica il tempo al giudizio legale.",
+    "lede": "I clienti arrivano con documenti estratti, scadenze verificate e sintesi accusa/difesa già ordinate in uno spazio cifrato.",
+    "ctaList": "Registra il tuo studio",
+    "ctaDirectory": "Vedi elenco",
+    "ctaSettlement": "Prova accordo IA",
+    "pillars": {
+      "kicker": "Costruito per studi legali seri",
+      "title": "Infrastruttura che rispetta i confini professionali.",
+      "intake": {
+        "title": "Raccolta strutturata, zero caos di PDF",
+        "body": "Niente più screenshot sfocati senza date: le pratiche arrivano con PDF estratti, scadenze citate, fatti pacifici e domande aperte."
+      },
+      "sharedRoom": {
+        "title": "Cliente + Avvocato + IA in una stanza sigillata",
+        "body": "Collaborate in un unico filo cifrato dove il cliente controlla l'anonimizzazione e ogni invio richiede conferma umana."
+      },
+      "credentials": {
+        "title": "Attestazioni crittografiche, zero percentuali",
+        "body": "Le iscrizioni all'albo vengono verificate nel registro pubblico e firmate con Ed25519 SD-JWT (il nome legale resta privato fino all'incarico). Fattura direttamente — Causius non trattiene percentuali."
+      },
+      "solonLaw": {
+        "title": "Ricerca normativa verificata via Solon",
+        "body": "Ogni norma viene letta in tempo reale da Solon o dagli editori ufficiali con URL e hash del contenuto."
+      }
+    },
+    "collab": {
+      "kicker": "Come cliente e avvocato lavorano insieme",
+      "title": "Quattro passi dalla raccolta alla soluzione.",
+      "lead": "Entrambe le parti restano nella stessa pratica cifrata senza duplicare file via e-mail.",
+      "w1": {
+        "title": "1. Il cliente prepara la pratica",
+        "body": "Controllo lettera, pratica sigillata o stanza di accordo IA ordinano fatti e scadenze."
+      },
+      "w2": {
+        "title": "2. Invio controllato al tuo studio",
+        "body": "Il cliente invia la richiesta dal tuo profilo, anonimizzata o completa."
+      },
+      "w3": {
+        "title": "3. Spazio condiviso con ricerca IA",
+        "body": "Dopo l'accettazione entri nello stesso filo cifrato con il cliente e gli strumenti verificati."
+      },
+      "w4": {
+        "title": "4. Fatturazione diretta e chiusura pulita",
+        "body": "Consigli, medi o rappresenti in tribunale dove abilitato e fatturi direttamente a tariffa chiara."
+      }
+    },
+    "solon": {
+      "kicker": "Fondazione normativa ufficiale",
+      "title": "Collegato direttamente a Solon.",
+      "liveBody": "Solon serve attualmente {acts} atti ufficiali completi su {authorities} autorità con link ufficiali e hash SHA-256.",
+      "fallbackBody": "Solon mantiene le leggi ufficiali come dati verificabili con hash per Causius.",
+      "cta": "Ispeziona Solon"
     }
   }
 }

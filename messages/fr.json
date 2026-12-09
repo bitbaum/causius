@@ -27,7 +27,8 @@
     "sections": {
       "product": "Produit",
       "platform": "Plateforme",
-      "open": "En public"
+      "open": "En public",
+      "solutions": "Solutions"
     },
     "links": {
       "matters": "Dossiers",
@@ -46,7 +47,11 @@
       "cases": "Vos dossiers",
       "settlement": "Règlement IA",
       "clause": "Clause contractuelle",
-      "investors": "Investisseurs"
+      "investors": "Investisseurs",
+      "forClients": "Pour clients & fondateurs",
+      "forLawyers": "Pour avocats & cabinets",
+      "helperDesk": "Espace cabinet",
+      "solonLaw": "Droit officiel via Solon"
     },
     "disclaimer": "Bêta : en service, pas encore publié. Ce que Causius écrit lui-même est de l'information juridique, pas du conseil juridique. Pour un conseil, il vous met en relation avec des personnes qui indiquent leurs titres ; la représentation devant un tribunal revient aux avocates et avocats vérifiés dans le registre.",
     "openSource": "Open source sous licence MIT. Construit à Zurich.",
@@ -1511,7 +1516,8 @@
       "alternative": "Option alternative",
       "litigationRisk": "Pourquoi régler avant d'escalader",
       "uncertainty": "Ce qu'un juge ou arbitre devrait trancher",
-      "draftTitle": "Projet d'accord de règlement non contraignant"
+      "draftTitle": "Projet d'accord de règlement non contraignant",
+      "solonSources": "Textes officiels vérifiés lus sur Solon"
     },
     "errors": {
       "empty": "Décrivez les positions de la partie A et de la partie B avant de lancer l'analyse.",
@@ -1737,6 +1743,180 @@
     "modelSection": {
       "kicker": "Choix du modèle",
       "title": "Votre propre clé de modèle IA"
+    }
+  },
+  "MegaNav": {
+    "groups": {
+      "product": "Produit",
+      "solutions": "Solutions",
+      "trust": "Confiance & Droit"
+    },
+    "investors": "Investisseurs",
+    "profileHub": "Profil & confidentialité",
+    "items": {
+      "settlement": {
+        "title": "Règlement IA",
+        "desc": "Offensive, défense et règlement équitable en salles scellées à deux parties."
+      },
+      "clause": {
+        "title": "Clause contractuelle",
+        "desc": "Clause de règlement IA à insérer dans vos term sheets, pactes et contrats B2B."
+      },
+      "matters": {
+        "title": "Portail dossiers",
+        "desc": "Espace chiffré avec recherche juridique sourcée, délais et validations humaines."
+      },
+      "quick": {
+        "title": "Vérification rapide",
+        "desc": "Lisez un courrier officiel ou un PDF gratuitement, sans compte et données masquées."
+      },
+      "cases": {
+        "title": "Vos cas",
+        "desc": "Vérifications rapides conservées localement dans ce navigateur."
+      },
+      "forClients": {
+        "title": "Pour Clients & Fondateurs",
+        "desc": "Réglez les litiges contractuels, décodez les courriers et choisissez votre conseil."
+      },
+      "forLawyers": {
+        "title": "Pour Avocats, Cabinets & Médiateurs",
+        "desc": "Recevez des dossiers pré-structurés, collaborez en salle scellée et affichez vos titres."
+      },
+      "helpers": {
+        "title": "Annuaire",
+        "desc": "Trouvez avocats, cabinets, médiateurs et assistants juridiques avec badges clairs."
+      },
+      "helperDesk": {
+        "title": "Espace cabinet",
+        "desc": "Référencez votre cabinet, pratique de médiation ou profil et gérez les demandes."
+      },
+      "security": {
+        "title": "Sécurité & Confidentialité",
+        "desc": "Masquage navigateur, chiffrement AES-256-GCM et liens d'accès #token=."
+      },
+      "solon": {
+        "title": "Bibliothèque Solon",
+        "desc": "Textes officiels conservés comme données publiques vérifiables et hachées."
+      },
+      "platform": {
+        "title": "Fonctionnement",
+        "desc": "Architecture, open source et état réel des capacités."
+      },
+      "ecosystem": {
+        "title": "Écosystème",
+        "desc": "Comment Causius, Solon, OrangeCat et Loki s'articulent."
+      }
+    }
+  },
+  "ForClients": {
+    "metaTitle": "Pour Clients & Fondateurs — Causius",
+    "metaDescription": "Réglez vos litiges avant les heures facturables, décodez les courriers en privé et collaborez avec des avocats vérifiés.",
+    "kicker": "Pour clients & fondateurs",
+    "title": "Réglez les litiges avant la première heure facturable.",
+    "lede": "Paiement de jalon bloqué, désaccord entre fondateurs ou courrier officiel urgent : Causius structure les faits, le contrat et le droit avant toute procédure coûteuse.",
+    "ctaSettlement": "Ouvrir le règlement IA",
+    "ctaLetter": "Lire un courrier, gratuit",
+    "ctaPortal": "Ouvrir le portail",
+    "paths": {
+      "kicker": "Trois usages concrets",
+      "title": "Un espace calme du premier courrier jusqu'à l'accord signé.",
+      "settlement": {
+        "title": "Litiges contractuels & paiements",
+        "body": "Chargez le PDF du contrat et créez une salle scellée à deux parties. Chaque côté soumet en privé ; Causius prépare offensive, défense et options équitables en double aveugle.",
+        "cta": "Créer une salle scellée"
+      },
+      "letters": {
+        "title": "Courriers officiels & délais",
+        "body": "Photographiez ou importez un PDF. Noms, IBAN et références sont masqués dans le navigateur pour obtenir délai exact, phrase source et projet de réponse.",
+        "cta": "Lancer une vérification"
+      },
+      "collaborate": {
+        "title": "Faire appel à un avocat selon vos règles",
+        "body": "Partagez votre dossier déjà organisé, anonymisé par défaut, avec un avocat, cabinet ou médiateur vérifié au registre public.",
+        "cta": "Parcourir l'annuaire"
+      }
+    },
+    "day": {
+      "kicker": "Pensé pour la vraie vie",
+      "title": "Retirez le stress juridique de votre journée.",
+      "morning": {
+        "when": "Avant le travail",
+        "body": "Transformez un courrier ou un e-mail tendu en diagnostic clair en 2 minutes : délai réel et besoin d'action immédiat ou non."
+      },
+      "workday": {
+        "when": "Pendant la journée",
+        "body": "Évitez vingt e-mails émotionnels : envoyez un lien privé de règlement IA et restez concentré sur votre activité."
+      },
+      "evening": {
+        "when": "En fin de journée",
+        "body": "Délais, projets et validations restent scellés au même endroit pour fermer l'ordinateur l'esprit libre."
+      }
+    },
+    "solon": {
+      "kicker": "Ancré dans le droit officiel",
+      "title": "Alimenté par la bibliothèque vérifiable Solon.",
+      "liveBody": "Causius interroge la base ouverte Solon ({acts} textes sur {authorities} autorités dont Suisse, Liechtenstein, Royaume-Uni, UE, Allemagne, Autriche, Estonie et Luxembourg) avec liens officiels et empreintes SHA-256.",
+      "fallbackBody": "Causius se connecte à la bibliothèque Solon afin que chaque citation renvoie à la source officielle avec empreinte cryptographique.",
+      "cta": "Explorer Solon",
+      "clauseCta": "Protéger votre prochain contrat"
+    }
+  },
+  "ForLawyers": {
+    "metaTitle": "Pour Avocats, Cabinets & Médiateurs — Causius",
+    "metaDescription": "Recevez des dossiers structurés, collaborez en salle scellée et affichez des titres vérifiés sans partage d'honoraires.",
+    "kicker": "Pour avocats, cabinets & médiateurs",
+    "title": "Oubliez l'accueil chaotique. Consacrez votre temps au jugement juridique.",
+    "lede": "Vos clients arrivent avec documents extraits, délais vérifiés et synthèses offensive/défense déjà structurés dans un espace chiffré.",
+    "ctaList": "Référencer votre cabinet",
+    "ctaDirectory": "Voir l'annuaire",
+    "ctaSettlement": "Tester le règlement IA",
+    "pillars": {
+      "kicker": "Conçu pour les cabinets exigeants",
+      "title": "Une infrastructure qui respecte la déontologie.",
+      "intake": {
+        "title": "Dossiers structurés dès le premier jour",
+        "body": "Fini les captures floues sans dates : chaque mandat arrive avec PDF extraits, délais sourcés, faits incontestés et points ouverts."
+      },
+      "sharedRoom": {
+        "title": "Client + Avocat + IA dans une salle scellée",
+        "body": "Collaborez dans un fil chiffré unique où le client maîtrise l'anonymisation et où chaque envoi exige une validation humaine."
+      },
+      "credentials": {
+        "title": "Attestations cryptographiques, zéro commission",
+        "body": "Les admissions au barreau sont vérifiées au registre public et signées en Ed25519 SD-JWT (votre nom légal reste privé jusqu'au mandat). Facturez directement — Causius ne prélève aucun pourcentage."
+      },
+      "solonLaw": {
+        "title": "Recherche statutaire vérifiée via Solon",
+        "body": "Chaque texte légal est lu en direct depuis Solon ou les éditeurs officiels avec URL et empreinte SHA-256."
+      }
+    },
+    "collab": {
+      "kicker": "Comment client et avocat travaillent ensemble",
+      "title": "Quatre étapes de la prise en charge à la résolution.",
+      "lead": "Les deux parties travaillent dans le même dossier scellé sans multiplier les pièces jointes.",
+      "w1": {
+        "title": "1. Le client prépare son dossier",
+        "body": "Vérification de courrier, dossier scellé ou règlement IA posent les faits et les délais."
+      },
+      "w2": {
+        "title": "2. Transmission maîtrisée à votre cabinet",
+        "body": "Le client vous sollicite depuis votre profil, en mode anonymisé ou complet."
+      },
+      "w3": {
+        "title": "3. Espace partagé avec recherche IA",
+        "body": "Après acceptation, vous rejoignez le même fil chiffré avec le client et les outils sourcés."
+      },
+      "w4": {
+        "title": "4. Facturation directe & clôture propre",
+        "body": "Vous conseillez, médiez ou représentez au tribunal et facturez directement au forfait."
+      }
+    },
+    "solon": {
+      "kicker": "Socle juridique officiel",
+      "title": "Connecté directement à Solon.",
+      "liveBody": "Solon sert actuellement {acts} textes officiels complets sur {authorities} autorités avec liens officiels et empreintes SHA-256.",
+      "fallbackBody": "Solon maintient les lois officielles comme données hachées et vérifiables pour Causius.",
+      "cta": "Inspecter Solon"
     }
   }
 }

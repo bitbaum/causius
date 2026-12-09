@@ -13,6 +13,8 @@ export const ROUTES = {
   settlement: "/settlement",
   settlementRoom: (id: string) => `/settlement/room/${id}`,
   clause: "/clause",
+  forClients: "/for-clients",
+  forLawyers: "/for-lawyers",
   helpers: "/helpers",
   helperById: (id: string) => `/helpers/${id}`,
   helperDesk: "/helper",
