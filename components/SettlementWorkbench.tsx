@@ -53,6 +53,8 @@ export function SettlementWorkbench() {
   const [createdRoom, setCreatedRoom] = useState<CreatedRoomLinks | null>(null);
   const [copiedLink, setCopiedLink] = useState<"a" | "b" | null>(null);
   const [copiedDraft, setCopiedDraft] = useState(false);
+  const [extractingPdf, setExtractingPdf] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
 
   const combinedInput = useMemo(
     () => [title, contract, partyALabel, partyAFacts, partyBLabel, partyBFacts].join("\n"),
@@ -188,6 +190,39 @@ export function SettlementWorkbench() {
       setTimeout(() => setCopiedDraft(false), 2500);
     } catch {
       setCopiedDraft(false);
+    }
+  }
+
+  function downloadDraft(text: string, id: string) {
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `causius-settlement-draft-${id}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function handlePdfUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setPdfError(null);
+    setExtractingPdf(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch(API.extractPdf, { method: "POST", body: form });
+      const data = (await res.json().catch(() => ({}))) as { text?: string; error?: string };
+      if (!res.ok || !data.text) {
+        setPdfError(t("form.pdfFailed"));
+        return;
+      }
+      setContract((prev) => (prev.trim() ? `${prev.trim()}\n\n${data.text}` : data.text!));
+    } catch {
+      setPdfError(t("errors.offline"));
+    } finally {
+      setExtractingPdf(false);
     }
   }
 
@@ -371,15 +406,31 @@ export function SettlementWorkbench() {
                 </div>
               </div>
 
-              <TextBox
-                id="r-contract"
-                label={t("form.contract")}
-                value={contract}
-                onChange={(e) => setContract(e.target.value)}
-                placeholder={t("form.contractPlaceholder")}
-                rows={5}
-                voiceNote={false}
-              />
+              <div className="grid gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs text-fg-secondary">{t("form.pdfHint")}</span>
+                  <label className={`${btnQuiet} cursor-pointer`}>
+                    {extractingPdf ? t("form.pdfReading") : t("form.pdfUpload")}
+                    <input
+                      type="file"
+                      accept="application/pdf"
+                      onChange={(e) => void handlePdfUpload(e)}
+                      disabled={extractingPdf}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+                {pdfError && <p className={errorText}>{pdfError}</p>}
+                <TextBox
+                  id="r-contract"
+                  label={t("form.contract")}
+                  value={contract}
+                  onChange={(e) => setContract(e.target.value)}
+                  placeholder={t("form.contractPlaceholder")}
+                  rows={5}
+                  voiceNote={false}
+                />
+              </div>
 
               <TextBox
                 id="r-party-a-facts"
@@ -453,15 +504,31 @@ export function SettlementWorkbench() {
             </div>
           </div>
 
-          <TextBox
-            id="s-contract"
-            label={t("form.contract")}
-            value={contract}
-            onChange={(e) => setContract(e.target.value)}
-            placeholder={t("form.contractPlaceholder")}
-            rows={5}
-            voiceNote={false}
-          />
+          <div className="grid gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-fg-secondary">{t("form.pdfHint")}</span>
+              <label className={`${btnQuiet} cursor-pointer`}>
+                {extractingPdf ? t("form.pdfReading") : t("form.pdfUpload")}
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  onChange={(e) => void handlePdfUpload(e)}
+                  disabled={extractingPdf}
+                  className="sr-only"
+                />
+              </label>
+            </div>
+            {pdfError && <p className={errorText}>{pdfError}</p>}
+            <TextBox
+              id="s-contract"
+              label={t("form.contract")}
+              value={contract}
+              onChange={(e) => setContract(e.target.value)}
+              placeholder={t("form.contractPlaceholder")}
+              rows={5}
+              voiceNote={false}
+            />
+          </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="grid gap-3">
@@ -681,13 +748,22 @@ export function SettlementWorkbench() {
               <div className={`${card} bg-surface-public`}>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
                   <span className="kicker">{t("sections.draftTitle")}</span>
-                  <button
-                    type="button"
-                    onClick={() => copyDraft(activeResult.agreementDraft)}
-                    className={btnPrimary}
-                  >
-                    {copiedDraft ? t("actions.copiedDraft") : t("actions.copyDraft")}
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => downloadDraft(activeResult.agreementDraft, activeResult.id)}
+                      className={btnQuiet}
+                    >
+                      {t("actions.downloadDraft")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => copyDraft(activeResult.agreementDraft)}
+                      className={btnPrimary}
+                    >
+                      {copiedDraft ? t("actions.copiedDraft") : t("actions.copyDraft")}
+                    </button>
+                  </div>
                 </div>
                 <pre className="mt-5 whitespace-pre-wrap font-sans text-sm leading-relaxed text-fg-primary">
                   {activeResult.agreementDraft}

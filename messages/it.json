@@ -6,7 +6,7 @@
   "Nav": {
     "main": "Principale",
     "cases": "I suoi casi",
-    "helpers": "Aiutanti",
+    "helpers": "Professionisti",
     "settings": "Impostazioni",
     "newCase": "Nuovo caso",
     "beta": "Beta",
@@ -19,7 +19,7 @@
     "menu": "Menu",
     "skip": "Vai al contenuto",
     "dark": "Modalità scura",
-    "helperDesk": "Aiutare altri",
+    "helperDesk": "Studi & professionisti",
     "settlement": "Accordo"
   },
   "Footer": {
@@ -32,7 +32,7 @@
     "links": {
       "matters": "Pratiche",
       "quick": "Verifica rapida di una lettera",
-      "helpers": "Aiutanti",
+      "helpers": "Studi & professionisti",
       "settings": "Impostazioni",
       "platform": "Come è costruito",
       "security": "Sicurezza",
@@ -45,7 +45,8 @@
       "solon": "Causius su Solon",
       "cases": "I suoi casi",
       "settlement": "Accordo IA",
-      "clause": "Clausola contrattuale"
+      "clause": "Clausola contrattuale",
+      "investors": "Investitori"
     },
     "disclaimer": "Beta: in funzione, non ancora rilasciato. Ciò che Causius scrive è informazione giuridica, non consulenza legale. Per una consulenza la mette in contatto con persone che indicano le proprie qualifiche; la rappresentanza in tribunale spetta alle avvocate e agli avvocati verificati nel registro.",
     "openSource": "Open source con licenza MIT. Costruito a Zurigo.",
@@ -315,8 +316,8 @@
   "Helpers": {
     "metaTitle": "Aiutanti",
     "metaDescription": "Trovare aiuto per una pratica giuridica: Causius IA e persone che indicano le proprie qualifiche, ciascuna segnalata come verificata nel registro o secondo il fornitore.",
-    "eyebrow": "Aiutanti",
-    "title": "Scelga chi la aiuta",
+    "eyebrow": "Avvocati, studi & mediatori",
+    "title": "Scegli chi ti assiste",
     "lead": "Chiunque può iscriversi, con il proprio nome o sotto pseudonimo, con le qualifiche che possiede. Per ciascuna è indicato se Causius l'ha verificata nel registro o se la dichiara il fornitore. Sceglie lei.",
     "search": "Cercare per nome o per attività",
     "filters": {
@@ -330,9 +331,9 @@
     "clear": "Azzerare i filtri",
     "noneYet": "Non è ancora elencato nessuno.",
     "unavailable": "Al momento non è possibile leggere l'elenco.",
-    "offerTitle": "Aiutare altri",
-    "offerBody": "Si iscriva con le qualifiche che possiede, o iscriva un servizio di IA che gestisce.",
-    "offerCta": "Diventare aiutante",
+    "offerTitle": "Studi & professionisti",
+    "offerBody": "Registra il tuo studio legale, attività di mediazione, titoli o servizio IA e ricevi pratiche strutturate.",
+    "offerCta": "Registra lo studio",
     "ai": {
       "line": "Legge, ricerca, redige e sorveglia i termini, su una pratica sigillata. Gratis.",
       "start": "Aprire una pratica"
@@ -1107,6 +1108,14 @@
       "lawyer": {
         "name": "Avvocata o avvocato",
         "does": "Consiglia e aiuta. La rappresenta in tribunale dove l'abilitazione è verificata nel registro."
+      },
+      "mediator": {
+        "name": "Mediatore",
+        "does": "Facilita accordi neutrali e negoziazioni strutturate tra le parti. Non rappresenta nessuna parte in tribunale."
+      },
+      "firm": {
+        "name": "Studio legale",
+        "does": "Studio o team che offre consulenza, raccolta pratiche strutturata e rappresentanza tramite avvocati verificati nel registro."
       }
     },
     "causius": "Causius IA",
@@ -1128,7 +1137,9 @@
       "ai": "Servizio di IA",
       "assistant": "Assistente legale",
       "lawyerChecked": "Avvocata o avvocato · verificato nel registro",
-      "lawyerStated": "Avvocata o avvocato · secondo il fornitore"
+      "lawyerStated": "Avvocata o avvocato · secondo il fornitore",
+      "mediator": "Mediatore",
+      "firm": "Studio legale"
     }
   },
   "Helper": {
@@ -1167,14 +1178,16 @@
       },
       "preview": "La sua richiesta, così come la leggerà",
       "alsoHide": "Un nome o una parola da nascondere ancora",
-      "hide": "Nascondere"
+      "hide": "Nascondere",
+      "privacyHint": "Scegli tu cosa condividere. Invia la pratica anonimizzata per impostazione predefinita e rivela il tuo nome solo se confermi l'incarico."
     },
-    "credentials": "Qualifiche"
+    "credentials": "Qualifiche",
+    "inspectToken": "Ispeziona l'attestazione crittografica"
   },
   "HelperDesk": {
-    "metaTitle": "Il suo profilo di aiutante",
-    "title": "Aiutare altri",
-    "lead": "Si iscriva con il suo nome o sotto pseudonimo. Le persone la trovano nell'elenco e le chiedono aiuto per la loro pratica.",
+    "metaTitle": "Spazio studio & professionista",
+    "title": "Studi & professionisti",
+    "lead": "Registra il tuo studio, attività di mediazione o profilo con nome reale o pseudonimo e ricevi pratiche pre-strutturate.",
     "signIn": "Accedere per diventare aiutante",
     "public": "Tutto ciò che si trova in questa sezione è pubblico.",
     "kind": "Sono",
@@ -1446,7 +1459,8 @@
       "copyDraft": "Copia bozza di accordo",
       "copiedDraft": "Copiato",
       "addClause": "Inserisci questa clausola nel prossimo contratto",
-      "findHelper": "Verifica con un professionista"
+      "findHelper": "Verifica con un professionista",
+      "downloadDraft": "Scarica bozza (.txt)"
     },
     "form": {
       "title": "Titolo della controversia (facoltativo)",
@@ -1465,7 +1479,11 @@
       "hiddenCount": "{count} nascosti",
       "sharedModel": "Catena gratuita condivisa",
       "submit": "Costruisci accusa, difesa e accordo",
-      "running": "Preparazione di entrambe le posizioni…"
+      "running": "Preparazione di entrambe le posizioni…",
+      "pdfHint": "Incolla il contratto o carica un PDF (letto in memoria, mai salvato).",
+      "pdfUpload": "Carica contratto PDF",
+      "pdfReading": "Lettura PDF…",
+      "pdfFailed": "Impossibile estrarre testo da questo PDF. Incolla direttamente le clausole."
     },
     "result": {
       "exampleBadge": "Esempio inventato",
@@ -1626,6 +1644,99 @@
       "shortFacts": "Scrivi almeno 10 caratteri per la tua dichiarazione.",
       "submitFailed": "Impossibile salvare la dichiarazione al momento.",
       "decideFailed": "Impossibile registrare la decisione al momento."
+    }
+  },
+  "Investors": {
+    "metaTitle": "Investitori — Causius",
+    "metaDescription": "Fatti verificabili, architettura dal vivo e tesi multi-mercato per Causius Accordo IA.",
+    "kicker": "Profilo investitori",
+    "title": "Accordo IA come prima linea di difesa.",
+    "lede": "Ogni dato qui sotto rimanda a codice o schermate verificabili. Scritto una sola volta in inglese per evitare scostamenti tra traduzioni.",
+    "ctaSettlement": "Apri accordo IA",
+    "ctaClause": "Ottieni la clausola",
+    "metricsTitle": "Verificabile oggi",
+    "metricsDate": "Rilevato il {date}"
+  },
+  "AccountHub": {
+    "kicker": "Profilo personale",
+    "staffReview": "Coda di verifica",
+    "securityScore": "Sicurezza {done}/{total}",
+    "calm": {
+      "all_clear": {
+        "title": "Nulla di urgente oggi.",
+        "detail": "Nessuna scadenza superata né conferme in sospeso. Avvia una pratica, un accordo IA o un controllo rapido quando vuoi."
+      },
+      "upcoming": {
+        "title": "Tutto tranquillo — prossima scadenza in vista.",
+        "detail": "La prossima scadenza aperta è tra {days} giorni ({title}). Oggi non serve agire."
+      },
+      "action_needed": {
+        "title": "Elementi in attesa della tua attenzione.",
+        "detail": "{approvals} conferme in attesa · {overdue} scadenze passate · {requests} richieste clienti."
+      }
+    },
+    "actions": {
+      "matters": "Apri le mie pratiche",
+      "settlement": "Accordo IA",
+      "clause": "Clausola contrattuale",
+      "quickCheck": "Controllo rapido lettera"
+    },
+    "matters": {
+      "kicker": "Pratiche e scadenze",
+      "viewAll": "Tutte le pratiche",
+      "open": "Aperte",
+      "approvals": "Conferme",
+      "helping": "In consulenza",
+      "nextDeadlines": "Prossime scadenze",
+      "daysLeft": "tra {count}g",
+      "noDeadlines": "Nessuna scadenza legale imminente registrata sulle pratiche aperte."
+    },
+    "helper": {
+      "kicker": "Profilo studio & professionista",
+      "status": {
+        "listed": "Visibile nell'elenco pubblico",
+        "paused": "In pausa — nascosto nell'elenco",
+        "draft": "Bozza — non ancora pubblico"
+      },
+      "checked": "Verificato nel registro",
+      "stated": "Dichiarato",
+      "requests": "Richieste in attesa",
+      "openDesk": "Apri spazio studio",
+      "viewPublic": "Vedi profilo pubblico",
+      "emptyTitle": "Non ancora registrato come studio o professionista",
+      "emptyBody": "Studi legali, avvocati, mediatori e assistenti legali possono elencare titoli e ricevere pratiche pre-strutturate.",
+      "becomeHelper": "Registra lo studio"
+    },
+    "privacy": {
+      "kicker": "Scudo privacy",
+      "title": "Parole sempre nascoste all'IA",
+      "body": "Aggiungi una volta nomi, datori di lavoro, locatori o codici. Salvati solo in questo browser e oscurati automaticamente prima di ogni controllo rapido.",
+      "addPlaceholder": "Aggiungi parola o nome (separati da virgola)…",
+      "addButton": "Nascondi",
+      "autoHidden": "nome account (nascosto nelle pratiche)",
+      "removeWord": "Rimuovi {word}",
+      "empty": "Nessuna parola personalizzata salvata in questo browser."
+    },
+    "device": {
+      "kicker": "Questo browser",
+      "title": "Archivio locale del dispositivo",
+      "quickCases": "Controlli rapidi nel browser",
+      "hiddenWords": "Parole nascoste personalizzate",
+      "model": "Modello IA",
+      "sharedModel": "Catena gratuita condivisa",
+      "openCases": "Apri i tuoi casi",
+      "manageModel": "Gestisci modello IA"
+    },
+    "securitySection": {
+      "kicker": "Accesso e sicurezza",
+      "title": "Sicurezza e account",
+      "email": "E-mail confermata",
+      "twoFactor": "Autenticazione a due fattori",
+      "methods": "Metodo di accesso attivo"
+    },
+    "modelSection": {
+      "kicker": "Scelta del modello",
+      "title": "La tua chiave per il modello IA"
     }
   }
 }

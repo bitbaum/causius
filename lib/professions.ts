@@ -18,7 +18,7 @@ import { TRANSLATION_LANGUAGES } from "./languages";
  * entered in the register. So court representation is offered only by a
  * provider whose bar admission is checked (`mayRepresent`).
  */
-export const HELPER_KINDS = ["ai", "assistant", "lawyer"] as const;
+export const HELPER_KINDS = ["ai", "assistant", "mediator", "lawyer", "firm"] as const;
 export type HelperKind = (typeof HELPER_KINDS)[number];
 
 /**
@@ -54,7 +54,9 @@ export interface Profession {
 export const PROFESSIONS: Record<HelperKind, Profession> = {
   ai: { operated: true },
   assistant: { operated: false },
+  mediator: { operated: false },
   lawyer: { operated: false },
+  firm: { operated: true },
 };
 
 /** Languages a helper may list: the ones a letter can be translated into. A closed list, so a filter means something. */

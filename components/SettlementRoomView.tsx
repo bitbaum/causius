@@ -186,6 +186,17 @@ export function SettlementRoomView({ roomId }: { roomId: string }) {
     }
   }
 
+  function downloadDraft() {
+    if (!room?.analysis) return;
+    const blob = new Blob([room.analysis.agreementDraft], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `causius-settlement-draft-${room.id}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   function downloadJson() {
     if (!room?.analysis) return;
     const blob = new Blob([JSON.stringify(room.analysis, null, 2)], { type: "application/json" });
@@ -453,13 +464,18 @@ export function SettlementRoomView({ roomId }: { roomId: string }) {
               <div className={`${card} bg-surface-public`}>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
                   <span className="kicker">{t("sections.draftTitle")}</span>
-                  <button
-                    type="button"
-                    onClick={() => copyDraft(room.analysis!.agreementDraft)}
-                    className={btnPrimary}
-                  >
-                    {copiedDraft ? t("actions.copiedDraft") : t("actions.copyDraft")}
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={downloadDraft} className={btnQuiet}>
+                      {t("actions.downloadDraft")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => copyDraft(room.analysis!.agreementDraft)}
+                      className={btnPrimary}
+                    >
+                      {copiedDraft ? t("actions.copiedDraft") : t("actions.copyDraft")}
+                    </button>
+                  </div>
                 </div>
                 <pre className="mt-5 whitespace-pre-wrap font-sans text-sm leading-relaxed text-fg-primary">
                   {room.analysis.agreementDraft}

@@ -31,6 +31,7 @@ const SECTIONS = [
     links: [
       { key: "roadmap", href: ROUTES.roadmap },
       { key: "changelog", href: ROUTES.changelog },
+      { key: "investors", href: ROUTES.investors },
     ],
   },
 ] as const;

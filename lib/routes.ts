@@ -29,6 +29,7 @@ export const ROUTES = {
   authError: "/auth/error",
   roadmap: "/roadmap",
   changelog: "/changelog",
+  investors: "/investors",
 } as const;
 
 /**
