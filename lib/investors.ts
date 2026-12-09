@@ -57,6 +57,11 @@ export const INVESTOR_METRICS: readonly InvestorMetric[] = [
     verify: "/en/clause",
   },
   {
+    label: "Official statute backbone",
+    value: "Live Solon API integration (75,110 acts across 92 authorities incl. CH, LI, UK, EU, DE, AT, EE, LUX)",
+    verify: "https://solon.orangecat.ch/api/v1/law/coverage",
+  },
+  {
     label: "Jurisdiction coverage",
     value: `${MARKETS.length} live official-statute markets (CH 26 cantons, LI) + ${COUNTRIES.length} pickable global countries`,
     verify: "lib/jurisdictions.ts",
