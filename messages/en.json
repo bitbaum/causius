@@ -6,7 +6,7 @@
   "Nav": {
     "main": "Main",
     "cases": "Your cases",
-    "helpers": "Professionals",
+    "helpers": "Marketplace",
     "settings": "Settings",
     "newCase": "New case",
     "beta": "Beta",
@@ -19,7 +19,7 @@
     "menu": "Menu",
     "skip": "Skip to content",
     "dark": "Dark mode",
-    "helperDesk": "For firms & professionals",
+    "helperDesk": "Advise & earn",
     "settlement": "Settlement"
   },
   "Footer": {
@@ -33,7 +33,7 @@
     "links": {
       "matters": "Matters",
       "quick": "Quick letter check",
-      "helpers": "Professionals & firms",
+      "helpers": "Global marketplace",
       "settings": "Settings",
       "platform": "How it is built",
       "security": "Security",
@@ -49,8 +49,8 @@
       "clause": "Contract clause",
       "investors": "Investors",
       "forClients": "For clients & founders",
-      "forLawyers": "For lawyers & firms",
-      "helperDesk": "Practice desk",
+      "forLawyers": "For advisors, firms & counsel",
+      "helperDesk": "Advisor & firm desk",
       "solonLaw": "Official law via Solon"
     },
     "disclaimer": "Beta: running, not released. What Causius itself writes is legal information, not legal advice. For advice it connects you to people who list their credentials; representation in court is for lawyers checked against the register.",
@@ -181,7 +181,7 @@
       "title": "People in the loop",
       "assistant": "A marketplace: providers list their credentials, each marked “Checked against the register” or “As stated by the provider”. You choose.",
       "lawyer": "Lawyers and firms use the same case tool. Representation in court goes to lawyers checked against the register.",
-      "find": "Find a helper",
+      "find": "Find an advisor",
       "offer": "Help others"
     }
   },
@@ -279,7 +279,7 @@
       "assistant": "Legal assistant",
       "lawyer": "Lawyer checked against the register"
     },
-    "findHelper": "Find a helper",
+    "findHelper": "Find an advisor",
     "aiNotice": "Written by an AI model; it can be wrong. The letter is what counts.",
     "export": "Export full case file",
     "saveCopy": "Save a copy to your cases",
@@ -289,7 +289,7 @@
     "notHereTitle": "This case is not on this device",
     "notHereBody": "Cases stay in the browser that made them. Import an exported file instead.",
     "goCases": "Go to your cases",
-    "exportAnon": "Export for a helper (anonymised)"
+    "exportAnon": "Export for an advisor (anonymised)"
   },
   "Deadline": {
     "source": {
@@ -319,11 +319,11 @@
     "addToCalendar": "Add to calendar"
   },
   "Helpers": {
-    "metaTitle": "Helpers",
+    "metaTitle": "Global Advisors & Counsel",
     "metaDescription": "Find help with a legal matter: Causius AI and people who list the credentials they have, each marked as checked against the register or as stated by the provider.",
-    "eyebrow": "Lawyers, firms & mediators",
-    "title": "Choose who advises you",
-    "lead": "Anyone may list, under a name or a pseudonym, with the credentials they have. Each credential says whether Causius checked it against the register or the provider states it. You choose.",
+    "eyebrow": "Global marketplace",
+    "title": "Anyone with real expertise. Anywhere on earth.",
+    "lead": "Pseudonymous specialists from anywhere in the world, mediators, AI services, law firms, and register-checked lawyers — with transparent credentials and zero gatekeeping.",
     "search": "Search by name or what they do",
     "filters": {
       "kind": "Kind",
@@ -332,13 +332,13 @@
       "area": "Area",
       "court": "Can represent you in court"
     },
-    "count": "{count, plural, =0 {No one matches} one {# helper} other {# helpers}}",
+    "count": "{count, plural, =0 {No one matches} one {# provider} other {# providers}}",
     "clear": "Clear filters",
     "noneYet": "No one is listed yet.",
     "unavailable": "The directory cannot be read right now.",
-    "offerTitle": "For firms & professionals",
-    "offerBody": "List your law firm, mediation practice, individual credentials, or AI service and receive structured client intakes.",
-    "offerCta": "List your practice",
+    "offerTitle": "Advise & help people globally",
+    "offerBody": "List under your name or a pseudonym with whatever credentials or track record you have — from independent global advisors to law firms and AI operators.",
+    "offerCta": "Join the marketplace",
     "ai": {
       "line": "Reads, researches, drafts and keeps deadlines, on a sealed matter. Free.",
       "start": "Start a matter"
@@ -354,7 +354,7 @@
         "body": "A lawyer's name and register number stay sealed. The public sees a signed statement that the admission was checked; a client sees the name when the lawyer takes their matter."
       },
       "share": {
-        "title": "You choose what a helper sees",
+        "title": "You choose what an advisor sees",
         "body": "Without your personal details by default; you can end their access at any time."
       },
       "court": {
@@ -362,7 +362,7 @@
         "body": "Representing you in court is for lawyers entered in the register. Other providers advise and help, and hand over when you need one."
       }
     },
-    "soon": "Helpers will appear here once they list themselves.",
+    "soon": "Advisors, firms, and mediators will appear here once listed.",
     "courtCta": "Need someone in court? See lawyers checked against the register"
   },
   "Settings": {
@@ -456,7 +456,7 @@
     "role": "Role",
     "roles": {
       "customer": "Customer",
-      "helper": "Helper",
+      "helper": "Advisor",
       "professional": "Professional",
       "staff": "Staff",
       "admin": "Administrator"
@@ -788,7 +788,7 @@
       },
       "honest": {
         "title": "Nothing claimed that is not true",
-        "body": "No invented statute, deadline, helper or testimonial. Its own output is legal information, not legal advice."
+        "body": "No invented statute, deadline, advisor or testimonial. Its own output is legal information, not legal advice."
       },
       "open": {
         "title": "Open source",
@@ -1121,6 +1121,10 @@
       "firm": {
         "name": "Law firm / Practice",
         "does": "A legal practice or team offering advice, structured intake, and representation where register-checked lawyers act."
+      },
+      "advisor": {
+        "name": "Global advisor / Specialist",
+        "does": "Shares practical expertise, research, strategy, or cross-border experience from anywhere in the world, named or pseudonymous. Does not represent you in court."
       }
     },
     "causius": "Causius AI",
@@ -1144,11 +1148,12 @@
       "lawyerChecked": "Lawyer · checked against the register",
       "lawyerStated": "Lawyer · as stated by the provider",
       "mediator": "Mediator",
-      "firm": "Law firm / Practice"
+      "firm": "Law firm / Practice",
+      "advisor": "Global advisor"
     }
   },
   "Helper": {
-    "metaTitle": "{name} · Helper",
+    "metaTitle": "{name} · Marketplace",
     "places": "Where",
     "languages": "Languages",
     "areas": "Areas",
@@ -1157,7 +1162,7 @@
     "checkedBody": "Causius read the public register for {place} on {date}. The statement below is signed and names the place, not the person.",
     "checkIt": "Check the signature",
     "valid": "Valid until {date}",
-    "back": "All helpers",
+    "back": "All advisors & counsel",
     "ask": {
       "title": "Ask for help",
       "matter": "Your matter",
@@ -1176,7 +1181,7 @@
       "errors": {
         "already_asked": "You already asked them about this matter.",
         "own_profile": "That is your own profile.",
-        "helper_unavailable": "This helper is not available any more.",
+        "helper_unavailable": "This advisor is not available any more.",
         "rate_limited": "Too many requests in a short time. Wait a little.",
         "not_configured": "Requests are not switched on for this site yet.",
         "unknown": "That did not work. Try again."
@@ -1190,10 +1195,10 @@
     "inspectToken": "Inspect cryptographic attestation"
   },
   "HelperDesk": {
-    "metaTitle": "Practice & professional desk",
-    "title": "For firms & professionals",
-    "lead": "List your firm, mediation practice, or individual profile under your name or a pseudonym and receive pre-structured matters.",
-    "signIn": "Sign in to become a helper",
+    "metaTitle": "Advisor & firm desk",
+    "title": "Advise, mediate, or list your firm",
+    "lead": "Open to everyone worldwide — pseudonymous specialists, mediators, AI operators, and register-checked lawyers or law firms. Choose what credentials to show and receive structured matters.",
+    "signIn": "Sign in to join the marketplace",
     "public": "Everything in this section is public.",
     "kind": "I am",
     "name": "Public name",
@@ -1222,8 +1227,8 @@
       "listing": "Hidden. Choose Listed to appear.",
       "language": "Add at least one language to appear."
     },
-    "delete": "Delete my helper profile",
-    "deleteConfirm": "Delete your helper profile? Your requests and checked admissions go with it. Your own matters stay.",
+    "delete": "Delete my provider profile",
+    "deleteConfirm": "Delete your provider profile? Your requests and checked admissions go with it. Your own matters stay.",
     "credential": {
       "title": "Your credentials",
       "lead": "List what you have. Each one is public with the badge “As stated by the provider”. A bar admission can be checked: a person at Causius reads the public register, and then it shows “Checked against the register”. Your name and number stay sealed until you take a client's matter.",
@@ -1264,12 +1269,12 @@
       "no_profile": "Save your profile first.",
       "already_answered": "This request was already answered.",
       "rate_limited": "Too many changes in a short time. Wait a little.",
-      "not_configured": "Helper profiles are not switched on for this site yet.",
+      "not_configured": "Provider profiles are not switched on for this site yet.",
       "unknown": "That did not work. Try again."
     },
     "roleLegend": "Who is this account for?",
     "forClient": "I need help with a legal matter",
-    "forHelper": "I help others"
+    "forHelper": "I advise others"
   },
   "Review": {
     "metaTitle": "Review",
@@ -1464,7 +1469,7 @@
       "copyDraft": "Copy term sheet draft",
       "copiedDraft": "Copied",
       "addClause": "Put this clause in your next contract",
-      "findHelper": "Review with a human helper",
+      "findHelper": "Review with a human advisor or counsel",
       "downloadDraft": "Download draft (.txt)"
     },
     "form": {
@@ -1779,16 +1784,16 @@
         "desc": "Resolve contract disputes, decode official letters, and engage counsel on your terms."
       },
       "forLawyers": {
-        "title": "For Lawyers, Firms & Mediators",
-        "desc": "Receive pre-structured client matters, collaborate in sealed rooms, and list verified credentials."
+        "title": "For Advisors, Firms & Counsel",
+        "desc": "Open global marketplace for pseudonymous specialists, mediators, law firms, and register-checked lawyers."
       },
       "helpers": {
-        "title": "Directory",
-        "desc": "Find lawyers, law firms, mediators, and legal assistants with clear credential badges."
+        "title": "Global Marketplace",
+        "desc": "Browse global advisors, mediators, law firms, AI services, and register-checked lawyers."
       },
       "helperDesk": {
-        "title": "Practice Desk",
-        "desc": "List your firm, mediation practice, or individual profile and manage client requests."
+        "title": "Advisor & Firm Desk",
+        "desc": "List your profile or firm (named or pseudonymous) and receive structured client matters."
       },
       "security": {
         "title": "Security & Privacy",
@@ -1862,28 +1867,28 @@
     }
   },
   "ForLawyers": {
-    "metaTitle": "For Lawyers, Firms & Mediators — Causius",
-    "metaDescription": "Receive pre-structured client matters, collaborate in encrypted shared rooms, and list register-checked bar credentials with zero fee splitting.",
-    "kicker": "For lawyers, law firms & mediators",
-    "title": "Skip messy intake. Spend your time on legal judgment.",
-    "lede": "Causius brings you clients whose documents, timelines, verified deadlines, and symmetric offense/defense briefs are already organised inside an encrypted workspace.",
-    "ctaList": "List your firm or practice",
-    "ctaDirectory": "View directory",
+    "metaTitle": "For Advisors, Firms & Counsel — Causius",
+    "metaDescription": "Open global marketplace blowing up barriers to entry: pseudonymous specialists anywhere on earth, mediators, AI operators, and register-checked lawyers & firms.",
+    "kicker": "For global advisors, firms & counsel",
+    "title": "Blow up barriers. Help anyone, from anywhere.",
+    "lede": "Legal intelligence should not belong to a closed local cartel. Whether you are a sharp pseudonymous specialist halfway across the world, a mediator, an AI operator, or a register-checked lawyer or firm, Causius connects you to pre-structured matters with verifiable trust.",
+    "ctaList": "Join the marketplace",
+    "ctaDirectory": "Browse marketplace",
     "ctaSettlement": "Try AI settlement",
     "pillars": {
-      "kicker": "Built for serious legal practices",
-      "title": "Infrastructure that respects professional boundaries.",
+      "kicker": "Built for global advisors & practices",
+      "title": "Open access, verifiable trust, zero gatekeeping.",
       "intake": {
         "title": "Structured intake, zero PDF chaos",
         "body": "Stop decoding blurry screenshots and 3-page emails with no dates. Matters arrive with extracted PDFs, verified source-quoted deadlines, undisputed facts, and open questions ready for your review."
       },
       "sharedRoom": {
-        "title": "Client + Lawyer + AI in one sealed room",
+        "title": "Client + Advisor + AI in one sealed room",
         "body": "Work together in a single encrypted thread where the client controls anonymised vs. full identity reveal, and every outward filing or reply requires explicit human approval."
       },
       "credentials": {
-        "title": "Cryptographic badges, zero fee-splitting",
-        "body": "Bar admissions are checked against public registers and published as verifiable Ed25519 SD-JWT attestations (your legal name stays private until engagement). Link directly to your own billing or OrangeCat service — Causius never takes a cut of legal fees."
+        "title": "Open entry + verifiable trust, zero fee-splitting",
+        "body": "Anyone worldwide may list under a real name or pseudonym. Bar admissions are checked against public registers as Ed25519 SD-JWT attestations (for court work); open, verifiable reputation signals for all providers are planned next. Bill directly — Causius never takes a cut."
       },
       "solonLaw": {
         "title": "Verified statute research via Solon",
@@ -1891,7 +1896,7 @@
       }
     },
     "collab": {
-      "kicker": "How client and lawyer work together",
+      "kicker": "How client and advisor work together",
       "title": "Four steps from initial intake to resolution.",
       "lead": "Both sides stay in one encrypted matter workspace without duplicating files across email threads.",
       "w1": {
@@ -1899,7 +1904,7 @@
         "body": "The client runs a quick letter check, opens an encrypted matter, or runs a two-party AI settlement room to map the facts and deadlines."
       },
       "w2": {
-        "title": "2. Permissioned handoff to your practice",
+        "title": "2. Permissioned handoff to your desk",
         "body": "The client sends an engagement request from your directory profile — sharing either an anonymised brief first or their full file."
       },
       "w3": {

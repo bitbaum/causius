@@ -6,7 +6,7 @@
   "Nav": {
     "main": "Principale",
     "cases": "I suoi casi",
-    "helpers": "Professionisti",
+    "helpers": "Mercato",
     "settings": "Impostazioni",
     "newCase": "Nuovo caso",
     "beta": "Beta",
@@ -19,7 +19,7 @@
     "menu": "Menu",
     "skip": "Vai al contenuto",
     "dark": "Modalità scura",
-    "helperDesk": "Studi & professionisti",
+    "helperDesk": "Consigliare & contribuire",
     "settlement": "Accordo"
   },
   "Footer": {
@@ -33,7 +33,7 @@
     "links": {
       "matters": "Pratiche",
       "quick": "Verifica rapida di una lettera",
-      "helpers": "Studi & professionisti",
+      "helpers": "Mercato globale",
       "settings": "Impostazioni",
       "platform": "Come è costruito",
       "security": "Sicurezza",
@@ -49,8 +49,8 @@
       "clause": "Clausola contrattuale",
       "investors": "Investitori",
       "forClients": "Per clienti & fondatori",
-      "forLawyers": "Per avvocati & studi",
-      "helperDesk": "Spazio studio",
+      "forLawyers": "Per consulenti, studi & avvocati",
+      "helperDesk": "Spazio consulente & studio",
       "solonLaw": "Legge ufficiale via Solon"
     },
     "disclaimer": "Beta: in funzione, non ancora rilasciato. Ciò che Causius scrive è informazione giuridica, non consulenza legale. Per una consulenza la mette in contatto con persone che indicano le proprie qualifiche; la rappresentanza in tribunale spetta alle avvocate e agli avvocati verificati nel registro.",
@@ -181,7 +181,7 @@
       "title": "Persone al suo fianco",
       "assistant": "Un mercato: i fornitori indicano le proprie qualifiche, ciascuna segnalata come «Verificato nel registro» o «Secondo il fornitore». Sceglie lei.",
       "lawyer": "Avvocati e studi usano lo stesso strumento per le pratiche. La rappresentanza in tribunale va alle avvocate e agli avvocati verificati nel registro.",
-      "find": "Trovare un aiutante",
+      "find": "Trovare un consulente",
       "offer": "Aiutare altri"
     }
   },
@@ -279,7 +279,7 @@
       "assistant": "Assistente legale",
       "lawyer": "Avvocata o avvocato verificato nel registro"
     },
-    "findHelper": "Trovare un aiutante",
+    "findHelper": "Trova un consulente",
     "aiNotice": "Scritto da un modello di IA; può sbagliare. Ciò che conta è la lettera.",
     "export": "Esportare il fascicolo completo",
     "saveCopy": "Salvare una copia nei suoi casi",
@@ -289,7 +289,7 @@
     "notHereTitle": "Questo caso non si trova su questo dispositivo",
     "notHereBody": "I casi restano nel browser che li ha creati. Importi invece un file esportato.",
     "goCases": "Ai suoi casi",
-    "exportAnon": "Esportare per un aiutante (anonimizzato)"
+    "exportAnon": "Esporta per un consulente (anonimizzato)"
   },
   "Deadline": {
     "source": {
@@ -319,11 +319,11 @@
     "addToCalendar": "Aggiungere al calendario"
   },
   "Helpers": {
-    "metaTitle": "Aiutanti",
+    "metaTitle": "Consulenti & Avvocati",
     "metaDescription": "Trovare aiuto per una pratica giuridica: Causius IA e persone che indicano le proprie qualifiche, ciascuna segnalata come verificata nel registro o secondo il fornitore.",
-    "eyebrow": "Avvocati, studi & mediatori",
-    "title": "Scegli chi ti assiste",
-    "lead": "Chiunque può iscriversi, con il proprio nome o sotto pseudonimo, con le qualifiche che possiede. Per ciascuna è indicato se Causius l'ha verificata nel registro o se la dichiara il fornitore. Sceglie lei.",
+    "eyebrow": "Mercato globale",
+    "title": "Competenza reale. Ovunque nel mondo.",
+    "lead": "Specialisti pseudonimi da tutto il mondo, mediatori, servizi IA, studi legali e avvocati verificati nel registro — titoli trasparenti e zero barriere artificiali.",
     "search": "Cercare per nome o per attività",
     "filters": {
       "kind": "Tipo",
@@ -332,13 +332,13 @@
       "area": "Ambito",
       "court": "Può rappresentare in tribunale"
     },
-    "count": "{count, plural, =0 {Nessun risultato} one {# aiutante} other {# aiutanti}}",
+    "count": "{count, plural, =0 {Nessun risultato} one {# fornitore} other {# fornitori}}",
     "clear": "Azzerare i filtri",
     "noneYet": "Non è ancora elencato nessuno.",
     "unavailable": "Al momento non è possibile leggere l'elenco.",
-    "offerTitle": "Studi & professionisti",
-    "offerBody": "Registra il tuo studio legale, attività di mediazione, titoli o servizio IA e ricevi pratiche strutturate.",
-    "offerCta": "Registra lo studio",
+    "offerTitle": "Consiglia persone in tutto il mondo",
+    "offerBody": "Registrati con nome reale o pseudonimo — dallo specialista globale indipendente allo studio legale o operatore IA.",
+    "offerCta": "Entra nel mercato",
     "ai": {
       "line": "Legge, ricerca, redige e sorveglia i termini, su una pratica sigillata. Gratis.",
       "start": "Aprire una pratica"
@@ -354,7 +354,7 @@
         "body": "Il nome e il numero di registro di un avvocato restano sigillati. Il pubblico vede una dichiarazione firmata che l'abilitazione è stata verificata; un cliente vede il nome quando l'avvocato assume la sua pratica."
       },
       "share": {
-        "title": "Decide lei che cosa vede un aiutante",
+        "title": "Scegli tu cosa vede un consulente",
         "body": "Di norma senza i suoi dati personali; può revocargli l'accesso in qualsiasi momento."
       },
       "court": {
@@ -362,7 +362,7 @@
         "body": "Rappresentarla in tribunale spetta alle avvocate e agli avvocati iscritti nel registro. Gli altri fornitori consigliano e aiutano, e passano la pratica quando le serve."
       }
     },
-    "soon": "Gli aiutanti compariranno qui non appena si iscriveranno.",
+    "soon": "Consulenti, studi e mediatori appariranno qui appena registrati.",
     "courtCta": "Le serve qualcuno in tribunale? Veda le avvocate e gli avvocati verificati nel registro"
   },
   "Settings": {
@@ -456,7 +456,7 @@
     "role": "Ruolo",
     "roles": {
       "customer": "Cliente",
-      "helper": "Aiutante",
+      "helper": "Consulente",
       "professional": "Professionista",
       "staff": "Personale",
       "admin": "Amministratore"
@@ -788,7 +788,7 @@
       },
       "honest": {
         "title": "Nulla di affermato che non sia vero",
-        "body": "Nessuna legge, termine, aiutante o testimonianza inventati. Ciò che Causius scrive è informazione giuridica, non consulenza legale."
+        "body": "Nessuna norma, scadenza, fornitore o testimonianza inventata. Le risposte dirette sono informazione legale, non consulenza legale."
       },
       "open": {
         "title": "Open source",
@@ -1121,6 +1121,10 @@
       "firm": {
         "name": "Studio legale",
         "does": "Studio o team che offre consulenza, raccolta pratiche strutturata e rappresentanza tramite avvocati verificati nel registro."
+      },
+      "advisor": {
+        "name": "Consulente globale / Specialista",
+        "does": "Condivide esperienza pratica, ricerca o strategia da qualsiasi parte del mondo, con nome reale o pseudonimo. Non rappresenta in tribunale."
       }
     },
     "causius": "Causius IA",
@@ -1144,11 +1148,12 @@
       "lawyerChecked": "Avvocata o avvocato · verificato nel registro",
       "lawyerStated": "Avvocata o avvocato · secondo il fornitore",
       "mediator": "Mediatore",
-      "firm": "Studio legale"
+      "firm": "Studio legale",
+      "advisor": "Consulente globale"
     }
   },
   "Helper": {
-    "metaTitle": "{name} · Aiutante",
+    "metaTitle": "{name} · Mercato",
     "places": "Dove",
     "languages": "Lingue",
     "areas": "Ambiti",
@@ -1157,7 +1162,7 @@
     "checkedBody": "Causius ha consultato il registro pubblico di {place} il {date}. La dichiarazione qui sotto è firmata e nomina il luogo, non la persona.",
     "checkIt": "Verificare la firma",
     "valid": "Valida fino al {date}",
-    "back": "Tutti gli aiutanti",
+    "back": "Tutti i consulenti & avvocati",
     "ask": {
       "title": "Chiedere aiuto",
       "matter": "La sua pratica",
@@ -1174,9 +1179,9 @@
       "start": "Aprire una pratica",
       "signIn": "Accedere per chiedere aiuto",
       "errors": {
-        "already_asked": "Ha già fatto una richiesta a questo aiutante per questa pratica.",
+        "already_asked": "Ha già fatto una richiesta a questo consulente per questa pratica.",
         "own_profile": "Questo è il suo profilo.",
-        "helper_unavailable": "Questo aiutante non è più disponibile.",
+        "helper_unavailable": "Questo consulente non è più disponibile.",
         "rate_limited": "Troppe richieste in poco tempo. Attenda un momento.",
         "not_configured": "Le richieste non sono ancora attivate per questo sito.",
         "unknown": "Non ha funzionato. Riprovi."
@@ -1190,10 +1195,10 @@
     "inspectToken": "Ispeziona l'attestazione crittografica"
   },
   "HelperDesk": {
-    "metaTitle": "Spazio studio & professionista",
-    "title": "Studi & professionisti",
-    "lead": "Registra il tuo studio, attività di mediazione o profilo con nome reale o pseudonimo e ricevi pratiche pre-strutturate.",
-    "signIn": "Accedere per diventare aiutante",
+    "metaTitle": "Spazio consulente & studio",
+    "title": "Consiglia, media o registra il tuo studio",
+    "lead": "Aperto a chiunque nel mondo — specialisti pseudonimi, mediatori, operatori IA e avvocati o studi verificati nel registro.",
+    "signIn": "Accedi per entrare nel mercato",
     "public": "Tutto ciò che si trova in questa sezione è pubblico.",
     "kind": "Sono",
     "name": "Nome pubblico",
@@ -1222,8 +1227,8 @@
       "listing": "Nascosto. Scelga «Elencato» per comparire.",
       "language": "Aggiunga almeno una lingua per comparire."
     },
-    "delete": "Eliminare il mio profilo di aiutante",
-    "deleteConfirm": "Eliminare il suo profilo di aiutante? Le sue richieste e le abilitazioni verificate verranno eliminate con esso. Le sue pratiche restano.",
+    "delete": "Elimina il mio profilo fornitore",
+    "deleteConfirm": "Eliminare il profilo fornitore? Richieste e verifiche saranno rimosse. Le tue pratiche restano.",
     "credential": {
       "title": "Le sue qualifiche",
       "lead": "Indichi ciò che possiede. Ogni qualifica è pubblica con la dicitura «Secondo il fornitore». Un'abilitazione forense può essere verificata: una persona di Causius legge il registro pubblico, poi la dicitura diventa «Verificato nel registro». Il suo nome e il suo numero restano sigillati finché non assume la pratica di un cliente.",
@@ -1264,12 +1269,12 @@
       "no_profile": "Salvi prima il suo profilo.",
       "already_answered": "A questa richiesta è già stata data risposta.",
       "rate_limited": "Troppe modifiche in poco tempo. Attenda un momento.",
-      "not_configured": "I profili di aiutante non sono ancora attivati per questo sito.",
+      "not_configured": "I profili fornitore non sono ancora attivi su questo sito.",
       "unknown": "Non ha funzionato. Riprovi."
     },
     "roleLegend": "Per chi è questo account?",
     "forClient": "Ho bisogno di aiuto per una questione giuridica",
-    "forHelper": "Aiuto altre persone"
+    "forHelper": "Offro consulenza ad altri"
   },
   "Review": {
     "metaTitle": "Verifica",
@@ -1464,7 +1469,7 @@
       "copyDraft": "Copia bozza di accordo",
       "copiedDraft": "Copiato",
       "addClause": "Inserisci questa clausola nel prossimo contratto",
-      "findHelper": "Verifica con un professionista",
+      "findHelper": "Verifica con un consulente umano o avvocato",
       "downloadDraft": "Scarica bozza (.txt)"
     },
     "form": {
@@ -1779,16 +1784,16 @@
         "desc": "Risolvi controversie contrattuali, decodifica lettere ufficiali e scegli il tuo consulente."
       },
       "forLawyers": {
-        "title": "Per Avvocati, Studi & Mediatori",
-        "desc": "Ricevi pratiche già strutturate, collabora in stanze sigillate e mostra titoli verificati."
+        "title": "Per Consulenti, Studi & Avvocati",
+        "desc": "Mercato globale aperto a specialisti pseudonimi, mediatori, studi legali e avvocati verificati."
       },
       "helpers": {
-        "title": "Elenco",
-        "desc": "Trova avvocati, studi legali, mediatori e assistenti con badge chiari."
+        "title": "Mercato globale",
+        "desc": "Consulenti globali, mediatori, studi legali, servizi IA e avvocati verificati nel registro."
       },
       "helperDesk": {
-        "title": "Spazio studio",
-        "desc": "Registra studio, attività di mediazione o profilo individuale e gestisci le richieste."
+        "title": "Spazio Consulente & Studio",
+        "desc": "Registra profilo o studio (nome o pseudonimo) e ricevi pratiche strutturate."
       },
       "security": {
         "title": "Sicurezza & Privacy",
@@ -1862,28 +1867,28 @@
     }
   },
   "ForLawyers": {
-    "metaTitle": "Per Avvocati, Studi & Mediatori — Causius",
-    "metaDescription": "Ricevi pratiche strutturate, collabora in stanze sigillate e mostra titoli verificati senza commissioni sugli onorari.",
-    "kicker": "Per avvocati, studi legali & mediatori",
-    "title": "Basta raccolta caotica. Dedica il tempo al giudizio legale.",
-    "lede": "I clienti arrivano con documenti estratti, scadenze verificate e sintesi accusa/difesa già ordinate in uno spazio cifrato.",
-    "ctaList": "Registra il tuo studio",
-    "ctaDirectory": "Vedi elenco",
+    "metaTitle": "Per Consulenti, Studi & Avvocati — Causius",
+    "metaDescription": "Mercato globale aperto che abbatte le barriere: specialisti pseudonimi nel mondo, mediatori, operatori IA e avvocati verificati.",
+    "kicker": "Per consulenti globali, studi & avvocati",
+    "title": "Abbatti le barriere. Aiuta chiunque, da ovunque.",
+    "lede": "L'intelligenza legale non appartiene a un cartello chiuso. Che tu sia uno specialista pseudonimo dall'altra parte del mondo, un mediatore, un operatore IA o uno studio verificato, Causius ti collega a pratiche strutturate con fiducia verificabile.",
+    "ctaList": "Entra nel mercato",
+    "ctaDirectory": "Esplora il mercato",
     "ctaSettlement": "Prova accordo IA",
     "pillars": {
-      "kicker": "Costruito per studi legali seri",
-      "title": "Infrastruttura che rispetta i confini professionali.",
+      "kicker": "Costruito per consulenti globali e studi",
+      "title": "Accesso aperto, fiducia verificabile, zero gatekeeping.",
       "intake": {
         "title": "Raccolta strutturata, zero caos di PDF",
         "body": "Niente più screenshot sfocati senza date: le pratiche arrivano con PDF estratti, scadenze citate, fatti pacifici e domande aperte."
       },
       "sharedRoom": {
-        "title": "Cliente + Avvocato + IA in una stanza sigillata",
+        "title": "Cliente + Consulente + IA in una stanza sigillata",
         "body": "Collaborate in un unico filo cifrato dove il cliente controlla l'anonimizzazione e ogni invio richiede conferma umana."
       },
       "credentials": {
-        "title": "Attestazioni crittografiche, zero percentuali",
-        "body": "Le iscrizioni all'albo vengono verificate nel registro pubblico e firmate con Ed25519 SD-JWT (il nome legale resta privato fino all'incarico). Fattura direttamente — Causius non trattiene percentuali."
+        "title": "Accesso aperto + fiducia verificabile, zero commissioni",
+        "body": "Chiunque nel mondo può registrarsi con nome o pseudonimo. Le iscrizioni all'albo sono verificate con Ed25519 SD-JWT (per il tribunale); segnali di reputazione aperti e verificabili per tutti i fornitori sono previsti nel prossimo rilascio. Fatturazione diretta senza percentuali."
       },
       "solonLaw": {
         "title": "Ricerca normativa verificata via Solon",
@@ -1891,7 +1896,7 @@
       }
     },
     "collab": {
-      "kicker": "Come cliente e avvocato lavorano insieme",
+      "kicker": "Come cliente e consulente lavorano insieme",
       "title": "Quattro passi dalla raccolta alla soluzione.",
       "lead": "Entrambe le parti restano nella stessa pratica cifrata senza duplicare file via e-mail.",
       "w1": {
@@ -1899,7 +1904,7 @@
         "body": "Controllo lettera, pratica sigillata o stanza di accordo IA ordinano fatti e scadenze."
       },
       "w2": {
-        "title": "2. Invio controllato al tuo studio",
+        "title": "2. Invio controllato al tuo desk",
         "body": "Il cliente invia la richiesta dal tuo profilo, anonimizzata o completa."
       },
       "w3": {
