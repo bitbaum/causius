@@ -1,0 +1,84 @@
+/* /stopped and /rights. Colours are fixed only where the theme must not decide:
+   the screen shown to an officer, and paper. */
+.pc-article {
+  font-size: 0.8em;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.pc-number {
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.pc-officer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow-y: auto;
+  background: #fff;
+  color: #000;
+}
+.pc-officer input {
+  border: 0;
+  border-bottom: 2px solid #000;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  max-width: 100%;
+}
+.pc-card {
+  overflow-wrap: break-word;
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  body > header,
+  body > footer,
+  body > a,
+  .pc-screen-only {
+    display: none !important;
+  }
+  html,
+  body {
+    min-height: 0 !important;
+    background: #fff !important;
+  }
+  .pc-card,
+  .pc-card * {
+    color: #000 !important;
+    background: none !important;
+  }
+  .pc-card {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    columns: 2;
+    column-gap: 6mm;
+    font-size: 7.4pt;
+    line-height: 1.25;
+  }
+  .pc-card :is(h1, p, ol, ul, li, div, span, a) {
+    font-size: inherit !important;
+    line-height: inherit !important;
+    margin-block: 0 !important;
+    min-height: 0 !important;
+  }
+  .pc-card h1 {
+    font-size: 13pt !important;
+  }
+  .pc-card li {
+    margin-top: 1.2mm !important;
+  }
+  .pc-card > * + * {
+    margin-top: 1.5mm !important;
+  }
+  .pc-refs a::after {
+    content: " <" attr(data-url) ">";
+    font-size: 5.6pt;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+}

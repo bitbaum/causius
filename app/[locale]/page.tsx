@@ -5,6 +5,7 @@ import { PrivacyFlow } from "@/components/home/PrivacyFlow";
 import { btnQuiet, card } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
+import { PoliceContactLink } from "@/lib/police-contact/HomeLink";
 import { jurisdictionLabel, MARKETS } from "@/lib/jurisdictions";
 import { loadSolonCoverage } from "@/lib/law/solon";
 import { EXTERNAL, ROUTES } from "@/lib/routes";
@@ -52,6 +53,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <Link href={ROUTES.matters} className="text-link">
                 {t("hero.open")}
               </Link>
+              <PoliceContactLink locale={locale} />
             </p>
           </div>
           <div className="rise">
