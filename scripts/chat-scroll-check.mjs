@@ -54,6 +54,20 @@ export async function run({ page, base, userId }) {
   await page.route("**/api/matters/scroll-regression/messages", (route) => {
     pending = route;
   });
+  // Following the thread and touch momentum both move the page for a moment;
+  // a position is only worth reading once it has stopped.
+  const settle = async (why) => {
+    const top = () => page.evaluate(() => document.scrollingElement.scrollTop);
+    let stable = 0,
+      last = await top();
+    for (let attempt = 0; stable < 3 && attempt < 40; attempt++) {
+      await page.waitForTimeout(100);
+      const current = await top();
+      stable = Math.abs(current - last) < 1 ? stable + 1 : 0;
+      last = current;
+    }
+    assert.ok(stable >= 3, why);
+  };
   for (const width of [390, 1280]) {
     pending = null;
     turn = null;
@@ -69,6 +83,7 @@ export async function run({ page, base, userId }) {
     assert.ok(pending, "the real workspace sent through its message route");
     const position = () =>
       page.evaluate(() => document.scrollingElement.scrollTop);
+    await settle("the page comes to rest at the newest message");
     const bottom = await position();
     await page.mouse.move(width / 2, 400);
     await page.mouse.wheel(0, -480);
@@ -130,18 +145,7 @@ export async function run({ page, base, userId }) {
       );
       await cdp.detach();
     }
-    let stable = 0,
-      last = await position();
-    for (let attempt = 0; stable < 3 && attempt < 40; attempt++) {
-      await page.waitForTimeout(100);
-      const current = await position();
-      stable = Math.abs(current - last) < 1 ? stable + 1 : 0;
-      last = current;
-    }
-    assert.ok(
-      stable >= 3,
-      "touch momentum settles before testing answer completion",
-    );
+    await settle("touch momentum settles before testing answer completion");
     const beforeAnswer = await position();
     events = [
       ...events,
