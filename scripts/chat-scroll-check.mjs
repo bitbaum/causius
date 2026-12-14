@@ -48,9 +48,11 @@ export async function run({ page, base, userId }) {
   let pending;
   let turn = null;
   let events = matter.events;
-  await page.route("**/api/matters/scroll-regression", (route) =>
-    route.fulfill({ json: { matter: { ...matter, events }, turn } }),
-  );
+  let reads = 0;
+  await page.route("**/api/matters/scroll-regression", (route) => {
+    reads++;
+    return route.fulfill({ json: { matter: { ...matter, events }, turn } });
+  });
   await page.route("**/api/matters/scroll-regression/messages", (route) => {
     pending = route;
   });
