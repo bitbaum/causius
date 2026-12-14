@@ -114,6 +114,7 @@ jobs:
   ship:
     needs: verify
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     # contents: read is not optional. A job-level permissions block turns
     # everything it does not list OFF, and on a PRIVATE repo a token without
