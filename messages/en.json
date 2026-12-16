@@ -323,7 +323,7 @@
     "metaDescription": "Find help with a legal matter: Causius AI and people who list the credentials they have, each marked as checked against the register or as stated by the provider.",
     "eyebrow": "Global marketplace",
     "title": "Anyone with real expertise. Anywhere on earth.",
-    "lead": "Pseudonymous specialists from anywhere in the world, mediators, AI services, law firms, and register-checked lawyers — with transparent credentials and zero gatekeeping.",
+    "lead": "Pseudonymous specialists from anywhere in the world, mediators, AI services, law firms, and register-checked lawyers — with transparent credentials.",
     "search": "Search by name or what they do",
     "filters": {
       "kind": "Kind",
@@ -1870,16 +1870,16 @@
   },
   "ForLawyers": {
     "metaTitle": "For Advisors, Firms & Counsel — Causius",
-    "metaDescription": "Open global marketplace blowing up barriers to entry: pseudonymous specialists anywhere on earth, mediators, AI operators, and register-checked lawyers & firms.",
+    "metaDescription": "Open global marketplace for pseudonymous specialists anywhere on earth, mediators, AI operators, and register-checked lawyers & firms.",
     "kicker": "For global advisors, firms & counsel",
-    "title": "Blow up barriers. Help anyone, from anywhere.",
+    "title": "Help anyone, from anywhere.",
     "lede": "Legal intelligence should not belong to a closed local cartel. Whether you are a sharp pseudonymous specialist halfway across the world, a mediator, an AI operator, or a register-checked lawyer or firm, Causius connects you to pre-structured matters with verifiable trust.",
     "ctaList": "Join the marketplace",
     "ctaDirectory": "Browse marketplace",
     "ctaSettlement": "Try AI settlement",
     "pillars": {
       "kicker": "Built for global advisors & practices",
-      "title": "Open access, verifiable trust, zero gatekeeping.",
+      "title": "Open access, verifiable trust.",
       "intake": {
         "title": "Structured intake, zero PDF chaos",
         "body": "Stop decoding blurry screenshots and 3-page emails with no dates. Matters arrive with extracted PDFs, verified source-quoted deadlines, undisputed facts, and open questions ready for your review."

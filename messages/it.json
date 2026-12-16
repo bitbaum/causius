@@ -323,7 +323,7 @@
     "metaDescription": "Trovare aiuto per una pratica giuridica: Causius IA e persone che indicano le proprie qualifiche, ciascuna segnalata come verificata nel registro o secondo il fornitore.",
     "eyebrow": "Mercato globale",
     "title": "Competenza reale. Ovunque nel mondo.",
-    "lead": "Specialisti pseudonimi da tutto il mondo, mediatori, servizi IA, studi legali e avvocati verificati nel registro — titoli trasparenti e zero barriere artificiali.",
+    "lead": "Specialisti pseudonimi da tutto il mondo, mediatori, servizi IA, studi legali e avvocati verificati nel registro — titoli trasparenti.",
     "search": "Cercare per nome o per attività",
     "filters": {
       "kind": "Tipo",
@@ -1870,16 +1870,16 @@
   },
   "ForLawyers": {
     "metaTitle": "Per Consulenti, Studi & Avvocati — Causius",
-    "metaDescription": "Mercato globale aperto che abbatte le barriere: specialisti pseudonimi nel mondo, mediatori, operatori IA e avvocati verificati.",
+    "metaDescription": "Mercato globale aperto: specialisti pseudonimi nel mondo, mediatori, operatori IA e avvocati verificati.",
     "kicker": "Per consulenti globali, studi & avvocati",
-    "title": "Abbatti le barriere. Aiuta chiunque, da ovunque.",
+    "title": "Aiuta chiunque, da ovunque.",
     "lede": "L'intelligenza legale non appartiene a un cartello chiuso. Che tu sia uno specialista pseudonimo dall'altra parte del mondo, un mediatore, un operatore IA o uno studio verificato, Causius ti collega a pratiche strutturate con fiducia verificabile.",
     "ctaList": "Entra nel mercato",
     "ctaDirectory": "Esplora il mercato",
     "ctaSettlement": "Prova accordo IA",
     "pillars": {
       "kicker": "Costruito per consulenti globali e studi",
-      "title": "Accesso aperto, fiducia verificabile, zero gatekeeping.",
+      "title": "Accesso aperto, fiducia verificabile.",
       "intake": {
         "title": "Raccolta strutturata, zero caos di PDF",
         "body": "Niente più screenshot sfocati senza date: le pratiche arrivano con PDF estratti, scadenze citate, fatti pacifici e domande aperte."
