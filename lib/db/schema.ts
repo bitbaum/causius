@@ -102,7 +102,8 @@ export const turns = pgTable(
     /** Who asked: the agent works the matter as them. */
     sub: text("sub").notNull(),
     status: text("status", { enum: ["queued", "running", "done", "failed", "cancelled"] }).notNull().default("queued"),
-    stage: text("stage", { enum: ["reading", "researching", "drafting", "checking"] }),
+    /** A plain text column: "researching" is a row from before round 4, read as researching_web. */
+    stage: text("stage", { enum: ["reading", "researching_law", "researching_web", "drafting", "checking", "researching"] }),
     attempts: integer("attempts").notNull().default(0),
     /** The browser's own id for this send; the same one twice is one turn. */
     idempotencyKey: text("idempotency_key"),

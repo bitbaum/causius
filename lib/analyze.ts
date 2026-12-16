@@ -1,3 +1,4 @@
+import { todayInLetterHead } from "./letter-head";
 import {
   ChainExhaustedError,
   NoVisionLinkError,
@@ -19,6 +20,8 @@ import { newId, parseCase, type CaseFile } from "./case";
 import { datesIn, statedDeadlineDates, zurichToday } from "./dates";
 import { locateQuote } from "./deadline";
 import { answerLanguage } from "./matters/answer-check";
+import { closingLineIndex } from "./matters/letters";
+import { closingProblem } from "./matters/tone";
 import { SITE } from "./site";
 import { localeEnglishNames, locales } from "../i18n/routing";
 
@@ -204,42 +207,87 @@ export function extractJson(reply: string): unknown {
  */
 export function checkedCase(c: CaseFile, original: string, today: string): CaseFile {
   const dates = c.dates?.filter((d) => original && locateQuote(original, d.quote));
-  return nextDeadline({ ...c, dates: dates?.length ? dates : undefined }, original, today);
+  // The reply's letter head is dated today, never the deadline (round 4, item 3), and it ends with thanks and a call offer (item 7).
+  const draftReply = c.draftReply && { ...c.draftReply, text: withCallOffer(todayInLetterHead(c.draftReply.text, today), c.draftReply.lang) };
+  return nextDeadline({ ...c, dates: dates?.length ? dates : undefined, draftReply }, original, today);
+}
+
+/**
+ * Sentence ends: a full stop, "!" or "?" before a capital, but not the dot of
+ * a German ordinal date ("1. Dezember", "15. Januar") or of an abbreviation
+ * (Nr., Art., Abs., z.B., ca.). Live, 7 Dec: "bis 1. Dezember 2026 Fotos …"
+ * was cut after "1." and no sentence held the date.
+ */
+const SENTENCE_END =
+  /(?<=[.!?])(?<!(?:^|[^\p{L}\p{N}])\d{1,2}\.)(?<!(?:^|[^\p{L}])(?:Nr|Art|Abs|Ziff|lit|ca|bzw|vgl|Dr|Prof|z\.B|d\.h|u\.a)\.)\s+(?=\p{Lu})|\n+/u;
+
+/** The one sentence a quick-check reply gets when it does not offer a call; no extra model call (item 7). */
+const CALL_OFFER_SENTENCE: Record<string, string> = {
+  en: "Thank you, and I am happy to discuss this in a short call.",
+  de: "Vielen Dank; gerne bespreche ich das auch in einem kurzen Telefonat.",
+  fr: "Je vous remercie et reste volontiers disponible pour un bref appel.",
+  it: "La ringrazio e resto volentieri a disposizione per una breve chiamata.",
+};
+
+/** The reply with a thank-you and a call offer before its closing formula, when closingProblem finds none. */
+export function withCallOffer(text: string, lang: string): string {
+  const sentence = CALL_OFFER_SENTENCE[lang.slice(0, 2).toLowerCase()];
+  if (!sentence || !closingProblem(text, lang)) return text;
+  const lines = text.split("\n");
+  const at = closingLineIndex(lines);
+  if (at < 0) return `${text.trimEnd()}\n\n${sentence}`;
+  lines.splice(at, 0, sentence, "");
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
 /** The sentence of `text` that states `iso`, trimmed; undefined when none does. */
 function sentenceWith(text: string, iso: string, today: string): string | undefined {
   return text
-    .split(/(?<=[.!?])\s+(?=\p{Lu})|\n+/u)
+    .split(SENTENCE_END)
     .map((s) => s.trim())
     .find((s) => datesIn(s, today).includes(iso));
 }
 
 /**
- * A deadline that has already passed is not the headline when the letter
- * states another one ahead (QA, 7 Dec: "photos by 1 December and the repair
- * quote by 15 December" read on 7 December headlined 1 December). The next
- * stated date ahead becomes the deadline, with its sentence; the passed ones
- * are kept to be shown grey. With nothing ahead, the passed date stays.
+ * The deadline is the next stated time limit ahead (QA, 7 Dec: "photos by 1
+ * December and the repair quote by 15 December" read on 7 December headlined
+ * 1 December). The next stated date ahead becomes the deadline, with its
+ * sentence; the passed ones are kept to be shown grey. With nothing ahead, the
+ * passed date stays. A deadline the model left out is found the same way
+ * (round 4, item 6: two dates in one sentence came back as no deadline), and
+ * a deadline without its sentence gets it from the letter. One sentence that
+ * states two dates is the quote of each.
  */
 function nextDeadline(c: CaseFile, original: string, today: string): CaseFile {
-  if (!c.deadline || c.deadline >= today || !original) return c;
-  const stated = statedDeadlineDates(original, today);
+  if (!original) return c;
+  if (c.deadline && !c.deadlineQuote) {
+    const quote = sentenceWith(original, c.deadline, today);
+    if (quote) c = { ...c, deadlineQuote: quote, deadlineSource: "letter" };
+  }
+  if (c.deadline && c.deadline >= today) return c;
+  const fromDates = (c.dates ?? []).filter((d) => d.kind === "deadline").map((d) => d.date);
+  const stated = [...new Set([...statedDeadlineDates(original, today), ...fromDates])];
   const ahead = stated.filter((d) => d >= today).sort()[0];
   if (!ahead) return c;
+  const quoteOf = (d: string) => sentenceWith(original, d, today) ?? c.dates?.find((x) => x.date === d)?.quote;
   const passed = new Map<string, string>();
-  const firstQuote = c.deadlineQuote ?? sentenceWith(original, c.deadline, today);
-  if (firstQuote) passed.set(c.deadline, firstQuote);
+  if (c.deadline) {
+    const firstQuote = c.deadlineQuote ?? quoteOf(c.deadline);
+    if (firstQuote) passed.set(c.deadline, firstQuote);
+  }
   for (const d of stated.filter((d) => d < today).sort()) {
-    const quote = sentenceWith(original, d, today);
+    const quote = quoteOf(d);
     if (quote && !passed.has(d)) passed.set(d, quote);
   }
-  const quote = sentenceWith(original, ahead, today);
+  const quote = quoteOf(ahead);
+  // A dated time limit that is now the headline or passed is not listed again among the other dates.
+  const dates = c.dates?.filter((d) => !(d.kind === "deadline" && (d.date === ahead || passed.has(d.date))));
   return {
     ...c,
     deadline: ahead,
     deadlineQuote: quote,
     deadlineSource: quote ? "letter" : "user",
+    dates: dates?.length ? dates : undefined,
     passedDeadlines: passed.size ? [...passed].map(([date, q]) => ({ date, quote: q })) : undefined,
   };
 }

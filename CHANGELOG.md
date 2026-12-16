@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- In Swiss and Liechtenstein matters the law is read before a dispute letter or an answer about rules is written; a bare homepage or a search page is never a source; where no law could be read, the answer says so and names the provisions to check.
+- Letters offer a call (except to an authority), are dated today, never address the writer, and give no amounts, dates or reasons the writer did not state. The summary has one labelled amounts line, and two deadlines no longer share one date.
+- A running matter names its stage (reading documents, reading the law, checking sources, drafting, checking the answer). The chosen language is remembered, and a draft can be rewritten in another language from its row.
+- The quick check reads two dates in one sentence and German ordinal dates, and its reply ends with thanks and a call offer.
+- Calmer marketplace wording in all four languages.
+
 - `/quick-letter-check` (with or without a language) now goes to the quick letter check instead of a 404.
 - Added `advisor` (`Global advisor / Specialist`) to the marketplace provider kinds (`lib/professions.ts`, `lib/helpers/badges.ts`), purged all remaining user-facing "Helper" / "Helfer" / "aidant" / "aiutante" terminology across EN/DE/FR/IT, and reframed `/helpers` and `/for-lawyers` around radically democratized global access (pseudonymous specialists anywhere on earth alongside mediators, AI services, law firms, and register-checked lawyers).
 - Redesigned header megamenu (`SiteNav`), 5-column footer (`SiteFooter`), homepage (`/`), and signed-in portal quick bar (`/matters`); added dedicated audience pages for clients & founders (`/for-clients`) and lawyers, law firms & mediators (`/for-lawyers`), and deepened live Solon integration (`lib/law/solon.ts`, `lib/settlement.ts`) to query Solon's 90+ authorities and cite verified official statutes inside AI settlement proposals.

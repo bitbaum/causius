@@ -62,6 +62,7 @@ export async function POST(request: Request) {
     model: parsed.data.model,
     locale: parsed.data.locale,
     idempotencyKey: parsed.data.idempotencyKey,
+    ownerName: ctx.name,
   });
   // The matter exists either way; a turn that could not start is said, and the person sends again from the matter.
   return json({ id, turn: outcome.ok ? outcome.turn : null, error: outcome.ok ? undefined : outcome.error }, 201);

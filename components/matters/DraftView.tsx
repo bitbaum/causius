@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { btnQuiet, link } from "@/components/ui";
+import { localeEnglishNames, locales, type Locale } from "@/i18n/routing";
 import { stripMarkup } from "@/lib/matters/tool-markup";
 
 /**
@@ -22,6 +23,22 @@ export interface DraftLabels {
 /** The one message the "Rewrite in …" button sends through the normal turn. */
 export function rewriteMessage(title: string, language: string): string {
   return `Please rewrite the draft '${title}' in ${language}`;
+}
+
+/** One "Rewrite in …" choice: the reader's language first, then the other three. */
+export interface RewriteChoice {
+  locale: Locale;
+  label: string;
+  onClick: () => void;
+}
+
+/** The rewrite choices of a draft (round 4, item 14): each click sends one message through the normal turn. */
+export function rewriteChoices(name: string, ui: Locale, send: (message: string) => void, label: (l: Locale) => string): RewriteChoice[] {
+  return [ui, ...locales.filter((l) => l !== ui)].map((l) => ({
+    locale: l,
+    label: label(l),
+    onClick: () => send(rewriteMessage(name, localeEnglishNames[l])),
+  }));
 }
 
 /** Writes `text` with `write` (the clipboard); never throws. */
@@ -66,14 +83,16 @@ export function DraftView({
   labels: DraftLabels;
   load?: (url: string) => Promise<string>;
   write?: (text: string) => Promise<void>;
-  /** For a reader who may write: the draft in their own language, asked in one message. */
-  rewrite?: { label: string; onClick: () => void };
+  /** For a reader who may write: the draft rewritten in a language, asked in one message. The first choice shows on the row. */
+  rewrite?: { menuLabel: string; choices: RewriteChoice[] };
 }) {
   const [text, setText] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
+  const [first, ...others] = rewrite?.choices ?? [];
   return (
+    <div className="grid gap-1">
     <details
       className="group"
       onToggle={(e) => {
@@ -101,16 +120,34 @@ export function DraftView({
           <a href={url} className={link}>
             {labels.download}
           </a>
-          {rewrite && (
-            <button type="button" className={btnQuiet} onClick={rewrite.onClick}>
-              {rewrite.label}
-            </button>
-          )}
           <span aria-live="polite" className="text-xs text-fg-secondary">
             {state === "copied" ? labels.copied : state === "failed" ? labels.copyFailed : ""}
           </span>
         </div>
       </div>
     </details>
+      {first && (
+        // On the row itself, not inside the collapsed draft (QA, 7 Dec: the button was not seen).
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" lang={first.locale} className={btnQuiet} onClick={first.onClick}>
+            {first.label}
+          </button>
+          {others.length > 0 && (
+            <details className="relative">
+              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center px-2 text-xs font-semibold text-fg-secondary [&::-webkit-details-marker]:hidden">
+                {rewrite!.menuLabel}
+              </summary>
+              <div className="absolute left-0 top-full z-20 mt-1 grid min-w-48 border border-border bg-surface-overlay p-1">
+                {others.map((c) => (
+                  <button key={c.locale} type="button" lang={c.locale} className={`${btnQuiet} justify-start`} onClick={c.onClick}>
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

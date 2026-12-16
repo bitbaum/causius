@@ -1,6 +1,6 @@
 import createMiddleware from "next-intl/middleware";
 import type { NextRequest } from "next/server";
-import { routing } from "./i18n/routing";
+import { locales, routing } from "./i18n/routing";
 import { isPolicePath } from "./lib/police-contact/paths";
 import { contentSecurityPolicy } from "./lib/security";
 
@@ -33,6 +33,13 @@ export default function proxy(request: NextRequest) {
     response.headers.delete("set-cookie");
     response.headers.delete("x-middleware-set-cookie");
   }
+
+  // A URL that names a language is the reader's choice: remember it, so no
+  // later request that falls back on the cookie puts them back in the old one
+  // (round 4, item 14: a click on DE on a matter page stayed on /en/).
+  const named = locales.find((l) => request.nextUrl.pathname === `/${l}` || request.nextUrl.pathname.startsWith(`/${l}/`));
+  if (named && !isPolicePath(request.nextUrl.pathname) && !response.headers.get("location") && request.cookies.get("NEXT_LOCALE")?.value !== named)
+    response.cookies.set("NEXT_LOCALE", named, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
 
   const overridden = response.headers.get("x-middleware-override-headers");
   const names = new Set(overridden ? overridden.split(",") : []);

@@ -142,7 +142,7 @@ describe("research before drafting", () => {
 });
 
 describe("draft language", () => {
-  const german = "Sehr geehrte Damen und Herren, ich bitte Sie, die Rechnung vom letzten Monat zu prüfen und mir die Gründe für den Betrag mitzuteilen. Die Zahlung ist nicht erfolgt, weil ich mit dem Vertrag nicht einverstanden bin und die Leistung nicht erhalten habe. Vielen Dank für Ihre Hilfe und freundliche Grüsse";
+  const german = "Sehr geehrte Damen und Herren, ich bitte Sie, die Rechnung vom letzten Monat zu prüfen und mir die Gründe für den Betrag mitzuteilen. Die Zahlung ist nicht erfolgt. Ich bin mit dem Vertrag nicht einverstanden und habe die Leistung nicht erhalten. Vielen Dank für Ihre Hilfe und freundliche Grüsse";
 
   it("refuses a German draft for an English reader once, and stores it when a reason is given", async () => {
     const id = await matter();
@@ -220,7 +220,8 @@ describe("Swiss law for a cited answer (round 3, items 2 and 13)", () => {
   it("asks for the law, and stores the answer labelled unverified when it never reads any", async () => {
     const id = await chMatter();
     const model = scriptedModel([{ tools: [["web_search", { query: "google cloud refund" }]] }, { text: LIVE }]);
-    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, search: foundSearch, readLaw: readOr as never, text: "Please cite the rules you rely on." });
+    const readNone = async () => ({ cite: "OR (SR 220)", collection: "Fedlex", result: { ok: false as const, reason: "no_such_article" as const } });
+    await runTurn({ ...base, db, matterId: id, fetchImpl: model.impl, search: foundSearch, searchSolon: async () => [], readLaw: readNone as never, text: "Please cite the rules you rely on." });
     expect(model.seen.some((b) => b.includes("search_law or read_law"))).toBe(true);
     expect(await tools(id)).toContain("unverified");
   });

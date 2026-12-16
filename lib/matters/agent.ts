@@ -56,17 +56,16 @@ import { samePurpose } from "./draft-match";
 import { unfence } from "./unfence";
 import { factsRefusal, inventedFacts } from "./draft-facts";
 import { highestSourceNumber, provisionsRead, ungroundedCitations, type ProvisionRead } from "./draft-grounding";
-import { admitsNoSource, answerProblems, answerTone, answerToneRepair, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
+import { admitsNoSource, answerProblems, ASKS_LAW, makesLegalClaim, withoutInventedDates, answerTone, answerToneRepair, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
 import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, withCorrectWeekdays, type DateLocale } from "../dates";
 import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
-import { amountRoleProblems, amountRoleRewrite, closingProblem, letterRecipient, letterShapeProblem, toneProblems, toneRewrite, type LetterTo } from "./tone";
+import { amountRoleProblems, amountRoleRewrite, amountsLineProblem, closingProblem, lacksAmountsLine, letterShapeProblem, needsCallOffer, toneProblems, toneRewrite, type LetterTo } from "./tone";
 import { forModel, toneFiltered, withoutToneSentences } from "./history";
-import { letterSpans } from "./letters";
-
-/** A body with a salutation and a closing: a letter, held to a letter's closing. */
-const isLetter = (body: string) => letterSpans(body).length > 0;
+import { fillSender, todayInLetterHead } from "../letter-head";
+import { salutationProblem } from "./salutation";
 import { parseMarkupCalls, stripMarkup } from "./tool-markup";
+import { isUsableSource, LAW_PLACES, lawConcept, lawFirst, RESEARCH_LAW_NOW, RULES_TO_CHECK } from "./law-first";
 
 /**
  * The agent that works a matter.
@@ -128,7 +127,7 @@ How you work:
 - Drafts and answers are written in the language the person reads (the interface language) or the language of their own message. Another language only when the person asks for it or the recipient clearly needs it (a German-speaking authority): then set language and a one-line reason on draft_document and say so in one line in your answer.
 - One letter per purpose. To revise a letter you already drafted, call draft_document again with replaces set to its document id; never store the same letter twice under another title.
 - Money: keep three amounts apart and label each: requested (a refund or compensation asked for), paid (what the person paid), owed (what a document says the person must pay). Never call a requested refund outstanding, owed or due. When you record an amount with note_fact, give its role ("Refund requested: USD 640.17").
-- The matter summary (update_matter) is 2-3 short lines, one per line: what happened / what the person wants / the next step. At most 400 characters, never one paragraph.
+- The matter summary (update_matter) is 2-3 short lines, one per line: what happened / what the person wants / the next step. At most 400 characters, never one paragraph. When the person's own texts hold two or more amounts, add one line "Amounts: requested USD 640.17 · collected USD 343.53 (1 Dec 2026)" with only the roles their words state (Beträge / Montants / Importi); then up to 4 lines and 480 characters.
 - Never put a letter or any prose in a code block: write it as plain paragraphs, or give it to draft_document. Code blocks are for code only.
 - Answer in the language of the person's own words, not the language of a letter or document they quote. Write German for Switzerland with ss, never ß.
 
@@ -138,7 +137,7 @@ ${REPLIES_INSTRUCTION}`;
 
 /** What the matter's summary line is: read at a glance on the matter page, so it is lines, not a paragraph. */
 export const SUMMARY_DESCRIPTION =
-  "2-3 short lines separated by newlines (\\n), one per line: what happened / what the person wants / the next step. At most 400 characters in all.";
+  "2-3 short lines separated by newlines (\\n), one per line: what happened / what the person wants / the next step. At most 400 characters in all. With two or more amounts in the person's texts, one more line: \"Amounts: requested USD 640.17 · collected USD 343.53 (1 Dec 2026)\" (up to 4 lines, 480 characters).";
 
 export const TOOLS = [
   {
@@ -273,6 +272,11 @@ export const TOOLS = [
         properties: {
           label: { type: "string" },
           date: { type: "string", description: "YYYY-MM-DD, optional" },
+          basis: {
+            type: "string",
+            description:
+              "Required with a date: the person's own words that give it, verbatim, or the rule relative to a recorded deadline (\"2 days before the deadline of 2026-12-11\"). Without one the task is stored without a date.",
+          },
         },
         required: ["label"],
       },
@@ -383,6 +387,12 @@ export const TOOLS = [
 const TOOL_NAMES = TOOLS.map((t) => t.function.name);
 /** Offered once search has failed for the turn, so a dead backend cannot eat every round. */
 const TOOLS_WITHOUT_SEARCH = TOOLS.filter((t) => t.function.name !== "web_search");
+/** Offered in the last rounds: they are kept for the answer and one correction, not for more browsing (round 4, item 1). */
+const TOOLS_WITHOUT_WEB = TOOLS.filter((t) => t.function.name !== "web_search" && t.function.name !== "read_page");
+/** web_search calls run from one model reply (live, 7 Dec: six a round, seven rounds long). */
+const WEB_PER_ROUND = 3;
+/** web_search calls allowed in a law-first turn before any law was read. */
+const WEB_BEFORE_LAW = 2;
 /** Said under an answer when the search could not be reached, in the reader's language. */
 const COULD_NOT_LOOK: Record<Locale, string> = {
   en: "I could not look this up: the search was not available, so this is not checked against a source.",
@@ -392,14 +402,19 @@ const COULD_NOT_LOOK: Record<Locale, string> = {
 };
 
 /** What a tool call says about where the work is, for the status line. */
-const STAGE_OF: Partial<Record<string, "researching" | "drafting">> = {
-  web_search: "researching",
-  read_page: "researching",
-  read_law: "researching",
-  search_law: "researching",
+/** The stages of a turn the screens show (round 4, item 5), in the order work usually takes. */
+export const TURN_STAGES = ["reading", "researching_law", "researching_web", "drafting", "checking"] as const;
+export type TurnStage = (typeof TURN_STAGES)[number];
+const STAGE_OF: Partial<Record<string, TurnStage>> = {
+  web_search: "researching_web",
+  read_page: "researching_web",
+  read_law: "researching_law",
+  search_law: "researching_law",
   draft_document: "drafting",
   request_approval: "drafting",
 };
+/** A task date computed from a deadline: "2 days before the deadline of …" (en/de/fr/it). */
+const RELATIVE_TO = /\b(?:before|after|ahead\s+of|prior\s+to|vor|nach|avant|après|prima|dopo)\b/i;
 /** Searches that may come back empty before search is withdrawn for the turn. */
 const SEARCH_MISSES = 2;
 
@@ -438,6 +453,7 @@ const ARGS = {
   add_task: z.object({
     label: z.string().trim().min(1).max(300),
     date: ISO_DATE.optional(),
+    basis: z.string().trim().max(500).optional(),
   }),
   note_fact: z.object({ fact: z.string().trim().min(1).max(1000) }),
   update_matter: z.object({
@@ -701,8 +717,8 @@ async function runTurnLocked(input: {
   today?: string;
   /** The person's message is already stored (lib/matters/turns.ts did it once): do not append it again. */
   userMessageAppended?: boolean;
-  /** Called as the work moves on: reading, researching, drafting, checking. Never carries text. */
-  onStage?: (stage: "reading" | "researching" | "drafting" | "checking") => void;
+  /** Called before each piece of work: reading, researching_law, researching_web, drafting, checking. Never carries text. */
+  onStage?: (stage: TurnStage) => void;
   /** False while the runner will try this turn again: a failed attempt then leaves no step behind. */
   lastAttempt?: boolean;
   /** Injected in tests. */
@@ -713,6 +729,8 @@ async function runTurnLocked(input: {
   domains?: typeof checkDomains;
   /** The reader's interface language; the answer is written in it. */
   locale?: Locale;
+  /** The owner's account display name (never the email), when the owner asked: a letter is signed with it and never addressed to it. */
+  ownerName?: string;
   /** Called after every model call: which link served, what it asked for, what the check found. The live check reads it. */
   onRound?: (r: { round: number; servedBy: string; calls: string[]; problems: string[]; text: string }) => void;
 }): Promise<TurnOutcome> {
@@ -732,6 +750,10 @@ async function runTurnLocked(input: {
   input.onStage?.("reading");
 
   const view = (await loadMatter(db, master, matterId, sub, { raw: true }))!;
+  // The runner stores the message first and passes text "" (turns.ts): the person's message is then
+  // the last one stored. Every check of "what the person asks" reads it (round 4: ASKS_LAW never saw it).
+  const lastUser = view.events.filter((e) => e.kind === "message" && e.role === "user").at(-1);
+  const message = input.text || (lastUser?.kind === "message" ? lastUser.text : "");
   const docTexts = new Map<string, string>();
   for (const d of view.documents) {
     const doc = await readDocument(db, m, d.id);
@@ -789,6 +811,16 @@ async function runTurnLocked(input: {
     // The rules last, after the history: the model trusts the most recent text (7 Dec).
     { role: "system", content: rulesLast(today) },
   ];
+  // An older summary without the amounts line its texts call for: said once per matter (item 4).
+  if (!view.core.amountsLineAsked && lacksAmountsLine(view.core.summary, ownTexts)) {
+    // Before the rules, which stay last (7 Dec).
+    conversation.splice(conversation.length - 1, 0, {
+      role: "system",
+      content:
+        'The summary has no amounts line. In this turn, call update_matter with the summary rewritten to include one line "Amounts: …" that labels each amount of the person\'s texts with a role their words state.',
+    });
+    await updateCore(db, m, (c) => ({ ...c, amountsLineAsked: true }));
+  }
   const stated = [...new Set(ownTexts.flatMap((t) => statedDeadlineDates(t, today)))];
   // Dates of deadlines held so far (open, not recorded as passed) and added this turn.
   const deadlineDates = new Set(view.items.filter((i) => i.kind === "deadline" && i.due && !i.passed).map((i) => i.due!));
@@ -823,7 +855,7 @@ async function runTurnLocked(input: {
   // A matter still without a title or summary of its own gets them in this turn (QA, 7 Dec: the title
   // was the raw letter start, and there was no summary).
   const firstWords = view.events.find((e) => e.kind === "message" && e.role === "user");
-  const first = firstWords?.kind === "message" ? firstWords.text : input.text;
+  const first = firstWords?.kind === "message" ? firstWords.text : message;
   const firstTurn = !view.events.some((e) => e.kind === "message" && e.role === "assistant");
   const needsTitle =
     firstTurn &&
@@ -835,8 +867,13 @@ async function runTurnLocked(input: {
   // Text new in this turn (the message, and uploads since the last answer) that states a time limit
   // already past, on a date no item has: asked about once, in this turn only (item 7).
   const lastAnswerAt = view.events.filter((e) => e.kind === "message" && e.role === "assistant").at(-1)?.at ?? "";
-  const newTexts = [input.text, ...view.documents.filter((d) => d.origin === "upload" && d.createdAt > lastAnswerAt).map((d) => docTexts.get(d.id) ?? "")];
+  const newTexts = [message, ...view.documents.filter((d) => d.origin === "upload" && d.createdAt > lastAnswerAt).map((d) => docTexts.get(d.id) ?? "")];
   const itemDates = new Set(view.items.map((i) => i.due).filter(Boolean));
+  // The deadline held on each date, by label: one deadline per date (item 15).
+  const deadlineLabels = new Map(view.items.filter((i) => i.kind === "deadline" && i.due).map((i) => [i.due!, i.label] as const));
+  // Every item date, held or added this turn: a checklist date may be one of them (item 9c).
+  const addedDates: string[] = [];
+  const itemDatesNow = () => [...view.items.map((i) => i.due).filter((d): d is string => !!d), ...deadlineDates, ...addedDates];
   let pastStated = [...new Set(newTexts.flatMap((t) => statedDeadlineDates(t, today)))].filter((d) => d < today && !itemDates.has(d)).sort();
   // Provisions read this turn: a draft may cite only these.
   const provisionsSeen: ProvisionRead[] = [];
@@ -848,9 +885,56 @@ async function runTurnLocked(input: {
   // Set by update_matter during the turn too: an act both countries have
   // (StGB, ZPO) is read from the matter's own.
   let jurisdiction = view.jurisdiction;
+  // A rules question or a letter in a Swiss or Liechtenstein matter: the server reads the law first (round 4, item 1).
+  const lawTurn = lawFirst({ jurisdiction: view.jurisdiction, message });
+  const asksLaw = ASKS_LAW.test(message);
+  // Research that can stand behind a statement: read_page of a usable page, search_law hits, read_law.
+  // Web search hits are only consulted.
+  let researched = 0;
+  let webCalls = 0;
+  let webThisRound = 0;
+  let nudged = false;
+  let webClosed = false;
+
+  if (lawTurn) {
+    const concept = lawConcept(view.core);
+    const calls: { name: string; args: string }[] = [
+      { name: "search_law", args: JSON.stringify({ terms: concept.terms }) },
+      // Liechtenstein reads its own acts: the Swiss Code of Obligations is not read for it.
+      ...(view.jurisdiction!.startsWith("CH") ? concept.articles.map((a) => ({ name: "read_law", args: JSON.stringify(a) })) : []),
+    ];
+    input.onStage?.("researching_law");
+    const results: string[] = [];
+    for (const call of calls) {
+      const result = await runTool(call.name, call.args);
+      toolTexts.push(result);
+      results.push(`Result of ${call.name}: ${untrusted(call.name, hide(result))}`);
+    }
+    if (!lawRead) console.info("[turn] law first: nothing read");
+    // Before the rules, which stay last for the model's first call (7 Dec).
+    conversation.splice(
+      conversation.length - 1,
+      0,
+      { role: "assistant", content: `(called ${calls.map((c) => c.name).join(", ")})` },
+      {
+        role: "user",
+        content: `${results.join("\n\n")}\n\nThe law above was read for this matter before your first step. Rely on it and cite it as [n]; read further provisions with read_law if you need them.`,
+      },
+    );
+  }
 
   for (let round = 0; round < MAX_ROUNDS + extraRound; round++) {
     const last = round >= MAX_ROUNDS - 1 + extraRound || mustAnswer;
+    webThisRound = 0;
+    // The last rounds are for the answer and one correction: no more browsing.
+    const noWeb = round >= MAX_ROUNDS - 3;
+    webClosed = noWeb;
+    // A rules question in a Swiss matter with no law read by now: said once, before anything else.
+    if (!nudged && round >= 2 && asksLaw && lawTurn && !lawRead && canReadLaw && jurisdiction && LAW_PLACES.test(jurisdiction)) {
+      nudged = true;
+      conversation.push({ role: "user", content: RESEARCH_LAW_NOW });
+    }
+    const offeredTools = noWeb ? TOOLS_WITHOUT_WEB : canSearch ? TOOLS : TOOLS_WITHOUT_SEARCH;
     let turn;
     try {
       turn = await complete({
@@ -867,7 +951,7 @@ async function runTurnLocked(input: {
               },
             ]
           : conversation,
-        tools: last ? undefined : canSearch ? TOOLS : TOOLS_WITHOUT_SEARCH,
+        tools: last ? undefined : offeredTools,
         maxTokens: 6000,
         temperature: 0.2,
         timeoutMs: 90_000,
@@ -896,7 +980,7 @@ async function runTurnLocked(input: {
     // A call written as markup (live, 7 Dec: "[tool search_law] <parameter=…>")
     // is run like a native one in a round that offered tools; never stored.
     if (!last && turn.toolCalls.length === 0) {
-      const offered = canSearch ? TOOL_NAMES : TOOL_NAMES.filter((n) => n !== "web_search");
+      const offered = offeredTools.map((t) => t.function.name);
       const marked = parseMarkupCalls(turn.text, offered);
       if (marked.length)
         turn = { ...turn, text: stripMarkup(turn.text), toolCalls: marked.map((c, i) => ({ id: `markup_${round}_${i}`, ...c })) };
@@ -913,6 +997,7 @@ async function runTurnLocked(input: {
       const problems = answerProblems(turn.text, {
         toolNames: TOOL_NAMES,
         sources: sources.length,
+        researched,
         deadlines: recorded + view.items.filter((i) => i.kind === "deadline").length,
         recorded: [...deadlineDates],
         stated,
@@ -921,12 +1006,13 @@ async function runTurnLocked(input: {
         acted: drafted + recorded > 0,
         canResearch: canSearch || canReadLaw,
         own: ownTexts,
-        ownMessage: input.text,
+        ownMessage: message,
         jurisdiction,
         canReadLaw,
         lawRead,
         untitled: needsTitle && !matterUpdated,
         pastStated,
+        itemDates: itemDatesNow(),
       });
       trace(problems);
       // The best real answer of the turn so far, without any narration: what
@@ -955,7 +1041,7 @@ async function runTurnLocked(input: {
             content: narrated
               ? `${repairPrompt(correctable, reader)}\n\n${TEXT_TOOL_PROTOCOL_HINT}`
               : repairPrompt(correctable, reader, missingDates(turn.text, { deadlines: recorded, recorded: [...deadlineDates], stated, today }), {
-                  tone: correctable.includes("tone") ? answerToneRepair(answerTone(turn.text, { own: ownTexts, ownMessage: input.text })) : undefined,
+                  tone: correctable.includes("tone") ? answerToneRepair(answerTone(turn.text, { own: ownTexts, ownMessage: message })) : undefined,
                   today: `${weekdayOf(today, "en", "long")} ${today}`,
                   past: pastStated,
                 }),
@@ -987,25 +1073,28 @@ async function runTurnLocked(input: {
       }
       // "unsupported" (operational claims with no source) is repaired once; what is still
       // there afterwards is stored with the same visible label, never unlabelled.
+      // "unresearched" labels only an answer that makes a legal claim: a practical letter needs no citation (item 12).
       unverified =
-        problems.some((p) => ["unsourced", "narrated", "unsupported", "unresearched", "unresearched_law", "uncited"].includes(p)) ||
+        problems.some((p) => ["unsourced", "narrated", "unsupported", "unresearched_law", "uncited"].includes(p)) ||
+        (problems.includes("unresearched") && makesLegalClaim(turn.text)) ||
         // An answer that says it found no provision is honest, and labelled (QA, 7 Dec).
         admitsNoSource(turn.text);
       finalText = problems.includes("narrated") ? substance || bestAnswer : turn.text;
+      // A checklist date still invented after the repair loses the date, not the step (item 9c).
+      if (problems.includes("invented_date")) finalText = withoutInventedDates(finalText, { own: ownTexts, itemDates: itemDatesNow(), today });
       // A letter in the answer still failing its tone after the corrections keeps none of the flagged sentences.
       if (problems.includes("tone")) finalText = withoutToneSentences(finalText, ownTexts);
       break;
     }
 
     trace([]);
-    for (const call of turn.toolCalls) {
-      const stage = STAGE_OF[call.name];
-      if (stage) input.onStage?.(stage);
-    }
     const results: string[] = [];
     const ran = new Set<string>();
     for (const [i, call] of turn.toolCalls.entries()) {
       const key = `${call.name}:${call.args}`;
+      // The stage is said before the tool runs, so a short one is seen too (item 5).
+      const stage = STAGE_OF[call.name];
+      if (stage) input.onStage?.(stage);
       const result =
         i >= MAX_CALLS_PER_ROUND
           ? `not run: at most ${MAX_CALLS_PER_ROUND} tool calls are run from one reply; call again for what is still needed`
@@ -1068,6 +1157,14 @@ async function runTurnLocked(input: {
     try {
       switch (name as ToolName) {
         case "web_search": {
+          if (webClosed)
+            return "not run: web search is closed for the last rounds of this turn. Answer from what was read.";
+          if (lawTurn && !lawRead && webCalls >= WEB_BEFORE_LAW)
+            return "not run: read the law first with search_law/read_law (concept words as the law writes them, never the company's name).";
+          if (webThisRound >= WEB_PER_ROUND)
+            return `not run: at most ${WEB_PER_ROUND} web searches are run from one reply`;
+          webCalls++;
+          webThisRound++;
           const found = await search(args.query!, { limit: 6 });
           if (found.status !== "found") {
             // Agent check, 2026-10-22: with the search backends spent, a model
@@ -1083,20 +1180,23 @@ async function runTurnLocked(input: {
               ? describeEmptySearch(found)
               : `${describeEmptySearch(found)}\nSearch is not available for the rest of this turn. Do not search again: answer from what the matter holds, and say plainly which rules you could not check against a source.`;
           }
+          // A homepage or a search engine's page is never a source (live, 7 Dec: google.de as [1]).
+          const usable = found.results.filter((r) => isUsableSource(r.url));
           const start = sources.length;
-          for (const r of found.results)
+          for (const r of usable)
             sources.push({
               id: String(sources.length + 1),
               title: r.title,
               url: r.url,
             });
           await appendStep(db, m, { tool: "web_search", summary: args.query! });
-          return found.results
+          if (usable.length === 0) return "Nothing usable was found: only homepages or search pages. Try other words, or read_law.";
+          return `${usable
             .map(
               (r, i) =>
                 `[${start + i + 1}] ${r.title} — ${r.url}\n${r.snippet}`,
             )
-            .join("\n");
+            .join("\n")}\n(Search results are leads, not research: read a page with read_page before relying on it.)`;
         }
         case "search_law": {
           const wanted = parsed.data as { terms: string[]; places?: string[] };
@@ -1112,6 +1212,7 @@ async function runTurnLocked(input: {
             return `No provision in force matched ${wanted.terms.join(", ")} in ${authorities.join(", ")}. Try other stems, or another wording of the law (German, French, Italian).`;
           await appendStep(db, m, { tool: "search_law", summary: wanted.terms.join(", ") });
           lawRead = true;
+          researched += hits.length;
           for (const hit of hits) provisionsSeen.push(provisionsRead({ act: "", provision: "", text: hit.heading }));
           return hits
             .map((hit) => {
@@ -1157,17 +1258,22 @@ async function runTurnLocked(input: {
           }
           await appendStep(db, m, { tool: "read_law", summary: title });
           lawRead = true;
+          researched++;
           provisionsSeen.push(provisionsRead({ act: args.act!, provision: args.article!, text: `${a.heading} ${cite}` }));
           const since = a.inForceSince ? `, in force since ${a.inForceSince}` : ", as consolidated today";
           const copy = a.sha256 ? `, copy checked by sha256 ${a.sha256.slice(0, 12)}…` : "";
           return `[${n + 1}] ${title}, official text from ${collection}${since}${copy} — ${a.url}\n${a.text.slice(0, 6000)}`;
         }
         case "read_page": {
+          if (webClosed) return "not run: reading pages is closed for the last rounds of this turn. Answer from what was read.";
           const refused = refusesPageAddress(args.url!);
           if (refused) return `could not read the page: ${refused}`;
+          if (!isUsableSource(args.url!))
+            return "not read: a homepage or a search page is not a source. Read the page that states what you need.";
           const page = await read(args.url!, { maxChars: 12_000 });
           await appendStep(db, m, { tool: "read_page", summary: args.url! });
           if (page.ok) {
+            researched++;
             let n = sources.findIndex((s) => s.url === args.url);
             if (n < 0) {
               sources.push({
@@ -1189,6 +1295,11 @@ async function runTurnLocked(input: {
         }
         case "record_deadline": {
           const date = args.date!;
+          // One deadline per date (item 15; branch agent-prompt 5ca5c79): two labels on one date read as two duties.
+          const sameDay = deadlineLabels.get(date);
+          const key = (l: string) => l.trim().replace(/\s+/g, " ").toLowerCase();
+          if (sameDay && key(sameDay) !== key(args.label!))
+            return `refused: ${dayLabel(date, dateLocale)} already has the deadline "${sameDay}". Keep that item and do not record the date again; if its label or quote is wrong, tell the person in your answer.`;
           const passedDate = date < today;
           if (passedDate && !(parsed.data as { passed?: boolean }).passed)
             return `refused: ${date} is already past (today is ${dayLabel(today, dateLocale)}). A past date that a document only mentions is a fact: record it with note_fact. If it is a real deadline that has already gone by, call record_deadline again with passed set to true.`;
@@ -1212,6 +1323,7 @@ async function runTurnLocked(input: {
             passed: passedDate,
           });
           recorded++;
+          deadlineLabels.set(date, label);
           if (!passedDate) {
             deadlineDates.add(date);
             openDeadlines.push({ id: "", kind: "deadline", due: date, status: "open", label });
@@ -1226,18 +1338,28 @@ async function runTurnLocked(input: {
         }
         case "add_task": {
           const label = fixDays(args.label!);
+          // A date needs a basis (item 9b): the person's own words, or a rule relative to a recorded deadline.
+          const basis = args.basis?.trim() ?? "";
+          const fromOwn = !!basis && ownTexts.some((t) => locateQuote(t, basis));
+          const allDeadlines = new Set([...deadlineDates, ...view.items.filter((i) => i.kind === "deadline" && i.due).map((i) => i.due!)]);
+          const fromRule =
+            !!basis && RELATIVE_TO.test(basis) && datesIn(basis, today).some((d) => allDeadlines.has(d));
+          const date = args.date && (fromOwn || fromRule) ? args.date : undefined;
+          if (date) addedDates.push(date);
           await addItem(db, m, {
             kind: "task",
-            due: args.date ?? null,
+            due: date ?? null,
             label,
           });
           await appendStep(db, m, { tool: "add_task", summary: label });
-          const earliest = args.date
+          if (args.date && !date)
+            return "added without a date: a task date needs basis, the person's own words or a rule relative to a recorded deadline (\"2 days before the deadline of 2026-12-11\"). Do not give the person a date for it in your answer.";
+          const earliest = date
             ? [...openDeadlines].sort((x, y) => x.due!.localeCompare(y.due!))[0]
             : undefined;
-          const late = earliest && args.date! > earliest.due!;
-          return args.date
-            ? `added: ${dayLabel(args.date, dateLocale)}${late ? `. Warning: this step is dated after the deadline ${dayLabel(earliest.due!, dateLocale)} (${earliest.label}); a step must not be dated after the deadline it serves. Add it again with a date on or before ${earliest.due}.` : ""}`
+          const late = earliest && date! > earliest.due!;
+          return date
+            ? `added: ${dayLabel(date, dateLocale)}${late ? `. Warning: this step is dated after the deadline ${dayLabel(earliest.due!, dateLocale)} (${earliest.label}); a step must not be dated after the deadline it serves. Add it again with a date on or before ${earliest.due}.` : ""}`
             : "added";
         }
         case "note_fact": {
@@ -1252,7 +1374,8 @@ async function runTurnLocked(input: {
         case "update_matter": {
           // A summary that mixes amount roles is not stored; the title and area are (item 5).
           const amounts = args.summary ? amountRoleProblems(args.summary, ownTexts) : [];
-          const summary = amounts.length ? undefined : args.summary;
+          const missingLine = args.summary && !amounts.length ? amountsLineProblem(args.summary, ownTexts) : null;
+          const summary = amounts.length || missingLine ? undefined : args.summary;
           if (args.title || summary) matterUpdated = true;
           await updateCore(db, m, (c) => ({
             ...c,
@@ -1260,7 +1383,7 @@ async function runTurnLocked(input: {
             area: args.area ?? c.area,
             summary: summary ?? c.summary,
           }));
-          let note: string = amounts.length ? `. The ${amountRoleRewrite()} Call update_matter again with the summary` : "";
+          let note: string = amounts.length ? `. The ${amountRoleRewrite()} Call update_matter again with the summary` : missingLine ? `. The ${missingLine}` : "";
           if (args.jurisdiction) {
             const code = args.jurisdiction.toUpperCase();
             const ask = "ask the person which country's law applies, in your answer";
@@ -1290,14 +1413,17 @@ async function runTurnLocked(input: {
           if (tone.length) return toneRewrite(tone);
           const shape = letterShapeProblem(args.body!);
           if (shape) return shape;
-          if (isLetter(args.body!) && letterRecipient(args.to as LetterTo, args.body!, args.title) === "company") {
+          if (needsCallOffer(args.to as LetterTo, args.body!, args.title)) {
             const closing = closingProblem(args.body!, args.language ?? input.locale);
             if (closing) return closing;
           }
+          // Never "Dear Mr <the user>" (item 10).
+          const salute = salutationProblem(args.body!, { owner: [input.ownerName ?? "", ...view.core.hide].filter(Boolean), own: ownTexts });
+          if (salute) return salute;
           if (input.locale && !languageRefused) {
             const found = draftLanguageProblem(args.body!, {
               locale: input.locale,
-              ownMessage: input.text,
+              ownMessage: message,
               language: args.language,
               reason: args.reason,
             });
@@ -1314,7 +1440,8 @@ async function runTurnLocked(input: {
           const highest = highestSourceNumber(args.body!);
           if (highest > sources.length)
             return `not stored: the draft cites [${highest}], but only ${sources.length} source${sources.length === 1 ? " was" : "s were"} read this turn; read it first or remove the reference`;
-          const text = fixDays(args.body!);
+          // The letter head is dated today and signed with the owner's account name, never "[Your Name]" (item 3).
+          const text = fillSender(todayInLetterHead(fixDays(args.body!), today), input.ownerName);
           // One letter per purpose: a new draft that repeats an earlier one's purpose revises it in place.
           const to = args.to as LetterTo;
           const wanted = { title: args.title!, body: text, to };
@@ -1379,6 +1506,11 @@ async function runTurnLocked(input: {
   const parsed = extractReplies(unfence(fixDays(unhide(stripMarkup(finalText).replace(/^\s*\[written [^\]\n]{1,40}\]\s*/, "")))));
   let answer =
     parsed.text.trim() || "I could not finish this turn. Please try again.";
+  // A law-first turn that read no law: labelled, and the candidate rules named, never claimed as read (item 1 iv).
+  if (lawTurn && !lawRead && (asksLaw || makesLegalClaim(answer))) {
+    unverified = true;
+    if (jurisdiction?.startsWith("CH")) answer = `${answer}\n\n${RULES_TO_CHECK[input.locale ?? "en"]}`;
+  }
   // Search was down and the answer rests on nothing it could check: say so in words, not only in a label.
   if (searchDown && unverified && sources.length === 0) answer = `${answer}\n\n${COULD_NOT_LOOK[input.locale ?? "en"]}`;
   const cited = sources.filter((s) => answer.includes(`[${s.id}]`));

@@ -4,7 +4,7 @@ import type { Env } from "@bitbaum/ai-kit";
 import type { Db } from "../db";
 import { turns } from "../db/schema";
 import type { Locale } from "../../i18n/routing";
-import { chainFor, runTurn, type TurnError, type TurnOutcome } from "./agent";
+import { chainFor, runTurn, type TurnError, type TurnOutcome, type TurnStage } from "./agent";
 import { appendMessage, ensureTitle, openMatter } from "./store";
 
 /**
@@ -36,7 +36,7 @@ const LEASE_MS = 60_000;
 const RETRY_DELAY_MS = 8_000;
 
 export type TurnStatus = "queued" | "running" | "done" | "failed" | "cancelled";
-export type TurnStage = "reading" | "researching" | "drafting" | "checking";
+export type { TurnStage } from "./agent";
 
 /** What the screens show of a turn. A state, a stage word, a time, a code: never text from the matter. */
 export interface TurnState {
@@ -52,7 +52,8 @@ const iso = (d: Date | null) => (d ? d.toISOString() : null);
 const toState = (r: typeof turns.$inferSelect): TurnState => ({
   id: r.id,
   status: r.status,
-  stage: r.stage,
+  // A row written before round 4 says "researching": the web, then (item 5).
+  stage: r.stage === "researching" ? "researching_web" : r.stage,
   startedAt: iso(r.startedAt ?? r.createdAt),
   error: r.error,
 });
@@ -80,6 +81,8 @@ export type EnqueueInput = {
   byok?: unknown;
   model?: string;
   locale?: Locale;
+  /** The account's display name, never the email. Held in memory only, and only when the asker owns the matter. */
+  ownerName?: string | null;
 };
 
 export type EnqueueOutcome = { ok: true; turn: TurnState; created: boolean } | { ok: false; error: TurnError };
@@ -98,6 +101,7 @@ export class TurnRunner {
   private readonly active = new Map<string, AbortController>();
   /** Own keys of queued and running turns: this process's memory, nowhere else. */
   private readonly keys = new Map<string, unknown>();
+  private readonly names = new Map<string, string>();
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
   private pumping = false;
   private dead = false;
@@ -157,6 +161,7 @@ export class TurnRunner {
       return existing ? { ok: true, turn: toState(existing), created: false } : { ok: false, error: "busy" };
     }
     if (own) this.keys.set(id, input.byok);
+    if (m.role === "owner" && input.ownerName?.trim()) this.names.set(id, input.ownerName.trim());
     this.kick();
     return { ok: true, turn: toState(result.row), created: true };
   }
@@ -293,6 +298,7 @@ export class TurnRunner {
         void this.work(row, controller).finally(() => {
           this.active.delete(row.id);
           this.keys.delete(row.id);
+          this.names.delete(row.id);
           if (!this.dead) this.kick();
         });
       }
@@ -339,6 +345,7 @@ export class TurnRunner {
           byok,
           model: row.model ?? undefined,
           locale: (row.locale as Locale | null) ?? undefined,
+          ownerName: this.names.get(row.id),
           env: this.options.env,
           signal: controller.signal,
           lastAttempt: row.attempts >= MAX_ATTEMPTS,
