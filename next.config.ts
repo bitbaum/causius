@@ -13,6 +13,13 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: { "/[locale]/roadmap": ["./ROADMAP.md"] },
   // Nothing to gain from telling the internet which framework this is.
   poweredByHeader: false,
+  async redirects() {
+    // The menu says "Quick letter check"; people type that. It is /cases/new.
+    return [
+      { source: "/:locale(de|en|fr|it)/quick-letter-check", destination: "/:locale/cases/new", permanent: true },
+      { source: "/quick-letter-check", destination: "/cases/new", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },

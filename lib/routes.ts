@@ -10,6 +10,8 @@ export const ROUTES = {
   newCase: "/cases/new",
   sampleCase: "/cases/sample",
   caseById: (id: string) => `/cases/${id}`,
+  stopped: "/stopped",
+  rights: "/rights",
   settlement: "/settlement",
   settlementRoom: (id: string) => `/settlement/room/${id}`,
   clause: "/clause",

@@ -9,11 +9,11 @@ import "../theme.css";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import Script from "next/script";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AccountControl } from "@/components/AccountControl";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { FeedbackWidget } from "@/components/site/FeedbackWidget";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Logo } from "@/components/site/Logo";
 import { SiteNav } from "@/components/SiteNav";
@@ -116,12 +116,7 @@ export default async function LocaleLayout({
             and an agent changes it. Env-gated, so a local run and a fork carry
             no widget at all. */}
         {process.env.NEXT_PUBLIC_FC_WIDGET_TOKEN && (
-          <Script
-            src="https://loki.orangecat.ch/widget.js"
-            strategy="afterInteractive"
-            nonce={nonce}
-            data-fc-project={process.env.NEXT_PUBLIC_FC_WIDGET_TOKEN}
-          />
+          <FeedbackWidget project={process.env.NEXT_PUBLIC_FC_WIDGET_TOKEN} nonce={nonce} />
         )}
       </body>
     </html>
