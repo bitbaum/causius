@@ -4,7 +4,7 @@ import type { Env } from "@bitbaum/ai-kit";
 import type { Db } from "../db";
 import { turns } from "../db/schema";
 import type { Locale } from "../../i18n/routing";
-import { chainFor, runTurn, type TurnError, type TurnOutcome } from "./agent";
+import { chainFor, runTurn, type TurnError, type TurnOutcome, type TurnStage } from "./agent";
 import { appendMessage, ensureTitle, openMatter } from "./store";
 
 /**

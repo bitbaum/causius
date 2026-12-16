@@ -92,7 +92,8 @@ function lawStubs(order: string[], up = true) {
       result: { ok: true as const, article: { heading: `Art. ${provision}`, text: "Text in force.", url: fedlex(provision), inForceSince: "2026-01-01" } },
     };
   };
-  return { searchSolon: searchSolon as never, readLaw: readLaw as never, terms, read };
+  // Only the two dependencies go into runTurn; `terms` and `provisions` are what the test looks at.
+  return { deps: { searchSolon: searchSolon as never, readLaw: readLaw as never }, terms, provisions: read };
 }
 
 const sixSearches = Array.from({ length: 6 }, (_, i) => ["web_search", { query: `google billing refund ${i}` }] as [string, unknown]);
@@ -107,14 +108,14 @@ describe("law first in a Swiss matter", () => {
       [{ tools: sixSearches }, { text: "Here is the follow-up. Under OR Art. 62 [1] an unjust enrichment is returned, and Art. 97 [3] covers non-performance." }],
       order,
     );
-    await runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: TODAY, locale: "en", text: ASK, search: web.search, ...law });
+    await runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: TODAY, locale: "en", text: ASK, search: web.search, ...law.deps });
     // The law was read before the model's first round.
     expect(order.indexOf("solon")).toBeGreaterThanOrEqual(0);
     expect(order.indexOf("solon")).toBeLessThan(order.indexOf("model"));
     expect(order.lastIndexOf("read_law")).toBeLessThan(order.indexOf("model"));
     expect(law.terms[0]).toEqual(expect.arrayContaining(["ungerechtfertigte Bereicherung", "Rückerstattung", "Vertrag Nichterfüllung"]));
     expect(law.terms.flat().join(" ")).not.toMatch(/google/i);
-    expect(law.read).toEqual(["OR 62", "OR 63", "OR 67", "OR 97", "OR 1"]);
+    expect(law.provisions).toEqual(["OR 62", "OR 63", "OR 67", "OR 97", "OR 1"]);
     // The model's first call already holds the law.
     expect(model.seen[0]).toContain("Result of read_law");
     // Six searches asked for in one round: three run.
@@ -141,7 +142,7 @@ describe("law first in a Swiss matter", () => {
       { tools: [["web_search", { query: "google refund terms" }]] },
       { text: "Here is the follow-up letter for you to send." },
     ]);
-    await runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: TODAY, locale: "en", text: ASK, search: web.search, ...law });
+    await runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: TODAY, locale: "en", text: ASK, search: web.search, ...law.deps });
     expect(law.terms).toHaveLength(1);
     expect(web.queries).toHaveLength(2);
     expect(model.seen[3]).toContain("read the law first with search_law/read_law");
@@ -155,7 +156,7 @@ describe("law first in a Swiss matter", () => {
     const id = await matter("CH-ZH");
     const law = lawStubs([], false);
     const model = scriptedModel([{ text: "Hier ist der Entwurf für Ihre Antwort an das Unternehmen." }]);
-    await runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: TODAY, locale: "de", text: "Bitte schreiben Sie einen Brief und nennen Sie die Gesetzesartikel.", search: webStub().search, ...law });
+    await runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: TODAY, locale: "de", text: "Bitte schreiben Sie einen Brief und nennen Sie die Gesetzesartikel.", search: webStub().search, ...law.deps });
     expect((await answer(id)).text).toContain("Zu prüfende Bestimmungen (nicht überprüft): OR Art. 62 ff.");
   });
 
@@ -181,7 +182,7 @@ describe("law first in a Swiss matter", () => {
     const order: string[] = [];
     const law = lawStubs(order);
     const model = scriptedModel([{ text: "Here is the follow-up. Under OR Art. 62 [1] an unjust enrichment is returned." }], order);
-    await runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: TODAY, locale: "en", text: "", userMessageAppended: true, search: webStub().search, ...law });
+    await runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: TODAY, locale: "en", text: "", userMessageAppended: true, search: webStub().search, ...law.deps });
     expect(order.indexOf("solon")).toBeGreaterThanOrEqual(0);
     expect(order.indexOf("solon")).toBeLessThan(order.indexOf("model"));
   });
@@ -192,7 +193,7 @@ describe("law first in a Swiss matter", () => {
       const order: string[] = [];
       const law = lawStubs(order);
       const model = scriptedModel([{ text: "Here is a short answer." }], order);
-      await runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: TODAY, locale: "en", text: ASK, search: webStub().search, ...law });
+      await runTurn({ db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl, today: TODAY, locale: "en", text: ASK, search: webStub().search, ...law.deps });
       expect(order).not.toContain("solon");
       expect(order).not.toContain("read_law");
     }

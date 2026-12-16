@@ -20,7 +20,7 @@ vi.mock("@/i18n/navigation", async (actual) => ({
 describe("the language switch on a matter page", () => {
   it("is a plain link to the same matter in the other language, in both header instances", async () => {
     const { SiteNav } = await import("./SiteNav");
-    const html = renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: "en", messages: en }, createElement(SiteNav)));
+    const html = renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: "en", messages: en, children: createElement(SiteNav) }));
     expect(html.match(/href="\/de\/matters\/0b5c2c3e"/g)).toHaveLength(2);
     expect(html.match(/href="\/fr\/matters\/0b5c2c3e"/g)).toHaveLength(2);
   });
