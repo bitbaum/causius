@@ -65,6 +65,9 @@ describe("what a provider is called", () => {
 
   it("leaves the other kinds as they are", () => {
     expect(kindLabel("assistant", { credentials: [{ kind: "bar_admission", jurisdiction: "CH", badge: "checked" }] })).toBe("assistant");
+    expect(kindLabel("advisor", { credentials: [] })).toBe("advisor");
+    expect(kindLabel("mediator", { credentials: [] })).toBe("mediator");
+    expect(kindLabel("firm", { credentials: [] })).toBe("firm");
     expect(kindLabel("ai", { credentials: [] })).toBe("ai");
   });
 });

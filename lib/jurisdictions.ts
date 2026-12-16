@@ -91,8 +91,41 @@ const LIECHTENSTEIN: Market = {
 /** The markets that are switched on, in the order they are shown. */
 export const MARKETS: readonly Market[] = [SWITZERLAND, LIECHTENSTEIN];
 
-/** Other places a person may still pick: neighbours, and where people move from and to. */
-export const COUNTRIES = ["DE", "AT", "FR", "IT", "GB", "US", "ES", "PT", "NL", "BE", "TR", "IN"] as const;
+/** Other places a person may still pick: neighbours, global commercial hubs, and where people move from and to. */
+export const COUNTRIES = [
+  "DE",
+  "AT",
+  "FR",
+  "IT",
+  "GB",
+  "US",
+  "SG",
+  "HK",
+  "AE",
+  "IE",
+  "LU",
+  "NL",
+  "BE",
+  "EE",
+  "PL",
+  "ES",
+  "PT",
+  "CA",
+  "AU",
+  "KY",
+  "BR",
+  "MX",
+  "IN",
+  "JP",
+  "IL",
+  "SA",
+  "ZA",
+  "NG",
+  "KE",
+  "PH",
+  "VN",
+  "TR",
+] as const;
 
 export function marketOf(code: string | null | undefined): Market | undefined {
   const country = code?.split("-")[0];

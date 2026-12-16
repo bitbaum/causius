@@ -10,6 +10,13 @@ export const ROUTES = {
   newCase: "/cases/new",
   sampleCase: "/cases/sample",
   caseById: (id: string) => `/cases/${id}`,
+  stopped: "/stopped",
+  rights: "/rights",
+  settlement: "/settlement",
+  settlementRoom: (id: string) => `/settlement/room/${id}`,
+  clause: "/clause",
+  forClients: "/for-clients",
+  forLawyers: "/for-lawyers",
   helpers: "/helpers",
   helperById: (id: string) => `/helpers/${id}`,
   helperDesk: "/helper",
@@ -26,6 +33,7 @@ export const ROUTES = {
   authError: "/auth/error",
   roadmap: "/roadmap",
   changelog: "/changelog",
+  investors: "/investors",
 } as const;
 
 /**
@@ -46,6 +54,12 @@ export function safeNext(value: string | null | undefined): string {
 
 export const API = {
   analyze: "/api/analyze",
+  settlement: "/api/settlement",
+  settlementRooms: "/api/settlement/rooms",
+  settlementRoom: (id: string) => `/api/settlement/rooms/${id}`,
+  settlementRoomSubmit: (id: string) => `/api/settlement/rooms/${id}/submit`,
+  settlementRoomRun: (id: string) => `/api/settlement/rooms/${id}/run`,
+  settlementRoomDecide: (id: string) => `/api/settlement/rooms/${id}/decide`,
   extractPdf: "/api/extract-pdf",
   modelCheck: "/api/model/check",
   health: "/api/health",

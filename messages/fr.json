@@ -6,7 +6,7 @@
   "Nav": {
     "main": "Navigation principale",
     "cases": "Vos dossiers",
-    "helpers": "Aidants",
+    "helpers": "Place de marché",
     "settings": "Réglages",
     "newCase": "Nouveau dossier",
     "beta": "Bêta",
@@ -19,19 +19,21 @@
     "menu": "Menu",
     "skip": "Aller au contenu",
     "dark": "Mode sombre",
-    "helperDesk": "Aider les autres"
+    "helperDesk": "Conseiller & contribuer",
+    "settlement": "Règlement"
   },
   "Footer": {
     "tagline": "De l'information juridique, les bonnes personnes et un seul endroit pour suivre une affaire.",
     "sections": {
       "product": "Produit",
       "platform": "Plateforme",
-      "open": "En public"
+      "open": "En public",
+      "solutions": "Solutions"
     },
     "links": {
       "matters": "Dossiers",
       "quick": "Vérifier une lettre",
-      "helpers": "Aides",
+      "helpers": "Place de marché mondiale",
       "settings": "Réglages",
       "platform": "Comment c'est construit",
       "security": "Sécurité",
@@ -42,7 +44,14 @@
       "license": "Licence MIT",
       "orangecat": "Causius sur OrangeCat",
       "solon": "Causius sur Solon",
-      "cases": "Vos dossiers"
+      "cases": "Vos dossiers",
+      "settlement": "Règlement IA",
+      "clause": "Clause contractuelle",
+      "investors": "Investisseurs",
+      "forClients": "Pour clients & fondateurs",
+      "forLawyers": "Pour conseillers, cabinets & avocats",
+      "helperDesk": "Espace conseiller & cabinet",
+      "solonLaw": "Droit officiel via Solon"
     },
     "disclaimer": "Bêta : en service, pas encore publié. Ce que Causius écrit lui-même est de l'information juridique, pas du conseil juridique. Pour un conseil, il vous met en relation avec des personnes qui indiquent leurs titres ; la représentation devant un tribunal revient aux avocates et avocats vérifiés dans le registre.",
     "openSource": "Open source sous licence MIT. Construit à Zurich.",
@@ -270,7 +279,7 @@
       "assistant": "Assistante ou assistant juridique",
       "lawyer": "Avocate ou avocat vérifié dans le registre"
     },
-    "findHelper": "Trouver de l'aide",
+    "findHelper": "Trouver un conseiller",
     "aiNotice": "Écrit par un modèle d'IA ; il peut se tromper. C'est la lettre qui fait foi.",
     "export": "Exporter le dossier complet",
     "saveCopy": "Enregistrer une copie dans vos dossiers",
@@ -280,7 +289,7 @@
     "notHereTitle": "Ce dossier n'est pas sur cet appareil",
     "notHereBody": "Les dossiers restent dans le navigateur qui les a créés. Importez plutôt un fichier exporté.",
     "goCases": "Aller à vos dossiers",
-    "exportAnon": "Exporter pour un aidant (anonymisé)"
+    "exportAnon": "Exporter pour un conseiller (anonymisé)"
   },
   "Deadline": {
     "source": {
@@ -310,11 +319,11 @@
     "addToCalendar": "Ajouter au calendrier"
   },
   "Helpers": {
-    "metaTitle": "Aidants",
+    "metaTitle": "Conseillers & Avocats",
     "metaDescription": "Trouver de l'aide pour une affaire juridique : Causius IA et des personnes qui indiquent leurs titres, chacun marqué comme vérifié dans le registre ou selon le prestataire.",
-    "eyebrow": "Aidants",
-    "title": "Choisissez qui vous aide",
-    "lead": "Chacun peut s'inscrire, sous un nom ou un pseudonyme, avec les titres qu'il possède. Pour chaque titre, il est indiqué si Causius l'a vérifié dans le registre ou si le prestataire le déclare. Vous choisissez.",
+    "eyebrow": "Place de marché mondiale",
+    "title": "Une vraie expertise. Partout dans le monde.",
+    "lead": "Spécialistes pseudonymes partout sur terre, médiateurs, services IA, cabinets et avocats vérifiés au registre — titres transparents et zéro barrière artificielle.",
     "search": "Chercher par nom ou par activité",
     "filters": {
       "kind": "Type",
@@ -323,13 +332,13 @@
       "area": "Domaine",
       "court": "Peut représenter devant un tribunal"
     },
-    "count": "{count, plural, =0 {Aucun résultat} one {# aidant} other {# aidants}}",
+    "count": "{count, plural, =0 {Aucun résultat} one {# prestataire} other {# prestataires}}",
     "clear": "Effacer les filtres",
     "noneYet": "Personne n'est encore listé.",
     "unavailable": "L'annuaire ne peut pas être lu pour le moment.",
-    "offerTitle": "Aider les autres",
-    "offerBody": "Inscrivez-vous avec les titres que vous possédez, ou inscrivez un service d'IA que vous exploitez.",
-    "offerCta": "Devenir aidant",
+    "offerTitle": "Conseiller dans le monde entier",
+    "offerBody": "Inscrivez-vous sous votre nom ou un pseudonyme — du spécialiste indépendant au cabinet d'avocats ou opérateur IA.",
+    "offerCta": "Rejoindre la place de marché",
     "ai": {
       "line": "Lit, recherche, rédige et tient les délais, dans un dossier scellé. Gratuit.",
       "start": "Ouvrir un dossier"
@@ -345,7 +354,7 @@
         "body": "Le nom et le numéro de registre d'un avocat restent scellés. Le public voit une déclaration signée attestant que l'admission a été vérifiée ; un client voit le nom quand l'avocat prend son dossier."
       },
       "share": {
-        "title": "Vous choisissez ce que voit un aidant",
+        "title": "Vous choisissez ce qu'un conseiller voit",
         "body": "Sans vos données personnelles par défaut ; vous pouvez mettre fin à son accès à tout moment."
       },
       "court": {
@@ -353,7 +362,7 @@
         "body": "Vous représenter devant un tribunal revient aux avocates et avocats inscrits au registre. Les autres prestataires conseillent et aident, et passent le relais quand il vous en faut un."
       }
     },
-    "soon": "Les aidants apparaîtront ici dès qu'ils s'inscriront.",
+    "soon": "Conseillers, cabinets et médiateurs apparaîtront ici dès leur inscription.",
     "courtCta": "Besoin d'être représenté devant un tribunal ? Voir les avocates et avocats vérifiés dans le registre"
   },
   "Settings": {
@@ -447,7 +456,7 @@
     "role": "Rôle",
     "roles": {
       "customer": "Client·e",
-      "helper": "Aide",
+      "helper": "Conseiller",
       "professional": "Professionnel·le",
       "staff": "Équipe",
       "admin": "Administration"
@@ -779,7 +788,7 @@
       },
       "honest": {
         "title": "Rien d'affirmé qui ne soit vrai",
-        "body": "Aucune loi, aucun délai, aucune aide ni aucun témoignage inventés. Ce que Causius écrit lui-même est de l'information juridique, pas du conseil juridique."
+        "body": "Aucune loi, délai, prestataire ou témoignage inventé. Ses propres réponses sont de l'information juridique, pas un conseil juridique."
       },
       "open": {
         "title": "Open source",
@@ -1104,6 +1113,18 @@
       "lawyer": {
         "name": "Avocate ou avocat",
         "does": "Conseille et aide. Vous représente devant un tribunal là où son admission est vérifiée dans le registre."
+      },
+      "mediator": {
+        "name": "Médiateur",
+        "does": "Facilite un règlement neutre et structuré entre les parties. Ne représente aucune partie devant un tribunal."
+      },
+      "firm": {
+        "name": "Cabinet d'avocats / Étude",
+        "does": "Cabinet ou équipe offrant conseil, accueil de dossiers structurés et représentation par des avocats vérifiés au registre."
+      },
+      "advisor": {
+        "name": "Conseiller mondial / Spécialiste",
+        "does": "Partage une expertise pratique, de la recherche ou une stratégie depuis n'importe où dans le monde, sous nom ou pseudonyme. Ne représente pas au tribunal."
       }
     },
     "causius": "Causius IA",
@@ -1125,11 +1146,14 @@
       "ai": "Service d'IA",
       "assistant": "Assistant juridique",
       "lawyerChecked": "Avocate ou avocat · vérifié dans le registre",
-      "lawyerStated": "Avocate ou avocat · selon le prestataire"
+      "lawyerStated": "Avocate ou avocat · selon le prestataire",
+      "mediator": "Médiateur",
+      "firm": "Cabinet d'avocats / Étude",
+      "advisor": "Conseiller mondial"
     }
   },
   "Helper": {
-    "metaTitle": "{name} · Aidant",
+    "metaTitle": "{name} · Place de marché",
     "places": "Où",
     "languages": "Langues",
     "areas": "Domaines",
@@ -1138,7 +1162,7 @@
     "checkedBody": "Causius a lu le registre public de {place} le {date}. La déclaration ci-dessous est signée et nomme le lieu, pas la personne.",
     "checkIt": "Vérifier la signature",
     "valid": "Valable jusqu'au {date}",
-    "back": "Tous les aidants",
+    "back": "Tous les conseillers & avocats",
     "ask": {
       "title": "Demander de l'aide",
       "matter": "Votre dossier",
@@ -1157,22 +1181,24 @@
       "errors": {
         "already_asked": "Vous lui avez déjà posé la question pour ce dossier.",
         "own_profile": "C'est votre propre profil.",
-        "helper_unavailable": "Cet aidant n'est plus disponible.",
+        "helper_unavailable": "Ce conseiller n'est plus disponible.",
         "rate_limited": "Trop de demandes en peu de temps. Attendez un peu.",
         "not_configured": "Les demandes ne sont pas encore activées pour ce site.",
         "unknown": "Cela n'a pas marché. Réessayez."
       },
       "preview": "Votre demande, telle qu'elle sera lue",
       "alsoHide": "Un autre nom ou mot à masquer",
-      "hide": "Masquer"
+      "hide": "Masquer",
+      "privacyHint": "Vous décidez de ce qui est partagé. Transmettez votre dossier anonymisé par défaut et ne révélez votre nom qu'en cas de mandat."
     },
-    "credentials": "Titres"
+    "credentials": "Titres",
+    "inspectToken": "Inspecter l'attestation cryptographique"
   },
   "HelperDesk": {
-    "metaTitle": "Votre profil d'aidant",
-    "title": "Aider les autres",
-    "lead": "Inscrivez-vous sous votre nom ou un pseudonyme. On vous trouve dans l'annuaire et on vous sollicite pour un dossier.",
-    "signIn": "Se connecter pour devenir aidant",
+    "metaTitle": "Espace conseiller & cabinet",
+    "title": "Conseiller, médier ou inscrire votre cabinet",
+    "lead": "Ouvert à tous dans le monde — spécialistes pseudonymes, médiateurs, opérateurs IA et avocats ou cabinets vérifiés au registre.",
+    "signIn": "Connectez-vous pour rejoindre la place de marché",
     "public": "Tout ce qui figure dans cette section est public.",
     "kind": "Je suis",
     "name": "Nom public",
@@ -1201,8 +1227,8 @@
       "listing": "Masqué. Choisissez « Listé » pour apparaître.",
       "language": "Ajoutez au moins une langue pour apparaître."
     },
-    "delete": "Supprimer mon profil d'aidant",
-    "deleteConfirm": "Supprimer votre profil d'aidant ? Vos demandes et vos admissions vérifiées disparaissent avec lui. Vos propres dossiers restent.",
+    "delete": "Supprimer mon profil prestataire",
+    "deleteConfirm": "Supprimer votre profil prestataire ? Vos demandes et vérifications disparaîtront. Vos propres dossiers restent.",
     "credential": {
       "title": "Vos titres",
       "lead": "Indiquez ce que vous avez. Chaque titre est public avec la mention « Selon le prestataire ». Une admission au barreau peut être vérifiée : une personne chez Causius lit le registre public, puis la mention devient « Vérifié dans le registre ». Votre nom et votre numéro restent scellés jusqu'à ce que vous preniez le dossier d'un client.",
@@ -1243,12 +1269,12 @@
       "no_profile": "Enregistrez d'abord votre profil.",
       "already_answered": "Cette demande a déjà reçu une réponse.",
       "rate_limited": "Trop de modifications en peu de temps. Attendez un peu.",
-      "not_configured": "Les profils d'aidant ne sont pas encore activés pour ce site.",
+      "not_configured": "Les profils prestataires ne sont pas encore activés sur ce site.",
       "unknown": "Cela n'a pas marché. Réessayez."
     },
     "roleLegend": "À quoi sert ce compte ?",
     "forClient": "J'ai besoin d'aide pour une affaire juridique",
-    "forHelper": "J'aide les autres"
+    "forHelper": "Je conseille d'autres personnes"
   },
   "Review": {
     "metaTitle": "Vérification",
@@ -1424,5 +1450,478 @@
     "court": "Peut vous représenter devant un tribunal : {places}",
     "noCourt": "Conseille et aide. Pour être représenté devant un tribunal, choisissez une avocate ou un avocat vérifié dans le registre.",
     "courtLink": "Avocates et avocats vérifiés dans le registre"
+  },
+  "Settlement": {
+    "metaTitle": "Règlement IA — Causius",
+    "metaDescription": "Construisez toute l'offensive, toute la défense et une proposition de règlement équitable et non contraignante avant arbitrage ou tribunal.",
+    "kicker": "Première ligne de défense",
+    "title": "Toute l'offensive. Toute la défense. Un règlement équitable.",
+    "lede": "Avant l'arbitrage ou le tribunal, rassemblez le contrat et les deux versions. Causius construit le meilleur dossier pour chaque partie, sépare les faits incontestés des points litigieux et propose un règlement équitable non contraignant.",
+    "modeLabel": "Vue du règlement",
+    "modes": {
+      "example": "Exemple startup commenté",
+      "custom": "Analyser votre litige"
+    },
+    "actions": {
+      "editExample": "Charger l'exemple dans l'éditeur",
+      "getClause": "Obtenir la clause contractuelle",
+      "exportJson": "Télécharger le JSON",
+      "copyDraft": "Copier le projet d'accord",
+      "copiedDraft": "Copié",
+      "addClause": "Ajouter cette clause à votre prochain contrat",
+      "findHelper": "Relire avec un conseiller humain ou un avocat",
+      "downloadDraft": "Télécharger le projet (.txt)"
+    },
+    "form": {
+      "title": "Titre du litige (facultatif)",
+      "titlePlaceholder": "ex. Jalon 2 : livraison et paiement",
+      "jurisdiction": "Droit applicable / juridiction",
+      "jurisdictionPlaceholder": "ex. Suisse ou Delaware, USA",
+      "contract": "Contrat ou clauses clés (facultatif)",
+      "contractPlaceholder": "Collez les sections pertinentes du term sheet, du contrat ou des conditions de facturation.",
+      "partyALabel": "Nom de la partie A",
+      "partyAFacts": "Partie A — faits, preuves et résultat souhaité",
+      "partyAFactsPlaceholder": "Que s'est-il passé selon la partie A, quelles preuves existent et quelle issue serait juste ?",
+      "partyBLabel": "Nom de la partie B",
+      "partyBFacts": "Partie B — faits, preuves et résultat souhaité",
+      "partyBFactsPlaceholder": "Que s'est-il passé selon la partie B, quelles preuves existent et quelle issue serait juste ?",
+      "anonymise": "Masquer les données personnelles avant l'envoi",
+      "hiddenCount": "{count} masquées",
+      "sharedModel": "Chaîne de modèles gratuits partagée",
+      "submit": "Construire offensive, défense et règlement",
+      "running": "Construction des deux dossiers…",
+      "pdfHint": "Collez le contrat ou chargez un PDF (lu en mémoire, jamais stocké).",
+      "pdfUpload": "Charger un contrat PDF",
+      "pdfReading": "Lecture du PDF…",
+      "pdfFailed": "Impossible d'extraire le texte de ce PDF. Collez les clauses directement."
+    },
+    "result": {
+      "exampleBadge": "Exemple inventé",
+      "liveBadge": "Analyse en direct · information juridique non contraignante"
+    },
+    "tabs": {
+      "label": "Sections du règlement",
+      "settlement": "Règlement équitable",
+      "offense": "Toute l'offensive",
+      "defense": "Toute la défense",
+      "overview": "Faits et contrat"
+    },
+    "brief": {
+      "offenseRole": "Toute l'offensive",
+      "defenseRole": "Toute la défense",
+      "requested": "Résultat demandé",
+      "arguments": "Arguments les plus solides",
+      "vulnerabilities": "Faiblesses principales"
+    },
+    "sections": {
+      "undisputed": "Faits incontestés",
+      "contested": "Points contestés",
+      "sourceContract": "Extrait de contrat (exemple inventé)",
+      "recommended": "Compromis recommandé",
+      "alternative": "Option alternative",
+      "litigationRisk": "Pourquoi régler avant d'escalader",
+      "uncertainty": "Ce qu'un juge ou arbitre devrait trancher",
+      "draftTitle": "Projet d'accord de règlement non contraignant",
+      "solonSources": "Textes officiels vérifiés lus sur Solon"
+    },
+    "errors": {
+      "empty": "Décrivez les positions de la partie A et de la partie B avant de lancer l'analyse.",
+      "not_configured": "Aucun modèle partagé n'est configuré sur ce serveur. Ajoutez votre propre clé dans les paramètres.",
+      "busy": "Tous les modèles sont occupés actuellement. Réessayez bientôt ou utilisez votre propre clé.",
+      "rate_limited": "Limite horaire atteinte pour le niveau partagé. Patientez ou utilisez votre propre clé.",
+      "bad_own_model": "Impossible de lire votre configuration de modèle. Vérifiez les paramètres.",
+      "unreadable_analysis": "Le modèle n'a pas renvoyé une structure complète. Veuillez réessayer.",
+      "offline": "Impossible de joindre Causius. Vérifiez votre connexion.",
+      "unknown": "Une erreur est survenue lors de l'analyse.",
+      "useOwnModel": "Connecter votre propre modèle dans les paramètres"
+    }
+  },
+  "Clause": {
+    "metaTitle": "Clause de règlement IA — Causius",
+    "metaDescription": "Une clause simple faisant du règlement IA équitable la première ligne de défense dans vos term sheets, pactes de fondateurs et contrats commerciaux.",
+    "kicker": "Clause contractuelle",
+    "title": "Faites du règlement IA la première ligne de défense.",
+    "lede": "Ajoutez une courte clause de règlement à vos term sheets, pactes de fondateurs et contrats commerciaux afin d'obtenir une proposition symétrique avant tout arbitrage ou procès.",
+    "controls": {
+      "kind": "Type de contrat",
+      "window": "Délai de soumission",
+      "fallback": "En cas de refus du règlement",
+      "jurisdiction": "Droit applicable",
+      "jurisdictionPlaceholder": "ex. Suisse ou Delaware, USA"
+    },
+    "kinds": {
+      "termSheet": "Term sheet VC",
+      "founders": "Pacte de fondateurs",
+      "commercial": "Contrat commercial"
+    },
+    "fallbacks": {
+      "arbitration": "Arbitrage",
+      "court": "Tribunal"
+    },
+    "days": "{count} jours",
+    "preview": {
+      "kicker": "Prêt à relire et copier",
+      "copy": "Copier la clause",
+      "copied": "Copiée",
+      "disclaimer": "Projet rédigé à titre d'information juridique, non de conseil juridique. Faites relire toute clause par un conseil avant signature."
+    },
+    "actions": {
+      "tryDemo": "Essayer l'atelier de règlement",
+      "findLawyer": "Consulter un avocat vérifié au registre"
+    },
+    "how": {
+      "kicker": "Fonctionnement",
+      "title": "Trois étapes avant la première heure facturable.",
+      "s1": {
+        "title": "Incluez-la à la signature",
+        "body": "Les deux parties conviennent d'obtenir une analyse de règlement IA structurée dans un court délai avant arbitrage ou tribunal."
+      },
+      "s2": {
+        "title": "Chaque partie soumet son dossier",
+        "body": "Chacune transmet le contrat, les pièces et sa version. Les données personnelles sont masquées dans le navigateur avant l'envoi."
+      },
+      "s3": {
+        "title": "Offensive, défense et règlement équitable",
+        "body": "Causius élabore les deux argumentaires, identifie le terrain d'entente et rédige un projet non contraignant. L'accord ne lie que s'il est signé."
+      }
+    }
+  },
+  "SettlementRoom": {
+    "metaTitle": "Salle de règlement scellée — Causius",
+    "metaDescription": "Salle privée de règlement IA à deux parties : chaque côté soumet son dossier confidentiellement avant que Causius construise l'offensive, la défense et un accord équitable.",
+    "kicker": "Salle scellée à deux parties",
+    "title": "Salle de règlement confidentielle.",
+    "loading": "Ouverture de la salle scellée…",
+    "refresh": "Actualiser le statut",
+    "backToSettlement": "Retour au règlement IA",
+    "youAre": "Connecté via lien privé en tant que {me}. Autre partie : {other}.",
+    "privacyGuarantee": "La déclaration privée de chaque partie est chiffrée au repos et n'est jamais montrée à l'autre côté. Les données personnelles sont masquées avant tout appel à un modèle IA.",
+    "sharedContract": "Contrat et conditions partagés",
+    "yourPrivateStatement": "{party} — votre déclaration privée, preuves et résultat souhaité",
+    "yourPrivatePlaceholder": "Décrivez ce qui s'est passé de votre point de vue, vos pièces et une issue juste. L'autre partie ne voit jamais ce texte brut.",
+    "otherHasSubmitted": "{other} a déjà soumis sa déclaration confidentiellement.",
+    "waitingForOther": "En attente que {other} ouvre son lien d'invitation et soumette sa version.",
+    "saving": "Scellement…",
+    "submitMyStatement": "Sceller ma déclaration privée",
+    "updateMyStatement": "Mettre à jour ma déclaration",
+    "readyKicker": "Les deux parties ont soumis",
+    "readyBody": "Les deux déclarations privées sont scellées. Lancez Causius pour élaborer toute l'offensive, toute la défense et des options équitables.",
+    "settledKicker": "Accord mutuel atteint",
+    "settledBody": "Les deux parties ont indépendamment accepté la même option. Copiez le projet ci-dessous, faites-le relire si nécessaire et signez.",
+    "declinedKicker": "Règlement refusé",
+    "declinedBody": "Une partie a refusé de régler ici. Vos dossiers structurés restent téléchargeables ci-dessous pour médiation, arbitrage ou conseil.",
+    "mismatchNotice": "Les deux parties ont choisi des options différentes. Vous pouvez sélectionner une autre option pour converger ou refuser.",
+    "waitingOtherDecision": "Votre choix est enregistré en privé. En attente de {other} — aucune partie ne voit le choix de l'autre avant accord ou refus.",
+    "agreedBadge": "Accepté par les deux parties",
+    "selectedOption": "Sélectionnée par vous",
+    "acceptOption": "Accepter cette option",
+    "doubleBlindHint": "Validation en double aveugle : l'autre partie ne voit votre choix que si vous choisissez la même option.",
+    "declineAndEscalate": "Refuser et escalader",
+    "status": {
+      "waiting_b": "En attente de l'autre partie",
+      "ready": "Prêt pour le règlement IA",
+      "proposed": "Proposition prête",
+      "settled": "Réglé",
+      "declined": "Refusé"
+    },
+    "modes": {
+      "room": "Salle privée à deux parties"
+    },
+    "create": {
+      "explainer": "Créez une salle scellée à deux parties : saisissez le contrat partagé et votre version privée, puis envoyez un lien d'invitation distinct à l'autre partie. Aucune ne voit les notes brutes de l'autre.",
+      "titleLabel": "Titre du litige",
+      "yourPrivateFacts": "Partie A — votre déclaration privée (masquée à la partie B)",
+      "submit": "Créer une salle scellée",
+      "creating": "Création de la salle…",
+      "empty": "Indiquez un titre et votre déclaration privée (au moins 10 caractères).",
+      "failed": "Impossible de créer la salle de règlement. Veuillez réessayer.",
+      "createdKicker": "Salle scellée",
+      "createdTitle": "Enregistrez votre lien et envoyez l'invitation à la partie B.",
+      "createdHint": "Chaque lien contient une clé secrète unique dans le fragment d'URL (jamais journalisée côté serveur). Enregistrez votre lien Partie A maintenant.",
+      "partyALinkLabel": "Votre lien privé (Partie A)",
+      "partyALinkHint": "Gardez-le confidentiel. Toute personne disposant de ce lien peut voir votre côté et enregistrer la décision de la partie A.",
+      "partyBLinkLabel": "Lien d'invitation pour la partie B",
+      "partyBLinkHint": "Envoyez-le à l'autre partie. Elle voit uniquement le contrat partagé et soumet sa version en privé.",
+      "openMyRoom": "Ouvrir ma salle",
+      "copyLink": "Copier mon lien",
+      "copyInvite": "Copier l'invitation Partie B",
+      "copied": "Copié",
+      "startAnother": "Créer une autre salle"
+    },
+    "errors": {
+      "missingToken": "La clé d'accès privée manque dans ce lien.",
+      "notFound": "Salle introuvable ou clé d'accès invalide.",
+      "notConfigured": "Les salles scellées nécessitent une base de données et une clé de chiffrement sur ce serveur.",
+      "shortFacts": "Veuillez rédiger au moins 10 caractères pour votre déclaration.",
+      "submitFailed": "Impossible d'enregistrer votre déclaration pour l'instant.",
+      "decideFailed": "Impossible d'enregistrer votre décision pour l'instant."
+    }
+  },
+  "Investors": {
+    "metaTitle": "Investisseurs — Causius",
+    "metaDescription": "Faits vérifiables, architecture en direct et thèse multi-marchés pour Causius Règlement IA.",
+    "kicker": "Dossier investisseurs",
+    "title": "Le règlement IA comme première ligne de défense.",
+    "lede": "Chaque point ci-dessous renvoie au code ou à un écran vérifiable. Rédigé une seule fois en anglais pour éviter toute dérive.",
+    "ctaSettlement": "Ouvrir le règlement IA",
+    "ctaClause": "Obtenir la clause",
+    "metricsTitle": "Vérifiable aujourd'hui",
+    "metricsDate": "Relevé le {date}"
+  },
+  "AccountHub": {
+    "kicker": "Profil personnel",
+    "staffReview": "File de vérification",
+    "securityScore": "Sécurité {done}/{total}",
+    "calm": {
+      "all_clear": {
+        "title": "Rien d'urgent aujourd'hui.",
+        "detail": "Aucun délai dépassé ni aucune validation en attente. Ouvrez un dossier, lancez un règlement IA ou vérifiez un courrier à tout moment."
+      },
+      "upcoming": {
+        "title": "Tout est calme — prochain délai en vue.",
+        "detail": "Le prochain délai ouvert est dans {days} jours ({title}). Rien n'est requis aujourd'hui."
+      },
+      "action_needed": {
+        "title": "Des éléments attendent votre attention.",
+        "detail": "{approvals} validations en attente · {overdue} délais dépassés · {requests} demandes clients."
+      }
+    },
+    "actions": {
+      "matters": "Ouvrir mes dossiers",
+      "settlement": "Règlement IA",
+      "clause": "Clause contractuelle",
+      "quickCheck": "Vérification rapide"
+    },
+    "matters": {
+      "kicker": "Dossiers et délais",
+      "viewAll": "Tous les dossiers",
+      "open": "Ouverts",
+      "approvals": "Validations",
+      "helping": "En conseil",
+      "nextDeadlines": "Prochains délais",
+      "daysLeft": "J-{count}",
+      "noDeadlines": "Aucun délai légal à venir n'est enregistré sur vos dossiers ouverts."
+    },
+    "helper": {
+      "kicker": "Profil cabinet & professionnel",
+      "status": {
+        "listed": "Visible dans l'annuaire public",
+        "paused": "En pause — masqué dans l'annuaire",
+        "draft": "Brouillon — pas encore public"
+      },
+      "checked": "Vérifié au registre",
+      "stated": "Déclaré",
+      "requests": "Demandes en attente",
+      "openDesk": "Ouvrir l'espace pro",
+      "viewPublic": "Voir le profil public",
+      "emptyTitle": "Pas encore référencé comme cabinet ou professionnel",
+      "emptyBody": "Cabinets, avocats, médiateurs et assistants juridiques peuvent présenter leurs titres et recevoir des dossiers pré-structurés.",
+      "becomeHelper": "Référencer votre pratique"
+    },
+    "privacy": {
+      "kicker": "Bouclier de confidentialité",
+      "title": "Mots toujours masqués à l'IA",
+      "body": "Ajoutez une fois vos noms, employeurs, bailleurs ou références. Conservés uniquement dans ce navigateur et masqués avant chaque vérification rapide.",
+      "addPlaceholder": "Ajouter un mot ou un nom (séparés par virgule)…",
+      "addButton": "Masquer",
+      "autoHidden": "nom du compte (masqué dans les dossiers)",
+      "removeWord": "Retirer {word}",
+      "empty": "Aucun mot personnalisé enregistré dans ce navigateur."
+    },
+    "device": {
+      "kicker": "Ce navigateur",
+      "title": "Coffre local de l'appareil",
+      "quickCases": "Vérifications rapides locales",
+      "hiddenWords": "Mots masqués personnalisés",
+      "model": "Modèle IA",
+      "sharedModel": "Chaîne gratuite partagée",
+      "openCases": "Ouvrir vos cas",
+      "manageModel": "Gérer le modèle IA"
+    },
+    "securitySection": {
+      "kicker": "Connexion et accès",
+      "title": "Sécurité et compte",
+      "email": "E-mail confirmé",
+      "twoFactor": "Double authentification",
+      "methods": "Méthode de connexion active"
+    },
+    "modelSection": {
+      "kicker": "Choix du modèle",
+      "title": "Votre propre clé de modèle IA"
+    }
+  },
+  "MegaNav": {
+    "groups": {
+      "product": "Produit",
+      "solutions": "Solutions",
+      "trust": "Confiance & Droit"
+    },
+    "investors": "Investisseurs",
+    "profileHub": "Profil & confidentialité",
+    "items": {
+      "settlement": {
+        "title": "Règlement IA",
+        "desc": "Offensive, défense et règlement équitable en salles scellées à deux parties."
+      },
+      "clause": {
+        "title": "Clause contractuelle",
+        "desc": "Clause de règlement IA à insérer dans vos term sheets, pactes et contrats B2B."
+      },
+      "matters": {
+        "title": "Portail dossiers",
+        "desc": "Espace chiffré avec recherche juridique sourcée, délais et validations humaines."
+      },
+      "quick": {
+        "title": "Vérification rapide",
+        "desc": "Lisez un courrier officiel ou un PDF gratuitement, sans compte et données masquées."
+      },
+      "cases": {
+        "title": "Vos cas",
+        "desc": "Vérifications rapides conservées localement dans ce navigateur."
+      },
+      "forClients": {
+        "title": "Pour Clients & Fondateurs",
+        "desc": "Réglez les litiges contractuels, décodez les courriers et choisissez votre conseil."
+      },
+      "forLawyers": {
+        "title": "Pour Conseillers, Cabinets & Avocats",
+        "desc": "Place de marché ouverte aux spécialistes pseudonymes mondiaux, médiateurs, cabinets et avocats vérifiés."
+      },
+      "helpers": {
+        "title": "Place de marché mondiale",
+        "desc": "Conseillers mondiaux, médiateurs, cabinets, services IA et avocats vérifiés au registre."
+      },
+      "helperDesk": {
+        "title": "Espace Conseiller & Cabinet",
+        "desc": "Inscrivez votre profil ou cabinet (nom ou pseudonyme) et recevez des dossiers structurés."
+      },
+      "security": {
+        "title": "Sécurité & Confidentialité",
+        "desc": "Masquage navigateur, chiffrement AES-256-GCM et liens d'accès #token=."
+      },
+      "solon": {
+        "title": "Bibliothèque Solon",
+        "desc": "Textes officiels conservés comme données publiques vérifiables et hachées."
+      },
+      "platform": {
+        "title": "Fonctionnement",
+        "desc": "Architecture, open source et état réel des capacités."
+      },
+      "ecosystem": {
+        "title": "Écosystème",
+        "desc": "Comment Causius, Solon, OrangeCat et Loki s'articulent."
+      }
+    }
+  },
+  "ForClients": {
+    "metaTitle": "Pour Clients & Fondateurs — Causius",
+    "metaDescription": "Réglez vos litiges avant les heures facturables, décodez les courriers en privé et collaborez avec des avocats vérifiés.",
+    "kicker": "Pour clients & fondateurs",
+    "title": "Réglez les litiges avant la première heure facturable.",
+    "lede": "Paiement de jalon bloqué, désaccord entre fondateurs ou courrier officiel urgent : Causius structure les faits, le contrat et le droit avant toute procédure coûteuse.",
+    "ctaSettlement": "Ouvrir le règlement IA",
+    "ctaLetter": "Lire un courrier, gratuit",
+    "ctaPortal": "Ouvrir le portail",
+    "paths": {
+      "kicker": "Trois usages concrets",
+      "title": "Un espace calme du premier courrier jusqu'à l'accord signé.",
+      "settlement": {
+        "title": "Litiges contractuels & paiements",
+        "body": "Chargez le PDF du contrat et créez une salle scellée à deux parties. Chaque côté soumet en privé ; Causius prépare offensive, défense et options équitables en double aveugle.",
+        "cta": "Créer une salle scellée"
+      },
+      "letters": {
+        "title": "Courriers officiels & délais",
+        "body": "Photographiez ou importez un PDF. Noms, IBAN et références sont masqués dans le navigateur pour obtenir délai exact, phrase source et projet de réponse.",
+        "cta": "Lancer une vérification"
+      },
+      "collaborate": {
+        "title": "Faire appel à un avocat selon vos règles",
+        "body": "Partagez votre dossier déjà organisé, anonymisé par défaut, avec un avocat, cabinet ou médiateur vérifié au registre public.",
+        "cta": "Parcourir l'annuaire"
+      }
+    },
+    "day": {
+      "kicker": "Pensé pour la vraie vie",
+      "title": "Retirez le stress juridique de votre journée.",
+      "morning": {
+        "when": "Avant le travail",
+        "body": "Transformez un courrier ou un e-mail tendu en diagnostic clair en 2 minutes : délai réel et besoin d'action immédiat ou non."
+      },
+      "workday": {
+        "when": "Pendant la journée",
+        "body": "Évitez vingt e-mails émotionnels : envoyez un lien privé de règlement IA et restez concentré sur votre activité."
+      },
+      "evening": {
+        "when": "En fin de journée",
+        "body": "Délais, projets et validations restent scellés au même endroit pour fermer l'ordinateur l'esprit libre."
+      }
+    },
+    "solon": {
+      "kicker": "Ancré dans le droit officiel",
+      "title": "Alimenté par la bibliothèque vérifiable Solon.",
+      "liveBody": "Causius interroge la base ouverte Solon ({acts} textes sur {authorities} autorités dont Suisse, Liechtenstein, Royaume-Uni, UE, Allemagne, Autriche, Estonie et Luxembourg) avec liens officiels et empreintes SHA-256.",
+      "fallbackBody": "Causius se connecte à la bibliothèque Solon afin que chaque citation renvoie à la source officielle avec empreinte cryptographique.",
+      "cta": "Explorer Solon",
+      "clauseCta": "Protéger votre prochain contrat"
+    }
+  },
+  "ForLawyers": {
+    "metaTitle": "Pour Conseillers, Cabinets & Avocats — Causius",
+    "metaDescription": "Place de marché mondiale ouverte brisant les barrières : spécialistes pseudonymes, médiateurs, opérateurs IA et avocats vérifiés.",
+    "kicker": "Pour conseillers mondiaux, cabinets & avocats",
+    "title": "Brisez les barrières. Aidez partout dans le monde.",
+    "lede": "L'intelligence juridique n'appartient pas à un cartel fermé. Spécialiste pseudonyme à l'autre bout du monde, médiateur, opérateur IA ou cabinet vérifié : Causius vous connecte à des dossiers pré-structurés avec une confiance vérifiable.",
+    "ctaList": "Rejoindre la place de marché",
+    "ctaDirectory": "Voir la place de marché",
+    "ctaSettlement": "Tester le règlement IA",
+    "pillars": {
+      "kicker": "Conçu pour les conseillers mondiaux & cabinets",
+      "title": "Accès ouvert, confiance vérifiable, zéro barrière.",
+      "intake": {
+        "title": "Dossiers structurés dès le premier jour",
+        "body": "Fini les captures floues sans dates : chaque mandat arrive avec PDF extraits, délais sourcés, faits incontestés et points ouverts."
+      },
+      "sharedRoom": {
+        "title": "Client + Conseiller + IA dans une salle scellée",
+        "body": "Collaborez dans un fil chiffré unique où le client maîtrise l'anonymisation et où chaque envoi exige une validation humaine."
+      },
+      "credentials": {
+        "title": "Accès ouvert + confiance vérifiable, zéro commission",
+        "body": "Chacun dans le monde peut s'inscrire sous son nom ou un pseudonyme. Les admissions au barreau sont signées en Ed25519 SD-JWT (pour le tribunal) ; des signaux de réputation ouverts et vérifiables pour tous les prestataires sont prévus ensuite. Facturation directe sans pourcentage."
+      },
+      "solonLaw": {
+        "title": "Recherche statutaire vérifiée via Solon",
+        "body": "Chaque texte légal est lu en direct depuis Solon ou les éditeurs officiels avec URL et empreinte SHA-256."
+      }
+    },
+    "collab": {
+      "kicker": "Comment client et conseiller travaillent ensemble",
+      "title": "Quatre étapes de la prise en charge à la résolution.",
+      "lead": "Les deux parties travaillent dans le même dossier scellé sans multiplier les pièces jointes.",
+      "w1": {
+        "title": "1. Le client prépare son dossier",
+        "body": "Vérification de courrier, dossier scellé ou règlement IA posent les faits et les délais."
+      },
+      "w2": {
+        "title": "2. Transmission maîtrisée à votre bureau",
+        "body": "Le client vous sollicite depuis votre profil, en mode anonymisé ou complet."
+      },
+      "w3": {
+        "title": "3. Espace partagé avec recherche IA",
+        "body": "Après acceptation, vous rejoignez le même fil chiffré avec le client et les outils sourcés."
+      },
+      "w4": {
+        "title": "4. Facturation directe & clôture propre",
+        "body": "Vous conseillez, médiez ou représentez au tribunal et facturez directement au forfait."
+      }
+    },
+    "solon": {
+      "kicker": "Socle juridique officiel",
+      "title": "Connecté directement à Solon.",
+      "liveBody": "Solon sert actuellement {acts} textes officiels complets sur {authorities} autorités avec liens officiels et empreintes SHA-256.",
+      "fallbackBody": "Solon maintient les lois officielles comme données hachées et vérifiables pour Causius.",
+      "cta": "Inspecter Solon"
+    }
   }
 }

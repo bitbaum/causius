@@ -6,7 +6,7 @@
   "Nav": {
     "main": "Hauptnavigation",
     "cases": "Ihre Fälle",
-    "helpers": "Helfende",
+    "helpers": "Marktplatz",
     "settings": "Einstellungen",
     "newCase": "Neuer Fall",
     "beta": "Beta",
@@ -19,19 +19,21 @@
     "menu": "Menü",
     "skip": "Zum Inhalt springen",
     "dark": "Dunkler Modus",
-    "helperDesk": "Anderen helfen"
+    "helperDesk": "Beraten & mitwirken",
+    "settlement": "Einigung"
   },
   "Footer": {
     "tagline": "Rechtliche Information, die richtigen Menschen und ein Ort für Ihre Rechtssache.",
     "sections": {
       "product": "Produkt",
       "platform": "Plattform",
-      "open": "Öffentlich"
+      "open": "Öffentlich",
+      "solutions": "Lösungen"
     },
     "links": {
       "matters": "Angelegenheiten",
       "quick": "Schnellprüfung eines Briefs",
-      "helpers": "Helfer",
+      "helpers": "Globaler Marktplatz",
       "settings": "Einstellungen",
       "platform": "Wie es gebaut ist",
       "security": "Sicherheit",
@@ -42,7 +44,14 @@
       "license": "MIT-Lizenz",
       "orangecat": "Causius auf OrangeCat",
       "solon": "Causius auf Solon",
-      "cases": "Ihre Fälle"
+      "cases": "Ihre Fälle",
+      "settlement": "KI-Einigung",
+      "clause": "Vertragsklausel",
+      "investors": "Investoren",
+      "forClients": "Für Klienten & Gründer",
+      "forLawyers": "Für Berater, Kanzleien & Anwälte",
+      "helperDesk": "Berater- & Kanzleibereich",
+      "solonLaw": "Offizielles Recht via Solon"
     },
     "disclaimer": "Beta: in Betrieb, nicht veröffentlicht. Was Causius selbst schreibt, ist rechtliche Information, keine Rechtsberatung. Für Beratung verbindet es Sie mit Menschen, die ihre Qualifikationen angeben; die Vertretung vor Gericht übernehmen Anwältinnen und Anwälte, im Register geprüft.",
     "openSource": "Open Source unter der MIT-Lizenz. Gebaut in Zürich.",
@@ -267,10 +276,10 @@
     "whoEyebrow": "Wer sich das ansehen sollte",
     "tier": {
       "ai": "Causius KI",
-      "assistant": "Rechtshelferin oder Rechtshelfer",
+      "assistant": "Rechtsassistenz",
       "lawyer": "Anwältin oder Anwalt, im Register geprüft"
     },
-    "findHelper": "Hilfe finden",
+    "findHelper": "Fachperson finden",
     "aiNotice": "Von einem KI-Modell geschrieben; es kann sich irren. Massgebend ist der Brief.",
     "export": "Vollständige Falldatei exportieren",
     "saveCopy": "Kopie in Ihren Fällen speichern",
@@ -280,7 +289,7 @@
     "notHereTitle": "Dieser Fall ist nicht auf diesem Gerät",
     "notHereBody": "Fälle bleiben in dem Browser, der sie erstellt hat. Importieren Sie stattdessen eine exportierte Datei.",
     "goCases": "Zu Ihren Fällen",
-    "exportAnon": "Für Helfende exportieren (anonymisiert)"
+    "exportAnon": "Für Beratung exportieren (anonymisiert)"
   },
   "Deadline": {
     "source": {
@@ -310,11 +319,11 @@
     "addToCalendar": "Zum Kalender hinzufügen"
   },
   "Helpers": {
-    "metaTitle": "Helfende",
+    "metaTitle": "Globaler Marktplatz",
     "metaDescription": "Hilfe in einer Rechtssache finden: Causius KI und Menschen, die ihre Qualifikationen angeben, jede davon markiert als im Register geprüft oder laut eigener Angabe.",
-    "eyebrow": "Helfende",
-    "title": "Wählen Sie, wer Ihnen hilft",
-    "lead": "Alle können sich eintragen, unter Namen oder Pseudonym, mit den Qualifikationen, die sie haben. Bei jeder steht, ob Causius sie im Register geprüft hat oder ob es eine eigene Angabe ist. Sie wählen.",
+    "eyebrow": "Globaler Marktplatz",
+    "title": "Echte Expertise. Weltweit und ohne Hürden.",
+    "lead": "Pseudonyme Spezialisten aus aller Welt, Mediatoren, KI-Dienste, Kanzleien und registergeprüfte Anwälte — mit transparenten Nachweisen und ohne Zunftzwang.",
     "search": "Nach Namen oder Tätigkeit suchen",
     "filters": {
       "kind": "Art",
@@ -323,13 +332,13 @@
       "area": "Gebiet",
       "court": "Kann vor Gericht vertreten"
     },
-    "count": "{count, plural, =0 {Niemand passt} one {# helfende Person} other {# helfende Personen}}",
+    "count": "{count, plural, =0 {Niemand passt} one {# Anbieter} other {# Anbieter}}",
     "clear": "Filter zurücksetzen",
     "noneYet": "Es ist noch niemand aufgeführt.",
     "unavailable": "Das Verzeichnis kann gerade nicht gelesen werden.",
-    "offerTitle": "Anderen helfen",
-    "offerBody": "Tragen Sie sich mit den Qualifikationen ein, die Sie haben, oder einen KI-Dienst, den Sie betreiben.",
-    "offerCta": "Helfende Person werden",
+    "offerTitle": "Weltweit beraten & mitwirken",
+    "offerBody": "Tragen Sie sich unter Namen oder Pseudonym ein — von unabhängigen globalen Beratern über Mediatoren bis zu Kanzleien und KI-Diensten.",
+    "offerCta": "Im Marktplatz eintragen",
     "ai": {
       "line": "Liest, recherchiert, entwirft und hält Fristen ein, in einem versiegelten Fall. Kostenlos.",
       "start": "Einen Fall eröffnen"
@@ -345,7 +354,7 @@
         "body": "Name und Registernummer einer Anwältin oder eines Anwalts bleiben versiegelt. Die Öffentlichkeit sieht eine signierte Bestätigung, dass die Zulassung geprüft wurde; eine Klientin oder ein Klient sieht den Namen, sobald der Fall übernommen wird."
       },
       "share": {
-        "title": "Sie bestimmen, was eine helfende Person sieht",
+        "title": "Sie entscheiden, was ein Anbieter sieht",
         "body": "Standardmässig ohne Ihre Personendaten; Sie können den Zugriff jederzeit beenden."
       },
       "court": {
@@ -353,7 +362,7 @@
         "body": "Die Vertretung vor Gericht übernehmen Anwältinnen und Anwälte, die im Register eingetragen sind. Andere beraten und helfen und übergeben, wenn Sie eine Vertretung brauchen."
       }
     },
-    "soon": "Helfende erscheinen hier, sobald sie sich eintragen.",
+    "soon": "Berater, Kanzleien und Mediatoren erscheinen hier, sobald sie sich eintragen.",
     "courtCta": "Brauchen Sie eine Vertretung vor Gericht? Im Register geprüfte Anwältinnen und Anwälte ansehen"
   },
   "Settings": {
@@ -447,7 +456,7 @@
     "role": "Rolle",
     "roles": {
       "customer": "Kundin oder Kunde",
-      "helper": "Helferin oder Helfer",
+      "helper": "Berater",
       "professional": "Fachperson",
       "staff": "Team",
       "admin": "Administration"
@@ -779,7 +788,7 @@
       },
       "honest": {
         "title": "Nichts behauptet, was nicht stimmt",
-        "body": "Kein erfundenes Gesetz, keine erfundene Frist, keine erfundenen Helfenden oder Erfahrungsberichte. Was Causius selbst schreibt, ist rechtliche Information, keine Rechtsberatung."
+        "body": "Kein erfundenes Gesetz, keine erfundene Frist, kein erfundener Anbieter und keine erfundene Bewertung. Eigene Ausgaben sind Rechtsinformation, keine Rechtsberatung."
       },
       "open": {
         "title": "Open Source",
@@ -1104,6 +1113,18 @@
       "lawyer": {
         "name": "Anwältin oder Anwalt",
         "does": "Berät und hilft. Vertritt Sie vor Gericht, wo die Zulassung im Register geprüft ist."
+      },
+      "mediator": {
+        "name": "Mediatorin / Mediator",
+        "does": "Begleitet neutrale Einigungen und strukturierte Verhandlungen zwischen Parteien. Vertritt keine Seite vor Gericht."
+      },
+      "firm": {
+        "name": "Kanzlei / Rechtspraxis",
+        "does": "Kanzlei oder Team für Beratung, strukturierte Mandatsaufnahme und Vertretung durch registergeprüfte Anwälte."
+      },
+      "advisor": {
+        "name": "Globaler Berater / Spezialist",
+        "does": "Teilt praktische Erfahrung, Recherche oder Strategie weltweit — mit Namen oder Pseudonym. Vertritt Sie nicht vor Gericht."
       }
     },
     "causius": "Causius KI",
@@ -1125,11 +1146,14 @@
       "ai": "KI-Dienst",
       "assistant": "Rechtsassistenz",
       "lawyerChecked": "Anwältin oder Anwalt · im Register geprüft",
-      "lawyerStated": "Anwältin oder Anwalt · laut eigener Angabe"
+      "lawyerStated": "Anwältin oder Anwalt · laut eigener Angabe",
+      "mediator": "Mediatorin / Mediator",
+      "firm": "Kanzlei / Rechtspraxis",
+      "advisor": "Globaler Berater"
     }
   },
   "Helper": {
-    "metaTitle": "{name} · Helfende Person",
+    "metaTitle": "{name} · Marktplatz",
     "places": "Wo",
     "languages": "Sprachen",
     "areas": "Gebiete",
@@ -1138,7 +1162,7 @@
     "checkedBody": "Causius hat am {date} das öffentliche Register für {place} gelesen. Die Bestätigung unten ist signiert und nennt den Ort, nicht die Person.",
     "checkIt": "Signatur prüfen",
     "valid": "Gültig bis {date}",
-    "back": "Alle Helfenden",
+    "back": "Alle Berater & Anwälte",
     "ask": {
       "title": "Um Hilfe bitten",
       "matter": "Ihr Fall",
@@ -1157,22 +1181,24 @@
       "errors": {
         "already_asked": "Sie haben diese Person zu diesem Fall schon gefragt.",
         "own_profile": "Das ist Ihr eigenes Profil.",
-        "helper_unavailable": "Diese helfende Person ist nicht mehr verfügbar.",
+        "helper_unavailable": "Diese Person ist nicht mehr verfügbar.",
         "rate_limited": "Zu viele Anfragen in kurzer Zeit. Warten Sie einen Moment.",
         "not_configured": "Anfragen sind für diese Website noch nicht eingeschaltet.",
         "unknown": "Das hat nicht geklappt. Versuchen Sie es noch einmal."
       },
       "preview": "Ihre Anfrage, wie sie gelesen wird",
       "alsoHide": "Weiteren Namen oder Begriff verbergen",
-      "hide": "Verbergen"
+      "hide": "Verbergen",
+      "privacyHint": "Sie entscheiden, was geteilt wird. Teilen Sie Ihre Sache standardmässig anonymisiert und zeigen Sie Ihren Namen erst bei Mandatierung."
     },
-    "credentials": "Qualifikationen"
+    "credentials": "Qualifikationen",
+    "inspectToken": "Kryptografischen Nachweis anzeigen"
   },
   "HelperDesk": {
-    "metaTitle": "Ihr Profil als helfende Person",
-    "title": "Anderen helfen",
-    "lead": "Tragen Sie sich unter Ihrem Namen oder einem Pseudonym ein. Man findet Sie im Verzeichnis und fragt Sie zu einem Fall.",
-    "signIn": "Anmelden, um helfende Person zu werden",
+    "metaTitle": "Berater- & Kanzleibereich",
+    "title": "Beraten, mediieren oder Kanzlei eintragen",
+    "lead": "Offen für alle weltweit — pseudonyme Spezialisten, Mediatoren, KI-Betreiber sowie registergeprüfte Anwälte und Kanzleien.",
+    "signIn": "Anmelden, um im Marktplatz mitzuwirken",
     "public": "Alles in diesem Abschnitt ist öffentlich.",
     "kind": "Ich bin",
     "name": "Öffentlicher Name",
@@ -1201,8 +1227,8 @@
       "listing": "Verborgen. Wählen Sie «Aufgeführt», um zu erscheinen.",
       "language": "Geben Sie mindestens eine Sprache an, um zu erscheinen."
     },
-    "delete": "Mein Profil als helfende Person löschen",
-    "deleteConfirm": "Ihr Profil als helfende Person löschen? Ihre Anfragen und geprüften Zulassungen werden mitgelöscht. Ihre eigenen Fälle bleiben.",
+    "delete": "Mein Anbieterprofil löschen",
+    "deleteConfirm": "Ihr Anbieterprofil löschen? Anfragen und geprüfte Einträge gehen damit weg. Ihre eigenen Sachen bleiben.",
     "credential": {
       "title": "Ihre Qualifikationen",
       "lead": "Tragen Sie ein, was Sie haben. Jede Qualifikation ist öffentlich mit dem Kennzeichen «Laut Angabe der anbietenden Person». Eine Anwaltszulassung kann geprüft werden: Ein Mensch bei Causius liest das öffentliche Register, danach steht dort «Im Register geprüft». Name und Nummer bleiben versiegelt, bis Sie den Fall einer Klientin oder eines Klienten übernehmen.",
@@ -1243,12 +1269,12 @@
       "no_profile": "Speichern Sie zuerst Ihr Profil.",
       "already_answered": "Diese Anfrage wurde schon beantwortet.",
       "rate_limited": "Zu viele Änderungen in kurzer Zeit. Warten Sie einen Moment.",
-      "not_configured": "Profile für Helfende sind für diese Website noch nicht eingeschaltet.",
+      "not_configured": "Anbieterprofile sind auf dieser Seite noch nicht aktiviert.",
       "unknown": "Das hat nicht geklappt. Versuchen Sie es noch einmal."
     },
     "roleLegend": "Wofür ist dieses Konto?",
     "forClient": "Ich brauche Hilfe in einer Rechtsfrage",
-    "forHelper": "Ich helfe anderen"
+    "forHelper": "Ich berate andere"
   },
   "Review": {
     "metaTitle": "Prüfung",
@@ -1424,5 +1450,478 @@
     "court": "Kann Sie vor Gericht vertreten: {places}",
     "noCourt": "Berät und hilft. Für die Vertretung vor Gericht wählen Sie eine Anwältin oder einen Anwalt, im Register geprüft.",
     "courtLink": "Im Register geprüfte Anwältinnen und Anwälte"
+  },
+  "Settlement": {
+    "metaTitle": "KI-Einigung — Causius",
+    "metaDescription": "Volle Offensive, volle Defensive und ein fairer, unverbindlicher Einigungsvorschlag vor Schiedsverfahren oder Gericht.",
+    "kicker": "Erste Verteidigungslinie",
+    "title": "Volle Offensive. Volle Defensive. Faire Einigung.",
+    "lede": "Bringen Sie Vertrag und beide Seiten an einen Ort, bevor ein Schiedsverfahren oder Gericht startet. Causius baut für jede Partei die stärkste Argumentation, trennt unbestrittene Fakten von Streitpunkten und schlägt eine faire, unverbindliche Einigung vor.",
+    "modeLabel": "Ansicht der Einigung",
+    "modes": {
+      "example": "Startup-Beispiel ansehen",
+      "custom": "Eigenen Konflikt prüfen"
+    },
+    "actions": {
+      "editExample": "Beispiel in Editor laden",
+      "getClause": "Vertragsklausel holen",
+      "exportJson": "JSON herunterladen",
+      "copyDraft": "Entwurf kopieren",
+      "copiedDraft": "Kopiert",
+      "addClause": "Diese Klausel in den nächsten Vertrag aufnehmen",
+      "findHelper": "Mit menschlicher Beratung oder Anwalt prüfen",
+      "downloadDraft": "Entwurf herunterladen (.txt)"
+    },
+    "form": {
+      "title": "Titel des Konflikts (optional)",
+      "titlePlaceholder": "z. B. Meilenstein 2: Lieferung und Zahlung",
+      "jurisdiction": "Anwendbares Recht / Gerichtsstand",
+      "jurisdictionPlaceholder": "z. B. Schweiz oder Delaware, USA",
+      "contract": "Vertrag oder zentrale Abmachungen (optional)",
+      "contractPlaceholder": "Relevante Abschnitte aus Term Sheet, Vertrag oder Rechnungsbedingungen einfügen.",
+      "partyALabel": "Bezeichnung Partei A",
+      "partyAFacts": "Partei A — Sachverhalt, Belege und gewünschtes Ergebnis",
+      "partyAFactsPlaceholder": "Was ist aus Sicht von Partei A passiert, welche Belege gibt es und was wäre eine faire Lösung?",
+      "partyBLabel": "Bezeichnung Partei B",
+      "partyBFacts": "Partei B — Sachverhalt, Belege und gewünschtes Ergebnis",
+      "partyBFactsPlaceholder": "Was ist aus Sicht von Partei B passiert, welche Belege gibt es und was wäre eine faire Lösung?",
+      "anonymise": "Persönliche Angaben vor dem Senden verbergen",
+      "hiddenCount": "{count} verborgen",
+      "sharedModel": "Gemeinsame kostenlose Modellkette",
+      "submit": "Offensive, Defensive und Einigung erstellen",
+      "running": "Beide Seiten werden ausgearbeitet…",
+      "pdfHint": "Vertragstext einfügen oder PDF laden (im Speicher gelesen, nie gespeichert).",
+      "pdfUpload": "Vertrags-PDF laden",
+      "pdfReading": "PDF wird gelesen…",
+      "pdfFailed": "Aus diesem PDF konnte kein Text gelesen werden. Fügen Sie die Klauseln bitte direkt ein."
+    },
+    "result": {
+      "exampleBadge": "Beispiel, erfunden",
+      "liveBadge": "Live-Analyse · unverbindliche Rechtsinformation"
+    },
+    "tabs": {
+      "label": "Abschnitte der Einigung",
+      "settlement": "Faire Einigung",
+      "offense": "Volle Offensive",
+      "defense": "Volle Defensive",
+      "overview": "Fakten und Vertrag"
+    },
+    "brief": {
+      "offenseRole": "Volle Offensive",
+      "defenseRole": "Volle Defensive",
+      "requested": "Gewünschtes Ergebnis",
+      "arguments": "Stärkste begründete Argumente",
+      "vulnerabilities": "Zentrale Schwachstellen"
+    },
+    "sections": {
+      "undisputed": "Unbestrittene Fakten",
+      "contested": "Strittige Punkte",
+      "sourceContract": "Vertragsauszug (erfundenes Beispiel)",
+      "recommended": "Empfohlener Mittelweg",
+      "alternative": "Alternative Option",
+      "litigationRisk": "Warum eine Einigung vor der Eskalation lohnt",
+      "uncertainty": "Was Gericht oder Schiedsgericht abwägen müssten",
+      "draftTitle": "Unverbindlicher Entwurf einer Einigungsvereinbarung",
+      "solonSources": "Geprüfte amtliche Erlasse aus Solon"
+    },
+    "errors": {
+      "empty": "Bitte beschreiben Sie die Sicht von Partei A und Partei B, bevor Sie die Analyse starten.",
+      "not_configured": "Auf diesem Server ist noch kein gemeinsames Modell hinterlegt. Verbinden Sie Ihren eigenen Schlüssel in den Einstellungen.",
+      "busy": "Alle Modelle der Kette sind gerade ausgelastet. Versuchen Sie es kurz später erneut oder nutzen Sie ein eigenes Modell.",
+      "rate_limited": "Das Stundenlimit für die kostenlose Stufe ist erreicht. Warten Sie kurz oder nutzen Sie ein eigenes Modell.",
+      "bad_own_model": "Ihre eigene Modellkonfiguration konnte nicht gelesen werden. Prüfen Sie die Einstellungen.",
+      "unreadable_analysis": "Das Modell hat keine vollständige Einigungsstruktur geliefert. Bitte erneut versuchen.",
+      "offline": "Causius konnte nicht erreicht werden. Prüfen Sie Ihre Verbindung.",
+      "unknown": "Bei der Erstellung des Einigungsvorschlags ist ein Fehler aufgetreten.",
+      "useOwnModel": "Eigenes Modell in den Einstellungen verbinden"
+    }
+  },
+  "Clause": {
+    "metaTitle": "KI-Einigungsklausel — Causius",
+    "metaDescription": "Eine klare Klausel für Term Sheets, Gründerverträge und Geschäftsverträge: KI-Einigung als erster Schritt vor Schiedsverfahren oder Gericht.",
+    "kicker": "Vertragsklausel",
+    "title": "KI-Einigung als erste Verteidigungslinie.",
+    "lede": "Nehmen Sie eine kurze Einigungsklausel in Term Sheets, Gründerverträge und Geschäftsverträge auf, damit Konflikte zuerst einen symmetrischen, fairen Vorschlag erhalten.",
+    "controls": {
+      "kind": "Vertragsart",
+      "window": "Frist zur Einreichung",
+      "fallback": "Falls keine Einigung entsteht",
+      "jurisdiction": "Anwendbares Recht",
+      "jurisdictionPlaceholder": "z. B. Schweiz oder Delaware, USA"
+    },
+    "kinds": {
+      "termSheet": "VC-Term-Sheet",
+      "founders": "Gründervertrag",
+      "commercial": "Geschäftsvertrag"
+    },
+    "fallbacks": {
+      "arbitration": "Schiedsverfahren",
+      "court": "Gericht"
+    },
+    "days": "{count} Tage",
+    "preview": {
+      "kicker": "Bereit zum Prüfen und Kopieren",
+      "copy": "Klausel kopieren",
+      "copied": "Kopiert",
+      "disclaimer": "Textvorschlag als Rechtsinformation, nicht als Rechtsberatung. Lassen Sie jede Klausel vor der Unterzeichnung rechtlich prüfen."
+    },
+    "actions": {
+      "tryDemo": "Einigungs-Werkbank ausprobieren",
+      "findLawyer": "Anwältin oder Anwalt mit geprüftem Registereintrag fragen"
+    },
+    "how": {
+      "kicker": "So wirkt die Klausel",
+      "title": "Drei Schritte vor der ersten Anwaltsstunde.",
+      "s1": {
+        "title": "Bei Vertragsschluss aufnehmen",
+        "body": "Beide Parteien vereinbaren, vor einem Schiedsverfahren oder Gericht innerhalb einer kurzen Frist eine strukturierte KI-Einigung einzuholen."
+      },
+      "s2": {
+        "title": "Beide Seiten reichen getrennt ein",
+        "body": "Jede Partei bringt Vertrag, Belege und ihre Darstellung ein. Persönliche Daten werden im Browser vor dem Senden unkenntlich gemacht."
+      },
+      "s3": {
+        "title": "Offensive, Defensive und faire Einigung",
+        "body": "Causius baut beide Positionen voll aus, zeigt Schnittmengen und entwirft eine unverbindliche Einigung. Verbindlich wird sie erst mit beiden Unterschriften."
+      }
+    }
+  },
+  "SettlementRoom": {
+    "metaTitle": "Versiegelter Einigungsraum — Causius",
+    "metaDescription": "Privater KI-Einigungsraum für zwei Parteien: jede Seite reicht vertraulich ein, bevor Causius Offensive, Defensive und einen fairen Vorschlag erstellt.",
+    "kicker": "Versiegelter Zweiparteien-Raum",
+    "title": "Vertraulicher Einigungsraum.",
+    "loading": "Versiegelter Raum wird geöffnet…",
+    "refresh": "Status aktualisieren",
+    "backToSettlement": "Zurück zur KI-Einigung",
+    "youAre": "Über privaten Link angemeldet als {me}. Gegenseite: {other}.",
+    "privacyGuarantee": "Die private Darstellung jeder Partei wird verschlüsselt gespeichert und der Gegenseite nie gezeigt. Persönliche Angaben werden vor jedem KI-Aufruf unkenntlich gemacht.",
+    "sharedContract": "Gemeinsamer Vertrag und Bedingungen",
+    "yourPrivateStatement": "{party} — Ihre private Darstellung, Belege und gewünschtes Ergebnis",
+    "yourPrivatePlaceholder": "Beschreiben Sie den Sachverhalt aus Ihrer Sicht, vorhandene Belege und eine faire Lösung. Die Gegenseite sieht diesen Rohtext nie.",
+    "otherHasSubmitted": "{other} hat bereits vertraulich eingereicht.",
+    "waitingForOther": "Warten darauf, dass {other} den Einladungslink öffnet und vertraulich einreicht.",
+    "saving": "Wird versiegelt…",
+    "submitMyStatement": "Meine Darstellung versiegeln",
+    "updateMyStatement": "Meine Darstellung aktualisieren",
+    "readyKicker": "Beide Seiten haben eingereicht",
+    "readyBody": "Beide privaten Darstellungen sind versiegelt. Starten Sie Causius für volle Offensive, volle Defensive und faire Einigungsoptionen.",
+    "settledKicker": "Gemeinsame Einigung erreicht",
+    "settledBody": "Beide Parteien haben unabhängig dieselbe Option gewählt. Kopieren Sie den Entwurf unten, lassen Sie ihn bei Bedarf prüfen und unterzeichnen Sie.",
+    "declinedKicker": "Einigung abgelehnt",
+    "declinedBody": "Eine Partei hat die Einigung hier abgelehnt. Ihre strukturierten Unterlagen bleiben unten für Mediation, Schiedsverfahren oder Rechtsbeistand abrufbar.",
+    "mismatchNotice": "Beide Parteien haben unterschiedliche Optionen gewählt. Sie können eine andere Option wählen oder ablehnen.",
+    "waitingOtherDecision": "Ihre Wahl ist vertraulich gespeichert. Warten auf {other} — keine Seite sieht die Wahl der anderen, bis Übereinstimmung oder Ablehnung vorliegt.",
+    "agreedBadge": "Beidseitig angenommen",
+    "selectedOption": "Von Ihnen gewählt",
+    "acceptOption": "Diese Option annehmen",
+    "doubleBlindHint": "Doppelblindes Verfahren: Die Gegenseite erfährt Ihre Wahl nur, wenn beide dieselbe Option wählen.",
+    "declineAndEscalate": "Ablehnen und eskalieren",
+    "status": {
+      "waiting_b": "Warten auf Gegenseite",
+      "ready": "Bereit für KI-Einigung",
+      "proposed": "Vorschlag bereit",
+      "settled": "Geeinigt",
+      "declined": "Abgelehnt"
+    },
+    "modes": {
+      "room": "Privater Zweiparteien-Raum"
+    },
+    "create": {
+      "explainer": "Starten Sie einen versiegelten Zweiparteien-Raum: Sie geben Vertrag und Ihre private Sicht ein und senden der Gegenseite einen eigenen Einladungslink. Keine Seite sieht die Rohnotizen der anderen.",
+      "titleLabel": "Titel des Konflikts",
+      "yourPrivateFacts": "Partei A — Ihre private Darstellung (für Partei B unsichtbar)",
+      "submit": "Versiegelten Raum erstellen",
+      "creating": "Raum wird versiegelt…",
+      "empty": "Bitte geben Sie einen Titel und Ihre private Darstellung (mindestens 10 Zeichen) an.",
+      "failed": "Der Einigungsraum konnte nicht erstellt werden. Bitte erneut versuchen.",
+      "createdKicker": "Raum versiegelt",
+      "createdTitle": "Speichern Sie Ihren Link und senden Sie die Einladung an Partei B.",
+      "createdHint": "Jeder Link trägt einen einmaligen geheimen Schlüssel im URL-Fragment (nie in Server-Logs). Speichern Sie Ihren Link für Partei A jetzt — er wird nicht erneut angezeigt.",
+      "partyALinkLabel": "Ihr privater Link (Partei A)",
+      "partyALinkHint": "Vertraulich aufbewahren. Wer diesen Link hat, sieht Ihre Seite und kann für Partei A entscheiden.",
+      "partyBLinkLabel": "Einladungslink für Partei B",
+      "partyBLinkHint": "An die Gegenseite senden. Sie sieht nur den gemeinsamen Vertrag und reicht ihre eigene Sicht vertraulich ein.",
+      "openMyRoom": "Meinen Raum öffnen",
+      "copyLink": "Meinen Link kopieren",
+      "copyInvite": "Einladung für Partei B kopieren",
+      "copied": "Kopiert",
+      "startAnother": "Weiteren Raum erstellen"
+    },
+    "errors": {
+      "missingToken": "Diesem Raumlink fehlt der private Zugangsschlüssel.",
+      "notFound": "Raum nicht gefunden oder Zugangsschlüssel ungültig.",
+      "notConfigured": "Versiegelte Räume benötigen Datenbank- und Verschlüsselungsschlüssel auf diesem Server.",
+      "shortFacts": "Bitte schreiben Sie mindestens 10 Zeichen für Ihre Darstellung.",
+      "submitFailed": "Ihre Darstellung konnte gerade nicht gespeichert werden.",
+      "decideFailed": "Ihre Entscheidung konnte gerade nicht gespeichert werden."
+    }
+  },
+  "Investors": {
+    "metaTitle": "Investoren — Causius",
+    "metaDescription": "Prüfbare Fakten, Live-Architektur und Marktstrategie für Causius KI-Einigung.",
+    "kicker": "Investoren-Kurzprofil",
+    "title": "KI-Einigung als erste Verteidigungslinie.",
+    "lede": "Jede Angabe unten verweist auf laufenden Code oder eine prüfbare Seite. Einmal auf Englisch verfasst, damit Zahlen und Aussagen nicht auseinanderlaufen.",
+    "ctaSettlement": "KI-Einigung öffnen",
+    "ctaClause": "Vertragsklausel holen",
+    "metricsTitle": "Heute prüfbar",
+    "metricsDate": "Stand {date}"
+  },
+  "AccountHub": {
+    "kicker": "Persönliches Profil",
+    "staffReview": "Prüfwarteschlange",
+    "securityScore": "Sicherheit {done}/{total}",
+    "calm": {
+      "all_clear": {
+        "title": "Heute nichts Dringendes.",
+        "detail": "Keine überfälligen Fristen oder offenen Freigaben. Starten Sie eine Sache, eine KI-Einigung oder einen Brief-Check, wann immer es nötig ist."
+      },
+      "upcoming": {
+        "title": "Alles ruhig — nächste Frist im Blick.",
+        "detail": "Die nächste offene Frist ist in {days} Tagen ({title}). Heute ist kein Handeln nötig."
+      },
+      "action_needed": {
+        "title": "Punkte warten auf Ihre Aufmerksamkeit.",
+        "detail": "{approvals} offene Freigaben · {overdue} abgelaufene Fristen · {requests} Mandatsanfragen."
+      }
+    },
+    "actions": {
+      "matters": "Meine Sachen öffnen",
+      "settlement": "KI-Einigung",
+      "clause": "Vertragsklausel",
+      "quickCheck": "Schneller Brief-Check"
+    },
+    "matters": {
+      "kicker": "Sachen und Fristen",
+      "viewAll": "Alle Sachen",
+      "open": "Offen",
+      "approvals": "Freigaben",
+      "helping": "Begleitung",
+      "nextDeadlines": "Nächste Fristen",
+      "daysLeft": "noch {count} T.",
+      "noDeadlines": "Für Ihre offenen Sachen sind keine bevorstehenden gesetzlichen Fristen erfasst."
+    },
+    "helper": {
+      "kicker": "Kanzlei- & Fachprofil",
+      "status": {
+        "listed": "Im öffentlichen Verzeichnis gelistet",
+        "paused": "Pausiert — im Verzeichnis ausgeblendet",
+        "draft": "Entwurf — noch nicht öffentlich"
+      },
+      "checked": "Registergeprüft",
+      "stated": "Nach eigener Angabe",
+      "requests": "Offene Anfragen",
+      "openDesk": "Praxisbereich öffnen",
+      "viewPublic": "Öffentliches Profil",
+      "emptyTitle": "Noch nicht als Kanzlei oder Fachperson gelistet",
+      "emptyBody": "Kanzleien, Anwälte, Mediatoren und Rechtsassistenten können Nachweise eintragen und vorstrukturierte Anfragen erhalten.",
+      "becomeHelper": "Praxis eintragen"
+    },
+    "privacy": {
+      "kicker": "Datenschutz-Schild",
+      "title": "Wörter immer vor der KI verbergen",
+      "body": "Fügen Sie Namen, Arbeitgeber, Vermieter oder Aktenzeichen einmalig hinzu. Nur in diesem Browser gespeichert und vor jedem Schnell-Check automatisch verborgen.",
+      "addPlaceholder": "Wort oder Name hinzufügen (kommagetrennt)…",
+      "addButton": "Verbergen",
+      "autoHidden": "Kontoname (in Sachen verborgen)",
+      "removeWord": "{word} entfernen",
+      "empty": "Noch keine eigenen Wörter in diesem Browser gespeichert."
+    },
+    "device": {
+      "kicker": "Dieser Browser",
+      "title": "Lokaler Gerätespeicher",
+      "quickCases": "Schnell-Checks im Browser",
+      "hiddenWords": "Eigene verborgene Wörter",
+      "model": "KI-Modell",
+      "sharedModel": "Gemeinsame kostenlose Modellkette",
+      "openCases": "Ihre Fälle öffnen",
+      "manageModel": "KI-Modell verwalten"
+    },
+    "securitySection": {
+      "kicker": "Anmeldung und Zugang",
+      "title": "Sicherheit und Konto",
+      "email": "E-Mail bestätigt",
+      "twoFactor": "Zwei-Faktor-Anmeldung",
+      "methods": "Anmeldemethode aktiv"
+    },
+    "modelSection": {
+      "kicker": "Modellwahl",
+      "title": "Eigener KI-Modellschlüssel"
+    }
+  },
+  "MegaNav": {
+    "groups": {
+      "product": "Produkt",
+      "solutions": "Lösungen",
+      "trust": "Vertrauen & Recht"
+    },
+    "investors": "Investoren",
+    "profileHub": "Profil & Datenschutz",
+    "items": {
+      "settlement": {
+        "title": "KI-Einigung",
+        "desc": "Volle Offensive, volle Defensive und faire Einigung in versiegelten Zweiparteien-Räumen."
+      },
+      "clause": {
+        "title": "Vertragsklausel",
+        "desc": "Einigungsklausel für Term Sheets, Gründerverträge und B2B-Verträge zum Kopieren."
+      },
+      "matters": {
+        "title": "Sachen-Portal",
+        "desc": "Verschlüsselter Arbeitsbereich mit quellenbasierter Rechtsrecherche, Fristen und Freigaben."
+      },
+      "quick": {
+        "title": "Schneller Brief-Check",
+        "desc": "Behördenbrief oder PDF kostenlos ohne Konto prüfen — persönliche Daten bleiben im Browser."
+      },
+      "cases": {
+        "title": "Ihre Fälle",
+        "desc": "Schnell-Checks, privat in diesem Browser gespeichert."
+      },
+      "forClients": {
+        "title": "Für Klienten & Gründer",
+        "desc": "Vertragskonflikte lösen, Briefe verstehen und Fachpersonen zu Ihren Bedingungen beiziehen."
+      },
+      "forLawyers": {
+        "title": "Für Berater, Kanzleien & Anwälte",
+        "desc": "Offener globaler Marktplatz für pseudonyme Spezialisten, Mediatoren, Kanzleien und registergeprüfte Anwälte."
+      },
+      "helpers": {
+        "title": "Globaler Marktplatz",
+        "desc": "Berater weltweit, Mediatoren, Kanzleien, KI-Dienste und registergeprüfte Anwälte."
+      },
+      "helperDesk": {
+        "title": "Berater- & Kanzleibereich",
+        "desc": "Profil oder Kanzlei (mit Namen oder Pseudonym) eintragen und strukturierte Anfragen erhalten."
+      },
+      "security": {
+        "title": "Sicherheit & Datenschutz",
+        "desc": "Browser-Anonymisierung, AES-256-GCM-Versiegelung und #token=-Zugangslinks."
+      },
+      "solon": {
+        "title": "Solon-Gesetzesbibliothek",
+        "desc": "Amtliche Erlasse als prüfbare, gehashte öffentliche Daten aus über 90 Behörden."
+      },
+      "platform": {
+        "title": "So ist es gebaut",
+        "desc": "Architektur, Open Source und ehrlicher Funktionsstatus."
+      },
+      "ecosystem": {
+        "title": "Ökosystem",
+        "desc": "Wie Causius, Solon, OrangeCat und Loki zusammenspielen."
+      }
+    }
+  },
+  "ForClients": {
+    "metaTitle": "Für Klienten & Gründer — Causius",
+    "metaDescription": "Konflikte vor der ersten Anwaltsstunde lösen, Briefe privat verstehen und mit geprüften Anwälten in einem versiegelten Raum arbeiten.",
+    "kicker": "Für Klienten & Gründer",
+    "title": "Konflikte lösen, bevor Anwaltsstunden laufen.",
+    "lede": "Ob blockierte Meilenstein-Zahlung, Gründerstreit oder amtlicher Brief mit kurzer Frist: Causius ordnet Fakten, Vertrag und Recht, bevor hohe Kosten entstehen.",
+    "ctaSettlement": "KI-Einigung öffnen",
+    "ctaLetter": "Brief kostenlos prüfen",
+    "ctaPortal": "Sachen-Portal öffnen",
+    "paths": {
+      "kicker": "Drei Wege mit Causius",
+      "title": "Ein ruhiger Arbeitsbereich vom ersten Schreiben bis zur Lösung.",
+      "settlement": {
+        "title": "Vertrags- und Zahlungskonflikte",
+        "body": "Vertrags-PDF laden und einen versiegelten Zweiparteien-Raum starten. Beide Seiten reichen vertraulich ein; Causius erstellt Offensive, Defensive und faire Optionen mit doppelblinder Zustimmung.",
+        "cta": "Versiegelten Raum starten"
+      },
+      "letters": {
+        "title": "Amtliche Briefe & Fristen",
+        "body": "Brief fotografieren oder als PDF laden. Namen, IBANs und Referenzen werden im Browser verborgen — Sie erhalten Frist, Quellsatz und Antwortentwurf.",
+        "cta": "Schnell-Check starten"
+      },
+      "collaborate": {
+        "title": "Anwälte zu Ihren Bedingungen beiziehen",
+        "body": "Wenn Rechtsberatung oder Prozessvertretung nötig ist, teilen Sie Ihre vorstrukturierte Sache standardmässig anonymisiert mit einer registergeprüften Anwältin oder Kanzlei.",
+        "cta": "Verzeichnis öffnen"
+      }
+    },
+    "day": {
+      "kicker": "Für den echten Alltag gebaut",
+      "title": "Rechtsstress aus dem Alltag nehmen.",
+      "morning": {
+        "when": "Vor der Arbeit",
+        "body": "In zwei Minuten Klarheit statt Morgenstress: echte Frist, Vertragsposition und ob heute überhaupt Handlungsbedarf besteht."
+      },
+      "workday": {
+        "when": "Während der Arbeit",
+        "body": "Statt zwanzig emotionaler Mails senden Sie einen privaten Einladungslink zur KI-Einigung und bleiben bei Ihrer eigentlichen Arbeit."
+      },
+      "evening": {
+        "when": "Nach der Arbeit",
+        "body": "Fristen, Entwürfe und Freigaben sind versiegelt an einem Ort — Laptop zuklappen mit ruhigem Kopf."
+      }
+    },
+    "solon": {
+      "kicker": "Auf amtlichem Recht aufgebaut",
+      "title": "Gestützt auf Solons prüfbare Gesetzesbibliothek.",
+      "liveBody": "Causius greift auf Solons offene Gesetzesdatenbank zu ({acts} Erlasse aus {authorities} Behörden, darunter Schweiz, Liechtenstein, Grossbritannien, EU, Deutschland, Österreich, Estland und Luxemburg) — mit amtlichen Links und SHA-256-Hashes.",
+      "fallbackBody": "Causius nutzt Solons prüfbare Gesetzesbibliothek, damit Zitate auf amtliche Quellen mit kryptografischen Hashes verweisen.",
+      "cta": "Solon entdecken",
+      "clauseCta": "Nächsten Vertrag absichern"
+    }
+  },
+  "ForLawyers": {
+    "metaTitle": "Für Berater, Kanzleien & Anwälte — Causius",
+    "metaDescription": "Offener globaler Marktplatz ohne Eintrittsbarrieren: pseudonyme Spezialisten weltweit, Mediatoren, KI-Dienste und registergeprüfte Anwälte.",
+    "kicker": "Für globale Berater, Kanzleien & Anwälte",
+    "title": "Barrieren sprengen. Weltweit helfen.",
+    "lede": "Rechtswissen gehört keinem geschlossenen Kartell. Ob pseudonymer Spezialist irgendwo auf der Welt, Mediator, KI-Betreiber oder registergeprüfte Kanzlei: Causius verbindet Sie mit vorstrukturierten Sachen und prüfbarem Vertrauen.",
+    "ctaList": "Im Marktplatz eintragen",
+    "ctaDirectory": "Marktplatz ansehen",
+    "ctaSettlement": "KI-Einigung testen",
+    "pillars": {
+      "kicker": "Für globale Berater & Praxen",
+      "title": "Offener Zugang, prüfbares Vertrauen, kein Gatekeeping.",
+      "intake": {
+        "title": "Strukturierte Aufnahme statt PDF-Chaos",
+        "body": "Kein Entziffern unscharfer Screenshots mehr. Mandate treffen mit extrahierten PDFs, belegten Fristen, unbestrittenen Fakten und offenen Fragen ein."
+      },
+      "sharedRoom": {
+        "title": "Klient + Berater + KI in einem versiegelten Raum",
+        "body": "Arbeiten Sie in einem verschlüsselten Verlauf zusammen — der Klient steuert Anonymisierung oder Offenlegung, und jeder Schritt nach aussen verlangt menschliche Freigabe."
+      },
+      "credentials": {
+        "title": "Offener Zugang + prüfbares Vertrauen, keine Honorarteilung",
+        "body": "Weltweit kann sich jeder mit Klarnamen oder Pseudonym eintragen. Anwaltszulassungen werden per Ed25519-SD-JWT im Register geprüft (für Gericht); offene, prüfbare Reputationssignale für alle Anbieter folgen als Nächstes. Direkte Abrechnung ohne Prozente."
+      },
+      "solonLaw": {
+        "title": "Geprüfte Gesetzesrecherche über Solon",
+        "body": "Gesetzeszitate stammen live aus Solon oder amtlichen Quellen (Fedlex, LexFind, gesetze.li) mit Quell-URL und Inhalts-Hash."
+      }
+    },
+    "collab": {
+      "kicker": "So arbeiten Klient und Berater zusammen",
+      "title": "Vier Schritte von der Aufnahme bis zum Abschluss.",
+      "lead": "Beide Seiten bleiben in einem versiegelten Arbeitsbereich ohne doppelte E-Mail-Anhänge.",
+      "w1": {
+        "title": "1. Klient bereitet die Sache vor",
+        "body": "Brief-Check, versiegelte Sache oder Zweiparteien-Einigungsraum ordnen Fakten und Fristen vorab."
+      },
+      "w2": {
+        "title": "2. Kontrollierte Übergabe an Ihren Desk",
+        "body": "Der Klient fragt über Ihr Profil an — zunächst anonymisiert oder direkt mit vollem Dossier."
+      },
+      "w3": {
+        "title": "3. Gemeinsamer Raum mit KI-Recherche",
+        "body": "Nach Annahme arbeiten Sie im selben verschlüsselten Verlauf mit Klient und quellenbasierter Recherche."
+      },
+      "w4": {
+        "title": "4. Direkte Abrechnung & sauberer Abschluss",
+        "body": "Sie beraten, verhandeln oder vertreten vor Gericht und rechnen direkt zum transparenten Preis ab."
+      }
+    },
+    "solon": {
+      "kicker": "Amtliche Rechtsgrundlage",
+      "title": "Direkt mit Solon verbunden.",
+      "liveBody": "Solon stellt aktuell {acts} vollständige Erlasse aus {authorities} Behörden mit amtlichen Links und SHA-256-Hashes bereit.",
+      "fallbackBody": "Solon hält amtliche Erlasse als gehashte, prüfbare Daten für Causius bereit.",
+      "cta": "Solon ansehen"
+    }
   }
 }

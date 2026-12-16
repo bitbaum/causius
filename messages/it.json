@@ -6,7 +6,7 @@
   "Nav": {
     "main": "Principale",
     "cases": "I suoi casi",
-    "helpers": "Aiutanti",
+    "helpers": "Mercato",
     "settings": "Impostazioni",
     "newCase": "Nuovo caso",
     "beta": "Beta",
@@ -19,19 +19,21 @@
     "menu": "Menu",
     "skip": "Vai al contenuto",
     "dark": "Modalità scura",
-    "helperDesk": "Aiutare altri"
+    "helperDesk": "Consigliare & contribuire",
+    "settlement": "Accordo"
   },
   "Footer": {
     "tagline": "Informazioni giuridiche, le persone giuste e un unico luogo per seguire una pratica.",
     "sections": {
       "product": "Prodotto",
       "platform": "Piattaforma",
-      "open": "Allo scoperto"
+      "open": "Allo scoperto",
+      "solutions": "Soluzioni"
     },
     "links": {
       "matters": "Pratiche",
       "quick": "Verifica rapida di una lettera",
-      "helpers": "Aiutanti",
+      "helpers": "Mercato globale",
       "settings": "Impostazioni",
       "platform": "Come è costruito",
       "security": "Sicurezza",
@@ -42,7 +44,14 @@
       "license": "Licenza MIT",
       "orangecat": "Causius su OrangeCat",
       "solon": "Causius su Solon",
-      "cases": "I suoi casi"
+      "cases": "I suoi casi",
+      "settlement": "Accordo IA",
+      "clause": "Clausola contrattuale",
+      "investors": "Investitori",
+      "forClients": "Per clienti & fondatori",
+      "forLawyers": "Per consulenti, studi & avvocati",
+      "helperDesk": "Spazio consulente & studio",
+      "solonLaw": "Legge ufficiale via Solon"
     },
     "disclaimer": "Beta: in funzione, non ancora rilasciato. Ciò che Causius scrive è informazione giuridica, non consulenza legale. Per una consulenza la mette in contatto con persone che indicano le proprie qualifiche; la rappresentanza in tribunale spetta alle avvocate e agli avvocati verificati nel registro.",
     "openSource": "Open source con licenza MIT. Costruito a Zurigo.",
@@ -172,7 +181,7 @@
       "title": "Persone al suo fianco",
       "assistant": "Un mercato: i fornitori indicano le proprie qualifiche, ciascuna segnalata come «Verificato nel registro» o «Secondo il fornitore». Sceglie lei.",
       "lawyer": "Avvocati e studi usano lo stesso strumento per le pratiche. La rappresentanza in tribunale va alle avvocate e agli avvocati verificati nel registro.",
-      "find": "Trovare un aiutante",
+      "find": "Trovare un consulente",
       "offer": "Aiutare altri"
     }
   },
@@ -270,7 +279,7 @@
       "assistant": "Assistente legale",
       "lawyer": "Avvocata o avvocato verificato nel registro"
     },
-    "findHelper": "Trovare un aiutante",
+    "findHelper": "Trova un consulente",
     "aiNotice": "Scritto da un modello di IA; può sbagliare. Ciò che conta è la lettera.",
     "export": "Esportare il fascicolo completo",
     "saveCopy": "Salvare una copia nei suoi casi",
@@ -280,7 +289,7 @@
     "notHereTitle": "Questo caso non si trova su questo dispositivo",
     "notHereBody": "I casi restano nel browser che li ha creati. Importi invece un file esportato.",
     "goCases": "Ai suoi casi",
-    "exportAnon": "Esportare per un aiutante (anonimizzato)"
+    "exportAnon": "Esporta per un consulente (anonimizzato)"
   },
   "Deadline": {
     "source": {
@@ -310,11 +319,11 @@
     "addToCalendar": "Aggiungere al calendario"
   },
   "Helpers": {
-    "metaTitle": "Aiutanti",
+    "metaTitle": "Consulenti & Avvocati",
     "metaDescription": "Trovare aiuto per una pratica giuridica: Causius IA e persone che indicano le proprie qualifiche, ciascuna segnalata come verificata nel registro o secondo il fornitore.",
-    "eyebrow": "Aiutanti",
-    "title": "Scelga chi la aiuta",
-    "lead": "Chiunque può iscriversi, con il proprio nome o sotto pseudonimo, con le qualifiche che possiede. Per ciascuna è indicato se Causius l'ha verificata nel registro o se la dichiara il fornitore. Sceglie lei.",
+    "eyebrow": "Mercato globale",
+    "title": "Competenza reale. Ovunque nel mondo.",
+    "lead": "Specialisti pseudonimi da tutto il mondo, mediatori, servizi IA, studi legali e avvocati verificati nel registro — titoli trasparenti e zero barriere artificiali.",
     "search": "Cercare per nome o per attività",
     "filters": {
       "kind": "Tipo",
@@ -323,13 +332,13 @@
       "area": "Ambito",
       "court": "Può rappresentare in tribunale"
     },
-    "count": "{count, plural, =0 {Nessun risultato} one {# aiutante} other {# aiutanti}}",
+    "count": "{count, plural, =0 {Nessun risultato} one {# fornitore} other {# fornitori}}",
     "clear": "Azzerare i filtri",
     "noneYet": "Non è ancora elencato nessuno.",
     "unavailable": "Al momento non è possibile leggere l'elenco.",
-    "offerTitle": "Aiutare altri",
-    "offerBody": "Si iscriva con le qualifiche che possiede, o iscriva un servizio di IA che gestisce.",
-    "offerCta": "Diventare aiutante",
+    "offerTitle": "Consiglia persone in tutto il mondo",
+    "offerBody": "Registrati con nome reale o pseudonimo — dallo specialista globale indipendente allo studio legale o operatore IA.",
+    "offerCta": "Entra nel mercato",
     "ai": {
       "line": "Legge, ricerca, redige e sorveglia i termini, su una pratica sigillata. Gratis.",
       "start": "Aprire una pratica"
@@ -345,7 +354,7 @@
         "body": "Il nome e il numero di registro di un avvocato restano sigillati. Il pubblico vede una dichiarazione firmata che l'abilitazione è stata verificata; un cliente vede il nome quando l'avvocato assume la sua pratica."
       },
       "share": {
-        "title": "Decide lei che cosa vede un aiutante",
+        "title": "Scegli tu cosa vede un consulente",
         "body": "Di norma senza i suoi dati personali; può revocargli l'accesso in qualsiasi momento."
       },
       "court": {
@@ -353,7 +362,7 @@
         "body": "Rappresentarla in tribunale spetta alle avvocate e agli avvocati iscritti nel registro. Gli altri fornitori consigliano e aiutano, e passano la pratica quando le serve."
       }
     },
-    "soon": "Gli aiutanti compariranno qui non appena si iscriveranno.",
+    "soon": "Consulenti, studi e mediatori appariranno qui appena registrati.",
     "courtCta": "Le serve qualcuno in tribunale? Veda le avvocate e gli avvocati verificati nel registro"
   },
   "Settings": {
@@ -447,7 +456,7 @@
     "role": "Ruolo",
     "roles": {
       "customer": "Cliente",
-      "helper": "Aiutante",
+      "helper": "Consulente",
       "professional": "Professionista",
       "staff": "Personale",
       "admin": "Amministratore"
@@ -779,7 +788,7 @@
       },
       "honest": {
         "title": "Nulla di affermato che non sia vero",
-        "body": "Nessuna legge, termine, aiutante o testimonianza inventati. Ciò che Causius scrive è informazione giuridica, non consulenza legale."
+        "body": "Nessuna norma, scadenza, fornitore o testimonianza inventata. Le risposte dirette sono informazione legale, non consulenza legale."
       },
       "open": {
         "title": "Open source",
@@ -1104,6 +1113,18 @@
       "lawyer": {
         "name": "Avvocata o avvocato",
         "does": "Consiglia e aiuta. La rappresenta in tribunale dove l'abilitazione è verificata nel registro."
+      },
+      "mediator": {
+        "name": "Mediatore",
+        "does": "Facilita accordi neutrali e negoziazioni strutturate tra le parti. Non rappresenta nessuna parte in tribunale."
+      },
+      "firm": {
+        "name": "Studio legale",
+        "does": "Studio o team che offre consulenza, raccolta pratiche strutturata e rappresentanza tramite avvocati verificati nel registro."
+      },
+      "advisor": {
+        "name": "Consulente globale / Specialista",
+        "does": "Condivide esperienza pratica, ricerca o strategia da qualsiasi parte del mondo, con nome reale o pseudonimo. Non rappresenta in tribunale."
       }
     },
     "causius": "Causius IA",
@@ -1125,11 +1146,14 @@
       "ai": "Servizio di IA",
       "assistant": "Assistente legale",
       "lawyerChecked": "Avvocata o avvocato · verificato nel registro",
-      "lawyerStated": "Avvocata o avvocato · secondo il fornitore"
+      "lawyerStated": "Avvocata o avvocato · secondo il fornitore",
+      "mediator": "Mediatore",
+      "firm": "Studio legale",
+      "advisor": "Consulente globale"
     }
   },
   "Helper": {
-    "metaTitle": "{name} · Aiutante",
+    "metaTitle": "{name} · Mercato",
     "places": "Dove",
     "languages": "Lingue",
     "areas": "Ambiti",
@@ -1138,7 +1162,7 @@
     "checkedBody": "Causius ha consultato il registro pubblico di {place} il {date}. La dichiarazione qui sotto è firmata e nomina il luogo, non la persona.",
     "checkIt": "Verificare la firma",
     "valid": "Valida fino al {date}",
-    "back": "Tutti gli aiutanti",
+    "back": "Tutti i consulenti & avvocati",
     "ask": {
       "title": "Chiedere aiuto",
       "matter": "La sua pratica",
@@ -1155,24 +1179,26 @@
       "start": "Aprire una pratica",
       "signIn": "Accedere per chiedere aiuto",
       "errors": {
-        "already_asked": "Ha già fatto una richiesta a questo aiutante per questa pratica.",
+        "already_asked": "Ha già fatto una richiesta a questo consulente per questa pratica.",
         "own_profile": "Questo è il suo profilo.",
-        "helper_unavailable": "Questo aiutante non è più disponibile.",
+        "helper_unavailable": "Questo consulente non è più disponibile.",
         "rate_limited": "Troppe richieste in poco tempo. Attenda un momento.",
         "not_configured": "Le richieste non sono ancora attivate per questo sito.",
         "unknown": "Non ha funzionato. Riprovi."
       },
       "preview": "La sua richiesta, così come la leggerà",
       "alsoHide": "Un nome o una parola da nascondere ancora",
-      "hide": "Nascondere"
+      "hide": "Nascondere",
+      "privacyHint": "Scegli tu cosa condividere. Invia la pratica anonimizzata per impostazione predefinita e rivela il tuo nome solo se confermi l'incarico."
     },
-    "credentials": "Qualifiche"
+    "credentials": "Qualifiche",
+    "inspectToken": "Ispeziona l'attestazione crittografica"
   },
   "HelperDesk": {
-    "metaTitle": "Il suo profilo di aiutante",
-    "title": "Aiutare altri",
-    "lead": "Si iscriva con il suo nome o sotto pseudonimo. Le persone la trovano nell'elenco e le chiedono aiuto per la loro pratica.",
-    "signIn": "Accedere per diventare aiutante",
+    "metaTitle": "Spazio consulente & studio",
+    "title": "Consiglia, media o registra il tuo studio",
+    "lead": "Aperto a chiunque nel mondo — specialisti pseudonimi, mediatori, operatori IA e avvocati o studi verificati nel registro.",
+    "signIn": "Accedi per entrare nel mercato",
     "public": "Tutto ciò che si trova in questa sezione è pubblico.",
     "kind": "Sono",
     "name": "Nome pubblico",
@@ -1201,8 +1227,8 @@
       "listing": "Nascosto. Scelga «Elencato» per comparire.",
       "language": "Aggiunga almeno una lingua per comparire."
     },
-    "delete": "Eliminare il mio profilo di aiutante",
-    "deleteConfirm": "Eliminare il suo profilo di aiutante? Le sue richieste e le abilitazioni verificate verranno eliminate con esso. Le sue pratiche restano.",
+    "delete": "Elimina il mio profilo fornitore",
+    "deleteConfirm": "Eliminare il profilo fornitore? Richieste e verifiche saranno rimosse. Le tue pratiche restano.",
     "credential": {
       "title": "Le sue qualifiche",
       "lead": "Indichi ciò che possiede. Ogni qualifica è pubblica con la dicitura «Secondo il fornitore». Un'abilitazione forense può essere verificata: una persona di Causius legge il registro pubblico, poi la dicitura diventa «Verificato nel registro». Il suo nome e il suo numero restano sigillati finché non assume la pratica di un cliente.",
@@ -1243,12 +1269,12 @@
       "no_profile": "Salvi prima il suo profilo.",
       "already_answered": "A questa richiesta è già stata data risposta.",
       "rate_limited": "Troppe modifiche in poco tempo. Attenda un momento.",
-      "not_configured": "I profili di aiutante non sono ancora attivati per questo sito.",
+      "not_configured": "I profili fornitore non sono ancora attivi su questo sito.",
       "unknown": "Non ha funzionato. Riprovi."
     },
     "roleLegend": "Per chi è questo account?",
     "forClient": "Ho bisogno di aiuto per una questione giuridica",
-    "forHelper": "Aiuto altre persone"
+    "forHelper": "Offro consulenza ad altri"
   },
   "Review": {
     "metaTitle": "Verifica",
@@ -1424,5 +1450,478 @@
     "court": "Può rappresentarla in tribunale: {places}",
     "noCourt": "Consiglia e aiuta. Per la rappresentanza in tribunale scelga un'avvocata o un avvocato verificato nel registro.",
     "courtLink": "Avvocate e avvocati verificati nel registro"
+  },
+  "Settlement": {
+    "metaTitle": "Accordo IA — Causius",
+    "metaDescription": "Costruisci l'intera accusa, l'intera difesa e una proposta di accordo equo e non vincolante prima di arbitrato o tribunale.",
+    "kicker": "Prima linea di difesa",
+    "title": "Intera accusa. Intera difesa. Accordo equo.",
+    "lede": "Prima di ricorrere ad arbitrato o tribunale, raccogli contratto ed entrambe le versioni in un unico spazio. Causius prepara la migliore argomentazione per ciascuna parte, separa i fatti pacifici dai punti controversi e propone un accordo equo non vincolante.",
+    "modeLabel": "Vista dell'accordo",
+    "modes": {
+      "example": "Esempio startup commentato",
+      "custom": "Analizza la tua controversia"
+    },
+    "actions": {
+      "editExample": "Carica l'esempio nell'editor",
+      "getClause": "Ottieni la clausola contrattuale",
+      "exportJson": "Scarica JSON",
+      "copyDraft": "Copia bozza di accordo",
+      "copiedDraft": "Copiato",
+      "addClause": "Inserisci questa clausola nel prossimo contratto",
+      "findHelper": "Verifica con un consulente umano o avvocato",
+      "downloadDraft": "Scarica bozza (.txt)"
+    },
+    "form": {
+      "title": "Titolo della controversia (facoltativo)",
+      "titlePlaceholder": "es. Milestone 2: consegna e pagamento",
+      "jurisdiction": "Legge applicabile / giurisdizione",
+      "jurisdictionPlaceholder": "es. Svizzera o Delaware, USA",
+      "contract": "Contratto o clausole principali (facoltativo)",
+      "contractPlaceholder": "Incolla le sezioni rilevanti del term sheet, del contratto o delle condizioni di fatturazione.",
+      "partyALabel": "Nome parte A",
+      "partyAFacts": "Parte A — fatti, prove e risultato atteso",
+      "partyAFactsPlaceholder": "Cosa è successo dal punto di vista della parte A, quali prove esistono e quale soluzione sarebbe equa?",
+      "partyBLabel": "Nome parte B",
+      "partyBFacts": "Parte B — fatti, prove e risultato atteso",
+      "partyBFactsPlaceholder": "Cosa è successo dal punto di vista della parte B, quali prove esistono e quale soluzione sarebbe equa?",
+      "anonymise": "Nascondi i dati personali prima dell'invio",
+      "hiddenCount": "{count} nascosti",
+      "sharedModel": "Catena gratuita condivisa",
+      "submit": "Costruisci accusa, difesa e accordo",
+      "running": "Preparazione di entrambe le posizioni…",
+      "pdfHint": "Incolla il contratto o carica un PDF (letto in memoria, mai salvato).",
+      "pdfUpload": "Carica contratto PDF",
+      "pdfReading": "Lettura PDF…",
+      "pdfFailed": "Impossibile estrarre testo da questo PDF. Incolla direttamente le clausole."
+    },
+    "result": {
+      "exampleBadge": "Esempio inventato",
+      "liveBadge": "Analisi dal vivo · informazione legale non vincolante"
+    },
+    "tabs": {
+      "label": "Sezioni dell'accordo",
+      "settlement": "Accordo equo",
+      "offense": "Intera accusa",
+      "defense": "Intera difesa",
+      "overview": "Fatti e contratto"
+    },
+    "brief": {
+      "offenseRole": "Intera accusa",
+      "defenseRole": "Intera difesa",
+      "requested": "Risultato richiesto",
+      "arguments": "Argomenti più solidi",
+      "vulnerabilities": "Punti deboli principali"
+    },
+    "sections": {
+      "undisputed": "Fatti non contestati",
+      "contested": "Punti controversi",
+      "sourceContract": "Estratto contrattuale (esempio inventato)",
+      "recommended": "Punto d'incontro consigliato",
+      "alternative": "Opzione alternativa",
+      "litigationRisk": "Perché conviene cercare un accordo prima",
+      "uncertainty": "Cosa dovrebbe valutare un giudice o un arbitro",
+      "draftTitle": "Bozza non vincolante di accordo transattivo",
+      "solonSources": "Norme ufficiali verificate lette da Solon"
+    },
+    "errors": {
+      "empty": "Descrivi le posizioni di Parte A e Parte B prima di avviare l'analisi.",
+      "not_configured": "Nessun modello condiviso è configurato su questo server. Collega la tua chiave nelle impostazioni.",
+      "busy": "Tutti i modelli sono occupati al momento. Riprova tra poco o usa la tua chiave.",
+      "rate_limited": "Limite orario raggiunto per il livello condiviso. Attendi o usa la tua chiave.",
+      "bad_own_model": "Configurazione del modello personale non valida. Controlla le impostazioni.",
+      "unreadable_analysis": "Il modello non ha restituito una struttura completa. Riprova.",
+      "offline": "Impossibile contattare Causius. Verifica la connessione.",
+      "unknown": "Si è verificato un errore durante l'analisi.",
+      "useOwnModel": "Collega il tuo modello nelle impostazioni"
+    }
+  },
+  "Clause": {
+    "metaTitle": "Clausola di accordo IA — Causius",
+    "metaDescription": "Una clausola chiara che rende l'accordo IA equo la prima linea di difesa in term sheet, patti tra fondatori e contratti commerciali.",
+    "kicker": "Clausola contrattuale",
+    "title": "Rendi l'accordo IA la prima linea di difesa.",
+    "lede": "Inserisci una breve clausola nei term sheet, nei patti tra fondatori e nei contratti commerciali per ricevere una proposta simmetrica prima di arbitrato o tribunale.",
+    "controls": {
+      "kind": "Tipo di contratto",
+      "window": "Finestra di invio",
+      "fallback": "Se l'accordo non viene firmato",
+      "jurisdiction": "Legge applicabile",
+      "jurisdictionPlaceholder": "es. Svizzera o Delaware, USA"
+    },
+    "kinds": {
+      "termSheet": "Term sheet VC",
+      "founders": "Patto tra fondatori",
+      "commercial": "Contratto commerciale"
+    },
+    "fallbacks": {
+      "arbitration": "Arbitrato",
+      "court": "Tribunale"
+    },
+    "days": "{count} giorni",
+    "preview": {
+      "kicker": "Pronta da rivedere e copiare",
+      "copy": "Copia clausola",
+      "copied": "Copiata",
+      "disclaimer": "Bozza fornita come informazione legale, non come consulenza legale. Fai rivedere ogni clausola prima di inserirla in un contratto vincolante."
+    },
+    "actions": {
+      "tryDemo": "Prova il banco di accordo IA",
+      "findLawyer": "Chiedi a un avvocato verificato nel registro"
+    },
+    "how": {
+      "kicker": "Come funziona",
+      "title": "Tre passi prima della prima ora fatturabile.",
+      "s1": {
+        "title": "Inseriscila alla firma",
+        "body": "Entrambe le parti concordano di richiedere una proposta di accordo IA entro un breve termine fisso prima di arbitrato o tribunale."
+      },
+      "s2": {
+        "title": "Invio riservato di entrambe le parti",
+        "body": "Ogni parte fornisce contratto, documenti e fatti. I dati personali vengono oscurati nel browser prima dell'invio."
+      },
+      "s3": {
+        "title": "Accusa, difesa e accordo equo",
+        "body": "Causius sviluppa entrambe le tesi, evidenzia i punti d'incontro e redige una bozza non vincolante. Diventa vincolante solo con entrambe le firme."
+      }
+    }
+  },
+  "SettlementRoom": {
+    "metaTitle": "Stanza di accordo sigillata — Causius",
+    "metaDescription": "Stanza privata di accordo IA per due parti: ciascuna invia la propria versione in modo riservato prima che Causius costruisca accusa, difesa e proposta equa.",
+    "kicker": "Stanza sigillata a due parti",
+    "title": "Stanza di accordo riservata.",
+    "loading": "Apertura della stanza sigillata…",
+    "refresh": "Aggiorna stato",
+    "backToSettlement": "Torna all'accordo IA",
+    "youAre": "Accesso tramite link privato come {me}. Controparte: {other}.",
+    "privacyGuarantee": "La dichiarazione privata di ciascuna parte è cifrata a riposo e non viene mai mostrata all'altra parte. I dati personali vengono oscurati prima di ogni chiamata a un modello IA.",
+    "sharedContract": "Contratto e condizioni condivisi",
+    "yourPrivateStatement": "{party} — la tua dichiarazione privata, prove e risultato atteso",
+    "yourPrivatePlaceholder": "Descrivi cosa è successo dal tuo punto di vista, le prove disponibili e quale accordo sarebbe equo. L'altra parte non vede mai questa nota grezza.",
+    "otherHasSubmitted": "{other} ha già inviato la propria versione in privato.",
+    "waitingForOther": "In attesa che {other} apra il link di invito e invii la propria versione.",
+    "saving": "Sigillatura…",
+    "submitMyStatement": "Sigilla la mia dichiarazione",
+    "updateMyStatement": "Aggiorna la mia dichiarazione",
+    "readyKicker": "Entrambe le parti hanno inviato",
+    "readyBody": "Entrambe le dichiarazioni private sono sigillate. Avvia Causius per costruire accusa, difesa e opzioni di accordo equo.",
+    "settledKicker": "Accordo reciproco raggiunto",
+    "settledBody": "Entrambe le parti hanno scelto indipendentemente la stessa opzione. Copia la bozza qui sotto, falla rivedere se necessario e firma.",
+    "declinedKicker": "Accordo rifiutato",
+    "declinedBody": "Una parte ha scelto di non concludere qui. Le analisi strutturate restano scaricabili qui sotto per mediazione, arbitrato o consulenza.",
+    "mismatchNotice": "Le due parti hanno scelto opzioni diverse. Puoi selezionare un'altra opzione per convergere o rifiutare.",
+    "waitingOtherDecision": "La tua scelta è registrata in privato. In attesa di {other} — nessuno vede la scelta dell'altro finché non coincide o viene rifiutata.",
+    "agreedBadge": "Concordata da entrambi",
+    "selectedOption": "Selezionata da te",
+    "acceptOption": "Accetta questa opzione",
+    "doubleBlindHint": "Conferma a doppio cieco: l'altra parte vede la tua scelta solo se selezionate entrambi la stessa opzione.",
+    "declineAndEscalate": "Rifiuta e procedi oltre",
+    "status": {
+      "waiting_b": "In attesa della controparte",
+      "ready": "Pronta per l'accordo IA",
+      "proposed": "Proposta pronta",
+      "settled": "Accordo raggiunto",
+      "declined": "Rifiutata"
+    },
+    "modes": {
+      "room": "Stanza privata a due parti"
+    },
+    "create": {
+      "explainer": "Avvia una stanza sigillata a due parti: inserisci il contratto condiviso e la tua versione privata, poi invia un link di invito separato all'altra parte. Nessuna vede le note grezze dell'altra.",
+      "titleLabel": "Titolo della controversia",
+      "yourPrivateFacts": "Parte A — la tua dichiarazione privata (nascosta alla Parte B)",
+      "submit": "Crea stanza sigillata",
+      "creating": "Creazione stanza…",
+      "empty": "Inserisci un titolo e la tua dichiarazione privata (almeno 10 caratteri).",
+      "failed": "Impossibile creare la stanza di accordo. Riprova.",
+      "createdKicker": "Stanza sigillata",
+      "createdTitle": "Salva il tuo link e invia l'invito alla Parte B.",
+      "createdHint": "Ogni link contiene una chiave segreta nel frammento URL (mai registrata nei log del server). Salva ora il link della Parte A.",
+      "partyALinkLabel": "Il tuo link privato (Parte A)",
+      "partyALinkHint": "Conservalo riservato. Chi possiede questo link vede il tuo lato e può registrare la decisione della Parte A.",
+      "partyBLinkLabel": "Link di invito per la Parte B",
+      "partyBLinkHint": "Invialo all'altra parte. Vedrà solo il contratto condiviso e invierà la propria versione in privato.",
+      "openMyRoom": "Apri la mia stanza",
+      "copyLink": "Copia il mio link",
+      "copyInvite": "Copia invito Parte B",
+      "copied": "Copiato",
+      "startAnother": "Crea un'altra stanza"
+    },
+    "errors": {
+      "missingToken": "A questo link manca la chiave di accesso privata.",
+      "notFound": "Stanza non trovata o chiave di accesso non valida.",
+      "notConfigured": "Le stanze sigillate richiedono database e chiave di cifratura su questo server.",
+      "shortFacts": "Scrivi almeno 10 caratteri per la tua dichiarazione.",
+      "submitFailed": "Impossibile salvare la dichiarazione al momento.",
+      "decideFailed": "Impossibile registrare la decisione al momento."
+    }
+  },
+  "Investors": {
+    "metaTitle": "Investitori — Causius",
+    "metaDescription": "Fatti verificabili, architettura dal vivo e tesi multi-mercato per Causius Accordo IA.",
+    "kicker": "Profilo investitori",
+    "title": "Accordo IA come prima linea di difesa.",
+    "lede": "Ogni dato qui sotto rimanda a codice o schermate verificabili. Scritto una sola volta in inglese per evitare scostamenti tra traduzioni.",
+    "ctaSettlement": "Apri accordo IA",
+    "ctaClause": "Ottieni la clausola",
+    "metricsTitle": "Verificabile oggi",
+    "metricsDate": "Rilevato il {date}"
+  },
+  "AccountHub": {
+    "kicker": "Profilo personale",
+    "staffReview": "Coda di verifica",
+    "securityScore": "Sicurezza {done}/{total}",
+    "calm": {
+      "all_clear": {
+        "title": "Nulla di urgente oggi.",
+        "detail": "Nessuna scadenza superata né conferme in sospeso. Avvia una pratica, un accordo IA o un controllo rapido quando vuoi."
+      },
+      "upcoming": {
+        "title": "Tutto tranquillo — prossima scadenza in vista.",
+        "detail": "La prossima scadenza aperta è tra {days} giorni ({title}). Oggi non serve agire."
+      },
+      "action_needed": {
+        "title": "Elementi in attesa della tua attenzione.",
+        "detail": "{approvals} conferme in attesa · {overdue} scadenze passate · {requests} richieste clienti."
+      }
+    },
+    "actions": {
+      "matters": "Apri le mie pratiche",
+      "settlement": "Accordo IA",
+      "clause": "Clausola contrattuale",
+      "quickCheck": "Controllo rapido lettera"
+    },
+    "matters": {
+      "kicker": "Pratiche e scadenze",
+      "viewAll": "Tutte le pratiche",
+      "open": "Aperte",
+      "approvals": "Conferme",
+      "helping": "In consulenza",
+      "nextDeadlines": "Prossime scadenze",
+      "daysLeft": "tra {count}g",
+      "noDeadlines": "Nessuna scadenza legale imminente registrata sulle pratiche aperte."
+    },
+    "helper": {
+      "kicker": "Profilo studio & professionista",
+      "status": {
+        "listed": "Visibile nell'elenco pubblico",
+        "paused": "In pausa — nascosto nell'elenco",
+        "draft": "Bozza — non ancora pubblico"
+      },
+      "checked": "Verificato nel registro",
+      "stated": "Dichiarato",
+      "requests": "Richieste in attesa",
+      "openDesk": "Apri spazio studio",
+      "viewPublic": "Vedi profilo pubblico",
+      "emptyTitle": "Non ancora registrato come studio o professionista",
+      "emptyBody": "Studi legali, avvocati, mediatori e assistenti legali possono elencare titoli e ricevere pratiche pre-strutturate.",
+      "becomeHelper": "Registra lo studio"
+    },
+    "privacy": {
+      "kicker": "Scudo privacy",
+      "title": "Parole sempre nascoste all'IA",
+      "body": "Aggiungi una volta nomi, datori di lavoro, locatori o codici. Salvati solo in questo browser e oscurati automaticamente prima di ogni controllo rapido.",
+      "addPlaceholder": "Aggiungi parola o nome (separati da virgola)…",
+      "addButton": "Nascondi",
+      "autoHidden": "nome account (nascosto nelle pratiche)",
+      "removeWord": "Rimuovi {word}",
+      "empty": "Nessuna parola personalizzata salvata in questo browser."
+    },
+    "device": {
+      "kicker": "Questo browser",
+      "title": "Archivio locale del dispositivo",
+      "quickCases": "Controlli rapidi nel browser",
+      "hiddenWords": "Parole nascoste personalizzate",
+      "model": "Modello IA",
+      "sharedModel": "Catena gratuita condivisa",
+      "openCases": "Apri i tuoi casi",
+      "manageModel": "Gestisci modello IA"
+    },
+    "securitySection": {
+      "kicker": "Accesso e sicurezza",
+      "title": "Sicurezza e account",
+      "email": "E-mail confermata",
+      "twoFactor": "Autenticazione a due fattori",
+      "methods": "Metodo di accesso attivo"
+    },
+    "modelSection": {
+      "kicker": "Scelta del modello",
+      "title": "La tua chiave per il modello IA"
+    }
+  },
+  "MegaNav": {
+    "groups": {
+      "product": "Prodotto",
+      "solutions": "Soluzioni",
+      "trust": "Fiducia & Legge"
+    },
+    "investors": "Investitori",
+    "profileHub": "Profilo & privacy",
+    "items": {
+      "settlement": {
+        "title": "Accordo IA",
+        "desc": "Accusa, difesa e proposta equa in stanze sigillate per due parti."
+      },
+      "clause": {
+        "title": "Clausola contrattuale",
+        "desc": "Clausola di accordo IA pronta per term sheet, patti tra fondatori e contratti B2B."
+      },
+      "matters": {
+        "title": "Portale pratiche",
+        "desc": "Spazio cifrato con ricerca legale verificata, scadenze e approvazioni umane."
+      },
+      "quick": {
+        "title": "Controllo rapido",
+        "desc": "Leggi una lettera ufficiale o un PDF gratis senza account e con dati oscurati."
+      },
+      "cases": {
+        "title": "I tuoi casi",
+        "desc": "Controlli rapidi salvati privatamente in questo browser."
+      },
+      "forClients": {
+        "title": "Per Clienti & Fondatori",
+        "desc": "Risolvi controversie contrattuali, decodifica lettere ufficiali e scegli il tuo consulente."
+      },
+      "forLawyers": {
+        "title": "Per Consulenti, Studi & Avvocati",
+        "desc": "Mercato globale aperto a specialisti pseudonimi, mediatori, studi legali e avvocati verificati."
+      },
+      "helpers": {
+        "title": "Mercato globale",
+        "desc": "Consulenti globali, mediatori, studi legali, servizi IA e avvocati verificati nel registro."
+      },
+      "helperDesk": {
+        "title": "Spazio Consulente & Studio",
+        "desc": "Registra profilo o studio (nome o pseudonimo) e ricevi pratiche strutturate."
+      },
+      "security": {
+        "title": "Sicurezza & Privacy",
+        "desc": "Oscuramento nel browser, cifratura AES-256-GCM e link #token=."
+      },
+      "solon": {
+        "title": "Biblioteca Solon",
+        "desc": "Leggi ufficiali conservate come dati pubblici verificabili e con hash."
+      },
+      "platform": {
+        "title": "Come è costruito",
+        "desc": "Architettura, open source e stato reale delle funzioni."
+      },
+      "ecosystem": {
+        "title": "Ecosistema",
+        "desc": "Come si collegano Causius, Solon, OrangeCat e Loki."
+      }
+    }
+  },
+  "ForClients": {
+    "metaTitle": "Per Clienti & Fondatori — Causius",
+    "metaDescription": "Risolvi le controversie prima delle ore fatturabili, leggi le lettere ufficiali in privato e lavora con avvocati verificati.",
+    "kicker": "Per clienti & fondatori",
+    "title": "Risolvi le controversie prima che inizino le ore fatturabili.",
+    "lede": "Pagamento bloccato, disaccordo tra fondatori o lettera ufficiale urgente: Causius ordina fatti, contratto e legge prima di spese legali sproporzionate.",
+    "ctaSettlement": "Apri accordo IA",
+    "ctaLetter": "Leggi una lettera, gratis",
+    "ctaPortal": "Apri portale pratiche",
+    "paths": {
+      "kicker": "Tre modi in cui Causius ti aiuta",
+      "title": "Uno spazio calmo dal primo avviso fino all'accordo firmato.",
+      "settlement": {
+        "title": "Controversie contrattuali & pagamenti",
+        "body": "Carica il PDF del contratto e avvia una stanza sigillata a due parti. Ciascuno invia in privato; Causius elabora accusa, difesa e opzioni eque a doppio cieco.",
+        "cta": "Avvia stanza sigillata"
+      },
+      "letters": {
+        "title": "Lettere ufficiali & scadenze",
+        "body": "Fotografa o carica un PDF. Nomi, IBAN e codici vengono oscurati nel browser prima dell'analisi, restituendo scadenza esatta, frase fonte e bozza di risposta.",
+        "cta": "Avvia controllo rapido"
+      },
+      "collaborate": {
+        "title": "Coinvolgi un avvocato alle tue condizioni",
+        "body": "Condividi la pratica già organizzata, anonimizzata di base, con un avvocato, studio o mediatore verificato nel registro pubblico.",
+        "cta": "Esplora elenco"
+      }
+    },
+    "day": {
+      "kicker": "Pensato per la vita reale",
+      "title": "Togli lo stress legale dalla tua giornata.",
+      "morning": {
+        "when": "Prima del lavoro",
+        "body": "Trasforma una busta o un'e-mail tesa in chiarezza in 2 minuti: scadenza reale e se serve agire oggi."
+      },
+      "workday": {
+        "when": "Durante il lavoro",
+        "body": "Basta venti e-mail accese: invia un link privato di accordo IA e resta concentrato sul tuo lavoro."
+      },
+      "evening": {
+        "when": "Dopo il lavoro",
+        "body": "Scadenze, bozze e conferme restano sigillate in un unico portale per chiudere il computer con serenità."
+      }
+    },
+    "solon": {
+      "kicker": "Ancorato alla legge ufficiale",
+      "title": "Collegato alla biblioteca verificabile Solon.",
+      "liveBody": "Causius consulta la banca dati aperta Solon ({acts} atti su {authorities} autorità tra cui Svizzera, Liechtenstein, Regno Unito, UE, Germania, Austria, Estonia e Lussemburgo) con link ufficiali e hash SHA-256.",
+      "fallbackBody": "Causius si collega a Solon affinché ogni citazione rimandi all'editore ufficiale con hash crittografico.",
+      "cta": "Esplora Solon",
+      "clauseCta": "Proteggi il prossimo contratto"
+    }
+  },
+  "ForLawyers": {
+    "metaTitle": "Per Consulenti, Studi & Avvocati — Causius",
+    "metaDescription": "Mercato globale aperto che abbatte le barriere: specialisti pseudonimi nel mondo, mediatori, operatori IA e avvocati verificati.",
+    "kicker": "Per consulenti globali, studi & avvocati",
+    "title": "Abbatti le barriere. Aiuta chiunque, da ovunque.",
+    "lede": "L'intelligenza legale non appartiene a un cartello chiuso. Che tu sia uno specialista pseudonimo dall'altra parte del mondo, un mediatore, un operatore IA o uno studio verificato, Causius ti collega a pratiche strutturate con fiducia verificabile.",
+    "ctaList": "Entra nel mercato",
+    "ctaDirectory": "Esplora il mercato",
+    "ctaSettlement": "Prova accordo IA",
+    "pillars": {
+      "kicker": "Costruito per consulenti globali e studi",
+      "title": "Accesso aperto, fiducia verificabile, zero gatekeeping.",
+      "intake": {
+        "title": "Raccolta strutturata, zero caos di PDF",
+        "body": "Niente più screenshot sfocati senza date: le pratiche arrivano con PDF estratti, scadenze citate, fatti pacifici e domande aperte."
+      },
+      "sharedRoom": {
+        "title": "Cliente + Consulente + IA in una stanza sigillata",
+        "body": "Collaborate in un unico filo cifrato dove il cliente controlla l'anonimizzazione e ogni invio richiede conferma umana."
+      },
+      "credentials": {
+        "title": "Accesso aperto + fiducia verificabile, zero commissioni",
+        "body": "Chiunque nel mondo può registrarsi con nome o pseudonimo. Le iscrizioni all'albo sono verificate con Ed25519 SD-JWT (per il tribunale); segnali di reputazione aperti e verificabili per tutti i fornitori sono previsti nel prossimo rilascio. Fatturazione diretta senza percentuali."
+      },
+      "solonLaw": {
+        "title": "Ricerca normativa verificata via Solon",
+        "body": "Ogni norma viene letta in tempo reale da Solon o dagli editori ufficiali con URL e hash del contenuto."
+      }
+    },
+    "collab": {
+      "kicker": "Come cliente e consulente lavorano insieme",
+      "title": "Quattro passi dalla raccolta alla soluzione.",
+      "lead": "Entrambe le parti restano nella stessa pratica cifrata senza duplicare file via e-mail.",
+      "w1": {
+        "title": "1. Il cliente prepara la pratica",
+        "body": "Controllo lettera, pratica sigillata o stanza di accordo IA ordinano fatti e scadenze."
+      },
+      "w2": {
+        "title": "2. Invio controllato al tuo desk",
+        "body": "Il cliente invia la richiesta dal tuo profilo, anonimizzata o completa."
+      },
+      "w3": {
+        "title": "3. Spazio condiviso con ricerca IA",
+        "body": "Dopo l'accettazione entri nello stesso filo cifrato con il cliente e gli strumenti verificati."
+      },
+      "w4": {
+        "title": "4. Fatturazione diretta e chiusura pulita",
+        "body": "Consigli, medi o rappresenti in tribunale dove abilitato e fatturi direttamente a tariffa chiara."
+      }
+    },
+    "solon": {
+      "kicker": "Fondazione normativa ufficiale",
+      "title": "Collegato direttamente a Solon.",
+      "liveBody": "Solon serve attualmente {acts} atti ufficiali completi su {authorities} autorità con link ufficiali e hash SHA-256.",
+      "fallbackBody": "Solon mantiene le leggi ufficiali come dati verificabili con hash per Causius.",
+      "cta": "Ispeziona Solon"
+    }
   }
 }

@@ -43,18 +43,37 @@ export async function run({ page, base, userId }) {
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
+  // The app's contract: a message starts a turn, the page shows the stage the
+  // server reports and polls until the turn is gone and the answer is there.
   let pending;
+  let turn = null;
+  let events = matter.events;
   let reads = 0;
   await page.route("**/api/matters/scroll-regression", (route) => {
     reads++;
-    return route.fulfill({ json: { matter } });
+    return route.fulfill({ json: { matter: { ...matter, events }, turn } });
   });
   await page.route("**/api/matters/scroll-regression/messages", (route) => {
     pending = route;
   });
+  // Following the thread and touch momentum both move the page for a moment;
+  // a position is only worth reading once it has stopped.
+  const settle = async (why) => {
+    const top = () => page.evaluate(() => document.scrollingElement.scrollTop);
+    let stable = 0,
+      last = await top();
+    for (let attempt = 0; stable < 3 && attempt < 40; attempt++) {
+      await page.waitForTimeout(100);
+      const current = await top();
+      stable = Math.abs(current - last) < 1 ? stable + 1 : 0;
+      last = current;
+    }
+    assert.ok(stable >= 3, why);
+  };
   for (const width of [390, 1280]) {
     pending = null;
-    const readsBefore = reads;
+    turn = null;
+    events = matter.events;
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${base}/de/matters/scroll-regression`);
     await page.locator(".ck-input").waitFor();
@@ -66,6 +85,7 @@ export async function run({ page, base, userId }) {
     assert.ok(pending, "the real workspace sent through its message route");
     const position = () =>
       page.evaluate(() => document.scrollingElement.scrollTop);
+    await settle("the page comes to rest at the newest message");
     const bottom = await position();
     await page.mouse.move(width / 2, 400);
     await page.mouse.wheel(0, -480);
@@ -76,8 +96,21 @@ export async function run({ page, base, userId }) {
       `Causius ${width}: upward scroll reaches the page`,
     );
     const status = await page.locator(".ck-live").textContent();
-    // Causius changes its working message every four seconds. Wait for a real
-    // status transition, rather than merely rerendering a static mock.
+    // The server moves the turn to its next stage; the line under the thread
+    // must change and the reader must stay where they are.
+    turn = { status: "running", stage: "drafting" };
+    events = [
+      ...matter.events,
+      {
+        id: 3,
+        at: new Date().toISOString(),
+        kind: "message",
+        actor: userId,
+        role: "user",
+        text: "Synthetic follow-up question.",
+      },
+    ];
+    await pending.fulfill({ json: { turn } });
     await page.waitForFunction(
       (previous) =>
         document.querySelector(".ck-live")?.textContent !== previous,
@@ -114,51 +147,27 @@ export async function run({ page, base, userId }) {
       );
       await cdp.detach();
     }
-    let stable = 0,
-      last = await position();
-    for (let attempt = 0; stable < 3 && attempt < 40; attempt++) {
-      await page.waitForTimeout(100);
-      const current = await position();
-      stable = Math.abs(current - last) < 1 ? stable + 1 : 0;
-      last = current;
-    }
-    assert.ok(
-      stable >= 3,
-      "touch momentum settles before testing answer completion",
-    );
+    await settle("touch momentum settles before testing answer completion");
     const beforeAnswer = await position();
-    await pending.fulfill({
-      json: {
-        matter: {
-          ...matter,
-          events: [
-            ...matter.events,
-            {
-              id: 3,
-              at: new Date().toISOString(),
-              kind: "message",
-              actor: userId,
-              role: "user",
-              text: "Synthetic follow-up question.",
-            },
-            {
-              id: 4,
-              at: new Date().toISOString(),
-              kind: "message",
-              actor: "agent",
-              role: "assistant",
-              text: "Synthetic completed answer.",
-            },
-          ],
-        },
+    events = [
+      ...events,
+      {
+        id: 4,
+        at: new Date().toISOString(),
+        kind: "message",
+        actor: "agent",
+        role: "assistant",
+        text: "Synthetic completed answer.",
       },
-    });
+    ];
+    turn = null;
     await page.locator(".ck-live").waitFor({ state: "detached" });
     await page.waitForTimeout(250);
     assert.ok(
       Math.abs((await position()) - beforeAnswer) < 4,
       `Causius ${width}: answer completion preserves reading position (${beforeAnswer} -> ${await position()})`,
     );
+    const settled = reads;
     await page.evaluate(() => {
       localStorage.setItem(
         "causius.model.pick.v1",
@@ -168,9 +177,9 @@ export async function run({ page, base, userId }) {
     });
     await page.waitForTimeout(200);
     assert.equal(
-      reads - readsBefore,
-      1,
-      "status updates, answer completion and model changes do not reload the conversation",
+      reads,
+      settled,
+      "a finished turn stops polling, and a model change does not reload the conversation",
     );
     console.log(
       `PASS actual Causius matter workspace at ${width}px: upward scroll, working status and completed answer${width === 390 ? ", touch swipe" : ""}`,

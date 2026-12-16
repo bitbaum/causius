@@ -108,9 +108,14 @@ export default async function HelperPage({ params, searchParams }: Props) {
                 {t("checkedBody", { place: jurisdictionLabel(a.jurisdiction, locale), date: formatDate(a.verifiedAt.slice(0, 10), locale) })}
               </p>
               <p className="text-xs text-fg-tertiary">{t("valid", { date: formatDate(a.expiresAt.slice(0, 10), locale) })}</p>
-              <code className="block max-h-24 overflow-auto break-all rounded-control bg-surface-raised p-3 font-mono text-xs">
-                {a.token}
-              </code>
+              <details className="text-xs">
+                <summary className="cursor-pointer font-medium text-fg-secondary hover:text-fg-primary">
+                  {t("inspectToken")}
+                </summary>
+                <code className="mt-2 block max-h-24 overflow-auto break-all rounded-control bg-surface-raised p-3 font-mono text-xs">
+                  {a.token}
+                </code>
+              </details>
               <Link href={{ pathname: ROUTES.verify, query: { token: a.token } }} className={`${link} inline-flex min-h-11 items-center text-sm`}>
                 {t("checkIt")}
               </Link>
@@ -120,6 +125,7 @@ export default async function HelperPage({ params, searchParams }: Props) {
 
         <aside className={`${card} grid content-start gap-4`}>
           <h2 className="text-xl font-semibold tracking-tight">{t("ask.title")}</h2>
+          <p className="text-xs leading-relaxed text-fg-secondary">{t("ask.privacyHint")}</p>
           {session?.actorId ? (
             <AskForHelp helperId={helper.id} preselect={matter} />
           ) : (
