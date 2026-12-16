@@ -164,7 +164,7 @@ describe("law first in a Swiss matter", () => {
     const id = await matter("CH-ZH");
     const order: string[] = [];
     const searchSolon = (async () => []) as never;
-    const readLaw = (async ({ act, provision }: { act: string; provision: string }) => ({ cite: `${act}`, collection: "Fedlex", result: { ok: false, reason: "no_such_article" } })) as never;
+    const readLaw = (async ({ act }: { act: string }) => ({ cite: `${act}`, collection: "Fedlex", result: { ok: false, reason: "no_such_article" } })) as never;
     const model = scriptedModel([
       { tools: [["note_fact", { fact: "Charge collected." }]] },
       { tools: [["note_fact", { fact: "Refund asked." }]] },
