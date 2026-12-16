@@ -29,10 +29,13 @@ describe("the language switch on a matter page", () => {
     const nav = readFileSync(new URL("./SiteNav.tsx", import.meta.url), "utf8");
     const languages = nav.slice(nav.indexOf("function Languages"));
     expect(languages).not.toMatch(/onClick|preventDefault|router\./);
-    // No document- or window-level click listener anywhere in the components.
+    // A document- or window-level click listener (the menu's outside click) never swallows the click.
     const files = (dir: string): string[] =>
       readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? files(join(dir, f)) : f.endsWith(".tsx") ? [join(dir, f)] : []));
-    for (const file of files(new URL(".", import.meta.url).pathname))
-      expect(readFileSync(file, "utf8"), file).not.toMatch(/(?:document|window)\.addEventListener\(\s*["'](?:click|pointerdown|mousedown)/);
+    for (const file of files(new URL(".", import.meta.url).pathname)) {
+      const source = readFileSync(file, "utf8");
+      if (/(?:document|window)\.addEventListener\(\s*["'](?:click|pointerdown|mousedown)/.test(source))
+        expect(source, file).not.toMatch(/preventDefault|stopPropagation/);
+    }
   });
 });

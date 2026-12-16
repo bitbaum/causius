@@ -188,11 +188,11 @@ describe("real deadlines and plan dates", () => {
     const model = scriptedModel([
       { tools: [["add_task", { label: "Send the reply", date: "2026-12-08" }]] },
       { text: "I planned the reply for 8 December." },
-      { tools: [["web_search", { query: "bank reply deadline" }], ["record_deadline", { date: "2026-12-11", label: "Reply to the bank", quote: "reply by 11 December" }]] },
+      { tools: [["web_search", { query: "bank reply deadline" }], ["read_law", { act: "OR", article: "1" }], ["record_deadline", { date: "2026-12-11", label: "Reply to the bank", quote: "reply by 11 December" }]] },
       { text: "Recorded; your deadline is 11 December [1]." },
     ]);
     const rounds: string[][] = [];
-    await run(id, "The bank says: please reply by 11 December.", model, { onRound: (r: { problems: string[] }) => rounds.push(r.problems), search: async (query: string) => ({ status: "found", query, provider: "t", attempts: [], results: [{ title: "Source", url: "https://example.org/s", snippet: "s" }] }) as never, });
+    await run(id, "The bank says: please reply by 11 December.", model, { readLaw: (async () => ({ cite: "OR (SR 220)", collection: "Fedlex", result: { ok: true as const, article: { heading: "Art. 1", text: "Zum Abschlusse eines Vertrages…", url: "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_1", inForceSince: "2026-01-01" } } })) as never, onRound: (r: { problems: string[] }) => rounds.push(r.problems), search: async (query: string) => ({ status: "found", query, provider: "t", attempts: [], results: [{ title: "Source", url: "https://example.org/s", snippet: "s" }] }) as never, });
     expect(rounds).toEqual([[], ["unrecorded"], [], []]);
     expect(lastResult(model, 2)).toContain("A stated date 2026-12-11 is not recorded as a deadline");
     const v = await view(id);

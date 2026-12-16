@@ -191,7 +191,7 @@ const THANKS = /thank|\bdank|danke|merci|remerci|grazie|ringrazi/i;
  * phone or email" is contact details, not an offer, and does not count.
  */
 const CALL_OFFER =
-  /\b(?:happy|glad|welcome|pleased)\b[^.]{0,40}\b(?:call|phone\s+call|(?:speak|talk|discuss)\w*\s+(?:\w+\s+){0,3}(?:by|on\s+the|over\s+the)\s+(?:tele)?phone|by\s+(?:tele)?phone)\b|\ba\s+(?:short|brief|quick)\s+(?:phone\s+)?call\b|\bcall\s+me\b|\bTelefonat\b|\btelefonisch\s+(?:zu\s+)?(?:besprechen|klären)|\bgerne?\b[^.]{0,40}\btelefonisch\b|\bAnruf\b|\brufen\s+Sie\s+mich\b|\bun\s+(?:bref\s+|court\s+)?appel\b|\bm'appeler\b|\béchange\s+téléphonique|\bentretien\s+téléphonique|\buna\s+(?:breve\s+)?chiamata\b|\bchiamarmi\b|\btelefonata\b|\bsentirci\s+al\s+telefono\b/i;
+  /\b(?:happy|glad|welcome|pleased)\b[^.]{0,40}\b(?:call|phone\s+call|(?:speak|talk|discuss)\w*\s+(?:\w+\s+){0,3}(?:by|on\s+the|over\s+the)\s+(?:tele)?phone|by\s+(?:tele)?phone)\b|\ba\s+(?:short|brief|quick)\s+(?:phone\s+)?call\b|\bcall\s+me\b|\bTelefonat\b|\btelefonisch\s+(?:zu\s+)?(?:besprechen|klären)|\bgerne?\b[^.]{0,40}\btelefonisch\b|\bAnruf\b|\brufen\s+Sie\s+mich\b|\bun\s+(?:bref\s+|court\s+)?appel\b|\bm'appeler\b|(?<![A-Za-zÀ-ÿ])échange\s+téléphonique|\bentretien\s+téléphonique|\buna\s+(?:breve\s+)?chiamata\b|\bchiamarmi\b|\btelefonata\b|\bsentirci\s+al\s+telefono\b/i;
 
 /**
  * A company letter closes with thanks and an offer of a call (live, 7 Dec: "I

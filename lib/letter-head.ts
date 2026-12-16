@@ -25,6 +25,10 @@ const DATE_TEXT = new RegExp(
 /** What may stand next to the date on a date line: "Date:", "Zürich,", "Lausanne, le", "Bern, den". */
 const LABEL_ONLY = /^(?:(?:Date|Datum|Data|Le)\s*:?)?\s*$/iu;
 const PLACE_COMMA = /^[\p{L}][\p{L} .'’-]{0,40},\s*(?:den|le|il|am)?\s*$/iu;
+/** Every word before the comma is a name or a place particle: "Please answer by Friday," is a sentence, not a place. */
+const PARTICLE = /^(?:de|des|du|am|an|im|in|bei|ob|sur|sous|les|la|le)$/u;
+const isPlace = (rest: string) =>
+  PLACE_COMMA.test(rest) && rest.split(",")[0]!.trim().split(/\s+/).every((w) => /^\p{Lu}/u.test(w) || PARTICLE.test(w));
 const SALUTATION =
   /^[ \t>*_]*(?:Dear\b|Hello\b|To whom it may concern|Sehr geehrte|Guten Tag\b|Liebe[rs]?\s|Madame|Monsieur|Mesdames|Bonjour\b|Gentil[ei]\b|Egregi[oa]\b|Spettabile\b|Buongiorno\b)/i;
 
@@ -62,7 +66,7 @@ export function todayInLetterHead(body: string, today: string): string {
     const found = DATE_TEXT.exec(lines[i]!);
     if (!found) continue;
     const rest = (lines[i]!.slice(0, found.index) + lines[i]!.slice(found.index + found[0].length)).trim().replace(/\.$/, "").trim();
-    if (!LABEL_ONLY.test(rest) && !PLACE_COMMA.test(rest)) continue;
+    if (!LABEL_ONLY.test(rest) && !isPlace(rest)) continue;
     lines[i] = lines[i]!.slice(0, found.index) + asToday(found, today) + lines[i]!.slice(found.index + found[0].length);
     break;
   }

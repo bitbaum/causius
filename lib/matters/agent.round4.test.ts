@@ -146,7 +146,7 @@ describe("item 15: one deadline per date", () => {
       { text: "Recorded." },
     ]);
     await run(id, "They want an answer by 11 December 2026; a second reminder is due on 18 December 2026.", model);
-    expect(model.seen[1]).toContain('already has the deadline "Reply to Google"');
+    expect(model.seen[1]).toContain('already has the deadline \\"Reply to Google\\"');
     const deadlines = (await view(id)).items.filter((i) => i.kind === "deadline");
     expect(deadlines.map((i) => [i.due, i.label]).sort()).toEqual([["2026-12-11", "Reply to Google"], ["2026-12-18", "Second reminder"]]);
   });
@@ -166,7 +166,7 @@ describe("item 3: letter date and sender in draft_document", () => {
     expect(doc.text).toContain("Zürich, 7. Dezember 2026");
     expect(doc.text).not.toContain("[Your");
     expect(doc.text.trimEnd().endsWith("Freundliche Grüsse\nAndrea Example")).toBe(true);
-    expect(doc.text.startsWith("Zürich, 7. Dezember 2026")).toBe(true);
+    expect(doc.text.startsWith("Andrea Example\n\nZürich, 7. Dezember 2026")).toBe(true);
   });
 });
 

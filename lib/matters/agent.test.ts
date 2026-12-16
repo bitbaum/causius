@@ -232,7 +232,7 @@ describe("the answer check", () => {
     const id = await namedMatter();
     const model = scriptedModel([
       { text: "Your deadline is **4 November 2026**." },
-      { tools: [["web_search", { query: "Einsprache Frist" }], ["record_deadline", { date: "2026-11-04", label: "Objection due", quote: "innert 30 Tagen" }]] },
+      { tools: [["web_search", { query: "Einsprache Frist" }], ["read_law", { act: "OR", article: "1" }], ["record_deadline", { date: "2026-11-04", label: "Objection due", quote: "innert 30 Tagen" }]] },
       { text: "Recorded: your deadline is 4 November 2026 [1]." },
     ]);
     const rounds: Array<{ calls: string[]; problems: string[] }> = [];
@@ -240,12 +240,13 @@ describe("the answer check", () => {
       db, master: MASTER, matterId: id, sub: OWNER, env: ENV, fetchImpl: model.impl,
       onRound: (r) => rounds.push({ calls: r.calls, problems: r.problems }), today: "2026-10-20",
       search: async (query: string) => ({ status: "found", query, provider: "t", attempts: [], results: [{ title: "Source", url: "https://example.org/s", snippet: "s" }] }) as never,
+      readLaw: (async () => ({ cite: "OR (SR 220)", collection: "Fedlex", result: { ok: true as const, article: { heading: "Art. 1", text: "Zum Abschlusse eines Vertrages…", url: "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_1", inForceSince: "2026-01-01" } } })) as never,
       text: "When must I object?",
     });
     expect(outcome).toMatchObject({ ok: true });
     expect(rounds).toEqual([
       { calls: [], problems: ["unrecorded"] },
-      { calls: ["web_search", "record_deadline"], problems: [] },
+      { calls: ["web_search", "read_law", "record_deadline"], problems: [] },
       { calls: [], problems: [] },
     ]);
     expect(model.seen[1]).toContain("Call record_deadline now");
