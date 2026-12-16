@@ -9,7 +9,7 @@ import it_ from "../messages/it.json";
  * (round 4, item 16). Every string in every language is scanned.
  */
 const COMBATIVE =
-  /gatekeep|Zunft|barri[eè]re(s)? artificiel|barriere artificiali|zéro barrière|zero barrier|blowing up|blow up|smash/i;
+  /gatekeep|Zunft|barri[eè]re(s)? artificiel|barriere artificiali|zéro barrière|zero barrier|blowing up|blow up|smash|cartel|Kartell|cartello/i;
 
 function strings(node: unknown, path = ""): [string, string][] {
   if (typeof node === "string") return [[path, node]];
