@@ -7,6 +7,7 @@
 - A running matter names its stage (reading documents, reading the law, checking sources, drafting, checking the answer). The chosen language is remembered, and a draft can be rewritten in another language from its row.
 - The quick check reads two dates in one sentence and German ordinal dates, and its reply ends with thanks and a call offer.
 - Calmer marketplace wording in all four languages.
+- The page for lawyers, firms and mediators opens with a calmer first sentence in all four languages.
 
 - `/quick-letter-check` (with or without a language) now goes to the quick letter check instead of a 404.
 - Added `advisor` (`Global advisor / Specialist`) to the marketplace provider kinds (`lib/professions.ts`, `lib/helpers/badges.ts`), purged all remaining user-facing "Helper" / "Helfer" / "aidant" / "aiutante" terminology across EN/DE/FR/IT, and reframed `/helpers` and `/for-lawyers` around radically democratized global access (pseudonymous specialists anywhere on earth alongside mediators, AI services, law firms, and register-checked lawyers).
