@@ -1,6 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import type { NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
+import { isPolicePath } from "./lib/police-contact/paths";
 import { contentSecurityPolicy } from "./lib/security";
 
 const handleI18nRouting = createMiddleware(routing);
@@ -27,6 +28,11 @@ export default function proxy(request: NextRequest) {
   });
 
   const response = handleI18nRouting(request);
+  // /stopped and /rights set no cookie, not even the remembered language.
+  if (isPolicePath(request.nextUrl.pathname)) {
+    response.headers.delete("set-cookie");
+    response.headers.delete("x-middleware-set-cookie");
+  }
 
   const overridden = response.headers.get("x-middleware-override-headers");
   const names = new Set(overridden ? overridden.split(",") : []);
