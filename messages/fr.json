@@ -182,7 +182,8 @@
       "assistant": "Une place de marché : les prestataires indiquent leurs titres, chacun marqué « Vérifié dans le registre » ou « Selon le prestataire ». Vous choisissez.",
       "lawyer": "Les avocats et les études utilisent le même outil de dossiers. La représentation devant un tribunal revient aux avocates et avocats vérifiés dans le registre.",
       "find": "Trouver de l'aide",
-      "offer": "Aider les autres"
+      "offer": "Aider les autres",
+      "directory": "Parcourir la place de marché"
     }
   },
   "Cases": {
