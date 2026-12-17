@@ -51,7 +51,8 @@ export type AnswerProblem =
   | "uncited"
   | "today"
   | "untitled"
-  | "past_unrecorded";
+  | "past_unrecorded"
+  | "invented_date";
 
 const TODAY_WORD = /\b(?:today|heute|oggi)\b|\baujourd'hui/gi;
 const TODAY_LEAD = /^\s*(?:ist|is|war|was|est|è|,|:|\(|[-–])?\s*(?:(?:der|den|le|il)\s+)?/i;
@@ -77,7 +78,7 @@ export function wrongToday(text: string, today: string): boolean {
 }
 
 /** The person's current message asks for the rules or the law (en/de/fr/it). */
-const ASKS_LAW =
+export const ASKS_LAW =
   /\b(?:cite|rules?|legal\s+basis|which\s+law|statutes?|articles?|Rechtsgrundlage|Gesetz\w*|Artikel|Bestimmung\w*|base\s+légale|loi|base\s+giuridica|legge|norma)\b/i;
 /** An answer that says which law does or does not apply: a statement of law, sourced or not. */
 const STATES_LAW_APPLIES =
@@ -161,6 +162,22 @@ const DUTY_OR_RIGHT = new RegExp(
 );
 const SOURCE_CITATION = /\[(\d+)\]/g;
 
+/**
+ * A right or a duty stated as the law's (en/de/fr/it): "under Swiss law",
+ * "you are entitled to", "Anspruch auf", "vous avez droit", "ha diritto".
+ */
+const DUTY_AS_LAW =
+  /\b(?:under|according\s+to|by)\s+(?:(?:Swiss|Liechtenstein|the|applicable|consumer|contract)\s+)*(?:law|statute|code|legislation)\b|\b(?:legally|by\s+law)\s+(?:entitled|obliged|required|bound)\b|\bentitled\s+to\b|\b(?:legal|statutory)\s+(?:right|claim|obligation|duty|deadline|time\s+limit)\b|\bthe\s+law\s+(?:requires|provides|says|entitles|obliges)\b|\b(?:gem(?:ä|ae)ss|gemäß|nach)\s+(?:dem\s+)?(?:Schweizer\s+|schweizerischem\s+)?(?:Recht|Gesetz)\b|\bgesetzlich\w*|\bAnspruch\s+auf\b|\brechtlich\s+(?:verpflichtet|zustehen)|\bselon\s+(?:la\s+)?(?:loi|droit)\b|\ben\s+vertu\s+(?:de\s+la\s+loi|du\s+droit)|\b(?:avez|a)\s+(?:le\s+)?droit\s+(?:à|au|de)\b|\blégalement\b|\bla\s+loi\s+(?:prévoit|exige|oblige)\b|\bai\s+sensi\s+(?:di\s+legge|della\s+legge|del|dell)|\bper\s+legge\b|\bha\s+(?:il\s+)?diritto\b|\blegalmente\b|\bla\s+legge\s+(?:prevede|richiede|obbliga)\b/i;
+
+/**
+ * The answer makes a legal claim: it cites the law, says which law applies, or
+ * states a right or duty as the law's. Only then does it need a citation or the
+ * unverified label (round 4, item 12): practical letters and advice need neither.
+ */
+export function makesLegalClaim(text: string): boolean {
+  return CITES_LAW.test(text) || STATES_LAW_APPLIES.test(text) || DUTY_AS_LAW.test(text);
+}
+
 /** Words common in running text of each interface language, and rare in the others. */
 const FUNCTION_WORDS: Record<string, readonly string[]> = {
   en: ["the", "and", "you", "your", "is", "are", "to", "of", "with", "this", "that", "for", "not", "can"],
@@ -211,11 +228,88 @@ export function draftLanguageRewrite(found: string, readerLanguage: string): str
   return `not stored: the draft is written in ${found.toUpperCase()}, but the person reads ${readerLanguage}. Write it again in ${readerLanguage}. Only if the person asked for another language, or the recipient clearly needs it (for example a German-speaking authority), call draft_document again with language and a one-line reason, and say so in one line in your answer.`;
 }
 
+const PERIOD_NUMBER: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, ten: 10, fourteen: 14, thirty: 30,
+  zwei: 2, drei: 3, vier: 4, fünf: 5, sieben: 7, zehn: 10, vierzehn: 14, dreissig: 30, dreißig: 30,
+  deux: 2, trois: 3, quatre: 4, cinq: 5, sept: 7, dix: 10, quinze: 15, trente: 30,
+  due: 2, tre: 3, quattro: 4, cinque: 5, sette: 7, dieci: 10, quindici: 15, trenta: 30,
+};
+/** A relative period: "within 2 days", "innerhalb von 10 Tagen", "sous 5 jours", "entro 3 giorni", "2 days". */
+const PERIOD = new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:(?:within|in|innerhalb\\s+von|binnen|dans\\s+les|sous|d'ici|entro|tra|fra)\\s+)?(\\d{1,3}|${Object.keys(PERIOD_NUMBER).join("|")})\\s+(?:(?:business|working|calendar)\\s+)?(days?|weeks?|months?|(?:Arbeits)?[Tt]ag(?:e|en)?|[Ww]ochen?|[Mm]onat(?:e|en)?|jours?(?:\\s+ouvrables)?|semaines?|mois|giorni(?:\\s+lavorativi)?|settimane|mesi)(?![\\p{L}])`,
+  "giu",
+);
+/** "By 2026-12-14", "bis 14.12.2026": a date given as a target, with its lead word. */
+const DATE_LEAD = /(?:\b(?:by|until|before|on|bis|vor|am|avant|d'ici\s+au|le|entro\s+il|entro|il)\s+)?/;
+/** A line that names the rule a date or period is computed from. */
+const RULE_ON_LINE = /\b(?:deadline|Frist|délai|termine|scadenza|Art\.|article|Artikel|articolo|rule|Regel|règle|regola|recorded|erfasst|enregistr\w*|registrat\w*)\b/i;
+/** Checklist and next-step lines: list items, and lines that open with a date or period. */
+const STEP_LINE = /^\s*(?:[-*•]|\d+[.)]|\[[ x]\])\s+|^\s*(?:within|by|until|innerhalb|bis|binnen|dans|sous|d'ici|avant|entro)\b/i;
+
+const periodKey = (n: string, unit: string) => {
+  const count = /^\d+$/.test(n) ? Number(n) : PERIOD_NUMBER[n.toLowerCase()];
+  const u = unit.toLowerCase();
+  const kind = /^(?:week|woche|semaine|settiman)/.test(u) ? "w" : /^(?:month|monat|mois|mes)/.test(u) ? "m" : "d";
+  return `${count}${kind}`;
+};
+
+/** Checklist lines (outside letters) with a date or period nobody stated and no rule named on the line (item 9c). */
+export function inventedDateLines(
+  text: string,
+  turn: { own?: readonly string[]; itemDates?: readonly string[]; today?: string },
+): string[] {
+  if (!turn.itemDates) return [];
+  const today = turn.today ?? "0000-00-00";
+  const own = (turn.own ?? []).join("\n");
+  const ownDates = new Set([...datesIn(own, today), ...turn.itemDates, today]);
+  const ownPeriods = new Set([...own.matchAll(PERIOD)].map((m) => periodKey(m[1]!, m[2]!)));
+  const bad: string[] = [];
+  for (const line of replaceLetters(text, () => "").split("\n")) {
+    if (!STEP_LINE.test(line) || RULE_ON_LINE.test(line)) continue;
+    const dates = datesIn(line, today).filter((d) => !ownDates.has(d));
+    const periods = [...line.matchAll(PERIOD)].filter((m) => !ownPeriods.has(periodKey(m[1]!, m[2]!)));
+    if (dates.length || periods.length) bad.push(line);
+  }
+  return bad;
+}
+
+/** The same lines with the invented date or period taken out: what is stored when the repair did not help. */
+export function withoutInventedDates(
+  text: string,
+  turn: { own?: readonly string[]; itemDates?: readonly string[]; today?: string },
+): string {
+  const bad = new Set(inventedDateLines(text, turn));
+  if (!bad.size) return text;
+  const today = turn.today ?? "0000-00-00";
+  return text
+    .split("\n")
+    .map((line) => {
+      if (!bad.has(line)) return line;
+      const bullet = /^\s*(?:[-*•]|\d+[.)]|\[[ x]\])\s+/.exec(line)?.[0] ?? "";
+      let rest = line.slice(bullet.length).replace(PERIOD, "");
+      for (const d of new Set(datesIn(rest, today))) {
+        // Remove the written date that resolves to d, with its lead word.
+        for (const raw of rest.match(/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\.\d{1,2}\.\d{4}\b|\b\d{1,2}\.?\s+\p{L}+\.?(?:\s+\d{4})?/gu) ?? [])
+          if (datesIn(raw, today).includes(d)) rest = rest.replace(new RegExp(`${DATE_LEAD.source}${raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"), "");
+      }
+      rest = rest.replace(/^[\s:,;–—-]+/, "").replace(/\s{2,}/g, " ");
+      rest = rest.replace(/^(?:within|by|until|innerhalb|bis|binnen|dans|sous|d'ici|avant|entro)\b[\s:,;–—-]*/i, "");
+      return `${bullet}${rest.charAt(0).toUpperCase()}${rest.slice(1)}`;
+    })
+    .join("\n");
+}
+
 export function answerProblems(
   text: string,
   turn: {
     toolNames: readonly string[];
     sources: number;
+    /**
+     * Research that can stand behind a statement: read_page of a usable page,
+     * search_law hits and read_law (round 4, item 1). Web search hits are only
+     * consulted. Defaults to `sources`.
+     */
+    researched?: number;
     /** Deadlines in the matter (legacy, count-based); used only when `recorded` is not given. */
     deadlines?: number;
     locale?: string;
@@ -244,16 +338,19 @@ export function answerProblems(
     untitled?: boolean;
     /** Past time limits the text new in this turn states, with no item on that date; asked about once. */
     pastStated?: readonly string[];
+    /** Dates of the matter's items (deadlines and tasks); with them, checklist dates are checked (item 9c). */
+    itemDates?: readonly string[];
   },
 ): AnswerProblem[] {
   const problems: AnswerProblem[] = [];
+  const researched = turn.researched ?? turn.sources;
   const names = turn.toolNames.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
   const narrated = new RegExp(
     `\\b(?:${names})\\s*\\(|[:=]\\s*"(?:${names})"|^\\s*(?:\\*\\*)?TOOL(?:\\*\\*)?\\s*[:=]`,
     "m",
   );
   if ((names && narrated.test(text)) || /^\s*\(called [\w, ]+\)\s*$/.test(text) || hasMarkup(text)) problems.push("narrated");
-  if (turn.sources === 0 && CITES_LAW.test(text)) problems.push("unsourced");
+  if (researched === 0 && CITES_LAW.test(text)) problems.push("unsourced");
   const citesAvailableSource = [...text.matchAll(SOURCE_CITATION)].some(
     (match) => Number(match[1]) >= 1 && Number(match[1]) <= turn.sources,
   );
@@ -262,11 +359,11 @@ export function answerProblems(
   // person what a party must or is entitled to: the model never researched
   // (live, 6 Dec: a billing dispute, no step but record_deadline and two drafts).
   if (
-    turn.sources === 0 &&
+    researched === 0 &&
     turn.canResearch &&
     !problems.includes("unsourced") &&
     !problems.includes("unsupported") &&
-    (turn.acted || ((text.match(/\p{L}+/gu) ?? []).length > 60 && DUTY_OR_RIGHT.test(text)))
+    (turn.acted || ((text.match(/\p{L}+/gu) ?? []).length > 60 && DUTY_OR_RIGHT.test(text) && makesLegalClaim(text)))
   )
     problems.push("unresearched");
   if (missingDates(text, turn).length > 0) problems.push("unrecorded");
@@ -287,9 +384,10 @@ export function answerProblems(
     problems.push("unresearched_law");
   // Duties and rights stated with sources at hand, but no [n] at all.
   if (
-    turn.sources > 0 &&
+    researched > 0 &&
     (text.match(/\p{L}+/gu) ?? []).length > 40 &&
     DUTY_OR_RIGHT.test(text) &&
+    makesLegalClaim(text) &&
     ![...text.matchAll(SOURCE_CITATION)].length
   )
     problems.push("uncited");
@@ -298,6 +396,7 @@ export function answerProblems(
   if (turn.today && wrongToday(text, turn.today)) problems.push("today");
   if (turn.untitled) problems.push("untitled");
   if (turn.pastStated?.length) problems.push("past_unrecorded");
+  if (inventedDateLines(text, turn).length) problems.push("invented_date");
   return problems;
 }
 
@@ -328,7 +427,9 @@ export function repairPrompt(
   extra: { tone?: string; today?: string; past?: readonly string[] } = {},
 ): string {
   const lines = problems.map((p) =>
-    p === "past_unrecorded"
+    p === "invented_date"
+      ? "Your checklist or next steps give a date or a period (\"within 2 days\", \"by 2026-12-14\") that is not in the person's documents, not a recorded date, and not computed from a rule named on the same line: drop it or name the rule it comes from (for example \"2 days before the recorded deadline of 11 Dec\")."
+      : p === "past_unrecorded"
       ? `The new text states ${extra.past?.length ? extra.past.join(", ") : "a date"}, which has passed, and no item has that date. If this was a time limit, call record_deadline with passed: true; if it is an event date (a payment or a collection), call note_fact. Then answer.`
       : p === "untitled"
       ? "This matter has no title or summary of its own yet: call update_matter with a short plain title (no names, no salutation) and the 2-3 line summary, then answer."

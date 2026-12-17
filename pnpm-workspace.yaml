@@ -35,3 +35,11 @@ minimumReleaseAgeExclude:
   - bip-kit
   - threadkit
   - ai-forms
+# Security floors for transitive dependencies (pnpm audit, 2026-12-16). Each
+# stays inside the major its parent asks for. Remove one when the parents
+# resolve a patched version by themselves.
+overrides:
+  "cross-spawn@>=7.0.0 <7.1.1": 7.1.1
+  "css-what@>=8.0.0 <8.1.0": ^8.1.0
+  "semver@>=6.0.0 <6.3.2": ^6.3.2
+  "semver@>=7.0.0 <7.8.6": ^7.8.6

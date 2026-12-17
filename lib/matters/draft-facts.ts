@@ -107,6 +107,40 @@ export interface FactSources {
   today: string;
 }
 
+/**
+ * A reason or motive the letter gives for the person (round 4, item 2b; live,
+ * 7 Dec: "as we need to reconcile our accounts for the upcoming fiscal
+ * period", which the person never said). The clause runs to the end of the
+ * sentence.
+ */
+const REASON =
+  /(?<![\p{L}])(?:as\s+we\s+need|because\s+(?:we|I)|since\s+(?:we|I)|due\s+to\s+our|in\s+order\s+to|for\s+our\s+upcoming|as\s+our|as\s+I\s+need|da\s+wir|weil\s+(?:wir|ich)|um\s+unsere|car\s+nous|puisque\s+nous|afin\s+de|poiché|perché\s+dobbiamo|al\s+fine\s+di)(?![\p{L}])([^.!?;\n]{0,160})/giu;
+/** Common words of five letters or more that carry no fact. */
+const PLAIN = new Set(
+  "would could should their there which about these those other after before being having please thank still again every where while until within without really further,müssen wurde werden würde unsere unserer unseren können sollte bitte diese dieser dieses einen einer eines unser haben nicht durch damit möchte,devons pouvons notre votre leurs cette celle avant après aussi toujours encore comme,dobbiamo possiamo nostro nostra nostri vostro questa questo prima dopo ancora sempre perché"
+    .split(/[\s,]+/),
+);
+/** A word cut to its stem, lightly: five letters are enough to find "reconciled" in "reconcile". */
+const stem = (w: string) => w.toLowerCase().normalize("NFC").slice(0, 5);
+const contentWords = (s: string) =>
+  (s.match(/\p{L}{5,}/gu) ?? []).filter((w) => !PLAIN.has(w.toLowerCase())).map(stem);
+
+/** Reason clauses in `body` whose content words the person's texts and this turn's tool results do not hold. */
+function inventedReasons(body: string, known: readonly string[]): string[] {
+  const have = new Set(known.flatMap(contentWords));
+  const bad: string[] = [];
+  for (const m of body.matchAll(REASON)) {
+    const words = [...new Set(contentWords(m[1] ?? ""))];
+    const missing = words.filter((w) => !have.has(w));
+    if (missing.length >= 2 && missing.length * 2 >= words.length) bad.push(`reason: "${m[0].trim()}"`);
+  }
+  return bad;
+}
+
+/** A referenced document and the date that follows it (en/de/fr/it). */
+const DOCUMENT_DATE =
+  /(?<![\p{L}])(?:(?:your|our|my|the)\s+(?:letter|e-?mail|invoice|message|notice|bill|statement|reminder)\s+(?:of|dated|from)|(?:Ihr(?:e|em|en)?|mein(?:e|em|en)?|unser(?:e|em|en)?)\s+(?:Schreiben|Brief|E-Mail|Rechnung|Nachricht|Mitteilung|Mahnung)\s+vom|(?:votre|ma|notre|la)\s+(?:lettre|courrier|facture|e-?mail|courriel|message|rappel)\s+du|(?:la\s+(?:sua|vostra|mia)|sua|vostra|mia)\s+(?:lettera|fattura|e-?mail|comunicazione|sollecito)\s+del)\s+([^\n]{4,40})/giu;
+
 /** The amounts, reference numbers and past dates in `body` that nothing the person gave supports, as written. */
 export function inventedFacts(body: string, src: FactSources): string[] {
   const text = withoutPlaceholders(body);
@@ -138,6 +172,13 @@ export function inventedFacts(body: string, src: FactSources): string[] {
   for (const m of body.matchAll(/\[([^\]\n]{1,60})\]/g)) if (guessedPlaceholder(m[1]!)) bad.push(m[0]);
   const knownDates = new Set([...datesIn(known.join("\n"), src.today), ...src.recordedDates, src.today]);
   for (const d of new Set(datesIn(text, src.today))) if (d < src.today && !knownDates.has(d)) bad.push(d);
+  bad.push(...inventedReasons(text, known));
+  // "Your letter of <date>": the letter's own date, from the person's texts; never today or a deadline (item 9a).
+  const ownDates = new Set(datesIn(src.own.join("\n"), src.today));
+  for (const m of text.matchAll(DOCUMENT_DATE)) {
+    const d = datesIn(m[1]!, src.today)[0];
+    if (d && !ownDates.has(d)) bad.push(d);
+  }
 
   return [...new Set(bad)];
 }
@@ -146,5 +187,6 @@ export function inventedFacts(body: string, src: FactSources): string[] {
 export function factsRefusal(values: readonly string[]): string {
   const list = values.slice(0, 5).join(", ");
   const guessed = values.some((v) => v.startsWith("["));
-  return `not stored: ${list} ${values.length > 1 ? "are" : "is"} not in the person's documents or words; use a [placeholder] or ask${guessed ? ". A placeholder never holds a value or a period: use a placeholder for the missing fact, e.g. [REPLY DATE], or a date the person gave" : ""}`;
+  const reasons = values.some((v) => v.startsWith("reason:"));
+  return `not stored: ${list} ${values.length > 1 ? "are" : "is"} not in the person's documents or words; use a [placeholder] or ask${guessed ? ". A placeholder never holds a value or a period: use a placeholder for the missing fact, e.g. [REPLY DATE], or a date the person gave" : ""}${reasons ? ". Do not give reasons or motives the person did not state: leave the reason out" : ""}`;
 }

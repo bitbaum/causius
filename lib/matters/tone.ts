@@ -13,6 +13,7 @@
  * in what they wrote or attached is not flagged.
  */
 
+import { numberValue } from "./draft-facts";
 import { letterSpans } from "./letters";
 
 type Rule = { kind: string; pattern: RegExp };
@@ -185,8 +186,12 @@ export function toneRewrite(problems: readonly ToneProblem[]): string {
 }
 
 const THANKS = /thank|\bdank|danke|merci|remerci|grazie|ringrazi/i;
+/**
+ * An explicit offer of a call by the person (round 4, item 2a): "contact me by
+ * phone or email" is contact details, not an offer, and does not count.
+ */
 const CALL_OFFER =
-  /\bcall\b|\bphone\b|\btelephone\b|happy\s+to\s+(?:discuss|talk)|reach\s+me|\banrufen|\btelefon|gespräch|erreichen|erreichbar|\bappel\b|téléphon|m'appeler|\bjoindre|chiamata|telefon|chiamarmi|sentirci/i;
+  /\b(?:happy|glad|welcome|pleased)\b[^.]{0,40}\b(?:call|phone\s+call|(?:speak|talk|discuss)\w*\s+(?:\w+\s+){0,3}(?:by|on\s+the|over\s+the)\s+(?:tele)?phone|by\s+(?:tele)?phone)\b|\ba\s+(?:short|brief|quick)\s+(?:phone\s+)?call\b|\bcall\s+me\b|\bTelefonat\b|\btelefonisch\s+(?:zu\s+)?(?:besprechen|klären)|\bgerne?\b[^.]{0,40}\btelefonisch\b|\bAnruf\b|\brufen\s+Sie\s+mich\b|\bun\s+(?:bref\s+|court\s+)?appel\b|\bm'appeler\b|(?<![A-Za-zÀ-ÿ])échange\s+téléphonique|\bentretien\s+téléphonique|\buna\s+(?:breve\s+)?chiamata\b|\bchiamarmi\b|\btelefonata\b|\bsentirci\s+al\s+telefono\b/i;
 
 /**
  * A company letter closes with thanks and an offer of a call (live, 7 Dec: "I
@@ -199,6 +204,16 @@ export function closingProblem(body: string, _lang?: string): string | null {
   const tail = body.slice(Math.max(0, end - 400), end);
   if (THANKS.test(tail) && CALL_OFFER.test(tail)) return null;
   return "not stored: close with thanks and an offer of a call. End the letter with a thank-you and an offer to talk by phone (for example: \"Thank you for your help. I am happy to discuss this by phone.\"), in the letter's language, then call draft_document again.";
+}
+
+/**
+ * Every letter offers a call, except one to an authority that the letter shows
+ * is one (round 4, item 13: a letter to the landlord sent as to:"person" had
+ * thanks and no call offer). Landlords, property managers, employers and
+ * private persons are held to it like a company.
+ */
+export function needsCallOffer(to: LetterTo | undefined, body: string, title = ""): boolean {
+  return letterSpans(body).length > 0 && letterRecipient(to, body, title) !== "authority";
 }
 
 const GUIDE = /^\s*(?:#{1,6}\s|\d+[.)]\s|[-*]\s+(?:Step|Schritt|Étape|Passo)\b)|\b(?:How to|Step \d|Schritt \d|Étape \d|Passo \d|Tipp?s?:|Conseils?:|Consigli:)/im;
@@ -218,7 +233,13 @@ export function letterShapeProblem(body: string): string | null {
 }
 
 const ROLE_WORD =
-  /\b(?:requested|asked|claimed|paid|collected|charged|billed|debited|owed|owing|due|refund(?:ed)?\s+requested)\b|verlangt|gefordert|bezahlt|abgebucht|belastet|geschuldet|demandé|réclamé|payé|prélevé|facturé|(?<!\p{L})dû(?!\p{L})|richiest|chiest|pagat|addebitat|dovut/iu;
+  /\b(?:requested|asked|claimed|paid|collected|charged|billed|debited|owed|owing|due|disputed|contested|refund(?:ed)?\s+requested)\b|verlangt|gefordert|bezahlt|abgebucht|belastet|geschuldet|bestritten|beanstandet|demandé|réclamé|payé|prélevé|facturé|contesté|(?<!\p{L})dû(?!\p{L})|richiest|chiest|pagat|addebitat|dovut|contestat/iu;
+/** A refund or a claim in the summary's words: allowed only where the person's own texts ask for one (item 11). */
+const CLAIM_WORD =
+  /\b(?:refund(?:ed|s)?|reimburs\w*|requested|claimed)\b|r(?:ü|ue)ckerstatt\w*|\berstattung|\bverlangt|\bgefordert|rembours\w*|\bdemandé|\bréclamé|rimbors\w*|\brichiest[oaie]/iu;
+/** The person's own texts ask for money back or compensation. */
+const OWN_CLAIM =
+  /refund|reimburs|money\s+back|compensat|repay|pay\s+(?:me|us)\s+back|r(?:ü|ue)ckerstatt|erstatt|zur(?:ü|ue)ck(?:zahl|bezahl|erstatt|geben|fordern|verlang)|entschädig|rembours|indemni|rimbors|risarc|restitu/i;
 const NESTED = /(?<!\p{L})(?:incl\.?|including|inkl\.?|davon|dont|y\s+compris|compris|di\s+cui|inclus[oaie]?)(?!\p{L})/iu;
 
 /**
@@ -237,10 +258,50 @@ export function amountRoleProblems(summary: string, own: readonly string[] = [])
     else if (!ROLE_WORD.test(line)) found.push({ kind: "amount", found: money[0]! });
   }
   found.push(...toneProblems(summary, { own, hints: false }).filter((p) => p.kind === "amount"));
+  // A refund nobody asked for (QA, 7 Dec: "Refund requested" for an invoice the person only disputes).
+  if (own.length > 0 && !OWN_CLAIM.test(own.join("\n")))
+    for (const line of summary.split("\n")) {
+      const hit = CLAIM_WORD.exec(line);
+      if (hit) found.push({ kind: "amount", found: hit[0] });
+    }
   return found;
 }
 
 /** What the model is told when a summary's amounts are refused. */
 export function amountRoleRewrite(): string {
-  return 'summary not stored: one amount per role, each labelled: requested (a refund or compensation the person asks for), paid or collected (what was paid or taken), owed (what a document says the person must pay). One line per amount, e.g. "Refund requested: USD 640.17" and "Collected 1 Dec: USD 343.53"; never one amount inside another (incl., davon, dont, di cui).';
+  return 'summary not stored: one amount per role, each labelled with a role the person\'s own words state: requested (only a refund or compensation the person asks for), paid or collected (what was paid or taken), owed (what a document says the person must pay), disputed (an amount the person contests). One line per amount, e.g. "Refund requested: USD 640.17", "Collected 1 Dec: USD 343.53" or "Disputed: CHF 49.90 (invoice of 20 Nov 2026)"; never one amount inside another (incl., davon, dont, di cui), and never a refund the person did not ask for.';
+}
+
+/** The labelled amounts line of a summary (en/de/fr/it). */
+const AMOUNTS_LABEL = /^\s*(?:Amounts|Beträge|Montants|Importi)\s*:/i;
+const moneyValues = (text: string) =>
+  new Set(
+    [...text.matchAll(MONEY)]
+      .map((m) => numberValue(m[0].replace(/[^\d'’.,\s]/g, "").trim().replace(/[.,]+$/, "")))
+      .filter((v) => Number.isFinite(v)),
+  );
+
+/**
+ * A summary of a matter whose own texts hold two or more amounts carries one
+ * line that labels them (round 4, item 4: "USD 343.53 collected" stood only in
+ * the deadline table). Each amount comes from the person's own texts; with
+ * that line the summary may have 4 lines and 480 characters. Null when right.
+ */
+export function amountsLineProblem(summary: string, own: readonly string[]): string | null {
+  const ownValues = moneyValues(own.join("\n"));
+  if (ownValues.size < 2) return null;
+  const lines = summary.split("\n").map((l) => l.trim()).filter(Boolean);
+  const line = lines.find((l) => AMOUNTS_LABEL.test(l));
+  if (!line)
+    return `summary not stored: the person's texts hold ${ownValues.size} amounts. Add one line that labels them, each with a role the person's own words state, e.g. "Amounts: requested USD 640.17 · collected USD 343.53 (1 Dec 2026)" (Beträge: / Montants : / Importi:), then call update_matter again with the summary. With that line the summary may have up to 4 lines and 480 characters.`;
+  if ([...moneyValues(line)].some((v) => !ownValues.has(v)))
+    return "summary not stored: the amounts line holds an amount that is not in the person's texts. Use only amounts the person gave, then call update_matter again with the summary.";
+  if (lines.length > 4 || summary.trim().length > 480)
+    return "summary not stored: with the amounts line, at most 4 lines and 480 characters. Shorten the other lines, then call update_matter again with the summary.";
+  return null;
+}
+
+/** The summary of an existing matter lacks the amounts line its texts call for (asked once, item 4). */
+export function lacksAmountsLine(summary: string, own: readonly string[]): boolean {
+  return !!summary.trim() && amountsLineProblem(summary, own) !== null && !summary.split("\n").some((l) => AMOUNTS_LABEL.test(l));
 }

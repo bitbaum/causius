@@ -323,7 +323,7 @@
     "metaDescription": "Hilfe in einer Rechtssache finden: Causius KI und Menschen, die ihre Qualifikationen angeben, jede davon markiert als im Register geprüft oder laut eigener Angabe.",
     "eyebrow": "Globaler Marktplatz",
     "title": "Echte Expertise. Weltweit und ohne Hürden.",
-    "lead": "Pseudonyme Spezialisten aus aller Welt, Mediatoren, KI-Dienste, Kanzleien und registergeprüfte Anwälte — mit transparenten Nachweisen und ohne Zunftzwang.",
+    "lead": "Pseudonyme Spezialisten aus aller Welt, Mediatoren, KI-Dienste, Kanzleien und registergeprüfte Anwälte — mit transparenten Nachweisen.",
     "search": "Nach Namen oder Tätigkeit suchen",
     "filters": {
       "kind": "Art",
@@ -528,10 +528,11 @@
     "helping": "Sie helfen",
     "turn": {
       "queued": "Wartet",
-      "reading": "Liest…",
-      "researching": "Recherchiert…",
+      "reading": "Liest Ihre Dokumente…",
+      "researching_law": "Liest das Gesetz…",
+      "researching_web": "Prüft Quellen…",
       "drafting": "Entwirft…",
-      "checking": "Prüft…",
+      "checking": "Prüft die Antwort…",
       "done": "Fertig",
       "failed": "Neuer Versuch nötig"
     },
@@ -577,10 +578,11 @@
     "change": "Ändern",
     "openSettings": "Modelleinstellungen",
     "working": {
-      "reading": "Liest den Fall…",
-      "researching": "Sucht, was gilt…",
-      "drafting": "Arbeitet daran…",
-      "checking": "Prüft die Einzelheiten…",
+      "reading": "Liest Ihre Dokumente…",
+      "researching_law": "Liest das Gesetz…",
+      "researching_web": "Prüft Quellen…",
+      "drafting": "Entwirft…",
+      "checking": "Prüft die Antwort…",
       "queued": "Wartet…"
     },
     "errors": {
@@ -1868,16 +1870,16 @@
   },
   "ForLawyers": {
     "metaTitle": "Für Berater, Kanzleien & Anwälte — Causius",
-    "metaDescription": "Offener globaler Marktplatz ohne Eintrittsbarrieren: pseudonyme Spezialisten weltweit, Mediatoren, KI-Dienste und registergeprüfte Anwälte.",
+    "metaDescription": "Offener globaler Marktplatz: pseudonyme Spezialisten weltweit, Mediatoren, KI-Dienste und registergeprüfte Anwälte.",
     "kicker": "Für globale Berater, Kanzleien & Anwälte",
-    "title": "Barrieren sprengen. Weltweit helfen.",
-    "lede": "Rechtswissen gehört keinem geschlossenen Kartell. Ob pseudonymer Spezialist irgendwo auf der Welt, Mediator, KI-Betreiber oder registergeprüfte Kanzlei: Causius verbindet Sie mit vorstrukturierten Sachen und prüfbarem Vertrauen.",
+    "title": "Allen helfen, von überall.",
+    "lede": "Finden Sie qualifizierte Hilfe, wo immer Sie sind. Ob pseudonymer Spezialist irgendwo auf der Welt, Mediator, KI-Betreiber oder registergeprüfte Kanzlei: Causius verbindet Sie mit vorstrukturierten Sachen und prüfbarem Vertrauen.",
     "ctaList": "Im Marktplatz eintragen",
     "ctaDirectory": "Marktplatz ansehen",
     "ctaSettlement": "KI-Einigung testen",
     "pillars": {
       "kicker": "Für globale Berater & Praxen",
-      "title": "Offener Zugang, prüfbares Vertrauen, kein Gatekeeping.",
+      "title": "Offener Zugang, prüfbares Vertrauen.",
       "intake": {
         "title": "Strukturierte Aufnahme statt PDF-Chaos",
         "body": "Kein Entziffern unscharfer Screenshots mehr. Mandate treffen mit extrahierten PDFs, belegten Fristen, unbestrittenen Fakten und offenen Fragen ein."
