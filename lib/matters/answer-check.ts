@@ -52,7 +52,22 @@ export type AnswerProblem =
   | "today"
   | "untitled"
   | "past_unrecorded"
-  | "invented_date";
+  | "invented_date"
+  | "undrafted"
+  | "questions";
+
+/**
+ * The person asks for a letter, an email or a reply to be written (or taps the
+ * "Draft reply" button, whose label in each language matches too). Round 5,
+ * item 1: that is answered with the draft itself, from the facts already given.
+ */
+export const DRAFT_ASK =
+  /\b(?:draft|write|compose|prepare)\b[^.?!\n]{0,40}\b(?:letters?|e-?mails?|repl(?:y|ies)|response|objection|complaint|message)\b|\b(?:letters?|e-?mails?|repl(?:y|ies))\b[^.?!\n]{0,20}\b(?:draft|please)\b|\bdraft\s+(?:a\s+|the\s+|my\s+)?repl|\b(?:entwirf|entwerfen|entwerfe|verfass\w*|schreib\w*|formulier\w*)\b[^.?!\n]{0,40}\b(?:brief|e-?mail|antwort|schreiben|einspruch|mail)\b|\bantwort\s+entwerfen|\b(?:rédige\w*|rediger|rédiger|écri\w+|prépar\w+)\b[^.?!\n]{0,40}\b(?:lettre|courriel|e-?mail|réponse|reponse|opposition|courrier)\b|\b(?:redigere|redigi|scriv\w+|prepar\w+|bozza)\b[^.?!\n]{0,40}\b(?:lettera|e-?mail|risposta|opposizione|bozza)\b/i;
+
+/** Questions an answer puts to the person, outside any fenced block (the suggested replies). */
+export function questionsAsked(text: string): number {
+  return (text.replace(/```[\s\S]*?(?:```|$)/g, "").match(/\?(?=\s|$|["»”)*_])/g) ?? []).length;
+}
 
 const TODAY_WORD = /\b(?:today|heute|oggi)\b|\baujourd'hui/gi;
 const TODAY_LEAD = /^\s*(?:ist|is|war|was|est|è|,|:|\(|[-–])?\s*(?:(?:der|den|le|il)\s+)?/i;
@@ -324,6 +339,9 @@ export function answerProblems(
     today?: string;
     /** The turn stored a draft or recorded a deadline. */
     acted?: boolean;
+    /** The person's message asks for a letter or email, and whether a draft was stored this turn. */
+    draftAsked?: boolean;
+    drafted?: boolean;
     /** Research is possible this turn: search or the law reader is reachable. */
     canResearch?: boolean;
     /** The person's own texts (excuse an accusation word) and their current message (may ask about escalation). */
@@ -397,6 +415,10 @@ export function answerProblems(
   if (turn.untitled) problems.push("untitled");
   if (turn.pastStated?.length) problems.push("past_unrecorded");
   if (inventedDateLines(text, turn).length) problems.push("invented_date");
+  // A draft was asked for and none was written (QA, 17 Dec: four questions, then "I need a few details").
+  if (turn.draftAsked && turn.drafted === false) problems.push("undrafted");
+  // After a draft, at most one question.
+  if (turn.drafted && questionsAsked(text) > 1) problems.push("questions");
   return problems;
 }
 
@@ -441,6 +463,10 @@ export function repairPrompt(
       ? "Your answer states what a party must or may do but cites none of the sources read this turn. End each such sentence with the [n] of the source it rests on, and mark anything you cannot source as unverified."
       : p === "tone"
       ? extra.tone || "The letter in your answer is not accepted: rewrite it polite and factual, close with thanks and an offer of a call, and leave out further steps, rights, regulators, consumer protection, dispute teams and escalation."
+      : p === "undrafted"
+      ? "The person asked for a letter or email and you did not write it. Call draft_document now, from the facts already in the documents and the conversation. Put [square-bracket placeholders] such as [your name] or [your address] where a fact is missing; never invent one and never ask for details first. Then answer in a few lines, with at most ONE question."
+      : p === "questions"
+      ? "Your answer asks more than one question. Keep the draft, and ask at most ONE question: the one fact that would most improve the letter."
       : p === "language"
       ? `Your answer is not in the person's language. Write it again in ${reader?.language ?? "the language the person wrote in"}, keeping every fact, date and [n]; quote a letter or statute in its own language only where you quote it.`
       : p === "narrated"
