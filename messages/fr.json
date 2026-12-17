@@ -1,7 +1,7 @@
 {
   "Meta": {
     "title": "Causius — aide à la résolution des différends",
-    "description": "Comprendre une affaire juridique, mettre les faits au clair et choisir qui vous aide. Une place de marché de personnes qui indiquent leurs titres, et un outil de gestion de dossiers pour les particuliers, les avocats et les études."
+    "description": "Place de marché mondiale ouverte aux spécialistes pseudonymes, médiateurs, cabinets et avocats vérifiés dans le registre."
   },
   "Nav": {
     "main": "Navigation principale",
@@ -183,7 +183,7 @@
       "lawyer": "Les avocats et les études utilisent le même outil de dossiers. La représentation devant un tribunal revient aux avocates et avocats vérifiés dans le registre.",
       "find": "Trouver de l'aide",
       "offer": "Aider les autres",
-      "directory": "Parcourir la place de marché"
+      "directory": "Place de marché"
     }
   },
   "Cases": {
