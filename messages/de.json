@@ -182,7 +182,8 @@
       "assistant": "Ein Marktplatz: Anbietende geben ihre Qualifikationen an, jede markiert als «Im Register geprüft» oder «Laut Angabe der anbietenden Person». Sie wählen.",
       "lawyer": "Anwältinnen, Anwälte und Kanzleien nutzen dasselbe Fallwerkzeug. Die Vertretung vor Gericht geht an Anwältinnen und Anwälte, im Register geprüft.",
       "find": "Hilfe finden",
-      "offer": "Anderen helfen"
+      "offer": "Anderen helfen",
+      "directory": "Marktplatz durchsuchen"
     }
   },
   "Cases": {
