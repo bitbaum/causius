@@ -43,3 +43,7 @@ overrides:
   "css-what@>=8.0.0 <8.1.0": ^8.1.0
   "semver@>=6.0.0 <6.3.2": ^6.3.2
   "semver@>=7.0.0 <7.8.6": ^7.8.6
+  # 2026-12-18: vite >=8.3.0 <8.3.7 (critical: a network-exposed dev server
+  # runs remote code), reached through better-auth's dependency on vitest.
+  # Never served, but a red `pnpm audit --prod` stops the Deploy.
+  "vite@>=8.3.0 <8.3.7": ^8.3.7

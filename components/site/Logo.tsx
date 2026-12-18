@@ -1,3 +1,4 @@
+import { brand } from "@/lib/site";
 /**
  * The section sign and the word. The § is how a statute numbers its rules, and
  * Causius's work is getting from a § to what a person should do. Set in the
@@ -14,7 +15,7 @@ export function Logo({ size = "md" }: { size?: "sm" | "md" }) {
         §
       </span>
       <span className={`font-bold uppercase tracking-caps text-fg-primary ${size === "sm" ? "text-sm" : "text-base"}`}>
-        Causius
+        {brand.name}
       </span>
     </span>
   );
