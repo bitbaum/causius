@@ -1,3 +1,4 @@
+import { brand } from "@/lib/site";
 // The design SSOT for OrangeCat, Loki and Solon: tokens and the self-hosted
 // faces they name. It loads before globals.css so the app's few shapes build on it.
 import "@bitbaum/design-tokens/tokens.css";
@@ -33,9 +34,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale: toLocale(locale), namespace: "Meta" });
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: t("title"), template: "%s · Causius" },
+    title: { default: t("title"), template: `%s · ${brand.name}` },
     description: t("description"),
-    openGraph: { siteName: "Causius", type: "website", description: t("description") },
+    openGraph: { siteName: brand.name, type: "website", description: t("description") },
     alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}`])) },
   };
 }
@@ -84,7 +85,7 @@ export default async function LocaleLayout({
           <header className="header-solid sticky top-0 z-40 border-b border-border-subtle">
             <div className="section-shell flex min-h-16 items-center justify-between gap-4">
               <div className="flex min-w-0 items-center gap-3">
-                <Link href={ROUTES.home} className="inline-flex min-h-11 items-center" aria-label="Causius">
+                <Link href={ROUTES.home} className="inline-flex min-h-11 items-center" aria-label={brand.name}>
                   <Logo />
                 </Link>
                 {/* Fleet AGENTS.md: nothing is "Live". Served and unfinished says so. */}
