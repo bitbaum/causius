@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { HelperDirectory } from "@/components/helpers/HelperDirectory";
+import { Pillars } from "@/components/helpers/Pillars";
 import { btnPrimary, btnQuiet, card, eyebrow, shell } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
@@ -20,6 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title: t("metaTitle"), description: t("metaDescription") };
 }
 
+const PILLARS = ["intake", "sharedRoom", "credentials", "solonLaw"] as const;
 const RULES = ["label", "court", "pseudonym", "share"] as const;
 
 /**
@@ -38,6 +40,7 @@ export default async function HelpersPage({ params }: Params) {
   setRequestLocale(toLocale(locale));
   const t = await getTranslations("Helpers");
   const p = await getTranslations("Professions");
+  const f = await getTranslations("ForLawyers");
 
   let helpers: PublicHelper[] | null = null;
   if (dbConfigured()) {
@@ -94,6 +97,16 @@ export default async function HelpersPage({ params }: Params) {
           <p className="text-fg-secondary">{state === "soon" ? t("soon") : t("unavailable")}</p>
         )}
       </section>
+
+      <Pillars
+        className="mt-16"
+        bodies={false}
+        copy={{
+          kicker: f("pillars.kicker"),
+          title: f("pillars.title"),
+          cards: PILLARS.map((key) => ({ title: f(`pillars.${key}.title`), body: "" })),
+        }}
+      />
 
       <section className="mt-16">
         <h2 className="headline text-3xl">{t("rulesTitle")}</h2>

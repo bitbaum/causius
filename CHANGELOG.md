@@ -8,6 +8,8 @@
 - The quick check reads two dates in one sentence and German ordinal dates, and its reply ends with thanks and a call offer.
 - Calmer marketplace wording in all four languages.
 - The page for lawyers, firms and mediators opens with a calmer first sentence in all four languages.
+- Asking for a letter or email now gets the draft at once, with visible [placeholders] for missing facts and at most one question; after an analysis the first suggested reply is "Draft reply" in all four languages, and suggested replies follow the page language.
+- The home page no longer shows a raw key above the advisor link, the home description names the open global marketplace again, and "Open access, verifiable trust." shows on the marketplace page (/helpers).
 
 - `/quick-letter-check` (with or without a language) now goes to the quick letter check instead of a 404.
 - Added `advisor` (`Global advisor / Specialist`) to the marketplace provider kinds (`lib/professions.ts`, `lib/helpers/badges.ts`), purged all remaining user-facing "Helper" / "Helfer" / "aidant" / "aiutante" terminology across EN/DE/FR/IT, and reframed `/helpers` and `/for-lawyers` around radically democratized global access (pseudonymous specialists anywhere on earth alongside mediators, AI services, law firms, and register-checked lawyers).

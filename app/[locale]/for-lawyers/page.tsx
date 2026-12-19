@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Pillars } from "@/components/helpers/Pillars";
 import { btnPrimary, btnQuiet, card } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
@@ -40,21 +41,16 @@ export default async function ForLawyersPage({ params }: Params) {
         </div>
       </section>
 
-      <section className="border-y border-border-subtle bg-surface-public py-14">
-        <div className="section-shell">
-          <div className="kicker">{t("pillars.kicker")}</div>
-          <h2 className="headline-caps mt-4 max-w-3xl text-3xl sm:text-4xl">{t("pillars.title")}</h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {PILLARS.map((key, i) => (
-              <article key={key} className={`${card} bg-surface-overlay grid gap-3`}>
-                <span className="font-mono text-xs text-fg-tertiary">0{i + 1}</span>
-                <h3 className="text-xl font-semibold text-fg-primary">{t(`pillars.${key}.title`)}</h3>
-                <p className="text-sm leading-relaxed text-fg-secondary">{t(`pillars.${key}.body`)}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <div className="border-y border-border-subtle bg-surface-public py-14">
+        <Pillars
+          className="section-shell"
+          copy={{
+            kicker: t("pillars.kicker"),
+            title: t("pillars.title"),
+            cards: PILLARS.map((key) => ({ title: t(`pillars.${key}.title`), body: t(`pillars.${key}.body`) })),
+          }}
+        />
+      </div>
 
       <section className="section-shell py-14">
         <div className="kicker">{t("collab.kicker")}</div>
