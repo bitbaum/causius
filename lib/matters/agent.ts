@@ -1009,6 +1009,7 @@ async function runTurnLocked(input: {
         acted: drafted + recorded > 0,
         draftAsked: DRAFT_ASK.test(message),
         drafted: drafted > 0,
+        replies: extractReplies(turn.text).replies,
         canResearch: canSearch || canReadLaw,
         own: ownTexts,
         ownMessage: message,
