@@ -1,7 +1,7 @@
 {
   "Meta": {
     "title": "Causius — help resolving disputes",
-    "description": "Understand a legal matter, put your facts in order and choose who helps you. A marketplace of people who list their credentials, and a case tool for individuals, lawyers and firms."
+    "description": "Open global marketplace for pseudonymous specialists, mediators, law firms, and register-checked lawyers."
   },
   "Nav": {
     "main": "Main",
@@ -182,7 +182,8 @@
       "assistant": "A marketplace: providers list their credentials, each marked “Checked against the register” or “As stated by the provider”. You choose.",
       "lawyer": "Lawyers and firms use the same case tool. Representation in court goes to lawyers checked against the register.",
       "find": "Find an advisor",
-      "offer": "Help others"
+      "offer": "Help others",
+      "directory": "Marketplace"
     }
   },
   "Cases": {

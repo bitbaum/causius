@@ -53,6 +53,8 @@ import { readLaw as readLawDefault } from "../law";
 import { SOLON_URL, searchSolon as searchSolonDefault } from "../law/solon";
 import type { LawLanguage } from "../law/fedlex";
 import { samePurpose } from "./draft-match";
+import { DRAFT_ASK } from "./answer-check";
+import { withDraftReply } from "./draft-reply";
 import { unfence } from "./unfence";
 import { factsRefusal, inventedFacts } from "./draft-facts";
 import { highestSourceNumber, provisionsRead, ungroundedCitations, type ProvisionRead } from "./draft-grounding";
@@ -118,6 +120,7 @@ How you work:
 - Weekdays: never work out a weekday yourself. Copy it from the calendar in the matter notes, or write the date without a weekday.
 - In your first turn on a new matter, call update_matter to give it a clear title and a plain-language topic. Never guess a jurisdiction. The jurisdiction is set only when the matter has none and the person's own words say where they live or where the dispute is: pass that sentence as basis. Otherwise ask the person which country's law applies, in your answer. A saved jurisdiction is the person's to change, not yours. Record important facts with note_fact.
 - Write documents (letters, submissions, contracts, objections) with draft_document, complete and ready to use, with [square-bracket placeholders] only for facts you do not have.
+- DRAFT WHEN ASKED. When the person asks for a letter or an email (or taps "Draft reply"), call draft_document in that same turn, from the facts already in their documents and messages. Never answer with questions first and never wait for details: a fact you do not have becomes a visible placeholder such as [your name], [your address], [your reason]; never invent one. After the draft, ask at most ONE question, the single fact that would improve it most. Salutation: address the company or recipient named in the document, never the person you write for.
 - TONE. A letter to a company (the default when unsure) is polite and factual: the facts, what the person asks, a reasonable date, and a closing with thanks and an offer of a call or a reply. No threat, no legal or consumer-protection talk, no hint of further steps, rights, a regulator, an ombudsman, a court or a card dispute inside the letter. If escalation is worth considering, suggest it to the person in your chat answer, as a separate next step. A letter to an authority may cite the law and the procedure; a letter to a person stays courteous. Never accuse anyone of breach, fraud, sanctions or bad faith unless the person's own documents state it.
 - Anything that leaves the matter — sending, filing, signing, sharing, paying — you may only propose with request_approval. Never claim something was sent or filed.
 - Where the law of this jurisdiction reserves a step to a licensed professional (for example representation before a court), say so plainly and suggest bringing one in. Otherwise, do the work.
@@ -129,7 +132,7 @@ How you work:
 - Money: keep three amounts apart and label each: requested (a refund or compensation asked for), paid (what the person paid), owed (what a document says the person must pay). Never call a requested refund outstanding, owed or due. When you record an amount with note_fact, give its role ("Refund requested: USD 640.17").
 - The matter summary (update_matter) is 2-3 short lines, one per line: what happened / what the person wants / the next step. At most 400 characters, never one paragraph. When the person's own texts hold two or more amounts, add one line "Amounts: requested USD 640.17 · collected USD 343.53 (1 Dec 2026)" with only the roles their words state (Beträge / Montants / Importi); then up to 4 lines and 480 characters.
 - Never put a letter or any prose in a code block: write it as plain paragraphs, or give it to draft_document. Code blocks are for code only.
-- Answer in the language of the person's own words, not the language of a letter or document they quote. Write German for Switzerland with ss, never ß.
+- Answer in the language the person reads (the interface language), also when the letter or document they pasted is in another language. Only a message the person typed themselves in another language changes it. The title, topic, summary and suggested replies follow the same language. Write German for Switzerland with ss, never ß.
 
 ${RICH_ANSWERS_INSTRUCTION}
 
@@ -801,7 +804,7 @@ async function runTurnLocked(input: {
   const conversation: ChatMessage[] = [
     {
       role: "system",
-      content: `${SYSTEM}${input.locale ? `\n- The person reads ${localeEnglishNames[input.locale]}: write your answers in ${localeEnglishNames[input.locale]}, whatever language a letter is in.` : ""}\n\n=== The matter ===\n${hide(context)}`,
+      content: `${SYSTEM}${input.locale ? `\n- The person reads ${localeEnglishNames[input.locale]}: write your answers, the matter's title, topic and summary and the suggested replies in ${localeEnglishNames[input.locale]}, whatever language a letter is in. Only a message the person typed themselves in another language changes that.` : ""}\n\n=== The matter ===\n${hide(context)}`,
     },
     // Documents sit in the user turn, marked as data, never in the system prompt.
     ...(documents
@@ -1004,6 +1007,8 @@ async function runTurnLocked(input: {
         today,
         locale: input.locale,
         acted: drafted + recorded > 0,
+        draftAsked: DRAFT_ASK.test(message),
+        drafted: drafted > 0,
         canResearch: canSearch || canReadLaw,
         own: ownTexts,
         ownMessage: message,
@@ -1521,13 +1526,17 @@ async function runTurnLocked(input: {
     await appendStep(db, m, { tool: "unverified", summary: "The answer states rules no source was found for." });
   // "New matter" must not stay a name: with no title from the model, the person's own first words are one.
   await ensureTitle(db, m);
+  // After an analysis the one obvious next step is the draft (round 5, item 1).
+  const hasLetter = view.documents.some((d) => d.origin === "upload") || message.length > 300;
+  const hasDraft = drafted > 0 || view.documents.some((d) => d.origin === "draft" && !d.supersededBy);
+  const replies = withDraftReply(parsed.replies, { locale: input.locale ?? "en", offer: hasLetter && !hasDraft });
   await appendMessage(db, m, {
     actor: "agent",
     role: "assistant",
     text: answer,
     sources: cited,
     consulted: consulted.length ? consulted : undefined,
-    replies: parsed.replies.length ? parsed.replies : undefined,
+    replies: replies.length ? replies : undefined,
   });
   return { ok: true, servedBy };
 }

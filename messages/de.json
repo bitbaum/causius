@@ -1,7 +1,7 @@
 {
   "Meta": {
     "title": "Causius — Hilfe bei Konflikten",
-    "description": "Eine Rechtssache verstehen, die Fakten ordnen und wählen, wer Ihnen hilft. Ein Marktplatz von Menschen, die ihre Qualifikationen angeben, und ein Fallwerkzeug für Privatpersonen, Anwältinnen, Anwälte und Kanzleien."
+    "description": "Offener globaler Marktplatz für pseudonyme Spezialisten, Mediatoren, Kanzleien und registergeprüfte Anwälte."
   },
   "Nav": {
     "main": "Hauptnavigation",
@@ -182,7 +182,8 @@
       "assistant": "Ein Marktplatz: Anbietende geben ihre Qualifikationen an, jede markiert als «Im Register geprüft» oder «Laut Angabe der anbietenden Person». Sie wählen.",
       "lawyer": "Anwältinnen, Anwälte und Kanzleien nutzen dasselbe Fallwerkzeug. Die Vertretung vor Gericht geht an Anwältinnen und Anwälte, im Register geprüft.",
       "find": "Hilfe finden",
-      "offer": "Anderen helfen"
+      "offer": "Anderen helfen",
+      "directory": "Marktplatz"
     }
   },
   "Cases": {
