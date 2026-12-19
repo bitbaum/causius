@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Pillars } from "@/components/helpers/Pillars";
-import { btnPrimary, btnQuiet, card } from "@/components/ui";
+import { btnPrimary, btnQuiet } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
 import { loadSolonCoverage } from "@/lib/law/solon";
