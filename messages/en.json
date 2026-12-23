@@ -182,7 +182,8 @@
       "assistant": "A marketplace: providers list their credentials, each marked “Checked against the register” or “As stated by the provider”. You choose.",
       "lawyer": "Lawyers and firms use the same case tool. Representation in court goes to lawyers checked against the register.",
       "find": "Find an advisor",
-      "offer": "Help others"
+      "offer": "Help others",
+      "directory": "Marketplace"
     }
   },
   "Cases": {

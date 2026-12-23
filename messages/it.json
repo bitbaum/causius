@@ -182,7 +182,8 @@
       "assistant": "Un mercato: i fornitori indicano le proprie qualifiche, ciascuna segnalata come «Verificato nel registro» o «Secondo il fornitore». Sceglie lei.",
       "lawyer": "Avvocati e studi usano lo stesso strumento per le pratiche. La rappresentanza in tribunale va alle avvocate e agli avvocati verificati nel registro.",
       "find": "Trovare un consulente",
-      "offer": "Aiutare altri"
+      "offer": "Aiutare altri",
+      "directory": "Mercato"
     }
   },
   "Cases": {
