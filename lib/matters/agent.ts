@@ -47,7 +47,7 @@ import {
   type MatterView,
 } from "./store";
 import { workflowById } from "../workflows";
-import { localeEnglishNames, type Locale } from "../../i18n/routing";
+import { localeEnglishNames, locales, type Locale } from "../../i18n/routing";
 import { marketOf } from "../jurisdictions";
 import { readLaw as readLawDefault } from "../law";
 import { SOLON_URL, searchSolon as searchSolonDefault } from "../law/solon";
@@ -58,7 +58,7 @@ import { withDraftReply } from "./draft-reply";
 import { unfence } from "./unfence";
 import { factsRefusal, inventedFacts } from "./draft-facts";
 import { highestSourceNumber, provisionsRead, ungroundedCitations, type ProvisionRead } from "./draft-grounding";
-import { admitsNoSource, answerProblems, ASKS_LAW, makesLegalClaim, withoutInventedDates, answerTone, answerToneRepair, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
+import { admitsNoSource, answerLanguage, answerProblems, chipsLanguage, messageLanguage, ASKS_LAW, makesLegalClaim, withoutInventedDates, answerTone, answerToneRepair, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
 import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, withCorrectWeekdays, type DateLocale } from "../dates";
 import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
@@ -740,7 +740,7 @@ async function runTurnLocked(input: {
   const { db, master, matterId, sub } = input;
   const opened = await openMatter(db, master, matterId, sub);
   if (!opened) return { ok: false, error: "not_found" };
-  if (opened.role === "observer") return { ok: false, error: "not_allowed" };
+  if (opened.role === "observer" || opened.sharedRoom) return { ok: false, error: "not_allowed" };
   // The agent works on the matter as it is, whoever asked: it hides personal
   // details from the model by its own rule below, and what it writes is
   // anonymised again for a helper who may not see them.
@@ -757,6 +757,8 @@ async function runTurnLocked(input: {
   // the last one stored. Every check of "what the person asks" reads it (round 4: ASKS_LAW never saw it).
   const lastUser = view.events.filter((e) => e.kind === "message" && e.role === "user").at(-1);
   const message = input.text || (lastUser?.kind === "message" ? lastUser.text : "");
+  const written = messageLanguage(message);
+  const replyLocale = locales.find((locale) => locale === written) ?? input.locale;
   const docTexts = new Map<string, string>();
   for (const d of view.documents) {
     const doc = await readDocument(db, m, d.id);
@@ -841,7 +843,7 @@ async function runTurnLocked(input: {
   // Set when a turn would otherwise end with nothing to show: one more round,
   // without tools, to answer in words.
   let mustAnswer = false;
-  const reader = input.locale ? { language: localeEnglishNames[input.locale] } : undefined;
+  const reader = replyLocale ? { language: localeEnglishNames[replyLocale] } : undefined;
   // One rescue round past the limit, only for a turn with no answer at all.
   let extraRound = 0;
   let corrections = 0;
@@ -1381,7 +1383,9 @@ async function runTurnLocked(input: {
           // A summary that mixes amount roles is not stored; the title and area are (item 5).
           const amounts = args.summary ? amountRoleProblems(args.summary, ownTexts) : [];
           const missingLine = args.summary && !amounts.length ? amountsLineProblem(args.summary, ownTexts) : null;
-          const summary = amounts.length || missingLine ? undefined : args.summary;
+          const summaryLanguage = args.summary && answerLanguage(args.summary);
+          const wrongLanguage = summaryLanguage && replyLocale && summaryLanguage !== replyLocale;
+          const summary = amounts.length || missingLine || wrongLanguage ? undefined : args.summary;
           if (args.title || summary) matterUpdated = true;
           await updateCore(db, m, (c) => ({
             ...c,
@@ -1390,6 +1394,7 @@ async function runTurnLocked(input: {
             summary: summary ?? c.summary,
           }));
           let note: string = amounts.length ? `. The ${amountRoleRewrite()} Call update_matter again with the summary` : missingLine ? `. The ${missingLine}` : "";
+          if (wrongLanguage) note += `. Call update_matter again with the summary in ${localeEnglishNames[replyLocale]}`;
           if (args.jurisdiction) {
             const code = args.jurisdiction.toUpperCase();
             const ask = "ask the person which country's law applies, in your answer";
@@ -1530,7 +1535,12 @@ async function runTurnLocked(input: {
   // After an analysis the one obvious next step is the draft (round 5, item 1).
   const hasLetter = view.documents.some((d) => d.origin === "upload") || message.length > 300;
   const hasDraft = drafted > 0 || view.documents.some((d) => d.origin === "draft" && !d.supersededBy);
-  const replies = withDraftReply(parsed.replies, { locale: input.locale ?? "en", offer: hasLetter && !hasDraft });
+  const chipLocale = chipsLanguage(parsed.replies);
+  const matchingReplies = parsed.replies.filter((reply) => {
+    const language = chipsLanguage([reply]) ?? chipLocale;
+    return !replyLocale || !language || language === replyLocale;
+  });
+  const replies = withDraftReply(matchingReplies, { locale: replyLocale ?? "en", offer: hasLetter && !hasDraft });
   await appendMessage(db, m, {
     actor: "agent",
     role: "assistant",

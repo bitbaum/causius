@@ -123,3 +123,12 @@ export function matterSealer(key: Buffer, matterId: string) {
 }
 
 export type MatterSealer = ReturnType<typeof matterSealer>;
+
+/** Server-held envelope for one account grant. Neither account nor browser receives the key. */
+export function wrapMemberKey(master: Buffer, key: Buffer, matterId: string, sub: string): string {
+  return sealBytes(master, key, `member-dek:${matterId}:${sub}`);
+}
+
+export function openMemberKey(master: Buffer, sealed: string, matterId: string, sub: string): Buffer {
+  return openBytes(master, sealed, `member-dek:${matterId}:${sub}`);
+}

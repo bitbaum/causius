@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { roomState } from "@/lib/matters/case-space";
 import { body, context, guarded, json } from "@/lib/matters/http";
 import { latestTurns, turnRunner } from "@/lib/matters/turns";
 import { deleteMatter, JURISDICTION, loadMatter, openMatter, setJurisdiction, updateCore } from "@/lib/matters/store";
@@ -17,7 +18,7 @@ export async function GET(_request: Request, { params }: Params) {
   turnRunner(ctx.db, ctx.master, process.env);
   const view = await loadMatter(ctx.db, ctx.master, id, ctx.sub);
   if (!view) return json({ error: "not_found" }, 404);
-  return json({ matter: view, turn: (await latestTurns(ctx.db, [id])).get(id) ?? null });
+  return json({ matter: view, room: await roomState(ctx.db, ctx.master, id, ctx.sub), turn: (await latestTurns(ctx.db, [id])).get(id) ?? null });
 }
 
 const Patch = z.object({

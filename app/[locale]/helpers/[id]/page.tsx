@@ -1,3 +1,4 @@
+import { caseSpaceEnabled } from "@/lib/matters/room-policy";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -5,7 +6,7 @@ import { AskForHelp } from "@/components/helpers/AskForHelp";
 import { CredentialBadges } from "@/components/helpers/CredentialBadges";
 import { hostOf, languageList, placeList } from "@/components/helpers/labels";
 import { EntryLinks } from "@/components/site/EntryLinks";
-import { card, eyebrow, link, shell } from "@/components/ui";
+import { btnPrimary, card, eyebrow, link, shell } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
 import { auth } from "@/lib/auth";
@@ -53,6 +54,7 @@ export default async function HelperPage({ params, searchParams }: Props) {
   const court = representsIn(helper);
   const session = await auth();
   const { matter } = await searchParams;
+  const room = caseSpaceEnabled() && matter ? await getTranslations("CaseSpace") : null;
   const facts = [
     { label: t("places"), value: placeList(helper.jurisdictions, locale) },
     { label: t("languages"), value: languageList(helper.languages, locale) },
@@ -124,6 +126,11 @@ export default async function HelperPage({ params, searchParams }: Props) {
         </div>
 
         <aside className={`${card} grid content-start gap-4`}>
+          {room && matter ? (
+            <Link href={{ pathname: ROUTES.matterById(matter), query: { advisor: helper.id } }} className={`${btnPrimary} justify-self-start`}>
+              {room("invite")}
+            </Link>
+          ) : <>
           <h2 className="text-xl font-semibold tracking-tight">{t("ask.title")}</h2>
           <p className="text-xs leading-relaxed text-fg-secondary">{t("ask.privacyHint")}</p>
           {session?.actorId ? (
@@ -134,6 +141,7 @@ export default async function HelperPage({ params, searchParams }: Props) {
               <EntryLinks from={ROUTES.helperById(helper.id)} />
             </>
           )}
+          </>}
         </aside>
       </div>
     </main>

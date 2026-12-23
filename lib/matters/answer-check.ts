@@ -242,6 +242,13 @@ export function answerLanguage(text: string): string | null {
   return best![1] >= 8 && best![1] >= 2 * second![1] ? best![0] : null;
 }
 
+/** Pasted letters and in-product actions do not set the conversation language. */
+export function messageLanguage(text: string): string | null {
+  const opening = text.trim().split(/\n\s*\n/, 1)[0] ?? "";
+  if (text.startsWith("Please rewrite the draft '") || /^\s*(?:dear |sehr geehrt|madame,|monsieur,|gentile )/i.test(text)) return null;
+  return answerLanguage(opening) ?? (opening.length <= 160 ? chipsLanguage([opening]) : null);
+}
+
 /**
  * A draft written in a language the reader does not read (live, 6 Dec: an
  * English letter came back in German under an English interface). Allowed: the
@@ -412,7 +419,7 @@ export function answerProblems(
   if (missingDates(text, turn).length > 0) problems.push("unrecorded");
   if (turn.locale) {
     const lang = answerLanguage(text);
-    if (lang && lang !== turn.locale) problems.push("language");
+    if (lang && lang !== (messageLanguage(turn.ownMessage ?? "") ?? turn.locale)) problems.push("language");
   }
   // A Swiss or Liechtenstein matter where the person asks for the rules, or the
   // answer says which law applies: the law itself must be read (live, 7 Dec:
@@ -443,8 +450,8 @@ export function answerProblems(
   // Chips in English on a German page (QA, 17 Dec). The person's own language wins when they wrote in another.
   if (turn.locale && turn.replies?.length) {
     const lang = chipsLanguage(turn.replies);
-    const own = chipsLanguage([turn.ownMessage ?? ""]) ?? answerLanguage(turn.ownMessage ?? "");
-    if (lang && lang !== turn.locale && lang !== own) problems.push("chips");
+    const own = messageLanguage(turn.ownMessage ?? "");
+    if (lang && lang !== (own ?? turn.locale)) problems.push("chips");
   }
   // A draft was asked for and none was written (QA, 17 Dec: four questions, then "I need a few details").
   if (turn.draftAsked && turn.drafted === false) problems.push("undrafted");

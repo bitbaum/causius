@@ -101,7 +101,7 @@ export async function runReview(input: {
 }): Promise<ReviewOutcome> {
   const opened = await openMatter(input.db, input.master, input.matterId, input.sub);
   if (!opened) return { ok: false, error: "not_found" };
-  if (opened.role === "observer") return { ok: false, error: "not_allowed" };
+  if (opened.role === "observer" || opened.sharedRoom) return { ok: false, error: "not_allowed" };
   const models = chainFor(input.byok, input.env);
   if (typeof models === "string") return { ok: false, error: models };
 
@@ -115,6 +115,8 @@ export async function runReview(input: {
   for (const d of docs) {
     const doc = await readDocument(input.db, m, d.id);
     if (!doc) continue;
+    if ((await openMatter(input.db, input.master, m.id, input.sub))?.sharedRoom !== false)
+      return { ok: false, error: "not_allowed" };
     const text = doc.text.slice(0, DOC_CHARS);
     const table: Redaction[] = assignTokens(findPersonalData(text, m.sees === "full" ? view.core.hide : []));
     const hidden = applyRedactions(text, table);

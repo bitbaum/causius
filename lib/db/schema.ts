@@ -1,5 +1,6 @@
 // Accounts: the same tables in every fleet product (@bitbaum/accountkit/auth).
 export * from "@bitbaum/accountkit/auth/schema";
+import { user } from "@bitbaum/accountkit/auth/schema";
 import { sql } from "drizzle-orm";
 import { CREDENTIAL_KINDS, HELPER_KINDS } from "../professions";
 import { bigint, boolean, bigserial, date, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
@@ -26,6 +27,7 @@ export const matters = pgTable(
   {
     id: uuid("id").primaryKey(),
     ownerSub: text("owner_sub").notNull(),
+    roomShared: boolean("room_shared").notNull().default(false),
     /** The matter's data key, sealed with the master key. */
     sealedKey: text("sealed_key").notNull(),
     /** { title, summary, area, facts[], hide[] } */
@@ -47,7 +49,7 @@ export const participants = pgTable(
       .notNull()
       .references(() => matters.id, { onDelete: "cascade" }),
     sub: text("sub").notNull(),
-    role: text("role", { enum: ["owner", "helper", "observer"] }).notNull(),
+    role: text("role", { enum: ["owner", "helper", "counsel", "advisor", "observer"] }).notNull(),
     /** The name this person goes by in this matter. A pseudonym is normal. */
     alias: text("alias").notNull(),
     /**
@@ -58,6 +60,7 @@ export const participants = pgTable(
      */
     sees: text("sees", { enum: ["full", "anonymised"] }).notNull().default("full"),
     addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
+    sealedMemberKey: text("sealed_member_key"),
   },
   (t) => [primaryKey({ columns: [t.matterId, t.sub] }), index("participants_sub_idx").on(t.sub)],
 );
@@ -79,8 +82,9 @@ export const events = pgTable(
     /** A sub, or "agent". */
     actor: text("actor").notNull(),
     sealed: text("sealed").notNull(),
+    dedupeKey: text("dedupe_key"),
   },
-  (t) => [index("events_matter_idx").on(t.matterId, t.id)],
+  (t) => [index("events_matter_idx").on(t.matterId, t.id), uniqueIndex("events_dedupe_idx").on(t.matterId, t.dedupeKey)],
 );
 
 /**
@@ -340,3 +344,30 @@ export const settlementRooms = pgTable(
   },
   (t) => [index("settlement_rooms_status_idx").on(t.status, t.createdAt)],
 );
+
+/** A link identifies a grant. Only its bound AccountKit user may inspect or accept it. */
+export const roomInvites = pgTable("room_invites", {
+  id: uuid("id").primaryKey(),
+  matterId: uuid("matter_id").notNull().references(() => matters.id, { onDelete: "cascade" }),
+  invitee: text("invitee").notNull().references(() => user.id, { onDelete: "cascade" }),
+  helperId: uuid("helper_id").references(() => helpers.id, { onDelete: "set null" }),
+  engagementId: uuid("engagement_id").references(() => engagements.id, { onDelete: "set null" }),
+  role: text("role", { enum: ["advisor", "counsel", "observer"] }).notNull(),
+  status: text("status", { enum: ["pending", "accepted", "removed", "expired"] }).notNull().default("pending"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+}, (t) => [
+  uniqueIndex("room_invites_slot_idx").on(t.matterId).where(sql`status in ('pending', 'accepted')`),
+  index("room_invites_invitee_idx").on(t.invitee),
+]);
+
+/** Events are inserted in the transaction that changes the grant. */
+export const roomAudit = pgTable("room_audit", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  matterId: uuid("matter_id").notNull(),
+  inviteId: uuid("invite_id").notNull(),
+  actor: text("actor").notNull(),
+  action: text("action", { enum: ["invite", "consent", "accept", "remove", "role_change"] }).notNull(),
+  detail: text("detail"),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("room_audit_invite_idx").on(t.inviteId, t.action)]);

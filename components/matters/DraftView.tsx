@@ -90,44 +90,25 @@ export function DraftView({
   const [failed, setFailed] = useState(false);
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
+  const [expanded, setExpanded] = useState(false);
   const [first, ...others] = rewrite?.choices ?? [];
   return (
     <div className="grid gap-1">
-    <details
-      className="group"
-      onToggle={(e) => {
-        if (!e.currentTarget.open || text !== null) return;
-        setFailed(false);
-        load(url).then(setText, () => setFailed(true));
-      }}
-    >
-      <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium">{name}</summary>
-      <div className="mb-2 grid gap-2 border-l-2 border-border-subtle pl-3">
-        {text === null ? (
-          <p className="text-sm text-fg-secondary">{failed ? labels.loadFailed : labels.loading}</p>
-        ) : (
-          <DraftText text={text} />
-        )}
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            className={btnQuiet}
-            disabled={text === null}
-            onClick={async () => setState(await copyText(stripMarkup(text ?? ""), write))}
-          >
-            {labels.copy}
-          </button>
-          <a href={url} className={link}>
-            {labels.download}
-          </a>
-          <span aria-live="polite" className="text-xs text-fg-secondary">
-            {state === "copied" ? labels.copied : state === "failed" ? labels.copyFailed : ""}
-          </span>
-        </div>
-      </div>
-    </details>
+      <div className="flex flex-wrap items-start gap-x-3">
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center text-start font-medium underline-offset-4 hover:underline"
+          aria-expanded={expanded}
+          onClick={() => {
+            setExpanded(!expanded);
+            if (expanded || text !== null) return;
+            setFailed(false);
+            load(url).then(setText, () => setFailed(true));
+          }}
+        >
+          {name}
+        </button>
       {first && (
-        // On the row itself, not inside the collapsed draft (QA, 7 Dec: the button was not seen).
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" lang={first.locale} className={btnQuiet} onClick={first.onClick}>
             {first.label}
@@ -137,7 +118,7 @@ export function DraftView({
               <summary className="inline-flex min-h-11 cursor-pointer list-none items-center px-2 text-xs font-semibold text-fg-secondary [&::-webkit-details-marker]:hidden">
                 {rewrite!.menuLabel}
               </summary>
-              <div className="absolute left-0 top-full z-20 mt-1 grid min-w-48 border border-border bg-surface-overlay p-1">
+              <div className="absolute right-0 top-full z-20 mt-1 grid min-w-48 border border-border bg-surface-overlay p-1">
                 {others.map((c) => (
                   <button key={c.locale} type="button" lang={c.locale} className={`${btnQuiet} justify-start`} onClick={c.onClick}>
                     {c.label}
@@ -146,6 +127,25 @@ export function DraftView({
               </div>
             </details>
           )}
+        </div>
+      )}
+      </div>
+      {expanded && (
+        <div className="mb-2 grid gap-2 border-l-2 border-border-subtle pl-3">
+          {text === null ? (
+            <p className="text-sm text-fg-secondary">{failed ? labels.loadFailed : labels.loading}</p>
+          ) : (
+            <DraftText text={text} />
+          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" className={btnQuiet} disabled={text === null} onClick={async () => setState(await copyText(stripMarkup(text ?? ""), write))}>
+              {labels.copy}
+            </button>
+            <a href={url} className={link}>{labels.download}</a>
+            <span aria-live="polite" className="text-xs text-fg-secondary">
+              {state === "copied" ? labels.copied : state === "failed" ? labels.copyFailed : ""}
+            </span>
+          </div>
         </div>
       )}
     </div>

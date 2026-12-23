@@ -4,9 +4,10 @@ import { z } from "zod";
 import { matterSealer, openMatterKey } from "../crypto";
 import type { Db } from "../db";
 import { engagements, helpers, matters, participants } from "../db/schema";
-import { NotAllowed, readCore, type OpenMatter, type Sees } from "../matters/store";
+import { lockMatter, NotAllowed, readCore, type OpenMatter, type Sees } from "../matters/store";
 import type { HelperKind } from "../professions";
 import { verifyAttestation } from "./attest";
+import { caseSpaceEnabled } from "../matters/room-policy";
 import { anonymiseRequest } from "./request-preview";
 import type { KindLabel } from "./badges";
 import { disclosureFor, helperBySub, kindLabels, publicHelper, Refused } from "./store";
@@ -65,7 +66,7 @@ const iso = (d: Date | string) => (d instanceof Date ? d.toISOString() : d);
 
 /** The owner asks a listed helper to help with their matter. */
 export async function requestHelp(db: Db, m: OpenMatter, ownerSub: string, input: RequestInput): Promise<string> {
-  if (m.role !== "owner") throw new NotAllowed("only the owner brings someone in");
+  if (m.role !== "owner" || m.sharedRoom || caseSpaceEnabled()) throw new NotAllowed("use the room invitation");
   const data = RequestInput.parse(input);
   const helper = await publicHelper(db, data.helperId);
   if (!helper) throw new Refused("helper_unavailable");
@@ -146,7 +147,7 @@ function checkDisclosure(
  * a matter they no longer work on.
  */
 export async function endEngagement(db: Db, m: OpenMatter, engagementId: string): Promise<boolean> {
-  if (m.role !== "owner") throw new NotAllowed("only the owner ends it");
+  if (m.role !== "owner" || m.sharedRoom) throw new NotAllowed("use room access controls");
   if (!z.uuid().safeParse(engagementId).success) return false;
   return db.transaction(async (tx) => {
     const [row] = await tx
@@ -228,6 +229,8 @@ export async function answerRequest(
   // still help: the owner chose them knowing the badge.
   const disclosure = await disclosureFor(db, master, h.id);
   await db.transaction(async (tx) => {
+    const matter = await lockMatter(tx, e.matterId);
+    if (!matter || matter.roomShared) throw new Refused("helper_unavailable");
     const updated = await tx
       .update(engagements)
       .set({
