@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
-    "verify": "pnpm run type-check && pnpm run lint && pnpm run test && node --test scripts/account-mail-maintenance.test.mjs",
+    "verify": "pnpm run type-check && pnpm run lint && pnpm run test && node --test scripts/account-mail-maintenance.test.mjs && design-tokens-brand-check",
     "test": "vitest run",
     "check:analyze": "vitest run --config vitest.live.config.mts live/analyze.live.ts",
     "check:agent": "vitest run --config vitest.live.config.mts live/agent.live.ts",
@@ -19,17 +19,17 @@
   "packageManager": "pnpm@11.25.0",
   "dependencies": {
     "@better-auth/passkey": "^1.7.10",
-    "@bitbaum/accountkit": "^0.35.0",
-    "@bitbaum/ai-kit": "^1.31.0",
-    "@bitbaum/bip-kit": "^0.10.0",
-    "@bitbaum/chatkit": "^0.45.0",
-    "@bitbaum/design-tokens": "^1.7.1",
-    "@bitbaum/limitkit": "^0.2.1",
-    "@bitbaum/mail-kit": "^0.4.0",
-    "@bitbaum/searchkit": "^0.2.3",
+    "@bitbaum/accountkit": "^0.35.1",
+    "@bitbaum/ai-kit": "^1.37.1",
+    "@bitbaum/bip-kit": "^0.12.1",
+    "@bitbaum/chatkit": "^0.50.0",
+    "@bitbaum/design-tokens": "^1.9.1",
+    "@bitbaum/limitkit": "^0.2.2",
+    "@bitbaum/mail-kit": "^0.4.1",
+    "@bitbaum/searchkit": "^0.2.4",
     "better-auth": "^1.7.10",
     "drizzle-orm": "^0.45.4",
-    "listkit": "npm:@bitbaum/listkit@^0.2.2",
+    "listkit": "npm:@bitbaum/listkit@^0.2.3",
     "next": "16.4.6",
     "next-intl": "^4.14.9",
     "pg": "^8.23.1",
@@ -53,5 +53,11 @@
     "typescript": "^6.0.3",
     "vite": "8.3.7",
     "vitest": "^4.1.12"
+  },
+  "bitbaum": {
+    "brand": {
+      "file": "lib/site.ts",
+      "baseline": 370
+    }
   }
 }

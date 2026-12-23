@@ -1,3 +1,4 @@
+import { brand } from "@/lib/site";
 import type { MetadataRoute } from "next";
 
 /**
@@ -8,10 +9,10 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Causius — understand and answer legal letters",
-    short_name: "Causius",
+    name: `${brand.name} — understand and answer legal letters`,
+    short_name: brand.name,
     description:
-      "Causius reads an official letter with you: what it says, what it asks for and by when.",
+      `${brand.name} reads an official letter with you: what it says, what it asks for and by when.`,
     start_url: "/",
     scope: "/",
     display: "standalone",
