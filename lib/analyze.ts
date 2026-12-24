@@ -6,9 +6,10 @@ import {
   complete,
   createHealthTracker,
   freeChain,
+  isPaidProvider,
   linkSeesImages,
+  modelCostAt,
   usableChain,
-  visionProviders,
   type ChatMessage,
   type Env,
   type Link,
@@ -147,9 +148,33 @@ export function buildMessages(request: AnalyzeRequest): ChatMessage[] {
   ];
 }
 
-/** Whether this deployment can analyse anything without the reader's own key. */
+/**
+ * Every link that may run on the deployment's own keys. The money rule: a
+ * person with no plan and no key of their own costs nothing, and there are no
+ * plans yet, so this chain is free for everyone.
+ *
+ * `usableChain` already leaves out vendors that bill. A vendor that routes to
+ * paid and free models alike (OpenRouter) must also name a free one: the env
+ * override CAUSIUS_OPENROUTER_MODELS could otherwise put a billed id here.
+ */
+function freeModels(env: Env): Link[] {
+  return usableChain(freeChain(ENV_PREFIX), env).filter(
+    ({ provider, model }) => !isPaidProvider(provider) && (!provider.routed || modelCostAt(provider, model) === "free"),
+  );
+}
+
+/** `chain` from `model` on; the whole chain when it does not hold that model. */
+function startingAt(model: string | undefined, chain: Link[]): Link[] {
+  // Not ai-kit's chainFrom alone: it PREPENDS an id it does not know, which is how a billed model got in front.
+  return chain.some((l) => l.model === model?.trim()) ? chainFrom(model, chain) : chain;
+}
+
+/**
+ * The chain for a person without their own key. CAUSIUS_MODEL picks where it
+ * starts, among the free models only; anything else in it is ignored.
+ */
 export function freeLinks(env: Env): Link[] {
-  return chainFrom(env.CAUSIUS_MODEL, usableChain(freeChain(ENV_PREFIX), env));
+  return startingAt(env.CAUSIUS_MODEL, freeModels(env));
 }
 
 /** One model the picker may offer: an id, who serves it, and whether it can read a photo. */
@@ -161,7 +186,7 @@ export interface OfferedModel {
 
 /** The free models this deployment can reach right now, for the model picker. */
 export function offeredModels(env: Env): OfferedModel[] {
-  return usableChain(freeChain(ENV_PREFIX), env).map((link) => ({
+  return freeModels(env).map((link) => ({
     id: link.model,
     provider: link.provider.id,
     sees: linkSeesImages(link),
@@ -174,8 +199,8 @@ export function offeredModels(env: Env): OfferedModel[] {
  * offers counts: an unknown id is an injection, not a preference.
  */
 export function freeLinksFor(env: Env, model?: string): Link[] {
-  const chain = freeLinks(env);
-  return model && chain.some((l) => l.model === model) ? chainFrom(model, chain) : chain;
+  const all = freeModels(env);
+  return model && all.some((l) => l.model === model) ? startingAt(model, all) : freeLinks(env);
 }
 
 /**
@@ -185,7 +210,7 @@ export function freeLinksFor(env: Env, model?: string): Link[] {
 export function freeAvailability(env: Env): { text: boolean; photo: boolean } {
   return {
     text: freeLinks(env).length > 0,
-    photo: usableChain(visionProviders(freeChain(ENV_PREFIX)), env).length > 0,
+    photo: freeModels(env).some((link) => linkSeesImages(link) === "yes"),
   };
 }
 

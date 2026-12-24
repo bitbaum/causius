@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, gt, inArray, lte, ne, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Locale } from "../../i18n/routing";
 import { matterSealer, openMatterKey, wrapMemberKey } from "../crypto";
@@ -69,30 +69,36 @@ export async function inviteToRoom(
       ? await tx.select().from(helpers).where(and(eq(helpers.id, target.helperId), eq(helpers.status, "listed")))
       : [];
     if ("helperId" in target && !profile) throw new Refused("invite_unavailable");
+    const address = "email" in target ? target.email.toLowerCase() : null;
     const [account] = await tx.select({ id: user.id, email: user.email }).from(user)
-      .where(and(eq(user.emailVerified, true), profile ? eq(user.id, profile.sub) : sql`lower(${user.email}) = ${"email" in target ? target.email.toLowerCase() : ""}`));
-    if (!account || account.id === client) throw new Refused("invite_unavailable");
-    const [known] = profile ? [profile] : await tx.select().from(helpers).where(eq(helpers.sub, account.id));
+      .where(and(eq(user.emailVerified, true), profile ? eq(user.id, profile.sub) : sql`lower(${user.email}) = ${address}`));
+    // An address with no account yet is invited all the same, and the answer is
+    // the same: whether somebody has an account here is not for the client to learn.
+    const email = account?.email ?? address;
+    if (!email || account?.id === client) throw new Refused("invite_unavailable");
+    const [known] = profile ? [profile] : account ? await tx.select().from(helpers).where(eq(helpers.sub, account.id)) : [];
+    const bound = account ? { invitee: account.id, inviteeEmail: null } : { invitee: null, inviteeEmail: email };
     const badge = await registered(tx, known?.id ?? null, now);
     const role: InvitedRole = input.observer ? "observer" : badge.badge === "checked" ? "counsel" : "advisor";
     await tx.update(roomInvites).set({ status: "expired" })
       .where(and(eq(roomInvites.matterId, matterId), eq(roomInvites.status, "pending"), lte(roomInvites.expiresAt, now)));
     const existing = await currentInvite(tx, matterId);
-    if (existing?.status === "pending" && existing.invitee === account.id && existing.role === role)
-      return { id: existing.id, email: account.email };
+    if (existing?.status === "pending" && existing.invitee === bound.invitee && existing.inviteeEmail === bound.inviteeEmail && existing.role === role)
+      return { id: existing.id, email };
     if (existing || await hasLegacySharing(tx, matterId)) throw new Refused("room_full");
     const id = randomUUID();
-    await tx.insert(roomInvites).values({ id, matterId, invitee: account.id, helperId: known?.id, role, expiresAt: new Date(now.getTime() + WEEK) });
+    await tx.insert(roomInvites).values({ id, matterId, ...bound, helperId: known?.id, role, expiresAt: new Date(now.getTime() + WEEK) });
     await audit(tx, { id, matterId }, client, "invite", role);
     await audit(tx, { id, matterId }, client, "consent", `${CONSENT_VERSION}:${input.locale}`);
-    return { id, email: account.email };
+    return { id, email };
   });
 }
 
 async function pendingFor(db: Query, inviteId: string, sub: string, now: Date): Promise<Invite | undefined> {
   const [invite] = await db.select({ invite: roomInvites }).from(roomInvites)
-    .innerJoin(user, eq(user.id, roomInvites.invitee))
-    .where(and(eq(roomInvites.id, inviteId), eq(roomInvites.invitee, sub), eq(user.emailVerified, true),
+    .innerJoin(user, and(eq(user.id, sub), eq(user.emailVerified, true)))
+    .where(and(eq(roomInvites.id, inviteId),
+      or(eq(roomInvites.invitee, sub), and(isNull(roomInvites.invitee), eq(roomInvites.inviteeEmail, sql`lower(${user.email})`))),
       eq(roomInvites.status, "pending"), gt(roomInvites.expiresAt, now)));
   return invite?.invite;
 }
@@ -148,7 +154,7 @@ export async function acceptRoomInvite(db: Db, master: Buffer, inviteId: string,
       sealedMemberKey: wrapMemberKey(master, key, matter.id, sub),
     });
     await tx.update(matters).set({ roomShared: true, updatedAt: now }).where(eq(matters.id, matter.id));
-    await tx.update(roomInvites).set({ status: "accepted", engagementId }).where(eq(roomInvites.id, invite.id));
+    await tx.update(roomInvites).set({ status: "accepted", invitee: sub, inviteeEmail: null, engagementId }).where(eq(roomInvites.id, invite.id));
     await audit(tx, invite, sub, "accept");
     await audit(tx, invite, matter.ownerSub, "role_change", invite.role);
     return matter.id;
@@ -161,9 +167,11 @@ export async function removeRoomInvite(db: Db, matterId: string, inviteId: strin
     const matter = await lockMatter(tx, matterId);
     const invite = await currentInvite(tx, matterId);
     if (!matter || matter.ownerSub !== client || !invite || invite.id !== inviteId || invite.invitee === client) return false;
-    await tx.delete(participants).where(and(
-      eq(participants.matterId, matterId), eq(participants.sub, invite.invitee), ne(participants.role, "owner"),
-    ));
+    if (invite.invitee) {
+      await tx.delete(participants).where(and(
+        eq(participants.matterId, matterId), eq(participants.sub, invite.invitee), ne(participants.role, "owner"),
+      ));
+    }
     if (invite.engagementId) {
       await tx.update(engagements).set({ status: "ended", decidedAt: now }).where(eq(engagements.id, invite.engagementId));
     }
@@ -183,7 +191,7 @@ export async function roomState(db: Db, master: Buffer, id: string, sub: string,
   const row = await currentInvite(db, id);
   const invite = row?.status === "pending" && row.expiresAt <= now ? undefined : row;
   let member: RoomMember | undefined;
-  if (invite?.status === "accepted") {
+  if (invite?.status === "accepted" && invite.invitee) {
     const [p] = await db.select({ alias: participants.alias }).from(participants)
       .where(and(eq(participants.matterId, id), eq(participants.sub, invite.invitee)));
     if (p) {

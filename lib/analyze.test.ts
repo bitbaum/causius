@@ -1,3 +1,4 @@
+import type { Env } from "@bitbaum/ai-kit";
 import { describe, expect, it } from "vitest";
 import {
   AnalyzeRequestSchema,
@@ -7,6 +8,8 @@ import {
   extractJson,
   freeAvailability,
   freeLinks,
+  freeLinksFor,
+  offeredModels,
 } from "./analyze";
 
 const request = (over: Record<string, unknown> = {}) =>
@@ -136,6 +139,57 @@ describe("freeAvailability", () => {
     expect(urls.slice(firstOpenRouter).every((u) => u.includes("openrouter.ai"))).toBe(true);
   });
 });
+
+describe("the money rule: our keys serve free models only", () => {
+  const env = { GROQ_API_KEY: "k", OPENROUTER_API_KEY: "k" };
+  const ids = (e: Env, model?: string) => freeLinksFor(e, model).map((l) => l.model);
+  const PAID = "anthropic/claude-opus-latest";
+
+  it("ignores a billed or unknown CAUSIUS_MODEL, and starts at a free one", () => {
+    const chain = ids(env);
+    for (const model of [PAID, "google/gemma-4-26b-a4b-it", "not-a-model"]) {
+      expect(ids({ ...env, CAUSIUS_MODEL: model })).toEqual(chain);
+      expect(freeLinks({ OPENROUTER_API_KEY: "k", CAUSIUS_MODEL: model }).every((l) => l.model.endsWith("free"))).toBe(true);
+    }
+    const free = chain.at(-2)!;
+    expect(ids({ ...env, CAUSIUS_MODEL: free })[0]).toBe(free);
+  });
+
+  it("drops a billed id from the OpenRouter override, for the chain, the picker and photos", () => {
+    const e = { OPENROUTER_API_KEY: "k", CAUSIUS_OPENROUTER_MODELS: `${PAID},cohere/north-mini-code:free` };
+    expect(ids(e)).toEqual(["cohere/north-mini-code:free"]);
+    expect(offeredModels(e).map((m) => m.id)).toEqual(["cohere/north-mini-code:free"]);
+    expect(freeAvailability(e)).toEqual({ text: true, photo: false });
+    expect(ids({ OPENROUTER_API_KEY: "k", CAUSIUS_OPENROUTER_MODELS: PAID })).toEqual([]);
+  });
+
+  it("ignores a model the browser sent that is not free here, even when the operator named it", () => {
+    expect(ids(env, PAID)).toEqual(ids(env));
+    expect(ids({ ...env, CAUSIUS_MODEL: PAID }, PAID)).toEqual(ids(env));
+  });
+
+  it("lets the browser pick a free model that comes before CAUSIUS_MODEL", () => {
+    const [first, ...rest] = ids(env);
+    expect(ids({ ...env, CAUSIUS_MODEL: rest.at(-1) }, first)[0]).toBe(first);
+  });
+
+  it("never sends a billed model to a vendor from the quick check", async () => {
+    const { impl, bodies } = recording();
+    await analyzeLetter(request(), { env: { ...env, CAUSIUS_MODEL: PAID, CAUSIUS_OPENROUTER_MODELS: PAID }, fetchImpl: impl });
+    expect(bodies.length).toBeGreaterThan(0);
+    expect(bodies.some((b) => b.includes(PAID))).toBe(false);
+  });
+});
+
+/** A vendor that refuses every call, so the whole chain is walked. */
+function recording() {
+  const bodies: string[] = [];
+  const impl: typeof fetch = async (_url, init) => {
+    bodies.push(String(init?.body ?? ""));
+    return new Response("{}", { status: 404 });
+  };
+  return { impl, bodies };
+}
 
 describe("reading the reply", () => {
   it("finds the JSON in a reply wrapped in prose or a code fence", () => {

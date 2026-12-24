@@ -246,7 +246,7 @@ export function MatterWorkspace({ id, me, selectedHelper }: { id: string; me: st
         {isOwner && <JurisdictionPicker id={id} matter={m} onDone={refresh} />}
         {m.core.summary && <p className={summaryText}>{m.core.summary}</p>}
 
-        {room && (isOwner || room.member) && <CaseSpace id={id} state={room} client={isOwner} selectedHelper={selectedHelper} onChange={refresh} />}
+        {room && (isOwner || room.member) && <CaseSpace id={id} state={room} client={isOwner} selectedHelper={selectedHelper} quiet={canAskAI && Boolean(draftReply)} onChange={refresh} />}
 
         <div className="mt-8">
           <ChatThread

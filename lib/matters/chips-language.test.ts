@@ -44,7 +44,10 @@ describe("round 5 item 2: Rewrite in <language> sits beside every draft", () => 
     const choices = rewriteChoices("Reply", locale, () => {}, () => label.replace("{language}", "X"));
     const html = renderToStaticMarkup(createElement(DraftView, { name: "Reply", url: "/d", labels, rewrite: { menuLabel: "Language", choices } }));
     expect(html).toContain(label.replace("{language}", "X"));
-    // The first choice is on the row, outside the collapsed <details> that holds the text.
-    expect(html.indexOf(label.replace("{language}", "X"))).toBeGreaterThan(html.indexOf("</details>"));
+    // Shown while the draft is closed, right after its name, and not inside the menu of other languages.
+    expect(html).toContain('aria-expanded="false"');
+    const at = html.indexOf(label.replace("{language}", "X"));
+    expect(at).toBeGreaterThan(html.indexOf("Reply"));
+    expect(at).toBeLessThan(html.indexOf("<details"));
   });
 });

@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { z } from "zod";
 import { RoomInviteAcceptance } from "@/components/matters/CaseSpace";
-import { Link } from "@/i18n/navigation";
-import { btnPrimary, shell } from "@/components/ui";
+import { EntryLinks } from "@/components/site/EntryLinks";
+import { shell } from "@/components/ui";
 import { toLocale } from "@/i18n/routing";
 import { auth } from "@/lib/auth";
 import { dbConfigured, getDb } from "@/lib/db";
@@ -25,7 +25,7 @@ export default async function RoomInvitePage({ params }: { params: Promise<{ loc
       <main className={`${shell} grid gap-4 py-10`}>
         <h1 className="headline text-3xl">{t("invitation")}</h1>
         <p>{t("signIn")}</p>
-        <Link href={{ pathname: ROUTES.signIn, query: { from: ROUTES.roomInvite(id) } }} className={`${btnPrimary} justify-self-start`}>{t("signInAction")}</Link>
+        <EntryLinks from={ROUTES.roomInvite(id)} />
       </main>
     );
   }

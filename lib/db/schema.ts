@@ -349,7 +349,10 @@ export const settlementRooms = pgTable(
 export const roomInvites = pgTable("room_invites", {
   id: uuid("id").primaryKey(),
   matterId: uuid("matter_id").notNull().references(() => matters.id, { onDelete: "cascade" }),
-  invitee: text("invitee").notNull().references(() => user.id, { onDelete: "cascade" }),
+  /** The one account this invite is for. Null only until the invited address signs up. */
+  invitee: text("invitee").references(() => user.id, { onDelete: "cascade" }),
+  /** Set when no account had the address yet: only an account that has VERIFIED it may open the invite. */
+  inviteeEmail: text("invitee_email"),
   helperId: uuid("helper_id").references(() => helpers.id, { onDelete: "set null" }),
   engagementId: uuid("engagement_id").references(() => engagements.id, { onDelete: "set null" }),
   role: text("role", { enum: ["advisor", "counsel", "observer"] }).notNull(),

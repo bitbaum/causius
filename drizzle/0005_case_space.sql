@@ -11,7 +11,8 @@ CREATE TABLE "room_audit" (
 CREATE TABLE "room_invites" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"matter_id" uuid NOT NULL,
-	"invitee" text NOT NULL,
+	"invitee" text,
+	"invitee_email" text,
 	"helper_id" uuid,
 	"engagement_id" uuid,
 	"role" text NOT NULL,

@@ -73,34 +73,21 @@ export function todayInLetterHead(body: string, today: string): string {
   return lines.join("\n");
 }
 
-/** Sender placeholders: the person's own name and address, which the model never knows. */
+/** Placeholders for the sender's own name, which the model never knows. */
 const SENDER_NAME = /\[(?:your[\s_-]+(?:full[\s_-]+)?name|name|ihr(?:e)?[\s_-]+(?:vollständiger[\s_-]+)?name|votre[\s_-]+nom(?:[\s_-]+complet)?|il[\s_-]+suo[\s_-]+nome|(?:la[\s_-]+)?sua[\s_-]+firma|your[\s_-]+signature)\]/giu;
-const SENDER_ADDRESS =
-  /\[(?:your[\s_-]+(?:(?:street|postal|full)[\s_-]+)?address|address|your[\s_-]+(?:city|postcode|zip(?:[\s_-]+code)?|phone(?:[\s_-]+number)?|e-?mail(?:[\s_-]+address)?|contact[\s_-]+details)|ihre?[\s_-]+(?:adresse|anschrift|telefonnummer|e-?mail(?:-adresse)?)|votre[\s_-]+(?:adresse|téléphone|e-?mail|courriel)|il[\s_-]+suo[\s_-]+(?:indirizzo|telefono|e-?mail))\]/giu;
 
 /**
- * Sender placeholders replaced: the name with the account name when the turn
- * knows it, address lines dropped. Redaction tokens ([NAME-1]) are not
- * placeholders and stay: they are restored. A salutation line is never touched.
+ * The sender's name filled in when the turn knows it. Everything the person has
+ * not given stays a visible [placeholder] (round 5, item 3): deleting it left
+ * "My name is and my address is ." in the stored letter. Redaction tokens
+ * ([NAME-1]) are not placeholders and are restored elsewhere. A salutation
+ * line is never touched.
  */
 export function fillSender(body: string, ownerName: string | undefined): string {
-  const name = ownerName?.trim() ?? "";
-  const out: string[] = [];
-  for (const line of body.split("\n")) {
-    if (SALUTATION.test(line)) {
-      out.push(line);
-      continue;
-    }
-    const had = SENDER_NAME.test(line) || SENDER_ADDRESS.test(line);
-    SENDER_NAME.lastIndex = 0;
-    SENDER_ADDRESS.lastIndex = 0;
-    if (!had) {
-      out.push(line);
-      continue;
-    }
-    const filled = line.replace(SENDER_ADDRESS, "").replace(SENDER_NAME, name).replace(/\s{2,}/g, " ").trimEnd();
-    // A line that held only placeholders (and punctuation) goes when nothing is left of it.
-    if (/[\p{L}\p{N}]/u.test(filled)) out.push(filled.replace(/^[\s,;]+/, ""));
-  }
-  return out.join("\n").replace(/\n{3,}/g, "\n\n").replace(/^\s*\n/, "").trimEnd();
+  const name = ownerName?.trim();
+  if (!name) return body;
+  return body
+    .split("\n")
+    .map((line) => (SALUTATION.test(line) ? line : line.replace(SENDER_NAME, () => name)))
+    .join("\n");
 }

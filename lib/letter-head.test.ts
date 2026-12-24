@@ -29,14 +29,13 @@ describe("todayInLetterHead (item 3a)", () => {
 
 describe("fillSender (item 3b)", () => {
   const body = "Dear Sir or Madam,\n\nPlease explain the charge.\n\nThank you; I am happy to discuss this in a short call.\n\nKind regards\n[Your Name]\n[Your Address]";
-  it("signs with the account name and drops the address lines", () => {
-    expect(fillSender(body, "Andrew Example")).toBe("Dear Sir or Madam,\n\nPlease explain the charge.\n\nThank you; I am happy to discuss this in a short call.\n\nKind regards\nAndrew Example");
-  });
-  it("with no name known, ends with the bare closing", () => {
-    expect(fillSender(body, undefined)).toBe("Dear Sir or Madam,\n\nPlease explain the charge.\n\nThank you; I am happy to discuss this in a short call.\n\nKind regards");
-    expect(fillSender("[Ihr Name]\n[Ihre Adresse]\n\nSehr geehrte Damen und Herren\n\nText.\n\nFreundliche Grüsse\n[Ihr Name]", undefined)).toBe("Sehr geehrte Damen und Herren\n\nText.\n\nFreundliche Grüsse");
+  it("signs with the account name and keeps the address as a visible placeholder", () => {
+    expect(fillSender(body, "Andrew Example")).toBe(body.replace("[Your Name]", "Andrew Example"));
     expect(fillSender("Cordialement,\n[Votre nom]", "Anne")).toBe("Cordialement,\nAnne");
-    expect(fillSender("Cordiali saluti\n[Il suo nome]\n[Il suo indirizzo]\n[YOUR-NAME]", undefined)).toBe("Cordiali saluti");
+  });
+  it("with no name known, leaves every placeholder for the person to fill (round 5, item 3)", () => {
+    for (const text of [body, "My name is [your name] and my address is [your address].", "[Ihr Name]\n[Ihre Adresse]\n\nSehr geehrte Damen und Herren"])
+      expect(fillSender(text, undefined)).toBe(text);
   });
   it("keeps redaction tokens, which are restored later", () => {
     const tokens = "Kind regards\n[NAME-1]\n[ADDRESS-1]";

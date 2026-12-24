@@ -31,11 +31,13 @@ function Badge({ badge, role }: { badge: RoomBadge; role: InvitedRole }) {
   );
 }
 
-export function CaseSpace({ id, state, selectedHelper, client, onChange }: {
+export function CaseSpace({ id, state, selectedHelper, client, quiet = false, onChange }: {
   id: string;
   state: RoomState;
   selectedHelper?: { id: string; name: string };
   client: boolean;
+  /** Another button on the page is the obvious next one ("Draft reply"). */
+  quiet?: boolean;
   onChange: () => Promise<void>;
 }) {
   const t = useTranslations("CaseSpace");
@@ -111,7 +113,7 @@ export function CaseSpace({ id, state, selectedHelper, client, onChange }: {
         </button>
       )}
       {state.canInvite && !form && (
-        <button type="button" className={`${btnPrimary} justify-self-start`} onClick={() => setForm(true)}>{t("invite")}</button>
+        <button type="button" className={`${quiet ? btnQuiet : btnPrimary} justify-self-start`} onClick={() => setForm(true)}>{t("invite")}</button>
       )}
       {state.canInvite && form && (
         <form className="grid max-w-prose gap-3 text-sm" onSubmit={submit}>
@@ -128,6 +130,7 @@ export function CaseSpace({ id, state, selectedHelper, client, onChange }: {
           )}
           <p>{t("access")}</p>
           <p className="text-fg-secondary">{t("outsideConsent")}</p>
+          <p className="text-fg-secondary">{t("afterJoining")}</p>
           <label className="flex min-h-11 items-start gap-2">
             <input className="mt-1 h-5 w-5 shrink-0" type="checkbox" name="consent" required />
             {t("consent")}

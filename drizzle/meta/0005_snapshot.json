@@ -1108,7 +1108,13 @@
           "name": "invitee",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
+        },
+        "invitee_email": {
+          "name": "invitee_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "helper_id": {
           "name": "helper_id",

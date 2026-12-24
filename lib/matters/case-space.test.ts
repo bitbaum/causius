@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
 import type { Db } from "../db";
 import { helpers, participants, roomAudit, roomInvites, user } from "../db/schema";
 import { openMemberKey } from "../crypto";
+import { reviewCredential, saveHelper, submitCredential } from "../helpers/store";
 import { MASTER, testDb } from "../test/db";
 import { scriptedModel } from "../test/scripted";
 import { runTurn } from "./agent";
@@ -45,6 +48,7 @@ describe("flagged dispute room", () => {
     const model = scriptedModel([{ text: "I can help review the invoice." }]);
     expect(await runTurn({ db, master: MASTER, matterId: id, sub: client, text: "I received an invoice.",
       env: { GROQ_API_KEY: "fixture" }, fetchImpl: model.impl })).toMatchObject({ ok: true });
+    const asked = model.seen.length;
     expect(await roomState(db, MASTER, id, client)).toMatchObject({ canInvite: true, shared: false });
     expect(await loadMatter(db, MASTER, id, stranger)).toBeNull();
 
@@ -70,7 +74,7 @@ describe("flagged dispute room", () => {
     });
     expect(await runTurn({ db, master: MASTER, matterId: id, sub: client, text: "Read this",
       env: { GROQ_API_KEY: "fixture" }, fetchImpl: model.impl })).toEqual({ ok: false, error: "not_allowed" });
-    expect(model.seen).toHaveLength(1);
+    expect(model.seen).toHaveLength(asked);
 
     const openedClient = (await openMatter(db, MASTER, id, client))!;
     const openedAdvisor = (await openMatter(db, MASTER, id, advisor))!;
@@ -91,6 +95,34 @@ describe("flagged dispute room", () => {
     await expect(db.delete(roomAudit).where(eq(roomAudit.inviteId, invitation.id))).rejects.toThrow();
   });
 
+  it("brings in a register-checked lawyer as counsel, with the register, the date and their name for the client only", async () => {
+    vi.stubEnv("CAUSIUS_CASE_SPACE", "1");
+    const lawyer = "room-lawyer";
+    await db.insert(user).values({ id: lawyer, name: "Fixture account", email: "lawyer@example.invalid", emailVerified: true });
+    const helperId = await saveHelper(db, lawyer, { kind: "lawyer", name: "Advocata Nord", jurisdictions: ["CH-ZH"], languages: ["de"], status: "listed" });
+    const credentialId = await submitCredential(db, MASTER, lawyer, {
+      jurisdiction: "CH-ZH", legalName: "Anna Beispiel", registerNumber: "ZH-0000", registerUrl: "https://register.example/anna",
+    });
+    await reviewCredential(db, MASTER, "room-reviewer", credentialId, { action: "verify" });
+    const id = await create();
+    const invite = (await inviteToRoom(db, id, client, { ...consent, target: { helperId } }))!;
+    expect(await previewRoomInvite(db, invite.id, lawyer)).toMatchObject({ role: "counsel", badge: { badge: "checked", jurisdiction: "CH-ZH" } });
+    // A mandate needs an account with two-step verification.
+    await expect(acceptRoomInvite(db, MASTER, invite.id, lawyer)).rejects.toMatchObject({ code: "two_factor_required" });
+    await db.update(user).set({ twoFactorEnabled: true }).where(eq(user.id, lawyer));
+    expect(await acceptRoomInvite(db, MASTER, invite.id, lawyer)).toBe(id);
+    const seen = (await roomState(db, MASTER, id, client))!;
+    expect(seen.member).toMatchObject({ role: "counsel", legalName: "Anna Beispiel", badge: { badge: "checked", jurisdiction: "CH-ZH", date: expect.any(String) } });
+    expect(JSON.stringify(await roomState(db, MASTER, id, lawyer))).not.toContain("Anna Beispiel");
+  });
+
+  it("words the two badges exactly as the legal review requires", () => {
+    expect(en.CaseSpace.advisorNotice).toBe("Legal advisor, not a lawyer. Cannot represent you in court. Not bound by lawyer secrecy.");
+    expect(en.CaseSpace.registered).toBe("Registered lawyer, {register}, checked {date}");
+    // Never a lawyer's title for someone who is not one.
+    expect(de.CaseSpace.advisorNotice).not.toMatch(/\b(Rechts)?Anw[aä]lt(in)?\b/);
+  });
+
   it("records explicit consent, enforces one invitation and gives an observer read-only access", async () => {
     vi.stubEnv("CAUSIUS_CASE_SPACE", "1");
     const id = await create();
@@ -105,6 +137,35 @@ describe("flagged dispute room", () => {
     expect(await acceptRoomInvite(db, MASTER, invite.id, stranger)).toBe(id);
     expect(await loadMatter(db, MASTER, id, stranger)).toMatchObject({ role: "observer" });
     expect(await postRoomMessage(db, MASTER, id, stranger, "Cannot write")).toBe("not_allowed");
+  });
+
+  it("invites an address with no account yet, for the account that verifies that address and no other", async () => {
+    vi.stubEnv("CAUSIUS_CASE_SPACE", "1");
+    const id = await create();
+    const invite = (await inviteToRoom(db, id, client, { ...consent, target: { email: "New.Advisor@example.invalid" } }))!;
+    expect(invite.email).toBe("new.advisor@example.invalid");
+    // Asking again is the same invite, not a second one.
+    expect((await inviteToRoom(db, id, client, { ...consent, target: { email: "new.advisor@example.invalid" } }))!.id).toBe(invite.id);
+    expect(await acceptRoomInvite(db, MASTER, invite.id, stranger)).toBeNull();
+    const late = "room-late";
+    await db.insert(user).values({ id: late, name: "Fixture account", email: "new.advisor@example.invalid", emailVerified: false });
+    expect(await previewRoomInvite(db, invite.id, late)).toBeNull();
+    expect(await acceptRoomInvite(db, MASTER, invite.id, late)).toBeNull();
+    await db.update(user).set({ emailVerified: true }).where(eq(user.id, late));
+    expect(await acceptRoomInvite(db, MASTER, invite.id, late)).toBe(id);
+    const [row] = await db.select().from(roomInvites).where(eq(roomInvites.id, invite.id));
+    expect(row).toMatchObject({ invitee: late, inviteeEmail: null, status: "accepted" });
+    expect(await removeRoomInvite(db, id, invite.id, client)).toBe(true);
+    expect(await loadMatter(db, MASTER, id, late)).toBeNull();
+  });
+
+  it("refuses the client's own address and withdraws an invite nobody has opened", async () => {
+    vi.stubEnv("CAUSIUS_CASE_SPACE", "1");
+    const id = await create();
+    await expect(inviteToRoom(db, id, client, { ...consent, target: { email: `${client}@example.invalid` } })).rejects.toMatchObject({ code: "invite_unavailable" });
+    const invite = (await inviteToRoom(db, id, client, { ...consent, target: { email: "nobody@example.invalid" } }))!;
+    expect(await removeRoomInvite(db, id, invite.id, client)).toBe(true);
+    expect(await roomState(db, MASTER, id, client)).toMatchObject({ pending: false, canInvite: true });
   });
 
   it("leaves ordinary matters unchanged with the flag off", async () => {
