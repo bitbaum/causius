@@ -185,4 +185,73 @@ export async function run({ page, base, userId }) {
       `PASS actual Causius matter workspace at ${width}px: upward scroll, working status and completed answer${width === 390 ? ", touch swipe" : ""}`,
     );
   }
+  await checkDraftAndRoom({ page, base, userId, matter });
+}
+
+/**
+ * On the rendered page: "Rewrite in <language>" sits beside a closed draft, and
+ * the dispute room (off in production) shows its one next button, at phone and
+ * desktop width. The marketplace shows its pillars in every language.
+ */
+async function checkDraftAndRoom({ page, base, userId, matter }) {
+  const id = "draft-room-regression";
+  const at = new Date().toISOString();
+  await page.route(`**/api/matters/${id}`, (route) =>
+    route.fulfill({
+      json: {
+        matter: {
+          ...matter,
+          id,
+          events: matter.events.slice(0, 1),
+          participants: [{ sub: userId, role: "owner", alias: "Owner" }],
+          documents: [
+            { id: "draft-1", name: "Synthetic reply", mime: "text/plain", origin: "draft", size: 10, createdAt: at },
+          ],
+        },
+        room: { pending: false, canInvite: true, shared: false },
+        turn: null,
+      },
+    }),
+  );
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(`${base}/de/matters/${id}`);
+    const rewrite = page.getByRole("button", { name: /^Auf Deutsch umschreiben$/ });
+    const invite = page.getByRole("button", { name: "Fachperson einladen", exact: true });
+    for (const [what, button] of [["rewrite", rewrite], ["invite", invite]]) {
+      await button.waitFor();
+      await button.scrollIntoViewIfNeeded();
+      const box = await button.boundingBox();
+      assert.ok(
+        box && box.x >= 0 && box.x + box.width <= width,
+        `Causius ${width}: the ${what} button is inside the screen`,
+      );
+    }
+    assert.equal(
+      await page.getByRole("button", { name: "Synthetic reply", exact: true }).getAttribute("aria-expanded"),
+      "false",
+      `Causius ${width}: the rewrite button shows while the draft is closed`,
+    );
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      `Causius ${width}: no sideways scroll`,
+    );
+    assert.ok(
+      !/Switzerland/i.test(await page.locator("main").innerText()),
+      `Causius ${width}: the jurisdiction is named in German`,
+    );
+    console.log(`PASS draft row and dispute room at ${width}px`);
+  }
+  const pillars = {
+    en: "Open access, verifiable trust.",
+    de: "Offener Zugang, prüfbares Vertrauen.",
+    fr: "Accès ouvert, confiance vérifiable.",
+    it: "Accesso aperto, fiducia verificabile.",
+  };
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [locale, title] of Object.entries(pillars)) {
+    await page.goto(`${base}/${locale}/helpers`);
+    await page.getByRole("heading", { name: title, exact: true }).waitFor();
+  }
+  console.log("PASS marketplace pillars in four languages");
 }
