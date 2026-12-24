@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { answerProblems, chipsLanguage, repairPrompt } from "./answer-check";
 import { DraftView, rewriteChoices } from "../../components/matters/DraftView";
-import { jurisdictionLabel } from "../jurisdictions";
+import { jurisdictionLabel, placeLabel } from "../jurisdictions";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
@@ -34,6 +34,13 @@ describe("round 5 item 2: the suggested replies follow the page language", () =>
     expect(jurisdictionLabel("CH", "de")).toBe("Schweiz");
     expect(jurisdictionLabel("CH", "fr")).toBe("Suisse");
     expect(jurisdictionLabel("CH", "it")).toBe("Svizzera");
+  });
+  it("a place the model wrote in English is named in the page language, and one we do not know stays as written", () => {
+    expect(placeLabel("SWITZERLAND", "de")).toBe("Schweiz");
+    expect(placeLabel("Switzerland", "fr")).toBe("Suisse");
+    expect(placeLabel("Switzerland", "it")).toBe("Svizzera");
+    expect(placeLabel("Atlantis", "de")).toBe("Atlantis");
+    expect(placeLabel(null, "de")).toBe("");
   });
 });
 

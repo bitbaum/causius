@@ -594,7 +594,7 @@
       "bad_own_model": "Check your saved model settings.",
       "offline": "Connection lost. Send again to retry.",
       "not_allowed": "You can read this matter, not change it.",
-      "unknown": "That turn did not complete. Try again.",
+      "unknown": "Not completed. Try again.",
       "stopped": "Stopped before saving. Send again to retry.",
       "interrupted": "Interrupted. Send again."
     },

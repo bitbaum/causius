@@ -5,6 +5,7 @@ import { useState } from "react";
 import { btnPrimary, btnQuiet, card, link, shell } from "@/components/ui";
 import { Link, useRouter } from "@/i18n/navigation";
 import { daysUntil, formatDate, parseCase } from "@/lib/case";
+import { placeLabel } from "@/lib/jurisdictions";
 import { ROUTES } from "@/lib/routes";
 import { saveCase, useCases, useHydrated, useToday } from "@/lib/store";
 
@@ -78,7 +79,7 @@ export default function CasesPage() {
         {cases.map((c) => {
           const days = c.deadline && today ? daysUntil(c.deadline, today) : null;
           const done = c.asks.filter((a) => a.done).length;
-          const origin = [c.authority, c.jurisdiction].filter(Boolean).join(" · ");
+          const origin = [c.authority, placeLabel(c.jurisdiction, locale)].filter(Boolean).join(" · ");
           return (
             <li key={c.id}>
               <Link

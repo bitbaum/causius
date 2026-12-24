@@ -154,6 +154,11 @@ export function jurisdictionLabel(code: string | null | undefined, locale: strin
   return sub ? `${marketOf(code)?.regions[code] ?? sub}, ${countryName}` : countryName;
 }
 
+/** A place written in free text, named in the reader's language when it is one of the markets; the text itself otherwise. */
+export function placeLabel(text: string | null | undefined, locale: string): string {
+  return jurisdictionLabel(jurisdictionFromText(text), locale) || (text ?? "");
+}
+
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const names = (code: string) =>
   ["en", "de", "fr", "it"].map((l) => new Intl.DisplayNames([l], { type: "region" }).of(code) ?? code);
