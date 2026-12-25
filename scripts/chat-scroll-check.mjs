@@ -189,7 +189,8 @@ export async function run({ page, base, userId }) {
 }
 
 /**
- * On the rendered page: "Rewrite in <language>" sits beside a closed draft, and
+ * On the rendered page: "Rewrite in <language>" sits beside a closed draft and
+ * never offers the draft's own language (one English, one German draft), and
  * the dispute room (off in production) shows its one next button, at phone and
  * desktop width. The marketplace shows its pillars in every language.
  */
@@ -205,7 +206,8 @@ async function checkDraftAndRoom({ page, base, userId, matter }) {
           events: matter.events.slice(0, 1),
           participants: [{ sub: userId, role: "owner", alias: "Owner" }],
           documents: [
-            { id: "draft-1", name: "Synthetic reply", mime: "text/plain", origin: "draft", size: 10, createdAt: at },
+            { id: "draft-1", name: "Synthetic reply", mime: "text/plain", origin: "draft", language: "en", size: 10, createdAt: at },
+            { id: "draft-2", name: "Synthetische Antwort", mime: "text/plain", origin: "draft", language: "de", size: 10, createdAt: at },
           ],
         },
         room: { pending: false, canInvite: true, shared: false },
@@ -217,8 +219,9 @@ async function checkDraftAndRoom({ page, base, userId, matter }) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${base}/de/matters/${id}`);
     const rewrite = page.getByRole("button", { name: /^Auf Deutsch umschreiben$/ });
+    const rewriteGerman = page.getByRole("button", { name: /^Auf Français umschreiben$/ });
     const invite = page.getByRole("button", { name: "Fachperson einladen", exact: true });
-    for (const [what, button] of [["rewrite", rewrite], ["invite", invite]]) {
+    for (const [what, button] of [["rewrite", rewrite], ["German draft's rewrite", rewriteGerman], ["invite", invite]]) {
       await button.waitFor();
       await button.scrollIntoViewIfNeeded();
       const box = await button.boundingBox();
