@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Speaking instead of typing now uses the browser's own speech recognition, in the page's language. Transcription on the server runs only on your own Groq key or for an account with a subscription (not on sale yet); where the browser cannot recognise speech, one line and one button say so.
 - In Swiss and Liechtenstein matters the law is read before a dispute letter or an answer about rules is written; a bare homepage or a search page is never a source; where no law could be read, the answer says so and names the provisions to check.
 - Letters offer a call (except to an authority), are dated today, never address the writer, and give no amounts, dates or reasons the writer did not state. The summary has one labelled amounts line, and two deadlines no longer share one date.
 - A running matter names its stage (reading documents, reading the law, checking sources, drafting, checking the answer). The chosen language is remembered, and a draft can be rewritten in another language from its row.

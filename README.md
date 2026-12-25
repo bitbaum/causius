@@ -121,8 +121,10 @@ does, in the grammar Solon uses (`kicker`, `headline-caps`, `btn-frame`).
 - `POST /api/extract-pdf` a PDF in (multipart `file`, 10 MB, 10 pages), its text out; no model, nothing stored or logged. A scan answers `scanned_pdf`
 - `POST /api/model/check` does this key work, and which models can it use
 - `GET /api/health` is the site up, and can it analyse text and photos without a reader's key
-- `POST /api/transcribe` a spoken take to text; `GET /api/models` the free
-  models the picker may offer (both signed in)
+- `POST /api/transcribe` a spoken take to text, on the caller's own Groq key or
+  for an account with an active subscription (`lib/subscription.ts`: none is
+  sold yet); anyone else gets `402 subscribe_or_own_key`
+- `GET /api/models` the free models the picker may offer (signed in)
 - `/api/helpers`, `/api/helper/…`, `/api/review/…`, `/api/credentials/verify`,
   `/api/matters/[id]/engagements` and `/leave`: the helper side
 - `/api/matters/…` create, read, work (`messages`, one agent turn), documents,

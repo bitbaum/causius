@@ -6,6 +6,7 @@ import { AttachMenu } from "@bitbaum/chatkit/attach";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { PhotoRedactor } from "@/components/PhotoRedactor";
+import { useDictationVoice } from "@/components/useDictationVoice";
 import { Link } from "@/i18n/navigation";
 import { MAX_PAGES } from "@/lib/analyze-limits";
 import { newId } from "@/lib/case";
@@ -109,6 +110,7 @@ export function IntakeComposer({
   const t = useTranslations("Chat");
   const r = useTranslations("Redact");
   const labels = useChatLabels();
+  const dictation = useDictationVoice();
   const [staged, setStaged] = useState<Staged[]>([]);
   const [note, setNote] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
@@ -191,12 +193,15 @@ export function IntakeComposer({
         sending={sending}
         onStop={onStop}
         disabled={disabled}
-        voice={privateThread ? false : { transcribeUrl: "/api/transcribe", prefer: "server" }}
+        voice={privateThread ? false : dictation.voice}
         attach={false}
         heldAttachments={privateThread ? 0 : staged.length}
         attachmentOnlyText={t("attachedOnly")}
         above={above}
-        labels={labels.composer}
+        labels={{
+          ...labels.composer,
+          dictation: { ...labels.composer.dictation, silence: dictation.nothingHeard },
+        }}
         header={
           !privateThread && (staged.length || note) ? (
             <div className="grid gap-2 px-3 pt-3">
@@ -252,6 +257,7 @@ export function IntakeComposer({
           </div>
         }
       />
+      {!privateThread && dictation.gate && <div className="mt-2 flex">{dictation.gate}</div>}
       {warned && uncovered > 0 && <span className="sr-only">{r("notCovered")}</span>}
     </div>
   );
