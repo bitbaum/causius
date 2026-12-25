@@ -11,12 +11,17 @@ import { looksLikeProse } from "./unfence";
 const SALUTATION =
   /^[ \t>*_]*(?:Dear\b|Hello\b|To whom it may concern|Sehr geehrte|Guten Tag\b|Liebe[rs]?\s|Madame|Monsieur|Mesdames|Bonjour\b|Gentil[ei]\b|Egregi[oa]\b|Spettabile\b|Buongiorno\b)/im;
 const CLOSING =
-  /^[ \t>*_]*(?:Kind regards|Best regards|Warm regards|Regards|Yours(?: sincerely| faithfully| truly)?|Sincerely|Mit freundlichen Gr(?:ü|ue)ssen|Freundliche Gr(?:ü|ue)sse|Beste Gr(?:ü|ue)sse|Cordialement|(?:Meilleures |Sincères )?[Ss]alutations|Veuillez agréer|Cordiali saluti|Distinti saluti)\b/im;
+  /^[ \t>*_]*(?:Kind regards|Best regards|Warm regards|Regards|Yours(?: sincerely| faithfully| truly)?|Sincerely|Mit (?:freundlichen|besten) Gr(?:ü|ue)(?:ss|ß)en|Mit freundlichem Gru(?:ss|ß)|Freundliche Gr(?:ü|ue)(?:ss|ß)e|Beste Gr(?:ü|ue)(?:ss|ß)e|Cordialement|(?:Meilleures |Sincères )?[Ss]alutations|Veuillez agréer|Cordiali saluti|Distinti saluti)\b/im;
 
 /** The index of the last closing line ("Kind regards", "Freundliche Grüsse" …) of `lines`, or -1. */
 export function closingLineIndex(lines: readonly string[]): number {
   for (let i = lines.length - 1; i >= 0; i--) if (CLOSING.test(lines[i]!)) return i;
   return -1;
+}
+
+/** A closing line without its closing words: ", Martin" of "Kind regards, Martin". */
+export function withoutClosingWords(line: string): string {
+  return line.replace(CLOSING, "");
 }
 
 /** A line that opens a letter: "Dear …", "Sehr geehrte …", "Madame, Monsieur", "Gentile …". */

@@ -25,16 +25,24 @@ export function rewriteMessage(title: string, language: string): string {
   return `Please rewrite the draft '${title}' in ${language}`;
 }
 
-/** One "Rewrite in …" choice: the reader's language first, then the other three. */
+/** One "Rewrite in …" choice. */
 export interface RewriteChoice {
   locale: Locale;
   label: string;
   onClick: () => void;
 }
 
-/** The rewrite choices of a draft (round 4, item 14): each click sends one message through the normal turn. */
-export function rewriteChoices(name: string, ui: Locale, send: (message: string) => void, label: (l: Locale) => string): RewriteChoice[] {
-  return [ui, ...locales.filter((l) => l !== ui)].map((l) => ({
+/**
+ * The rewrite choices of a draft (round 4, item 14): each click sends one
+ * message through the normal turn. Never the language the draft is in (D4):
+ * the reader's language first when that is another one, else the next of the
+ * four. A draft whose language cannot be told is taken to be in the reader's.
+ */
+export function rewriteChoices(name: string, ui: Locale, draft: Locale | undefined, send: (message: string) => void, label: (l: Locale) => string): RewriteChoice[] {
+  const written = draft ?? ui;
+  const from = locales.indexOf(written);
+  const next = [...locales.slice(from + 1), ...locales.slice(0, from)];
+  return [...next.filter((l) => l === ui), ...next.filter((l) => l !== ui)].map((l) => ({
     locale: l,
     label: label(l),
     onClick: () => send(rewriteMessage(name, localeEnglishNames[l])),
@@ -131,7 +139,7 @@ export function DraftView({
       )}
       </div>
       {expanded && (
-        <div className="mb-2 grid gap-2 border-l-2 border-border-subtle pl-3">
+        <div className="fab-gutter mb-2 grid gap-2 border-l-2 border-border-subtle pl-3">
           {text === null ? (
             <p className="text-sm text-fg-secondary">{failed ? labels.loadFailed : labels.loading}</p>
           ) : (

@@ -83,7 +83,7 @@ export default async function LocaleLayout({
             {nav("skip")}
           </a>
           <header className="header-solid sticky top-0 z-40 border-b border-border-subtle">
-            <div className="section-shell flex min-h-16 items-center justify-between gap-4">
+            <div className="section-shell flex min-h-16 items-center justify-between gap-2 sm:gap-4">
               <div className="flex min-w-0 items-center gap-3">
                 <Link href={ROUTES.home} className="inline-flex min-h-11 items-center" aria-label={brand.name}>
                   <Logo />
@@ -106,7 +106,8 @@ export default async function LocaleLayout({
             </div>
           </header>
 
-          <div id="main" className="flex-1">
+          {/* The feedback button stays on the right, the side .fab-gutter keeps free. */}
+          <div id="main" className="flex-1" data-fc-place="right">
             {children}
           </div>
 

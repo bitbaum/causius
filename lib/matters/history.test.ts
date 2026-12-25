@@ -16,8 +16,8 @@ describe("letter blocks", () => {
 
 describe("forModel", () => {
   it("replaces a letter in an earlier assistant answer, never in the person's own message", () => {
-    const out = forModel([msg("user", "Please write to them."), msg("assistant", `Here is a draft:\n\n${LETTER}\n\nTell me if it works.`)], { currentDraftId: "doc-1" });
-    expect(out[1]!.content).toContain("[earlier draft omitted; the current version is document doc-1 in Documents]");
+    const out = forModel([msg("user", "Please write to them."), msg("assistant", `Here is a draft:\n\n${LETTER}\n\nTell me if it works.`)], { currentDraft: "Refund request" });
+    expect(out[1]!.content).toContain("[earlier draft omitted; the current version is “Refund request” in Documents]");
     expect(out[1]!.content).not.toContain("further action");
     expect(out[1]!.content).toContain("Tell me if it works.");
     expect(out[0]!.role).toBe("user");

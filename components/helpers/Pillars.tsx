@@ -17,7 +17,7 @@ export function Pillars({ copy, bodies = true, className = "" }: { copy: Pillars
     <section data-section="pillars" className={className}>
       <div className="kicker">{copy.kicker}</div>
       <h2 className="headline-caps mt-4 max-w-3xl text-3xl sm:text-4xl">{copy.title}</h2>
-      <div className={`mt-10 grid gap-6 ${bodies ? "md:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
+      <div className={`fab-gutter mt-10 grid gap-6 ${bodies ? "md:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
         {copy.cards.map((c, i) => (
           <article key={c.title} className={`${card} bg-surface-overlay grid gap-3`}>
             <span className="font-mono text-xs text-fg-tertiary">0{i + 1}</span>

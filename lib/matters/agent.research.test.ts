@@ -177,7 +177,7 @@ describe("duplicate drafts", () => {
     expect(docs).toHaveLength(1);
     expect(docs[0]).toMatchObject({ name: "Letter about the double charge" });
     expect(docs[0]!.text).toContain("happy to talk by phone");
-    expect(model.seen[1]).toContain("updated document ");
+    expect(model.seen[1]).toContain("updated “");
   });
 
   it("keeps a letter to a different addressee apart", async () => {
