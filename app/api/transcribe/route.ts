@@ -6,9 +6,12 @@ import {
   speechConfigured,
   transcribe,
 } from "@bitbaum/ai-kit";
+import { isByokConfig, type ByokConfig } from "@bitbaum/ai-kit/byok";
+import { DICTATION_GATE, speechKey } from "@/lib/dictation";
 import { callerKey, limits, tooMany } from "@/lib/limits";
 import { json } from "@/lib/matters/http";
 import { auth } from "@/lib/auth";
+import { hasActiveSubscription } from "@/lib/subscription";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,8 +20,26 @@ export const dynamic = "force-dynamic";
 const MAX_BYTES = 8 * 1024 * 1024;
 const health = createHealthTracker();
 
+/** The caller's own key from the form, or null when there is none that can transcribe. */
+function ownKey(form: FormData): ByokConfig | null {
+  const raw = form.get("byok");
+  if (typeof raw !== "string") return null;
+  try {
+    const config: unknown = JSON.parse(raw);
+    return isByokConfig(config) ? speechKey(config) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * POST /api/transcribe — the server leg of the microphone.
+ *
+ * The money rule: a take runs on the caller's own Groq key, or on ours for an
+ * account with an active subscription. Everyone else gets 402, whatever the
+ * vendor charges us today; the browser's own recognition is the free path. An
+ * own key that fails is never retried on ours. The key is used for this one
+ * call, never stored or logged.
  *
  * Speaking is the one place a letter's content leaves the browser WITHOUT
  * passing through lib/redact.ts: audio cannot be anonymised. It goes to the
@@ -29,10 +50,12 @@ const health = createHealthTracker();
  */
 export async function POST(request: Request) {
   const session = await auth();
-  if (!session?.actorId) return json({ error: "sign_in" }, 401);
-  const allowed = limits.transcribe.check(callerKey(request, `transcribe:${session.actorId}`));
+  const allowed = limits.transcribe.check(callerKey(request, `transcribe:${session?.actorId ?? "anon"}`));
   if (!allowed.allowed) return tooMany(allowed);
-  if (!speechConfigured(process.env)) return json({ error: "not_configured" }, 503);
+  // Refused before the body is read; the form's other fields are small.
+  if (Number(request.headers.get("content-length")) > MAX_BYTES + 64 * 1024) {
+    return json({ error: "too_large" }, 413);
+  }
 
   let form: FormData;
   try {
@@ -40,22 +63,31 @@ export async function POST(request: Request) {
   } catch {
     return json({ error: "bad_request" }, 400);
   }
+  const own = ownKey(form);
+  if (!own) {
+    if (!session?.actorId || !(await hasActiveSubscription(session.actorId))) {
+      return json({ error: DICTATION_GATE }, 402);
+    }
+    if (!speechConfigured(process.env)) return json({ error: "not_configured" }, 503);
+  }
   const audio = form.get("audio");
   if (!(audio instanceof Blob) || audio.size === 0) return json({ error: "bad_request" }, 400);
   if (audio.size > MAX_BYTES) return json({ error: "too_large" }, 413);
 
+  const chain = speechChain();
   try {
     const result = await transcribe({
       audio,
       filename: "dictation.webm",
       language: String(form.get("locale") ?? "") || undefined,
-      chain: speechChain(),
-      env: process.env,
-      health,
+      chain,
+      env: own ? Object.fromEntries(chain.map((link) => [link.provider.keyEnv, own.apiKey])) : process.env,
+      // One person's bad key must not mark the vendor down for the others.
+      health: own ? undefined : health,
       timeoutMs: 20_000,
       signal: request.signal,
     });
-    console.info(`[transcribe] served by ${result.id}`);
+    console.info(`[transcribe] served by ${result.id}${own ? " (own key)" : ""}`);
     const said = result.text.trim();
     return json({ text: looksLikeSilence(said) ? "" : said });
   } catch (error) {
