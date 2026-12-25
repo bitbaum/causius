@@ -82,6 +82,15 @@ html {
     @apply block w-full min-h-12 rounded-control border border-border bg-surface-raised px-4 py-3 text-base text-fg-primary placeholder:text-fg-tertiary focus:border-accent focus:outline-none;
   }
 
+  /* On a phone the feedback button (44px, 12px from the right edge) floats over
+     the page. What must stay readable at every scroll position keeps clear of
+     its column: 16px of page margin and this. */
+  @media (max-width: 480px) {
+    .fab-gutter {
+      padding-inline-end: 3rem;
+    }
+  }
+
   /* A plain inline link. */
   .text-link {
     @apply text-fg-primary underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-fg-primary;

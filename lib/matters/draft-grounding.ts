@@ -58,6 +58,11 @@ function citesIn(text: string): Cite[] {
   return found.filter((c) => !seen.has(c.shown) && seen.add(c.shown));
 }
 
+/** The articles and paragraphs `text` names. */
+export function citedProvisions(text: string): { act: string; provision: string }[] {
+  return citesIn(text).flatMap((c) => (c.provision ? [{ act: c.act, provision: c.provision }] : []));
+}
+
 /** The citations in `body` that no provision read this turn covers, as written. */
 export function ungroundedCitations(body: string, read: readonly ProvisionRead[]): string[] {
   const articlesInText = new Set<string>();

@@ -19,9 +19,9 @@ import { toneProblems } from "./tone";
 
 export { letterBlocks } from "./letters";
 
-export function omittedDraft(currentDraftId?: string): string {
-  return currentDraftId
-    ? `[earlier draft omitted; the current version is document ${currentDraftId} in Documents]`
+export function omittedDraft(currentDraft?: string): string {
+  return currentDraft
+    ? `[earlier draft omitted; the current version is “${currentDraft}” in Documents]`
     : "[earlier draft omitted; the current version is in Documents]";
 }
 
@@ -39,11 +39,11 @@ export function writtenOn(at: string): string {
  */
 export function forModel(
   history: readonly MessageEvent[],
-  drafts: { currentDraftId?: string } = {},
+  drafts: { currentDraft?: string } = {},
 ): { role: "user" | "assistant"; content: string }[] {
   return history.map((e) => ({
     role: e.role,
-    content: writtenOn(e.at) + (e.role === "assistant" ? replaceLetters(e.text, () => omittedDraft(drafts.currentDraftId)) : e.text),
+    content: writtenOn(e.at) + (e.role === "assistant" ? replaceLetters(e.text, () => omittedDraft(drafts.currentDraft)) : e.text),
   }));
 }
 

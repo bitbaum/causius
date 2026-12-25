@@ -25,6 +25,9 @@ import { WORKFLOW_IDS } from "../workflows";
 import { anonymiseView, anonymiser, maskParticipants } from "./anonymise";
 import { stripMarkup } from "./tool-markup";
 import { caseSpaceEnabled, ROOM_RIGHTS, type RoomRole } from "./room-policy";
+import type { Locale } from "@/i18n/routing";
+import { withDocumentNames } from "./doc-names";
+import { draftLanguage } from "./draft-language";
 import { supersededDrafts } from "./draft-match";
 
 /**
@@ -154,6 +157,8 @@ export interface DocumentMeta {
   origin: "upload" | "draft";
   /** Who a draft is addressed to (draft_document's `to`); absent on older drafts and uploads. */
   to?: "company" | "authority" | "person";
+  /** The language a draft is written in, read from its text; absent when it cannot be told. */
+  language?: Locale;
   /** A draft another, newer draft of the same purpose replaces: shown under "Earlier versions", never given to the model. */
   supersededBy?: string;
   size: number;
@@ -657,7 +662,12 @@ export async function loadMatter(
   const m = await openMatter(db, master, matterId, sub);
   if (!m) return null;
   const view = await loadView(db, m);
-  await markSuperseded(db, m, view);
+  await markDrafts(db, m, view);
+  // Answers stored before documents went by their title show it too, to the person and to the model.
+  const own = view.events.flatMap((e) => (e.kind === "message" && e.role === "user" ? [e.text] : []));
+  view.events = view.events.map((e) =>
+    e.kind === "message" && e.role === "assistant" ? { ...e, text: withDocumentNames(e.text, view.documents, own) } : e,
+  );
   if (options.raw) return view;
   const masked = maskParticipants(view, sub);
   if (m.sees === "full") return masked;
@@ -665,17 +675,20 @@ export async function loadMatter(
   return anonymiseView(masked, hide);
 }
 
-/** Each draft that a newer one of the same purpose replaces, marked on the view (round 3): read-only. */
-async function markSuperseded(db: Db, m: OpenMatter, view: MatterView): Promise<void> {
+/** Each draft with its language, and marked when a newer one of the same purpose replaces it (round 3): read-only. */
+async function markDrafts(db: Db, m: OpenMatter, view: MatterView): Promise<void> {
   const drafts = view.documents.filter((d) => d.origin === "draft");
-  if (drafts.length < 2) return;
   const read = [];
   for (const d of drafts) {
     const doc = await readDocumentRaw(db, m, d.id);
     if (doc) read.push({ id: d.id, createdAt: d.createdAt, title: d.name, body: doc.text, to: d.to });
   }
   const by = supersededDrafts(read);
-  view.documents = view.documents.map((d) => (by.has(d.id) ? { ...d, supersededBy: by.get(d.id) } : d));
+  const languages = new Map(read.map((d) => [d.id, draftLanguage(d.body)]));
+  view.documents = view.documents.map((d) => {
+    const language = languages.get(d.id);
+    return { ...d, ...(by.has(d.id) ? { supersededBy: by.get(d.id) } : {}), ...(language ? { language } : {}) };
+  });
 }
 
 async function documentTexts(db: Db, m: OpenMatter, view: MatterView): Promise<string[]> {

@@ -48,7 +48,7 @@ describe("round 5 item 2: Rewrite in <language> sits beside every draft", () => 
   it.each([["en", en], ["de", de], ["fr", fr], ["it", it_]] as const)("%s has the label and the button renders beside the draft row", (locale, m) => {
     const label = (m as { Matter: { rewriteIn: string } }).Matter.rewriteIn;
     expect(label).toContain("{language}");
-    const choices = rewriteChoices("Reply", locale, () => {}, () => label.replace("{language}", "X"));
+    const choices = rewriteChoices("Reply", locale, undefined, () => {}, () => label.replace("{language}", "X"));
     const html = renderToStaticMarkup(createElement(DraftView, { name: "Reply", url: "/d", labels, rewrite: { menuLabel: "Language", choices } }));
     expect(html).toContain(label.replace("{language}", "X"));
     // Shown while the draft is closed, right after its name, and not inside the menu of other languages.

@@ -130,7 +130,7 @@ const READS_LAW = /^(?:CH|LI)(?:-|$)/;
  * shown with the unverified label.
  */
 const NO_SOURCE =
-  /\b(?:could\s+not|couldn't|was\s+not\s+able\s+to|unable\s+to)\s+(?:locate|find|verify)\b|\bno\s+specific\s+provision\b|\bgeneral\s+(?:commercial\s+)?practice\b|\bnot\s+able\s+to\s+verify\b|\bkonnte\s+(?:ich\s+)?kein\w*\b[^.]{0,60}\bfinden\b|\bkeine\s+konkrete\s+Bestimmung\b|\ballgemeine[nr]?\s+Praxis\b|\bn'ai\s+pas\s+trouvé|\baucune\s+disposition\b|\bpratique\s+générale\b|\bnon\s+ho\s+trovato\b|\bnessuna\s+disposizione\b|\bprassi\s+generale\b/i;
+  /\b(?:could\s+not|couldn't|was\s+not\s+able\s+to|unable\s+to)\s+(?:locate|find|verify)\b|\bno\s+specific\s+provision\b|\bgeneral\s+(?:commercial\s+)?practice\b|\bnot\s+able\s+to\s+verify\b|\bkonnte\s+(?:ich\s+)?kein\w*\b[^.]{0,60}\bfinden\b|\bkonnte\b[^.]{0,80}\bnicht\s+(?:überprüfen|verifizieren|bestätigen|finden)\b|\bkeine\s+konkrete\s+Bestimmung\b|\ballgemeine[nr]?\s+Praxis\b|\bn'ai\s+pas\s+trouvé|\bn'ai\s+pas\s+pu\s+(?:vérifier|trouver|confirmer)\b|\baucune\s+disposition\b|\bpratique\s+générale\b|\bnon\s+ho\s+trovato\b|\bnon\s+ho\s+potuto\s+(?:verificare|trovare|confermare)\b|\bnessuna\s+disposizione\b|\bprassi\s+generale\b/i;
 
 export function admitsNoSource(text: string): boolean {
   return NO_SOURCE.test(text);

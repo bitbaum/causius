@@ -26,7 +26,7 @@ export function AccountControl({
   const t = useTranslations("Account");
   if (!user) {
     return (
-      <a href={signInHref} className="btn-secondary">
+      <a href={signInHref} className="btn-secondary max-sm:px-3 min-[380px]:whitespace-nowrap">
         {t("signIn")}
       </a>
     );

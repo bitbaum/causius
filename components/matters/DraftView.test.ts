@@ -49,19 +49,27 @@ describe("rewrite in the reader's language (round 3, item 16)", () => {
 
 describe("the rewrite button on the draft row (round 4, item 14)", () => {
   const label = (l: string) => `Rewrite in ${l}`;
-  it("is visible without expanding the draft, with a menu of the other three languages", () => {
-    const choices = rewriteChoices("Refund request", "de", () => {}, label);
+  it("is visible without expanding the draft, with a menu of the other languages", () => {
+    const choices = rewriteChoices("Refund request", "de", "en", () => {}, label);
     const html = renderToStaticMarkup(createElement(DraftView, { name: "Refund request", url: "/d", labels, rewrite: { menuLabel: "Language", choices } }));
     const draftToggleEnd = html.indexOf("</button>");
     // The reader's own language first, outside the collapsed draft.
     expect(html.indexOf("Rewrite in de")).toBeGreaterThan(draftToggleEnd);
-    // The other three in the small menu.
-    for (const l of ["en", "fr", "it"]) expect(html).toContain(`Rewrite in ${l}`);
-    expect(choices.map((c) => c.locale)).toEqual(["de", "en", "fr", "it"]);
+    // The others in the small menu; never the draft's own language.
+    for (const l of ["fr", "it"]) expect(html).toContain(`Rewrite in ${l}`);
+    expect(choices.map((c) => c.locale)).toEqual(["de", "fr", "it"]);
+  });
+  it("never offers the draft's own language; the page's first when it is another, else the next (QA, 25 Dec, D4)", () => {
+    const order = (ui: "en" | "de" | "fr" | "it", draft?: "en" | "de" | "fr" | "it") => rewriteChoices("x", ui, draft, () => {}, label).map((c) => c.locale);
+    expect(order("en", "en")).toEqual(["de", "fr", "it"]);
+    expect(order("en", "de")).toEqual(["en", "fr", "it"]);
+    expect(order("de", "de")).toEqual(["fr", "it", "en"]);
+    expect(order("it", "it")).toEqual(["en", "de", "fr"]);
+    expect(order("fr")).toEqual(["it", "en", "de"]);
   });
   it("sends rewriteMessage once per click, in the language picked", () => {
     const sent: string[] = [];
-    const choices = rewriteChoices("Refund request", "en", (m) => sent.push(m), label);
+    const choices = rewriteChoices("Refund request", "en", "en", (m) => sent.push(m), label);
     choices.find((c) => c.locale === "fr")!.onClick();
     expect(sent).toEqual([rewriteMessage("Refund request", "French")]);
   });

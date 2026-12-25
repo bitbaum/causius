@@ -39,7 +39,7 @@ describe("an escalating draft in history never reaches the model (item 1b, 1c)",
     const shown = sent.filter((m) => m.role !== "system").map((m) => m.content).join("\n");
     expect(shown).not.toContain("further action");
     expect(shown).not.toContain("consumer-protection");
-    expect(shown).toContain("[earlier draft omitted; the current version is document");
+    expect(shown).toContain("[earlier draft omitted; the current version is “Refund request” in Documents]");
     // The rules come after the history.
     const lastSystem = sent.findLastIndex((m) => m.role === "system");
     expect(lastSystem).toBe(sent.length - 1);

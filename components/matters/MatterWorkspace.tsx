@@ -511,7 +511,7 @@ function DocumentRow({ id, doc: d, send }: { id: string; doc: MatterView["docume
           labels={{ copy: t("draftCopy"), copied: t("draftCopied"), copyFailed: t("draftCopyFailed"), download: t("draftDownload"), loading: t("draftLoading"), loadFailed: t("draftLoadFailed") }}
           rewrite={
             send
-              ? { menuLabel: nav("language"), choices: rewriteChoices(d.name, locale, send, (l) => t("rewriteIn", { language: localeNames[l] })) }
+              ? { menuLabel: nav("language"), choices: rewriteChoices(d.name, locale, d.language, send, (l) => t("rewriteIn", { language: localeNames[l] })) }
               : undefined
           }
         />

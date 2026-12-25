@@ -170,7 +170,7 @@ export function SiteNav() {
       </div>
 
       <details ref={mobileMenu} className="relative lg:hidden">
-        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center px-3 text-sm font-semibold text-fg-primary [&::-webkit-details-marker]:hidden">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center px-2 text-sm font-semibold text-fg-primary sm:px-3 [&::-webkit-details-marker]:hidden">
           {t("menu")}
         </summary>
         <nav
