@@ -7,10 +7,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarButton, CountdownText, LawSource, SourceLabel } from "@/components/DeadlineBits";
 import { JurisdictionOptions } from "@/components/JurisdictionOptions";
-import { btnQuiet, card, eyebrow, field, link, summaryText } from "@/components/ui";
+import { btnPrimary, btnQuiet, card, eyebrow, field, link, summaryText } from "@/components/ui";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatDate } from "@/lib/case";
 import { resolveDeadlineSource } from "@/lib/deadline";
+import { isDraftReply } from "@/lib/matters/draft-reply";
 import { DraftView, rewriteChoices } from "./DraftView";
 import { toChat } from "./to-chat";
 import { patchJurisdiction, pickJurisdiction, type PickState } from "./jurisdiction-pick";
@@ -22,12 +23,14 @@ import type { TurnState } from "@/lib/matters/turns";
 import { API, ROUTES } from "@/lib/routes";
 import { useToday } from "@/lib/store";
 import { IntakeComposer, uploadErrorKey, useChatLabels } from "./IntakeComposer";
+import { CaseSpace } from "./CaseSpace";
+import type { RoomState } from "@/lib/matters/case-space";
 import { DocumentReview } from "./DocumentReview";
 import { MatterHelpers } from "./MatterHelpers";
 import { useModelChoice } from "./ModelPicker";
 import { uploadStaged, type Staged } from "./staging";
 
-type Load = { state: "loading" } | { state: "failed"; error: string } | { state: "ready"; matter: MatterView };
+type Load = { state: "loading" } | { state: "failed"; error: string } | { state: "ready"; matter: MatterView; room?: RoomState };
 
 /** How often the screen asks how the work is going, while it is going. */
 const POLL_MS = TURN_POLL_MS;
@@ -41,12 +44,13 @@ const POLL_MS = TURN_POLL_MS;
  * sends the message and then follows the turn's state, so leaving, reloading
  * or closing the tab changes nothing about the work.
  */
-export function MatterWorkspace({ id, me }: { id: string; me: string }) {
+export function MatterWorkspace({ id, me, selectedHelper }: { id: string; me: string; selectedHelper?: { id: string; name: string } }) {
   const t = useTranslations("Matter");
   const locale = useLocale();
   const router = useRouter();
   const choice = useModelChoice();
   const chat = useTranslations("Chat");
+  const roomText = useTranslations("CaseSpace");
   const labels = useChatLabels();
   const today = useToday();
   const [load, setLoad] = useState<Load>({ state: "loading" });
@@ -61,9 +65,9 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
   const refresh = useCallback(async () => {
     try {
       const r = await fetch(API.matter(id));
-      const body = (await r.json().catch(() => ({}))) as { matter?: MatterView; turn?: TurnState | null; error?: string };
+      const body = (await r.json().catch(() => ({}))) as { matter?: MatterView; room?: RoomState; turn?: TurnState | null; error?: string };
       if (r.ok && body.matter) {
-        setLoad({ state: "ready", matter: body.matter });
+        setLoad({ state: "ready", matter: body.matter, room: body.room });
         setTurn(body.turn ?? null);
       } else setLoad({ state: "failed", error: body.error ?? "unknown" });
     } catch {
@@ -111,10 +115,10 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ text: words, byok: choice.byok, model: choice.model, locale, idempotencyKey: key }),
         });
-        const body = (await r.json().catch(() => ({}))) as { turn?: TurnState; error?: string };
+        const body = (await r.json().catch(() => ({}))) as { turn?: TurnState; posted?: boolean; error?: string };
         sendKey.current = null;
         if (r.ok && body.turn) setTurn(body.turn);
-        else setTurnError(body.error === "busy" && choice.byok ? "busy_own" : (body.error ?? "unknown"));
+        else if (!r.ok || !body.posted) setTurnError(body.error === "busy" && choice.byok ? "busy_own" : (body.error ?? "unknown"));
         await refresh();
         return true;
       } catch {
@@ -150,10 +154,10 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
     let stale = false;
     fetch(API.matter(id))
       .then(async (r) => {
-        const body = (await r.json().catch(() => ({}))) as { matter?: MatterView; turn?: TurnState | null; error?: string };
+        const body = (await r.json().catch(() => ({}))) as { matter?: MatterView; room?: RoomState; turn?: TurnState | null; error?: string };
         if (stale) return;
         if (r.ok && body.matter) {
-          setLoad({ state: "ready", matter: body.matter });
+          setLoad({ state: "ready", matter: body.matter, room: body.room });
           setTurn(body.turn ?? null);
         } else setLoad({ state: "failed", error: body.error ?? "unknown" });
       })
@@ -163,12 +167,14 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
     };
   }, [id]);
 
-  // While the turn runs, ask how it is going; when it stops, stop asking.
+  // A shared room also follows new posts and access revocation while it is open.
+  const followRoom = load.state === "ready" && Boolean(load.room?.shared || load.room?.pending);
+
   useEffect(() => {
-    if (!active) return;
-    const timer = setInterval(() => void refresh(), POLL_MS);
+    if (!active && !followRoom) return;
+    const timer = setInterval(() => void refresh(), active ? POLL_MS : 4000);
     return () => clearInterval(timer);
-  }, [active, refresh]);
+  }, [active, followRoom, refresh]);
 
   if (load.state === "loading") return <p className="text-sm text-fg-secondary">{t("loading")}</p>;
   if (load.state === "failed") {
@@ -185,8 +191,13 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
   }
 
   const m = load.matter;
+  const room = load.room;
   const isOwner = m.role === "owner";
   const messages = toChat(m.events, (key, values) => t(key as never, values as never), m, me);
+  const draftReply = messages.at(-1)?.replies?.find(isDraftReply);
+  for (const message of messages) {
+    if (message.replies?.some(isDraftReply)) message.replies = [];
+  }
   const calendarDays = monthDays(calendarMonth);
   const weekDays = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2024, 0, i + 1)));
   const datedItems = m.items.filter((i) => i.due === selectedDate);
@@ -207,6 +218,8 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
   const pending = m.approvals.filter((a) => a.status === "pending");
   // The owner and a helper may ask for a draft in their language; an observer may not.
   const canWrite = m.role !== "observer";
+  const canManageMatter = canWrite && (!room?.shared || isOwner);
+  const canAskAI = canWrite && !room?.shared;
   // Drafts a newer one of the same purpose replaces: kept, collapsed, newest first.
   const earlier = m.documents.filter((d) => d.supersededBy).reverse();
   const lastUser = [...m.events].reverse().find((e): e is MessageEvent => e.kind === "message" && e.role === "user");
@@ -233,13 +246,15 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
         {isOwner && <JurisdictionPicker id={id} matter={m} onDone={refresh} />}
         {m.core.summary && <p className={summaryText}>{m.core.summary}</p>}
 
+        {room && (isOwner || room.member) && <CaseSpace id={id} state={room} client={isOwner} selectedHelper={selectedHelper} quiet={canAskAI && Boolean(draftReply)} onChange={refresh} />}
+
         <div className="mt-8">
           <ChatThread
             messages={messages}
             live={sending ? { status } : null}
-            onReply={(text) => void send(text)}
+            onReply={canAskAI ? (text) => void send(text) : undefined}
             onStop={() => void stop()}
-            share={{ title: m.core.title || t("agentName") }}
+            share={room?.shared ? undefined : { title: m.core.title || t("agentName") }}
             empty={<p className="text-sm text-fg-secondary">{t("emptyThread")}</p>}
             labels={labels.thread}
           />
@@ -253,18 +268,25 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
                   {t("openSettings")}
                 </Link>
               )}
-              {failedCode && lastUser && m.role !== "observer" && (
+              {failedCode && lastUser && canAskAI && (
                 <button type="button" className={`${btnQuiet} ml-2`} disabled={posting} onClick={() => void retry(lastUser.text)}>
                   {t("tryAgain")}
                 </button>
               )}
             </p>
           )}
-          {m.role !== "observer" && (
+          {canAskAI && draftReply && (
+            <button type="button" className={`${btnPrimary} mt-4`} disabled={sending} onClick={() => void send(draftReply)}>
+              {draftReply}
+            </button>
+          )}
+          {canWrite && (
             <div className="mt-4">
+              {room?.shared && <p className="mb-2 text-sm text-fg-secondary">{roomText("aiPaused")}</p>}
               <IntakeComposer
                 onSend={(text, staged) => send(text, staged)}
-                placeholder={t("composer")}
+                placeholder={room?.shared ? roomText("writeMessage") : t("composer")}
+                privateThread={room?.shared}
                 sending={sending}
                 onStop={() => void stop()}
               />
@@ -346,7 +368,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
                       type="checkbox"
                       className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-accent)]"
                       checked={i.status === "done"}
-                      disabled={m.role === "observer"}
+                      disabled={!canManageMatter}
                       onChange={async (e) => {
                         await fetch(API.matterItem(id, i.id), {
                           method: "PATCH",
@@ -392,7 +414,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
             {undatedItems.map((i) => (
               <li key={i.id}>
                 <label className="flex min-h-11 items-start gap-3">
-                  <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-accent)]" checked={i.status === "done"} disabled={m.role === "observer"} onChange={async (e) => {
+                  <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-accent)]" checked={i.status === "done"} disabled={!canManageMatter} onChange={async (e) => {
                     await fetch(API.matterItem(id, i.id), { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: e.target.checked ? "done" : "open" }) });
                     await refresh();
                   }} />
@@ -401,7 +423,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
               </li>
             ))}
           </ul>
-          {m.role !== "observer" && <AddTask id={id} defaultDate={selectedDate} onDone={refresh} onAdded={pick} />}
+          {canManageMatter && <AddTask id={id} defaultDate={selectedDate} onDone={refresh} onAdded={pick} />}
         </Panel>
 
         <Panel title={t("decisions")}>
@@ -431,12 +453,12 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
           </ul>
         </Panel>
 
-        <MatterHelpers matter={m} me={me} onChange={refresh} />
+        {(!room || (!room.shared && !room.pending && !room.canInvite)) && <MatterHelpers matter={m} me={me} onChange={refresh} allowNew={!room} />}
 
         <Panel title={t("documents")}>
           <ul className="grid gap-1">
             {m.documents.filter((d) => !d.supersededBy).map((d) => (
-              <DocumentRow key={d.id} id={id} doc={d} send={canWrite ? (message) => void send(message) : undefined} />
+              <DocumentRow key={d.id} id={id} doc={d} send={canAskAI ? (message) => void send(message) : undefined} />
             ))}
           </ul>
           {earlier.length > 0 && (
@@ -446,17 +468,17 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
               </summary>
               <ul className="grid gap-1">
                 {earlier.map((d) => (
-                  <DocumentRow key={d.id} id={id} doc={d} />
+                  <DocumentRow key={d.id} id={id} doc={d} send={canAskAI ? (message) => void send(message) : undefined} />
                 ))}
               </ul>
             </details>
           )}
-          {m.role !== "observer" && <Upload id={id} onDone={refresh} />}
+          {canManageMatter && <Upload id={id} onDone={refresh} />}
         </Panel>
 
         {isOwner && <PrivacyPanel id={id} hide={m.core.hide} onDone={refresh} />}
 
-        {isOwner && (
+        {isOwner && !room?.shared && (
           <button
             type="button"
             className={`${btnQuiet} justify-self-start`}
@@ -471,7 +493,7 @@ export function MatterWorkspace({ id, me }: { id: string; me: string }) {
         )}
       </aside>
 
-      <DocumentReview matter={m} onDone={refresh} />
+      {!room?.shared && <DocumentReview matter={m} onDone={refresh} />}
     </div>
   );
 }

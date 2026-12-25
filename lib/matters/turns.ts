@@ -5,7 +5,7 @@ import type { Db } from "../db";
 import { turns } from "../db/schema";
 import type { Locale } from "../../i18n/routing";
 import { chainFor, runTurn, type TurnError, type TurnOutcome, type TurnStage } from "./agent";
-import { appendMessage, ensureTitle, openMatter } from "./store";
+import { appendMessage, ensureTitle, lockMatter, openMatter } from "./store";
 
 /**
  * Turns: the agent's work on a matter, kept as a row so it outlives the
@@ -127,13 +127,15 @@ export class TurnRunner {
   async enqueue(input: EnqueueInput): Promise<EnqueueOutcome> {
     const m = await openMatter(this.db, this.master, input.matterId, input.sub);
     if (!m) return { ok: false, error: "not_found" };
-    if (m.role === "observer") return { ok: false, error: "not_allowed" };
+    if (m.role === "observer" || m.sharedRoom) return { ok: false, error: "not_allowed" };
     const own = input.byok !== undefined && input.byok !== null;
     const models = chainFor(input.byok, this.options.env, input.model);
     if (typeof models === "string") return { ok: false, error: models };
 
     const id = randomUUID();
     const result = await this.db.transaction(async (tx) => {
+      const matter = await lockMatter(tx, input.matterId);
+      if (!matter || matter.roomShared) return null;
       const inserted = await tx
         .insert(turns)
         .values({
@@ -152,6 +154,7 @@ export class TurnRunner {
       const [row] = await tx.update(turns).set({ messageEventId: eventId }).where(eq(turns.id, id)).returning();
       return { created: true as const, row: row! };
     });
+    if (!result) return { ok: false, error: "not_allowed" };
     if (!result.created) {
       // The same send again (a retry, a double tap): the turn that exists is the answer.
       const [existing] = await this.db
@@ -212,7 +215,7 @@ export class TurnRunner {
   /** Stop the person's turn on a matter: the queued ones are cancelled, the running one is told to stop. */
   async cancel(matterId: string, sub: string): Promise<boolean> {
     const m = await openMatter(this.db, this.master, matterId, sub);
-    if (!m || m.role === "observer") return false;
+    if (!m || m.role === "observer" || m.sharedRoom) return false;
     const rows = await this.db
       .update(turns)
       .set({ status: "cancelled", finishedAt: new Date(), leaseUntil: null })
@@ -232,7 +235,7 @@ export class TurnRunner {
    */
   async retry(matterId: string, sub: string): Promise<boolean> {
     const m = await openMatter(this.db, this.master, matterId, sub);
-    if (!m || m.role === "observer") return false;
+    if (!m || m.role === "observer" || m.sharedRoom) return false;
     const [latest] = await this.db.select().from(turns).where(eq(turns.matterId, matterId)).orderBy(desc(turns.createdAt)).limit(1);
     if (!latest || latest.status !== "failed" || latest.byok || latest.messageEventId === null) return false;
     const [again] = await this.db

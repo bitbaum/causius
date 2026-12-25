@@ -3,7 +3,7 @@ import { MASTER, testDb } from "../test/db";
 import type { Db } from "../db";
 import { answerProblems, DRAFT_ASK, questionsAsked } from "./answer-check";
 import { DRAFT_REPLY_LABEL, withDraftReply } from "./draft-reply";
-import { createMatter, loadMatter } from "./store";
+import { createMatter, loadMatter, openMatter, readDocument } from "./store";
 import { runTurn } from "./agent";
 
 describe("the Draft reply button", () => {
@@ -92,6 +92,11 @@ describe("a draft request in a matter", () => {
     const v = (await loadMatter(db, MASTER, id, "o"))!;
     const drafts = v.documents.filter((d) => d.origin === "draft");
     expect(drafts).toHaveLength(1);
+    const matter = (await openMatter(db, MASTER, id, "o"))!;
+    const draft = await readDocument(db, matter, drafts[0]!.id);
+    expect(draft?.text).toContain("[your name]");
+    expect(draft?.text).toContain("[your address]");
+    expect(draft?.text).toContain("Thank you, and I am happy to discuss this in a short call.");
     const last = v.events.filter((e) => e.kind === "message" && e.role === "assistant").at(-1)!;
     const text = last.kind === "message" ? last.text : "";
     expect(questionsAsked(text)).toBeLessThanOrEqual(1);

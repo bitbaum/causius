@@ -15,14 +15,11 @@ describe("DraftView", () => {
     expect(html.match(/<p /g)).toHaveLength(2);
   });
 
-  it("is a details element with a copy button and the download link", () => {
+  it("starts collapsed with an accessible document toggle", () => {
     const html = renderToStaticMarkup(createElement(DraftView, { name: "Refund request", url: "/api/matters/m/documents/d", labels }));
-    expect(html).toContain("<details");
-    expect(html).toContain("<summary");
+    expect(html).toContain('aria-expanded="false"');
     expect(html).toContain("Refund request");
-    expect(html).toContain('href="/api/matters/m/documents/d"');
-    expect(html).toContain("Copy");
-    expect(html).toContain('aria-live="polite"');
+    expect(html).not.toContain("Copy");
   });
 
   it("copies the text and says whether it worked", async () => {
@@ -55,9 +52,9 @@ describe("the rewrite button on the draft row (round 4, item 14)", () => {
   it("is visible without expanding the draft, with a menu of the other three languages", () => {
     const choices = rewriteChoices("Refund request", "de", () => {}, label);
     const html = renderToStaticMarkup(createElement(DraftView, { name: "Refund request", url: "/d", labels, rewrite: { menuLabel: "Language", choices } }));
-    const draftEnd = html.indexOf("</details>");
+    const draftToggleEnd = html.indexOf("</button>");
     // The reader's own language first, outside the collapsed draft.
-    expect(html.indexOf("Rewrite in de")).toBeGreaterThan(draftEnd);
+    expect(html.indexOf("Rewrite in de")).toBeGreaterThan(draftToggleEnd);
     // The other three in the small menu.
     for (const l of ["en", "fr", "it"]) expect(html).toContain(`Rewrite in ${l}`);
     expect(choices.map((c) => c.locale)).toEqual(["de", "en", "fr", "it"]);

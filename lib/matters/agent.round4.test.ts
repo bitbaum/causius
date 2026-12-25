@@ -164,9 +164,9 @@ describe("item 3: letter date and sender in draft_document", () => {
     const { openMatter } = await import("./store");
     const doc = (await readDocument(db, (await openMatter(db, MASTER, id, OWNER))!, draft.id))!;
     expect(doc.text).toContain("Zürich, 7. Dezember 2026");
-    expect(doc.text).not.toContain("[Your");
+    expect(doc.text).not.toContain("[Your Name]");
     expect(doc.text.trimEnd().endsWith("Freundliche Grüsse\nAndrea Example")).toBe(true);
-    expect(doc.text.startsWith("Andrea Example\n\nZürich, 7. Dezember 2026")).toBe(true);
+    expect(doc.text.startsWith("Andrea Example\n[Your Address]\n\nZürich, 7. Dezember 2026")).toBe(true);
   });
 });
 

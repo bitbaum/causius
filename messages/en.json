@@ -1,7 +1,7 @@
 {
   "Meta": {
     "title": "Causius — help resolving disputes",
-    "description": "Understand a legal matter, put your facts in order and choose who helps you. A marketplace of people who list their credentials, and a case tool for individuals, lawyers and firms."
+    "description": "Open global marketplace for pseudonymous specialists, mediators, law firms, and register-checked lawyers."
   },
   "Nav": {
     "main": "Main",
@@ -594,7 +594,7 @@
       "bad_own_model": "Check your saved model settings.",
       "offline": "Connection lost. Send again to retry.",
       "not_allowed": "You can read this matter, not change it.",
-      "unknown": "That turn did not complete. Try again.",
+      "unknown": "Not completed. Try again.",
       "stopped": "Stopped before saving. Send again to retry.",
       "interrupted": "Interrupted. Send again."
     },
@@ -661,6 +661,8 @@
     "earlierVersions": "Earlier versions ({count})",
     "doneGroup": "Done ({count})",
     "doneTag": "Done",
+    "draftReplyAction": "Draft reply",
+    "roomMemberAlias": "Member {alias}",
     "rewriteIn": "Rewrite in {language}",
     "passedGroup": "Passed ({count})",
     "draftCopy": "Copy",
@@ -1424,6 +1426,57 @@
     "body": "The agent keeps the deadline and drafts with you, sealed. What was hidden stays hidden.",
     "working": "Opening…",
     "failed": "It did not open. Try again."
+  },
+  "CaseSpace": {
+    "room": "Dispute room",
+    "youAndAgent": "You and Causius",
+    "clientAndAgent": "Client and Causius",
+    "invite": "Invite an advisor",
+    "inviteNamed": "Invite {name}",
+    "alias": "Member {alias}",
+    "engagedName": "Name disclosed on engagement: {name}",
+    "register": "{place} bar register",
+    "registered": "Registered lawyer, {register}, checked {date}",
+    "advisorNotice": "Legal advisor, not a lawyer. Cannot represent you in court. Not bound by lawyer secrecy.",
+    "credentialsChanged": "The register check is no longer current.",
+    "outsideConsent": "An advisor outside a lawyer’s mandate has no lawyer secrecy. Legal advisor, not a lawyer. Cannot represent you in court. Not bound by lawyer secrecy.",
+    "afterJoining": "Once they join, Causius stops answering in this room, also after you remove them. Earlier answers stay readable. From then on the room cannot be deleted here.",
+    "email": "Advisor’s account email",
+    "emailHint": "They open the invitation by signing in, or creating an account, with this address.",
+    "access": "The invitation gives access to the full shared thread, documents, dates and decisions, including future additions.",
+    "consent": "I agree to share this material with this person. They are helping on my side without payment through this room.",
+    "send": "Send invitation",
+    "cancel": "Cancel",
+    "marketplace": "Find an advisor in the marketplace",
+    "pending": "Invitation awaiting acceptance.",
+    "deliveryFailed": "The invitation is saved. The email could not be sent.",
+    "resend": "Retry email",
+    "withdraw": "Withdraw invitation",
+    "remove": "Remove access",
+    "invitation": "Room invitation",
+    "signIn": "Sign in, or create an account, with the email address that received this invitation.",
+    "readOnly": "You can read the room.",
+    "canPost": "You can also write in the thread.",
+    "accept": "Accept invitation",
+    "account": "Open account security",
+    "writeMessage": "Write to the room",
+    "aiPaused": "The AI is paused in this shared thread. You can still read earlier AI answers.",
+    "emailSubject": "An invitation to a {site} room",
+    "emailBody": "You’ve been invited to a room on {site}. Sign in to see what the invitation shares before accepting.",
+    "role": {
+      "advisor": "Legal advisor",
+      "counsel": "Counsel",
+      "observer": "Observer"
+    },
+    "errors": {
+      "invite_unavailable": "Check the email address or choose another profile.",
+      "room_full": "This room already has an invitation or member.",
+      "room_busy": "Causius is finishing a reply. Try accepting once it is ready.",
+      "consent_required": "The client must consent before access can be granted.",
+      "two_factor_required": "Set up two-step verification on your account, then return to this invitation.",
+      "credentials_changed": "The register check has changed. Ask the client for a new invitation.",
+      "failed": "The request did not go through. Try again."
+    }
   },
   "MatterFromCase": {
     "deadline": "Reply by",

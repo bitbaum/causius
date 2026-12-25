@@ -1,3 +1,7 @@
+import en from "../../messages/en.json";
+import de from "../../messages/de.json";
+import fr from "../../messages/fr.json";
+import it from "../../messages/it.json";
 import type { Locale } from "../../i18n/routing";
 
 /**
@@ -8,10 +12,10 @@ import type { Locale } from "../../i18n/routing";
  * the agent answers with a draft.
  */
 export const DRAFT_REPLY_LABEL: Record<Locale, string> = {
-  en: "Draft reply",
-  de: "Antwort entwerfen",
-  fr: "Rédiger une réponse",
-  it: "Preparare una risposta",
+  en: en.Matter.draftReplyAction,
+  de: de.Matter.draftReplyAction,
+  fr: fr.Matter.draftReplyAction,
+  it: it.Matter.draftReplyAction,
 };
 
 const MAX_REPLIES = 4;
@@ -20,6 +24,10 @@ const MAX_REPLIES = 4;
 export function withDraftReply(replies: readonly string[], opts: { locale: Locale; offer: boolean }): string[] {
   if (!opts.offer) return [...replies];
   const label = DRAFT_REPLY_LABEL[opts.locale];
-  const others = replies.filter((r) => !Object.values(DRAFT_REPLY_LABEL).some((l) => l.toLowerCase() === r.trim().toLowerCase()));
+  const others = replies.filter((r) => !isDraftReply(r));
   return [label, ...others].slice(0, MAX_REPLIES);
+}
+
+export function isDraftReply(text: string): boolean {
+  return Object.values(DRAFT_REPLY_LABEL).some((label) => label.toLowerCase() === text.trim().toLowerCase());
 }

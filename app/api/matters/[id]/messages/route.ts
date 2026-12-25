@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { locales } from "@/i18n/routing";
 import { callerKey, limits, tooMany } from "@/lib/limits";
+import { postRoomMessage } from "@/lib/matters/case-space";
 import type { TurnError } from "@/lib/matters/agent";
 import { body, context, json } from "@/lib/matters/http";
 import { turnRunner } from "@/lib/matters/turns";
@@ -44,8 +45,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const allowed = (own ? limits.turnOwn : limits.turnFree).check(callerKey(request, `turn:${ctx.sub}`));
   if (!allowed.allowed) return tooMany(allowed);
 
+  const id = (await params).id;
+  const shared = await postRoomMessage(ctx.db, ctx.master, id, ctx.sub, parsed.data.text, parsed.data.idempotencyKey);
+  if (shared === "posted") return json({ posted: true }, 201);
+  if (shared !== "legacy") return json({ error: shared }, STATUS[shared]);
   const outcome = await turnRunner(ctx.db, ctx.master, process.env).enqueue({
-    matterId: (await params).id,
+    matterId: id,
     sub: ctx.sub,
     text: parsed.data.text,
     byok: parsed.data.byok,

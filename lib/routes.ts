@@ -5,6 +5,7 @@
 export const ROUTES = {
   home: "/",
   matters: "/matters",
+  roomInvite: (id: string) => `/matters/invite/${id}`,
   matterById: (id: string) => `/matters/${id}`,
   cases: "/cases",
   newCase: "/cases/new",
@@ -66,6 +67,8 @@ export const API = {
   matters: "/api/matters",
   matterFromCase: "/api/matters/from-case",
   matter: (id: string) => `/api/matters/${id}`,
+  matterRoom: (id: string) => `/api/matters/${id}/room`,
+  roomInvite: (id: string) => `/api/room-invites/${id}`,
   matterMessages: (id: string) => `/api/matters/${id}/messages`,
   matterTurnRetry: (id: string) => `/api/matters/${id}/turns/retry`,
   matterTurnCancel: (id: string) => `/api/matters/${id}/turns/cancel`,

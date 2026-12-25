@@ -32,7 +32,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!parsed.success) return json({ error: "bad_request" }, 400);
   const m = await openMatter(ctx.db, ctx.master, (await params).id, ctx.sub);
   if (!m) return json({ error: "not_found" }, 404);
-  if (m.role === "observer") return json({ error: "not_allowed" }, 403);
+  if (m.role === "observer" || m.sharedRoom) return json({ error: "not_allowed" }, 403);
 
   const outcome = await transcribePages(parsed.data, { env: process.env, signal: request.signal });
   if (!outcome.ok) return json({ error: outcome.error }, STATUS[outcome.error]);

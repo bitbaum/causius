@@ -72,8 +72,8 @@ export function toChat(events: MatterEvent[], t: T, m: MatterView, me: string): 
         speaker:
           e.role === "assistant"
             ? { name: agentName }
-            : shared && e.actor !== me && e.actor !== "me"
-              ? { name: alias.get(e.actor) ?? "" }
+            : (shared || e.actorAlias) && e.actor !== me && e.actor !== "me"
+              ? { name: e.actorAlias ? t("roomMemberAlias", { alias: e.actorAlias }) : (alias.get(e.actor) ?? "") }
               : undefined,
       },
     ];

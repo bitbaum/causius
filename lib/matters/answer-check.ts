@@ -54,7 +54,8 @@ export type AnswerProblem =
   | "past_unrecorded"
   | "invented_date"
   | "undrafted"
-  | "questions";
+  | "questions"
+  | "chips";
 
 /**
  * The person asks for a letter, an email or a reply to be written (or taps the
@@ -63,6 +64,28 @@ export type AnswerProblem =
  */
 export const DRAFT_ASK =
   /\b(?:draft|write|compose|prepare)\b[^.?!\n]{0,40}\b(?:letters?|e-?mails?|repl(?:y|ies)|response|objection|complaint|message)\b|\b(?:letters?|e-?mails?|repl(?:y|ies))\b[^.?!\n]{0,20}\b(?:draft|please)\b|\bdraft\s+(?:a\s+|the\s+|my\s+)?repl|\b(?:entwirf|entwerfen|entwerfe|verfass\w*|schreib\w*|formulier\w*)\b[^.?!\n]{0,40}\b(?:brief|e-?mail|antwort|schreiben|einspruch|mail)\b|\bantwort\s+entwerfen|\b(?:rédige\w*|rediger|rédiger|écri\w+|prépar\w+)\b[^.?!\n]{0,40}\b(?:lettre|courriel|e-?mail|réponse|reponse|opposition|courrier)\b|\b(?:redigere|redigi|scriv\w+|prepar\w+|bozza)\b[^.?!\n]{0,40}\b(?:lettera|e-?mail|risposta|opposizione|bozza)\b/i;
+
+/** Words that mark one language in a short suggested reply, and no other of the four. */
+const CHIP_WORDS: Record<string, readonly string[]> = {
+  en: ["i", "i'm", "my", "want", "refund", "let", "me", "explain", "more", "cancelled", "canceled", "switzerland", "what", "how", "please", "the", "and", "is", "yes", "no"],
+  de: ["ich", "bin", "mein", "meine", "möchte", "will", "rückerstattung", "erklären", "mehr", "gekündigt", "schweiz", "was", "wie", "bitte", "der", "die", "das", "und", "ist", "ja", "nein", "habe", "lass", "mich"],
+  fr: ["je", "suis", "mon", "ma", "veux", "remboursement", "laisse", "expliquer", "plus", "résilié", "annulé", "suisse", "comment", "quoi", "oui", "non", "le", "les", "et", "est", "j'ai", "j'habite"],
+  it: ["io", "sono", "mio", "mia", "voglio", "rimborso", "lasciami", "spiegare", "più", "disdetto", "svizzera", "come", "cosa", "sì", "si", "il", "gli", "e", "è", "ho", "abito"],
+};
+
+/**
+ * The language the suggested replies are plainly written in, or null when they
+ * are too short or mixed. They follow the reader's language like the answer.
+ */
+export function chipsLanguage(replies: readonly string[]): string | null {
+  const words = replies.join(" ").toLowerCase().match(/[\p{L}']+/gu) ?? [];
+  if (words.length < 4) return null;
+  const scores = Object.entries(CHIP_WORDS)
+    .map(([lang, list]) => [lang, words.filter((w) => list.includes(w)).length] as const)
+    .sort((a, b) => b[1] - a[1]);
+  const [best, second] = scores;
+  return best![1] >= 2 && best![1] >= 2 * second![1] ? best![0] : null;
+}
 
 /** Questions an answer puts to the person, outside any fenced block (the suggested replies). */
 export function questionsAsked(text: string): number {
@@ -219,6 +242,13 @@ export function answerLanguage(text: string): string | null {
   return best![1] >= 8 && best![1] >= 2 * second![1] ? best![0] : null;
 }
 
+/** Pasted letters and in-product actions do not set the conversation language. */
+export function messageLanguage(text: string): string | null {
+  const opening = text.trim().split(/\n\s*\n/, 1)[0] ?? "";
+  if (text.startsWith("Please rewrite the draft '") || /^\s*(?:dear |sehr geehrt|madame,|monsieur,|gentile )/i.test(text)) return null;
+  return answerLanguage(opening) ?? (opening.length <= 160 ? chipsLanguage([opening]) : null);
+}
+
 /**
  * A draft written in a language the reader does not read (live, 6 Dec: an
  * English letter came back in German under an English interface). Allowed: the
@@ -342,6 +372,8 @@ export function answerProblems(
     /** The person's message asks for a letter or email, and whether a draft was stored this turn. */
     draftAsked?: boolean;
     drafted?: boolean;
+    /** The suggested replies the answer ends with: they follow the reader's language, unless the person wrote in another. */
+    replies?: readonly string[];
     /** Research is possible this turn: search or the law reader is reachable. */
     canResearch?: boolean;
     /** The person's own texts (excuse an accusation word) and their current message (may ask about escalation). */
@@ -387,7 +419,7 @@ export function answerProblems(
   if (missingDates(text, turn).length > 0) problems.push("unrecorded");
   if (turn.locale) {
     const lang = answerLanguage(text);
-    if (lang && lang !== turn.locale) problems.push("language");
+    if (lang && lang !== (messageLanguage(turn.ownMessage ?? "") ?? turn.locale)) problems.push("language");
   }
   // A Swiss or Liechtenstein matter where the person asks for the rules, or the
   // answer says which law applies: the law itself must be read (live, 7 Dec:
@@ -415,6 +447,12 @@ export function answerProblems(
   if (turn.untitled) problems.push("untitled");
   if (turn.pastStated?.length) problems.push("past_unrecorded");
   if (inventedDateLines(text, turn).length) problems.push("invented_date");
+  // Chips in English on a German page (QA, 17 Dec). The person's own language wins when they wrote in another.
+  if (turn.locale && turn.replies?.length) {
+    const lang = chipsLanguage(turn.replies);
+    const own = messageLanguage(turn.ownMessage ?? "");
+    if (lang && lang !== (own ?? turn.locale)) problems.push("chips");
+  }
   // A draft was asked for and none was written (QA, 17 Dec: four questions, then "I need a few details").
   if (turn.draftAsked && turn.drafted === false) problems.push("undrafted");
   // After a draft, at most one question.
@@ -465,6 +503,8 @@ export function repairPrompt(
       ? extra.tone || "The letter in your answer is not accepted: rewrite it polite and factual, close with thanks and an offer of a call, and leave out further steps, rights, regulators, consumer protection, dispute teams and escalation."
       : p === "undrafted"
       ? "The person asked for a letter or email and you did not write it. Call draft_document now, from the facts already in the documents and the conversation. Put [square-bracket placeholders] such as [your name] or [your address] where a fact is missing; never invent one and never ask for details first. Then answer in a few lines, with at most ONE question."
+      : p === "chips"
+      ? `Your suggested replies are not in the person's language. Write the answer again with the quick_replies block in ${reader?.language ?? "the person's language"}, in the person's voice.`
       : p === "questions"
       ? "Your answer asks more than one question. Keep the draft, and ask at most ONE question: the one fact that would most improve the letter."
       : p === "language"

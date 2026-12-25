@@ -38,3 +38,14 @@ describe("home page message keys", () => {
     }
   });
 });
+
+describe("home meta description", () => {
+  it.each([
+    ["en", /Open global marketplace/],
+    ["de", /Offener globaler Marktplatz/],
+    ["fr", /Place de marché mondiale ouverte/],
+    ["it", /Mercato globale aperto/],
+  ])("%s names the open global marketplace", (locale, pattern) => {
+    expect(at(locales[locale], "Meta.description")).toMatch(pattern);
+  });
+});

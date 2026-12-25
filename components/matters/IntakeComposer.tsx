@@ -95,6 +95,7 @@ export function IntakeComposer({
   placeholder,
   above,
   disabled,
+  privateThread = false,
 }: {
   /** Deliver the words and what was attached. Resolve false to keep the draft and the attachments. */
   onSend: (text: string, staged: Staged[]) => Promise<boolean>;
@@ -103,6 +104,7 @@ export function IntakeComposer({
   placeholder: string;
   above?: React.ReactNode;
   disabled?: boolean;
+  privateThread?: boolean;
 }) {
   const t = useTranslations("Chat");
   const r = useTranslations("Redact");
@@ -158,7 +160,7 @@ export function IntakeComposer({
 
   return (
     <div>
-      {editingPage?.kind === "page" && (
+      {!privateThread && editingPage?.kind === "page" && (
         <PhotoRedactor
           image={editingPage}
           label={t("page", { n: staged.filter((s) => s.kind === "page").findIndex((s) => s.id === editingPage.id) + 1 })}
@@ -173,11 +175,11 @@ export function IntakeComposer({
       )}
       <Composer
         onSend={async (text) => {
-          if (uncovered > 0 && !warned) {
+          if (!privateThread && uncovered > 0 && !warned) {
             setWarned(true);
             return false;
           }
-          const ok = await onSend(text, staged);
+          const ok = await onSend(text, privateThread ? [] : staged);
           if (ok) {
             setStaged([]);
             setWarned(false);
@@ -189,14 +191,14 @@ export function IntakeComposer({
         sending={sending}
         onStop={onStop}
         disabled={disabled}
-        voice={{ transcribeUrl: "/api/transcribe", prefer: "server" }}
+        voice={privateThread ? false : { transcribeUrl: "/api/transcribe", prefer: "server" }}
         attach={false}
-        heldAttachments={staged.length}
+        heldAttachments={privateThread ? 0 : staged.length}
         attachmentOnlyText={t("attachedOnly")}
         above={above}
         labels={labels.composer}
         header={
-          staged.length || note ? (
+          !privateThread && (staged.length || note) ? (
             <div className="grid gap-2 px-3 pt-3">
               {staged.length > 0 && (
                 <ul className="flex flex-wrap gap-2">
@@ -234,12 +236,12 @@ export function IntakeComposer({
           ) : null
         }
         tools={
-          <>
+          !privateThread && <>
             <AttachMenu sources={["camera", "photos", "files"]} onFiles={stage} labels={labels.attachMenu} disabled={disabled || sending} />
           </>
         }
         footer={
-          <div className="grid gap-2 px-3 pb-3">
+          !privateThread && <div className="grid gap-2 px-3 pb-3">
             <ModelPicker />
             <p className="text-xs text-fg-secondary">
               {t("voiceNote")}{" "}

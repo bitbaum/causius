@@ -5,6 +5,7 @@ import {
   matterSealer,
   newMatterKey,
   openMatterKey,
+  openMemberKey,
   type MatterSealer,
 } from "../crypto";
 import type { Db } from "../db";
@@ -23,6 +24,7 @@ import { applyRedactions, assignTokens, findPersonalData } from "../redact";
 import { WORKFLOW_IDS } from "../workflows";
 import { anonymiseView, anonymiser, maskParticipants } from "./anonymise";
 import { stripMarkup } from "./tool-markup";
+import { caseSpaceEnabled, ROOM_RIGHTS, type RoomRole } from "./room-policy";
 import { supersededDrafts } from "./draft-match";
 
 /**
@@ -37,8 +39,12 @@ import { supersededDrafts } from "./draft-match";
  * the second consumer, not the first).
  */
 
-export const ROLES = ["owner", "helper", "observer"] as const;
+export const ROLES = ["owner", "helper", "counsel", "advisor", "observer"] as const;
 export type Role = (typeof ROLES)[number];
+
+export function asRoomRole(role: Role): RoomRole {
+  return role === "owner" ? "client" : role === "helper" ? "advisor" : role;
+}
 
 export const MatterCore = z.object({
   title: z.string().trim().min(1).max(200),
@@ -98,6 +104,7 @@ export type MessageEvent = {
   kind: "message";
   actor: string;
   role: "user" | "assistant";
+  actorAlias?: string;
   text: string;
   /** Web sources the agent cited in this message, by fact id. */
   sources?: { id: string; title: string; url: string }[];
@@ -192,6 +199,9 @@ export interface OpenMatter {
   role: Role;
   sees: Sees;
   sealer: MatterSealer;
+  sharedRoom?: boolean;
+  roomMember?: boolean;
+  alias?: string;
 }
 
 export class NotAllowed extends Error {}
@@ -206,7 +216,7 @@ export async function openMatter(
 ): Promise<OpenMatter | null> {
   if (!z.uuid().safeParse(matterId).success) return null;
   const rows = await db
-    .select({ sealedKey: matters.sealedKey, role: participants.role, sees: participants.sees })
+    .select({ sealedKey: matters.sealedKey, role: participants.role, sees: participants.sees, memberKey: participants.sealedMemberKey, shared: matters.roomShared, alias: participants.alias })
     .from(matters)
     .innerJoin(
       participants,
@@ -216,8 +226,18 @@ export async function openMatter(
     .limit(1);
   const row = rows[0];
   if (!row) return null;
-  const key = openMatterKey(master, row.sealedKey, matterId);
-  return { id: matterId, role: row.role, sees: row.sees, sealer: matterSealer(key, matterId) };
+  if ((row.memberKey && !caseSpaceEnabled()) || (row.shared && row.role !== "owner" && !row.memberKey)) return null;
+  if (!ROOM_RIGHTS[asRoomRole(row.role)].read) return null;
+  const key = row.memberKey
+    ? openMemberKey(master, row.memberKey, matterId, sub)
+    : openMatterKey(master, row.sealedKey, matterId);
+  return { id: matterId, role: row.role, sees: row.sees, sealer: matterSealer(key, matterId), roomMember: Boolean(row.memberKey), sharedRoom: row.shared, alias: row.alias };
+
+}
+
+export async function lockMatter(tx: Parameters<Parameters<Db["transaction"]>[0]>[0], id: string) {
+  const [matter] = await tx.select().from(matters).where(eq(matters.id, id)).for("update");
+  return matter;
 }
 
 async function touch(db: Db, matterId: string) {
@@ -275,7 +295,8 @@ export async function updateCore(
   change: (core: MatterCore) => MatterCore,
   jurisdiction?: string | null,
 ): Promise<MatterCore> {
-  if (m.role === "observer")
+  if (m.roomMember) throw new NotAllowed("room members write in the thread");
+  if (!ROOM_RIGHTS[asRoomRole(m.role)].write)
     throw new NotAllowed("observers cannot change a matter");
   const next = MatterCore.parse(change(await readCore(db, m)));
   await db
@@ -308,7 +329,8 @@ export async function setJurisdiction(
   code: string | null,
   by: "owner" | "model",
 ): Promise<boolean> {
-  if (m.role === "observer") throw new NotAllowed("observers cannot change a matter");
+  if (m.roomMember) throw new NotAllowed("room members write in the thread");
+  if (!ROOM_RIGHTS[asRoomRole(m.role)].write) throw new NotAllowed("observers cannot change a matter");
   if (by === "owner" && m.role !== "owner") throw new NotAllowed("only the owner sets the jurisdiction");
   if (code !== null && !JURISDICTION.test(code)) return false;
   const updated = await db
@@ -327,7 +349,7 @@ export async function setJurisdiction(
  * ends, so a turn that never reached update_matter cannot leave it unnamed.
  */
 export async function ensureTitle(db: Db, m: OpenMatter): Promise<void> {
-  if (m.role === "observer") return;
+  if (!ROOM_RIGHTS[asRoomRole(m.role)].write) return;
   const core = await readCore(db, m);
   if (core.title !== DEFAULT_TITLE) return;
   const rows = await db
@@ -356,9 +378,10 @@ export async function appendMessage(
     sources?: MessageEvent["sources"];
     replies?: string[];
     consulted?: MessageEvent["consulted"];
+    dedupeKey?: string;
   },
 ): Promise<number> {
-  if (msg.role === "user" && m.role === "observer")
+  if (msg.role === "user" && !ROOM_RIGHTS[asRoomRole(m.role)].write)
     throw new NotAllowed("observers cannot write");
   // Tool-call markup is never an answer (live, 7 Dec): stripped, and nothing stored if nothing is left.
   if (msg.role === "assistant") {
@@ -371,9 +394,11 @@ export async function appendMessage(
       matterId: m.id,
       kind: "message",
       actor: msg.actor,
+      dedupeKey: msg.dedupeKey,
       sealed: m.sealer.seal("event", {
         role: msg.role,
         text: msg.text,
+        actorAlias: m.roomMember ? m.alias : undefined,
         sources: msg.sources,
         replies: msg.replies,
         consulted: msg.consulted,
@@ -409,6 +434,7 @@ export async function addItem(
     passed?: boolean;
   },
 ): Promise<string> {
+  if (m.roomMember) throw new NotAllowed("room members write in the thread");
   // The same (kind, date, label) is one item: a turn that runs again after a
   // restart (lib/matters/turns.ts) must not record its deadlines twice.
   const same = await db
@@ -441,7 +467,8 @@ export async function setItemStatus(
   itemId: string,
   status: "open" | "done",
 ) {
-  if (m.role === "observer")
+  if (m.roomMember) throw new NotAllowed("room members write in the thread");
+  if (!ROOM_RIGHTS[asRoomRole(m.role)].write)
     throw new NotAllowed("observers cannot change a matter");
   await db
     .update(items)
@@ -454,6 +481,7 @@ export async function requestApproval(
   m: OpenMatter,
   a: { action: string; summary: string; documentId?: string },
 ): Promise<string> {
+  if (m.roomMember) throw new NotAllowed("room members write in the thread");
   const id = randomUUID();
   await db
     .insert(approvals)
@@ -470,7 +498,7 @@ export async function decideApproval(
   decision: "approved" | "rejected",
   sub: string,
 ): Promise<boolean> {
-  if (m.role !== "owner") throw new NotAllowed("only the owner decides");
+  if (!ROOM_RIGHTS[asRoomRole(m.role)].approve) throw new NotAllowed("only the client decides");
   const updated = await db
     .update(approvals)
     .set({ status: decision, decidedBySub: sub, decidedAt: new Date() })
@@ -499,7 +527,8 @@ export async function addDocument(
     bySub: string;
   },
 ): Promise<string> {
-  if (m.role === "observer")
+  if (m.roomMember) throw new NotAllowed("room members write in the thread");
+  if (!ROOM_RIGHTS[asRoomRole(m.role)].write)
     throw new NotAllowed("observers cannot add documents");
   // A draft holds no tool-call markup; one that is nothing but markup is not stored ("" is no id).
   const text = (doc.origin === "draft" ? stripMarkup(doc.text) : doc.text).slice(0, MAX_DOCUMENT_CHARS);
@@ -545,7 +574,8 @@ export async function updateDocument(
   documentId: string,
   doc: { name: string; text: string; to?: "company" | "authority" | "person" },
 ): Promise<boolean> {
-  if (m.role === "observer") throw new NotAllowed("observers cannot change documents");
+  if (m.roomMember) throw new NotAllowed("room members write in the thread");
+  if (!ROOM_RIGHTS[asRoomRole(m.role)].write) throw new NotAllowed("observers cannot change documents");
   const current = await readDocumentRaw(db, m, documentId);
   if (!current || current.meta.origin !== "draft") return false;
   const text = stripMarkup(doc.text).slice(0, MAX_DOCUMENT_CHARS);
@@ -711,6 +741,7 @@ async function loadView(db: Db, m: OpenMatter): Promise<MatterView> {
             actor: e.actor,
             role: body.role as "user" | "assistant",
             text: String(body.text ?? ""),
+            actorAlias: typeof body.actorAlias === "string" ? body.actorAlias : undefined,
             sources: body.sources as MessageEvent["sources"],
             consulted: body.consulted as MessageEvent["consulted"],
             replies: Array.isArray(body.replies)
@@ -788,6 +819,8 @@ export async function listMatters(
       updatedAt: matters.updatedAt,
       role: participants.role,
       sees: participants.sees,
+      memberKey: participants.sealedMemberKey,
+      shared: matters.roomShared,
     })
     .from(matters)
     .innerJoin(
@@ -797,7 +830,9 @@ export async function listMatters(
     .orderBy(desc(matters.updatedAt))
     .limit(200);
   if (rows.length === 0) return [];
-  const ids = rows.map((r) => r.id);
+  const visible = rows.filter((r) => r.memberKey ? caseSpaceEnabled() : !r.shared || r.role === "owner");
+  if (visible.length === 0) return [];
+  const ids = visible.map((r) => r.id);
   const [dues, pending] = await Promise.all([
     db
       .select({
@@ -823,8 +858,9 @@ export async function listMatters(
       )
       .groupBy(approvals.matterId),
   ]);
-  return rows.map((r) => {
-    const sealer = matterSealer(openMatterKey(master, r.sealedKey, r.id), r.id);
+  return visible.map((r) => {
+    const key = r.memberKey ? openMemberKey(master, r.memberKey, r.id, sub) : openMatterKey(master, r.sealedKey, r.id);
+    const sealer = matterSealer(key, r.id);
     const core = MatterCore.parse(sealer.open("core", r.sealed));
     // The next due is the earliest open deadline that has not passed; failing
     // that, the latest one that has (shown grey). Passed is the flag set when
@@ -858,5 +894,6 @@ export async function listMatters(
 export async function deleteMatter(db: Db, m: OpenMatter) {
   if (m.role !== "owner")
     throw new NotAllowed("only the owner deletes a matter");
-  await db.delete(matters).where(eq(matters.id, m.id));
+  const gone = await db.delete(matters).where(and(eq(matters.id, m.id), eq(matters.roomShared, false))).returning({ id: matters.id });
+  if (!gone.length) throw new NotAllowed("shared rooms retain each side's record");
 }

@@ -14,7 +14,7 @@ import { workflowById } from "@/lib/workflows";
  * asks helpers, sees a lawyer's checked name, and ends anyone's access in one
  * press; a helper sees how they take part and can leave.
  */
-export function MatterHelpers({ matter, me, onChange }: { matter: MatterView; me: string | null; onChange: () => Promise<void> }) {
+export function MatterHelpers({ matter, me, onChange, allowNew = true }: { matter: MatterView; me: string | null; onChange: () => Promise<void>; allowNew?: boolean }) {
   const t = useTranslations("MatterHelpers");
   const p = useTranslations("Professions");
   const router = useRouter();
@@ -96,7 +96,7 @@ export function MatterHelpers({ matter, me, onChange }: { matter: MatterView; me
           </li>
         ))}
       </ul>
-      {matter.role === "owner" && (
+      {allowNew && matter.role === "owner" && (
         <p>
           <Link href={{ pathname: ROUTES.helpers, query: { from: matter.id, ...(workflowById(matter.core.workflow) ? { area: workflowById(matter.core.workflow)!.area } : {}) } }} className={link}>
             {t("find")}

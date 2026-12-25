@@ -1,5 +1,6 @@
 "use client";
 
+import { placeLabel } from "@/lib/jurisdictions";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
@@ -132,7 +133,7 @@ export function CaseView({ data, onChange, onDelete, onSaveCopy, next }: Props) 
   const facts = (
     [
       ["from", data.authority],
-      ["where", data.jurisdiction],
+      ["where", placeLabel(data.jurisdiction, locale)],
       ["area", data.area],
       ["reference", data.reference],
       ["dated", data.received && formatDate(data.received, locale)],

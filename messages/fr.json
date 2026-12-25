@@ -1,7 +1,7 @@
 {
   "Meta": {
     "title": "Causius — aide à la résolution des différends",
-    "description": "Comprendre une affaire juridique, mettre les faits au clair et choisir qui vous aide. Une place de marché de personnes qui indiquent leurs titres, et un outil de gestion de dossiers pour les particuliers, les avocats et les études."
+    "description": "Place de marché mondiale ouverte aux spécialistes pseudonymes, médiateurs, cabinets et avocats vérifiés dans le registre."
   },
   "Nav": {
     "main": "Navigation principale",
@@ -661,6 +661,8 @@
     "earlierVersions": "Versions antérieures ({count})",
     "doneGroup": "Fait ({count})",
     "doneTag": "Fait",
+    "draftReplyAction": "Rédiger une réponse",
+    "roomMemberAlias": "Membre {alias}",
     "rewriteIn": "Réécrire en {language}",
     "passedGroup": "Passés ({count})",
     "draftCopy": "Copier",
@@ -1424,6 +1426,57 @@
     "body": "L’agent suit le délai et rédige avec vous, sous scellé. Ce qui était masqué le reste.",
     "working": "Ouverture…",
     "failed": "L’ouverture a échoué. Réessayez."
+  },
+  "CaseSpace": {
+    "room": "Espace de résolution",
+    "youAndAgent": "Vous et Causius",
+    "clientAndAgent": "Client et Causius",
+    "invite": "Inviter un conseiller",
+    "inviteNamed": "Inviter {name}",
+    "alias": "Membre {alias}",
+    "engagedName": "Nom communiqué à la prise du mandat : {name}",
+    "register": "registre des avocats de {place}",
+    "registered": "Avocat inscrit, {register}, vérifié le {date}",
+    "advisorNotice": "Conseiller juridique sans titre d’avocat. Ne peut pas vous représenter au tribunal. N’est pas soumis au secret professionnel des avocats.",
+    "credentialsChanged": "La vérification au registre n’est plus à jour.",
+    "outsideConsent": "Un conseiller juridique qui n’est pas avocat ne peut pas vous représenter au tribunal et n’est pas soumis au secret professionnel des avocats.",
+    "afterJoining": "Dès que la personne rejoint l’espace, Causius n’y répond plus, même après le retrait de son accès. Les réponses précédentes restent consultables. L’espace ne peut alors plus être supprimé ici.",
+    "email": "Adresse du compte du conseiller",
+    "emailHint": "La personne ouvre l’invitation en se connectant, ou en créant un compte, avec cette adresse.",
+    "access": "L’invitation donne accès à toute la discussion commune, aux documents, aux dates et aux décisions, y compris les ajouts futurs.",
+    "consent": "J’accepte de partager ces éléments avec cette personne. Elle intervient de mon côté, sans paiement via cet espace.",
+    "send": "Envoyer l’invitation",
+    "cancel": "Annuler",
+    "marketplace": "Trouver un conseiller dans l’annuaire",
+    "pending": "Invitation en attente d’acceptation.",
+    "deliveryFailed": "L’invitation est enregistrée. L’e-mail n’a pas pu être envoyé.",
+    "resend": "Renvoyer l’e-mail",
+    "withdraw": "Retirer l’invitation",
+    "remove": "Retirer l’accès",
+    "invitation": "Invitation à rejoindre l’espace",
+    "signIn": "Connectez-vous, ou créez un compte, avec l’adresse e-mail qui a reçu cette invitation.",
+    "readOnly": "Vous pouvez consulter l’espace.",
+    "canPost": "Vous pouvez aussi écrire dans la discussion.",
+    "accept": "Accepter l’invitation",
+    "account": "Ouvrir les réglages de sécurité",
+    "writeMessage": "Écrire dans l’espace",
+    "aiPaused": "L’IA est en pause dans la discussion commune. Ses réponses précédentes restent consultables.",
+    "emailSubject": "Invitation à rejoindre un espace sur {site}",
+    "emailBody": "Vous avez été invité dans un espace sur {site}. Connectez-vous pour voir les éléments partagés avant d’accepter.",
+    "role": {
+      "advisor": "Conseiller juridique",
+      "counsel": "Avocat mandaté",
+      "observer": "Observateur"
+    },
+    "errors": {
+      "invite_unavailable": "Vérifiez l’adresse e-mail ou choisissez un autre profil.",
+      "room_full": "Cet espace a déjà une invitation ou un membre.",
+      "room_busy": "Causius termine une réponse. Réessayez quand elle sera prête.",
+      "consent_required": "Le client doit donner son accord avant l’ouverture de l’accès.",
+      "two_factor_required": "Activez la vérification en deux étapes de votre compte, puis revenez ici.",
+      "credentials_changed": "La vérification au registre a changé. Demandez une nouvelle invitation.",
+      "failed": "La demande a échoué. Réessayez."
+    }
   },
   "MatterFromCase": {
     "deadline": "Répondre avant le",

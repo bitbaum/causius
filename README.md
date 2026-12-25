@@ -163,8 +163,8 @@ and the intake page offers your own model or filing by hand.
 | Variable | Effect |
 | --- | --- |
 | `GROQ_API_KEY`, `OPENROUTER_API_KEY` | The shared free chain (Groq, then OpenRouter's `:free` models). Either one switches free analysis on. A photo needs OpenRouter: Groq's free models cannot read images. `GEMINI_API_KEY` is not read: Google bills that key. |
-| `CAUSIUS_MODEL` | Optional. Start the chain at this model instead of the front. |
-| `CAUSIUS_GROQ_MODELS` and the like | Optional per-vendor overrides, read by ai-kit's `freeChain("CAUSIUS")`. |
+| `CAUSIUS_MODEL` | Optional. Start the chain at this model instead of the front. Only a model of the free chain counts; any other id is ignored, so nobody is served a billed model on our key. |
+| `CAUSIUS_GROQ_MODELS` and the like | Optional per-vendor overrides, read by ai-kit's `freeChain("CAUSIUS")`. OpenRouter ids that are not free are dropped. |
 
 Limits (per hour, in memory): 8 free analyses per visitor, 60 on your own key;
 30 agent turns per account on the free chain, 200 on your own key.
