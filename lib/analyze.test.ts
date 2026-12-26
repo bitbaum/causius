@@ -123,8 +123,9 @@ describe("buildMessages", () => {
 });
 
 describe("freeAvailability", () => {
-  it("knows that Groq's free models read text but not photos", () => {
-    expect(freeAvailability({ GROQ_API_KEY: "k" })).toEqual({ text: true, photo: false });
+  it("knows that Groq's free models read text, and one of them photos", () => {
+    // ai-kit 1.43: Groq has one free model that reads a photo (qwen3.8).
+    expect(freeAvailability({ GROQ_API_KEY: "k" })).toEqual({ text: true, photo: true });
     expect(freeAvailability({ OPENROUTER_API_KEY: "k" })).toEqual({ text: true, photo: true });
   });
 
