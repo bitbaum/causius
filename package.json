@@ -19,10 +19,10 @@
   "packageManager": "pnpm@11.25.0",
   "dependencies": {
     "@better-auth/passkey": "^1.7.10",
-    "@bitbaum/accountkit": "^0.41.1",
+    "@bitbaum/accountkit": "^0.42.1",
     "@bitbaum/ai-kit": "^1.43.0",
     "@bitbaum/bip-kit": "^0.15.0",
-    "@bitbaum/chatkit": "^0.67.0",
+    "@bitbaum/chatkit": "^0.67.1",
     "@bitbaum/design-tokens": "^1.9.2",
     "@bitbaum/limitkit": "^0.2.2",
     "@bitbaum/mail-kit": "^0.4.1",
