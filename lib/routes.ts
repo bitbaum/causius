@@ -68,6 +68,7 @@ export const API = {
   matterFromCase: "/api/matters/from-case",
   matter: (id: string) => `/api/matters/${id}`,
   matterRoom: (id: string) => `/api/matters/${id}/room`,
+  matterContacts: (id: string) => `/api/matters/${id}/contacts`,
   roomInvite: (id: string) => `/api/room-invites/${id}`,
   matterMessages: (id: string) => `/api/matters/${id}/messages`,
   matterTurnRetry: (id: string) => `/api/matters/${id}/turns/retry`,

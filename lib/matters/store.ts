@@ -24,7 +24,7 @@ import { applyRedactions, assignTokens, findPersonalData } from "../redact";
 import { WORKFLOW_IDS } from "../workflows";
 import { anonymiseView, anonymiser, maskParticipants } from "./anonymise";
 import { stripMarkup } from "./tool-markup";
-import { caseSpaceEnabled, ROOM_RIGHTS, type RoomRole } from "./room-policy";
+import { asRoomRole, caseSpaceEnabled, ROOM_RIGHTS } from "./room-policy";
 import type { Locale } from "@/i18n/routing";
 import { withDocumentNames } from "./doc-names";
 import { draftLanguage } from "./draft-language";
@@ -44,10 +44,6 @@ import { supersededDrafts } from "./draft-match";
 
 export const ROLES = ["owner", "helper", "counsel", "advisor", "observer"] as const;
 export type Role = (typeof ROLES)[number];
-
-export function asRoomRole(role: Role): RoomRole {
-  return role === "owner" ? "client" : role === "helper" ? "advisor" : role;
-}
 
 export const MatterCore = z.object({
   title: z.string().trim().min(1).max(200),

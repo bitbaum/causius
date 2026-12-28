@@ -24,13 +24,16 @@ import { API, ROUTES } from "@/lib/routes";
 import { useToday } from "@/lib/store";
 import { IntakeComposer, uploadErrorKey, useChatLabels } from "./IntakeComposer";
 import { CaseSpace } from "./CaseSpace";
+import { RoomContacts } from "./RoomContacts";
 import type { RoomState } from "@/lib/matters/case-space";
+import type { ContactView } from "@/lib/matters/contacts";
+import { asRoomRole } from "@/lib/matters/room-policy";
 import { DocumentReview } from "./DocumentReview";
 import { MatterHelpers } from "./MatterHelpers";
 import { useModelChoice } from "./ModelPicker";
 import { uploadStaged, type Staged } from "./staging";
 
-type Load = { state: "loading" } | { state: "failed"; error: string } | { state: "ready"; matter: MatterView; room?: RoomState };
+type Load = { state: "loading" } | { state: "failed"; error: string } | { state: "ready"; matter: MatterView; room?: RoomState; contacts?: ContactView[] };
 
 /** How often the screen asks how the work is going, while it is going. */
 const POLL_MS = TURN_POLL_MS;
@@ -65,9 +68,9 @@ export function MatterWorkspace({ id, me, selectedHelper }: { id: string; me: st
   const refresh = useCallback(async () => {
     try {
       const r = await fetch(API.matter(id));
-      const body = (await r.json().catch(() => ({}))) as { matter?: MatterView; room?: RoomState; turn?: TurnState | null; error?: string };
+      const body = (await r.json().catch(() => ({}))) as { matter?: MatterView; room?: RoomState; contacts?: ContactView[]; turn?: TurnState | null; error?: string };
       if (r.ok && body.matter) {
-        setLoad({ state: "ready", matter: body.matter, room: body.room });
+        setLoad({ state: "ready", matter: body.matter, room: body.room, contacts: body.contacts });
         setTurn(body.turn ?? null);
       } else setLoad({ state: "failed", error: body.error ?? "unknown" });
     } catch {
@@ -154,10 +157,10 @@ export function MatterWorkspace({ id, me, selectedHelper }: { id: string; me: st
     let stale = false;
     fetch(API.matter(id))
       .then(async (r) => {
-        const body = (await r.json().catch(() => ({}))) as { matter?: MatterView; room?: RoomState; turn?: TurnState | null; error?: string };
+        const body = (await r.json().catch(() => ({}))) as { matter?: MatterView; room?: RoomState; contacts?: ContactView[]; turn?: TurnState | null; error?: string };
         if (stale) return;
         if (r.ok && body.matter) {
-          setLoad({ state: "ready", matter: body.matter, room: body.room });
+          setLoad({ state: "ready", matter: body.matter, room: body.room, contacts: body.contacts });
           setTurn(body.turn ?? null);
         } else setLoad({ state: "failed", error: body.error ?? "unknown" });
       })
@@ -247,6 +250,15 @@ export function MatterWorkspace({ id, me, selectedHelper }: { id: string; me: st
         {m.core.summary && <p className={summaryText}>{m.core.summary}</p>}
 
         {room && (isOwner || room.member) && <CaseSpace id={id} state={room} client={isOwner} selectedHelper={selectedHelper} quiet={canAskAI && Boolean(draftReply)} onChange={refresh} />}
+        {load.contacts && (
+          <RoomContacts
+            id={id}
+            role={asRoomRole(m.role)}
+            contacts={load.contacts}
+            documents={m.documents.filter((d) => !d.supersededBy)}
+            onChange={refresh}
+          />
+        )}
 
         <div className="mt-8">
           <ChatThread

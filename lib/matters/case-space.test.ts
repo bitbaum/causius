@@ -179,10 +179,10 @@ describe("flagged dispute room", () => {
 
   it("keeps outward approvals with the client in slice one", () => {
     expect(ROOM_RIGHTS).toEqual({
-      client: { read: true, write: true, invite: true, approve: true },
-      counsel: { read: true, write: true, invite: false, approve: false },
-      advisor: { read: true, write: true, invite: false, approve: false },
-      observer: { read: true, write: false, invite: false, approve: false },
+      client: { read: true, write: true, invite: true, approve: true, hide: false },
+      counsel: { read: true, write: true, invite: false, approve: false, hide: true },
+      advisor: { read: true, write: true, invite: false, approve: false, hide: false },
+      observer: { read: true, write: false, invite: false, approve: false, hide: false },
     });
   });
 });
