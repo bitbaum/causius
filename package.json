@@ -22,7 +22,7 @@
     "@bitbaum/accountkit": "^0.45.0",
     "@bitbaum/ai-kit": "^1.44.1",
     "@bitbaum/bip-kit": "^0.17.0",
-    "@bitbaum/chatkit": "^0.67.1",
+    "@bitbaum/chatkit": "^0.71.0",
     "@bitbaum/design-tokens": "^1.9.2",
     "@bitbaum/limitkit": "^0.2.2",
     "@bitbaum/mail-kit": "^0.4.1",
