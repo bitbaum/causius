@@ -14,6 +14,7 @@ import { API } from "@/lib/routes";
 const LATEST = 3;
 
 type Doc = { id: string; name: string };
+type Action = "edit" | "hide" | "ask" | "answer";
 type Send = (change: ContactChange) => Promise<boolean>;
 
 /**
@@ -78,18 +79,19 @@ export function RoomContacts({ id, role, contacts, documents, onChange }: {
 function Contact({ contact: c, role, documents, matterId, send }: { contact: ContactView; role: RoomRole; documents: Doc[]; matterId: string; send: Send }) {
   const t = useTranslations("RoomContacts");
   const locale = useLocale();
-  const [open, setOpen] = useState<"edit" | "hide" | "ask" | "answer" | null>(null);
+  const [open, setOpen] = useState<Action | null>(null);
   const rights = ROOM_RIGHTS[role];
   const doc = documents.find((d) => d.id === c.shown?.documentId);
   const who = (by: ContactView["by"]) => (by.alias ? t("member", { role: t(`role.${by.role}`), alias: by.alias }) : t(`role.${by.role}`));
   const close = () => setOpen(null);
 
-  const actions = [
-    c.mine && rights.write && "edit",
-    c.mine && rights.hide && !c.hidden && "hide",
-    !c.mine && role === "client" && "ask",
-    role !== "client" && rights.write && c.waiting && "answer",
-  ].filter((a) => a !== false);
+  const may: Record<Action, boolean> = {
+    edit: c.mine && rights.write,
+    hide: c.mine && rights.hide && !c.hidden,
+    ask: !c.mine && role === "client",
+    answer: role !== "client" && rights.write && c.waiting,
+  };
+  const actions = (["edit", "hide", "ask", "answer"] as const).filter((a) => may[a]);
 
   if (open === "edit" && c.shown) {
     return (
