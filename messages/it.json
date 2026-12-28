@@ -53,7 +53,7 @@
       "helperDesk": "Spazio consulente & studio",
       "solonLaw": "Legge ufficiale via Solon"
     },
-    "disclaimer": "Beta: in funzione, non ancora rilasciato. Ciò che Causius scrive è informazione giuridica, non consulenza legale. Per una consulenza la mette in contatto con persone che indicano le proprie qualifiche; la rappresentanza in tribunale spetta alle avvocate e agli avvocati verificati nel registro.",
+    "disclaimer": "Beta: in funzione, non ancora rilasciato. Ciò che Causius scrive è informazione giuridica, non consulenza legale. Per una consulenza c'è un mercato in cui le persone indicano le proprie qualifiche, oggi ancora vuoto; la rappresentanza in tribunale spetta alle avvocate e agli avvocati verificati nel registro.",
     "openSource": "Open source con licenza MIT. Costruito a Zurigo.",
     "fleet": "La flotta"
   },
@@ -61,10 +61,10 @@
     "hero": {
       "title": "Capire il problema.",
       "titleEm": "Trovare una via d’uscita.",
-      "lede": "Porti una lettera o racconti che cosa è successo. Causius le fornisce informazioni giuridiche, mette in ordine i fatti e la mette in contatto con la persona giusta.",
+      "lede": "Porti una lettera o racconti che cosa è successo. Causius le fornisce informazioni giuridiche, mette in ordine i fatti e ha un mercato per consulenti, oggi ancora vuoto.",
       "quick": "Leggere la mia lettera, gratis",
       "open": "Aprire un caso",
-      "noAccount": "Per leggere una lettera non serve un account."
+      "noAccount": "Senza account."
     },
     "demo": {
       "label": "Esempio, inventato",
@@ -103,7 +103,7 @@
       },
       "c1": {
         "when": "Minuto 1",
-        "what": "Fotografata, il suo nome nascosto"
+        "what": "Fotografata, il suo nome coperto"
       },
       "c2": {
         "when": "Minuto 2",
@@ -139,7 +139,7 @@
         "private": {
           "label": "Tiene il suo nome lontano dall'IA",
           "chatbot": "No",
-          "causius": "Sì",
+          "causius": "Nel testo",
           "lawyer": "—"
         },
         "advice": {
@@ -157,12 +157,12 @@
       }
     },
     "privacy": {
-      "title": "Il modello non viene mai a sapere",
-      "titleEm": "chi è lei.",
+      "title": "I dati personali vengono sostituiti",
+      "titleEm": "prima che un modello legga il suo testo.",
       "you": "Nel suo browser",
       "model": "Ciò che il modello legge",
       "back": "Di nuovo da lei",
-      "sealed": "Ogni pratica è sigillata con una propria chiave. Gli pseudonimi sono benvenuti.",
+      "sealed": "Le foto partono come lei le copre; le registrazioni vocali, senza occultamento. Ogni pratica è sigillata con una propria chiave.",
       "cta": "Come funziona la sicurezza"
     },
     "where": {
@@ -179,7 +179,7 @@
     },
     "help": {
       "title": "Persone al suo fianco",
-      "assistant": "Un mercato: i fornitori indicano le proprie qualifiche, ciascuna segnalata come «Verificato nel registro» o «Secondo il fornitore». Sceglie lei.",
+      "assistant": "Un mercato, oggi ancora vuoto: i fornitori indicano le proprie qualifiche, ciascuna segnalata come «Verificato nel registro» o «Secondo il fornitore». Sceglie lei.",
       "lawyer": "Avvocati e studi usano lo stesso strumento per le pratiche. La rappresentanza in tribunale va alle avvocate e agli avvocati verificati nel registro.",
       "find": "Trovare un consulente",
       "offer": "Aiutare altri",
@@ -710,7 +710,7 @@
     },
     "models": {
       "name": "Qualsiasi modello, anche il suo",
-      "body": "Modelli condivisi gratuiti, oppure la sua chiave con uno di dieci fornitori. La chiave resta nel suo browser."
+      "body": "Modelli condivisi gratuiti, oppure la sua chiave con uno di dieci fornitori: conservata nel suo browser, inviata con ogni richiesta."
     },
     "domains": {
       "name": "Verificare un nome prima di fondarci sopra",
@@ -718,7 +718,7 @@
     },
     "marketplace": {
       "name": "Un mercato di fornitori",
-      "body": "Chiunque si iscrive con il proprio nome o sotto pseudonimo con le proprie qualifiche; ciascuna riporta «Verificato nel registro» o «Secondo il fornitore»."
+      "body": "Chiunque si iscrive con il proprio nome o sotto pseudonimo con le proprie qualifiche; ciascuna riporta «Verificato nel registro» o «Secondo il fornitore». Nessuno è ancora iscritto."
     },
     "formation": {
       "name": "Fondare e iscrivere",
@@ -739,10 +739,10 @@
   },
   "Platform": {
     "metaTitle": "Come è costruito Causius",
-    "metaDescription": "Come è costruito Causius: un mercato in cui le persone restano coinvolte e uno strumento di gestione delle pratiche, su un fascicolo sigillato i cui dati personali restano nascosti ai modelli.",
+    "metaDescription": "Come è costruito Causius: un mercato in cui le persone restano coinvolte e uno strumento di gestione delle pratiche, su un fascicolo sigillato; i dati personali rilevati nel testo vengono sostituiti prima che un modello lo legga.",
     "kicker": "Piattaforma",
     "title": "Come è costruito Causius, e perché",
-    "lede": "Causius è un mercato in cui le persone restano coinvolte e uno strumento di gestione delle pratiche, per i privati come per avvocati e studi. Un agente fa il lavoro preparatorio, una persona decide, e la persona giusta è a un passo.",
+    "lede": "Causius è un mercato in cui le persone restano coinvolte e uno strumento di gestione delle pratiche, per i privati come per avvocati e studi. Un agente fa il lavoro preparatorio, una persona decide.",
     "why": {
       "title": "Perché costruirlo",
       "p1": "La maggior parte dei problemi giuridici è una lettera con un termine, un modulo o un contratto: regole chiare, e un lavoro lento a mano per tutti.",
@@ -765,8 +765,8 @@
       "kicker": "Architettura",
       "title": "Cinque livelli, un compito ciascuno",
       "intake": {
-        "title": "Acquisizione, nel suo browser",
-        "body": "Lettere e foto vengono lette sul suo dispositivo. Nomi, indirizzi e numeri diventano segnaposto prima che qualcosa venga inviato."
+        "title": "Acquisizione",
+        "body": "Testo incollato: nomi, indirizzi e numeri diventano segnaposto nel suo browser. Le foto vanno a un modello così come lei le ha coperte; i PDF vengono letti sul nostro server."
       },
       "matter": {
         "title": "La pratica",
@@ -859,36 +859,36 @@
   },
   "Security": {
     "metaTitle": "Sicurezza",
-    "metaDescription": "Come Causius mantiene riservate le pratiche giuridiche: anonimizzazione prima di qualsiasi modello, cifratura a riposo per ogni pratica, un browser blindato e approvazioni che solo il titolare può dare.",
+    "metaDescription": "Come Causius mantiene riservate le pratiche giuridiche: anonimizzazione del testo prima di qualsiasi modello, cifratura a riposo per ogni pratica, un browser blindato e approvazioni che solo il titolare può dare.",
     "kicker": "Sicurezza",
     "title": "Riservato per costruzione",
-    "lede": "Causius tratta lettere giuridiche. Ogni garanzia qui sotto è una proprietà del codice pubblico. Nessuna le chiede di fidarsi di noi.",
+    "lede": "Causius tratta lettere giuridiche. Ogni affermazione qui sotto si può verificare nel codice pubblico.",
     "anon": {
-      "title": "Ai modelli non viene detto chi",
+      "title": "Nascosto prima che un modello legga",
       "body": "Prima che un testo vada a un modello, i dati personali diventano segnaposto, ripristinati solo dopo il ritorno della risposta. Il riconoscimento è buono, non perfetto: controlli che cosa viene nascosto.",
       "d1": "Trovati automaticamente: nomi, indirizzi, numeri postali, e-mail, numeri di telefono, IBAN, numeri AVS, riferimenti, date di nascita.",
       "d2": "Le parole che lei vuole nascondere vengono sempre aggiunte.",
       "d3": "Nella verifica rapida questo avviene nel suo browser.",
       "d4": "Anche le ricerche web partono con i segnaposto.",
-      "d5": "L'eccezione è la sua voce: una registrazione va a un servizio vocale e non può essere anonimizzata prima. Causius non la conserva, e scrivere non la coinvolge mai. Un PDF è letto sul nostro server per il suo testo, non conservato; i modelli lo vedono solo dopo l'occultamento."
+      "d5": "Le eccezioni: una foto va a un modello così come lei l'ha coperta, e una registrazione vocale va a un servizio vocale senza occultamento. Causius non conserva né l'una né l'altra. Un PDF è letto sul nostro server per il suo testo, non conservato; i modelli lo vedono solo dopo l'occultamento."
     },
     "sealed": {
       "title": "Sigillato a riposo",
       "body": "Ogni pratica ha la propria chiave dei dati, sigillata da una chiave principale che non si trova mai nella banca dati.",
       "d1": "AES-256-GCM, un nonce nuovo per ogni valore, legato alla sua pratica e al suo scopo.",
       "d2": "Titoli, messaggi, fatti, termini, decisioni e testo dei documenti sono sigillati; in chiaro restano solo date, stati, dimensioni e il codice della giurisdizione.",
-      "d3": "Senza la chiave principale, una copia della banca dati è rumore."
+      "d3": "Senza la chiave principale, una pratica copiata è rumore."
     },
     "minimal": {
       "title": "Nulla di conservato che non serva",
       "body": "Un documento caricato viene ridotto al suo testo. Una lettera verificata senza account non viene conservata.",
-      "d1": "Nessuna tabella utenti, nessuna password: solo un ID dell'account OrangeCat.",
+      "d1": "Un account contiene un nome o uno pseudonimo, un indirizzo e-mail e l'hash di una password.",
       "d2": "I log registrano quale modello ha servito un passaggio, mai che cosa è stato detto. Nessuna analisi statistica. L'unico script aggiuntivo è il widget facoltativo per i riscontri."
     },
     "browser": {
       "title": "Un browser blindato",
       "body": "Ogni pagina porta una rigorosa politica di sicurezza dei contenuti.",
-      "d1": "Gli script girano solo con un nonce per richiesta, e una pagina può comunicare con Causius e con nient'altro.",
+      "d1": "Gli script girano solo con un nonce per richiesta; una pagina può comunicare con Causius e, per il widget per i riscontri, con Loki.",
       "d2": "Nessun framing, nessun referrer, HSTS.",
       "d3": "Le risposte dell'API non vengono mai memorizzate nella cache."
     },
@@ -904,7 +904,7 @@
       "lede": "Che cosa avrebbe in mano ciascuna parte nel caso peggiore.",
       "database": {
         "title": "Una banca dati rubata",
-        "body": "Testo cifrato, ID degli account e date. Nessun nome, nessuna lettera. Le date di scadenza sono leggibili."
+        "body": "Nomi degli account, indirizzi e-mail, hash delle password, indirizzi IP delle sessioni, indirizzi e-mail invitati. Le pratiche come testo cifrato; le loro date leggibili."
       },
       "provider": {
         "title": "I log di un fornitore di modelli",
@@ -925,7 +925,7 @@
     "metaDescription": "Il ruolo di Causius accanto a OrangeCat, Loki e Solon.",
     "kicker": "Ecosistema",
     "title": "Una persona, un'intera flotta",
-    "lede": "Causius è un prodotto di una flotta costruita per dare a una singola persona ciò che prima richiedeva un'istituzione. Ogni prodotto svolge un solo compito, e un solo account OrangeCat li apre tutti.",
+    "lede": "Causius è un prodotto di una flotta costruita per dare a una singola persona ciò che prima richiedeva un'istituzione. Ogni prodotto svolge un solo compito, e il suo account OrangeCat le dà accesso a Causius.",
     "layer": "{layer, select, economic {Economia} execution {Esecuzione} governance {Governance} other {{layer}}}",
     "open": "Aprire {name}",
     "unavailable": "Al momento non è stato possibile caricare l'elenco dei prodotti. Riprovi tra un minuto.",
@@ -933,7 +933,7 @@
     "layerBody": "Causius custodisce il fascicolo privato e aiuta a trovare una soluzione. OrangeCat mette in contatto persone e servizi, Loki coordina il lavoro e Solon fornisce regole e fonti giuridiche.",
     "seams": {
       "account": {
-        "title": "Un solo accesso",
+        "title": "Accesso",
         "body": "Un account Causius, o il suo account OrangeCat, anche sotto pseudonimo se vuole."
       },
       "pay": {
@@ -951,8 +951,8 @@
     },
     "account": {
       "kicker": "Il suo account",
-      "title": "Un solo account per tutto",
-      "body": "Lo crei una volta su OrangeCat e lo usi per Causius, OrangeCat, Solon e Loki.",
+      "title": "Accedere con OrangeCat",
+      "body": "Un account creato su OrangeCat le dà accesso anche a Causius.",
       "signedIn": "Alle sue pratiche"
     }
   },
@@ -1763,7 +1763,7 @@
     "metaDescription": "Fatti verificabili, architettura dal vivo e tesi multi-mercato per Causius Accordo IA.",
     "kicker": "Profilo investitori",
     "title": "Accordo IA come prima linea di difesa.",
-    "lede": "Ogni dato qui sotto rimanda a codice o schermate verificabili. Scritto una sola volta in inglese per evitare scostamenti tra traduzioni.",
+    "lede": "Ogni dato qui sotto indica dove verificarlo; le sezioni sul mercato sono la nostra tesi e lo dicono. Scritto una sola volta in inglese per evitare scostamenti tra traduzioni.",
     "ctaSettlement": "Apri accordo IA",
     "ctaClause": "Ottieni la clausola",
     "metricsTitle": "Verificabile oggi",
@@ -1874,7 +1874,7 @@
       },
       "quick": {
         "title": "Controllo rapido",
-        "desc": "Leggi una lettera ufficiale o un PDF gratis senza account e con dati oscurati."
+        "desc": "Leggi una lettera ufficiale o un PDF gratis senza account, con i dati personali del testo oscurati nel browser."
       },
       "cases": {
         "title": "I tuoi casi",
@@ -1882,7 +1882,7 @@
       },
       "forClients": {
         "title": "Per Clienti & Fondatori",
-        "desc": "Risolvi controversie contrattuali, decodifica lettere ufficiali e scegli il tuo consulente."
+        "desc": "Risolvi controversie contrattuali, decodifica lettere ufficiali e prepara una pratica da condividere con un consulente."
       },
       "forLawyers": {
         "title": "Per Consulenti, Studi & Avvocati",
@@ -1890,7 +1890,7 @@
       },
       "helpers": {
         "title": "Mercato globale",
-        "desc": "Consulenti globali, mediatori, studi legali, servizi IA e avvocati verificati nel registro."
+        "desc": "Il mercato per consulenti, mediatori, studi legali, servizi IA e avvocati verificati nel registro. Sta aprendo: nessuno è ancora iscritto."
       },
       "helperDesk": {
         "title": "Spazio Consulente & Studio",
@@ -1916,7 +1916,7 @@
   },
   "ForClients": {
     "metaTitle": "Per Clienti & Fondatori — Causius",
-    "metaDescription": "Risolvi le controversie prima delle ore fatturabili, leggi le lettere ufficiali in privato e lavora con avvocati verificati.",
+    "metaDescription": "Risolvi le controversie prima delle ore fatturabili, leggi le lettere ufficiali con i dati personali oscurati nel testo e tieni ogni pratica in uno spazio cifrato.",
     "kicker": "Per clienti & fondatori",
     "title": "Risolvi le controversie prima che inizino le ore fatturabili.",
     "lede": "Pagamento bloccato, disaccordo tra fondatori o lettera ufficiale urgente: Causius ordina fatti, contratto e legge prima di spese legali sproporzionate.",
@@ -1933,12 +1933,12 @@
       },
       "letters": {
         "title": "Lettere ufficiali & scadenze",
-        "body": "Fotografa o carica un PDF. Nomi, IBAN e codici vengono oscurati nel browser prima dell'analisi, restituendo scadenza esatta, frase fonte e bozza di risposta.",
+        "body": "Incolla, fotografa o carica un PDF. Nel testo, nomi, IBAN e codici vengono oscurati nel browser prima dell'analisi; su una foto li copri tu. Ottieni scadenza, frase fonte e bozza di risposta.",
         "cta": "Avvia controllo rapido"
       },
       "collaborate": {
         "title": "Coinvolgi un avvocato alle tue condizioni",
-        "body": "Condividi la pratica già organizzata, anonimizzata di base, con un avvocato, studio o mediatore verificato nel registro pubblico.",
+        "body": "Puoi condividere la pratica già organizzata, anonimizzata di base, con un fornitore dell'elenco. L'elenco sta aprendo: nessuno è ancora iscritto.",
         "cta": "Esplora elenco"
       }
     },
@@ -1961,7 +1961,7 @@
     "solon": {
       "kicker": "Ancorato alla legge ufficiale",
       "title": "Collegato alla biblioteca verificabile Solon.",
-      "liveBody": "Causius consulta la banca dati aperta Solon ({acts} atti su {authorities} autorità tra cui Svizzera, Liechtenstein, Regno Unito, UE, Germania, Austria, Estonia e Lussemburgo) con link ufficiali e hash SHA-256.",
+      "liveBody": "La banca dati aperta Solon contiene {acts} atti su {authorities} autorità. Oggi Causius vi legge il diritto federale svizzero e le leggi liechtensteinesi più comuni; queste citazioni riportano il link ufficiale e un hash SHA-256.",
       "fallbackBody": "Causius si collega a Solon affinché ogni citazione rimandi all'editore ufficiale con hash crittografico.",
       "cta": "Esplora Solon",
       "clauseCta": "Proteggi il prossimo contratto"
@@ -1972,7 +1972,7 @@
     "metaDescription": "Mercato globale aperto: specialisti pseudonimi nel mondo, mediatori, operatori IA e avvocati verificati.",
     "kicker": "Per consulenti globali, studi & avvocati",
     "title": "Aiuta chiunque, da ovunque.",
-    "lede": "Trova un aiuto qualificato, ovunque tu sia. Che tu sia uno specialista pseudonimo dall'altra parte del mondo, un mediatore, un operatore IA o uno studio verificato, Causius ti collega a pratiche strutturate con fiducia verificabile.",
+    "lede": "Che tu sia uno specialista pseudonimo dall'altra parte del mondo, un mediatore, un operatore IA o uno studio verificato, puoi iscriverti a Causius e ricevere richieste su pratiche già strutturate. Il mercato sta aprendo: nessuno è ancora iscritto.",
     "ctaList": "Entra nel mercato",
     "ctaDirectory": "Esplora il mercato",
     "ctaSettlement": "Prova accordo IA",
@@ -1992,8 +1992,8 @@
         "body": "Chiunque nel mondo può registrarsi con nome o pseudonimo. Le iscrizioni all'albo sono verificate con Ed25519 SD-JWT (per il tribunale); segnali di reputazione aperti e verificabili per tutti i fornitori sono previsti nel prossimo rilascio. Fatturazione diretta senza percentuali."
       },
       "solonLaw": {
-        "title": "Ricerca normativa verificata via Solon",
-        "body": "Ogni norma viene letta in tempo reale da Solon o dagli editori ufficiali con URL e hash del contenuto."
+        "title": "Ricerca normativa con fonte via Solon",
+        "body": "Le leggi svizzere e liechtensteinesi vengono lette in tempo reale da Solon o dagli editori ufficiali (Fedlex, LexFind, gesetze.li), ciascuna con il suo URL di origine. Una citazione senza fonte letta è segnalata come non verificata; un modello può comunque sbagliare."
       }
     },
     "collab": {
@@ -2014,7 +2014,7 @@
       },
       "w4": {
         "title": "4. Fatturazione diretta e chiusura pulita",
-        "body": "Consigli, medi o rappresenti in tribunale dove abilitato e fatturi direttamente a tariffa chiara."
+        "body": "Consigli, medi o rappresenti in tribunale dove abilitato e fatturi direttamente al cliente, tramite la pagina collegata al tuo profilo. <roadmap>Il pagamento tramite OrangeCat è previsto.</roadmap>"
       }
     },
     "solon": {

@@ -6,8 +6,8 @@ Causius is a marketplace with people in the loop and a case-management tool,
 for individuals and for lawyers and firms. It gives legal information, keeps
 the private matter, prepares the next step and asks before sharing, and it
 connects each matter to the right people: providers list the credentials they
-have, and the person chooses. Solon is the source for law and governance
-records.
+have, and the person chooses. The marketplace is open; on 2026-12-28 nobody is
+listed in it yet. Solon is the source for law and governance records.
 
 Set up for Switzerland and Liechtenstein today; built to be jurisdiction-aware,
 with each matter recording its jurisdiction.
@@ -132,7 +132,7 @@ vehicle comparisons need them.
 ### A marketplace with people in the loop {#helpers}
 
 Anyone with something to offer lists themselves, with whatever credentials they
-have, and is paid on OrangeCat. Causius adds one honest badge per credential,
+have, and will be paid on OrangeCat. Causius adds one honest badge per credential,
 and the person chooses.
 
 - [x] The rules: two badges, who may be pseudonymous, and court representation for lawyers in the register {#helper-rules}

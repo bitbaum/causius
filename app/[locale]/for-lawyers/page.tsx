@@ -61,7 +61,16 @@ export default async function ForLawyersPage({ params }: Params) {
             <li key={step} className="grid gap-3 py-6 md:grid-cols-[4rem_16rem_1fr] md:gap-8">
               <span className="font-mono text-sm text-fg-tertiary">0{i + 1}</span>
               <span className="font-semibold text-fg-primary">{t(`collab.${step}.title`)}</span>
-              <p className="text-sm leading-relaxed text-fg-secondary">{t(`collab.${step}.body`)}</p>
+              <p className="text-sm leading-relaxed text-fg-secondary">
+                {/* A planned thing is marked and linked to its roadmap section, never stated as working. */}
+                {t.rich(`collab.${step}.body`, {
+                  roadmap: (chunks) => (
+                    <Link href={`${ROUTES.roadmap}#helpers`} className="text-link">
+                      {chunks}
+                    </Link>
+                  ),
+                })}
+              </p>
             </li>
           ))}
         </ol>

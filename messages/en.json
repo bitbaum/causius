@@ -53,7 +53,7 @@
       "helperDesk": "Advisor & firm desk",
       "solonLaw": "Official law via Solon"
     },
-    "disclaimer": "Beta: running, not released. What Causius itself writes is legal information, not legal advice. For advice it connects you to people who list their credentials; representation in court is for lawyers checked against the register.",
+    "disclaimer": "Beta: running, not released. What Causius itself writes is legal information, not legal advice. For advice it has a marketplace where people list their credentials, empty today; representation in court is for lawyers checked against the register.",
     "openSource": "Open source under the MIT licence. Built in Zürich.",
     "fleet": "The fleet"
   },
@@ -61,10 +61,10 @@
     "hero": {
       "title": "Understand the problem.",
       "titleEm": "Find a way forward.",
-      "lede": "Bring a letter or say what happened. Causius gives you legal information, puts your facts in order and connects you to the right person.",
+      "lede": "Bring a letter or say what happened. Causius gives you legal information, puts your facts in order and has a marketplace for advisors, empty today.",
       "quick": "Read my letter, free",
       "open": "Start a matter",
-      "noAccount": "No account needed to read a letter."
+      "noAccount": "No account needed."
     },
     "demo": {
       "label": "Example, invented",
@@ -103,7 +103,7 @@
       },
       "c1": {
         "when": "Minute 1",
-        "what": "Photographed, your name hidden"
+        "what": "Photographed, your name covered"
       },
       "c2": {
         "when": "Minute 2",
@@ -139,7 +139,7 @@
         "private": {
           "label": "Keeps your name from the AI",
           "chatbot": "No",
-          "causius": "Yes",
+          "causius": "In text",
           "lawyer": "—"
         },
         "advice": {
@@ -157,12 +157,12 @@
       }
     },
     "privacy": {
-      "title": "The model never learns",
-      "titleEm": "who you are.",
+      "title": "Personal details are replaced",
+      "titleEm": "before a model reads your text.",
       "you": "In your browser",
       "model": "What the model reads",
       "back": "Back with you",
-      "sealed": "Each matter is sealed with its own key. Pseudonyms are welcome.",
+      "sealed": "Photos go as you cover them; voice recordings go unhidden. Each matter is sealed with its own key.",
       "cta": "How security works"
     },
     "where": {
@@ -179,7 +179,7 @@
     },
     "help": {
       "title": "People in the loop",
-      "assistant": "A marketplace: providers list their credentials, each marked “Checked against the register” or “As stated by the provider”. You choose.",
+      "assistant": "A marketplace, empty today: providers list their credentials, each marked “Checked against the register” or “As stated by the provider”. You choose.",
       "lawyer": "Lawyers and firms use the same case tool. Representation in court goes to lawyers checked against the register.",
       "find": "Find an advisor",
       "offer": "Help others",
@@ -710,7 +710,7 @@
     },
     "models": {
       "name": "Any model, including your own",
-      "body": "Free shared models, or your own key with one of ten providers. The key stays in your browser."
+      "body": "Free shared models, or your own key with one of ten providers: kept in your browser, sent with each request."
     },
     "domains": {
       "name": "Check a name before founding on it",
@@ -718,7 +718,7 @@
     },
     "marketplace": {
       "name": "A marketplace of providers",
-      "body": "Anyone lists under a name or pseudonym with the credentials they have; each shows “Checked against the register” or “As stated by the provider”."
+      "body": "Anyone lists under a name or pseudonym with the credentials they have; each shows “Checked against the register” or “As stated by the provider”. Nobody is listed yet."
     },
     "formation": {
       "name": "Found and register",
@@ -739,10 +739,10 @@
   },
   "Platform": {
     "metaTitle": "How Causius is built",
-    "metaDescription": "How Causius is built: a marketplace with people in the loop and a case-management tool, on a sealed case file whose personal details stay hidden from the models it uses.",
+    "metaDescription": "How Causius is built: a marketplace with people in the loop and a case-management tool, on a sealed case file; personal details found in text are replaced before a model reads it.",
     "kicker": "Platform",
     "title": "How Causius is built, and why",
-    "lede": "Causius is a marketplace with people in the loop and a case-management tool, for individuals and for lawyers and firms. An agent does the groundwork, a person decides, and the right human is one step away.",
+    "lede": "Causius is a marketplace with people in the loop and a case-management tool, for individuals and for lawyers and firms. An agent does the groundwork and a person decides.",
     "why": {
       "title": "Why build it",
       "p1": "Most legal trouble is a letter with a deadline, a form or a contract: clear rules, and slow by hand for everyone.",
@@ -765,8 +765,8 @@
       "kicker": "Architecture",
       "title": "Five layers, one job each",
       "intake": {
-        "title": "Intake, in your browser",
-        "body": "Letters and photos are read on your device. Names, addresses and numbers become placeholders before anything is sent."
+        "title": "Intake",
+        "body": "Pasted text: names, addresses and numbers become placeholders in your browser. Photos go to a model as you covered them; PDFs are read on our server."
       },
       "matter": {
         "title": "The matter",
@@ -859,36 +859,36 @@
   },
   "Security": {
     "metaTitle": "Security",
-    "metaDescription": "How Causius keeps legal matters private: anonymisation before any model, per-matter encryption at rest, a locked-down browser and approvals only the owner can give.",
+    "metaDescription": "How Causius keeps legal matters private: text anonymised before any model reads it, per-matter encryption at rest, a locked-down browser and approvals only the owner can give.",
     "kicker": "Security",
     "title": "Private by construction",
-    "lede": "Causius handles legal letters. Each guarantee below is a property of the public code. None asks you to trust us.",
+    "lede": "Causius handles legal letters. Each statement below can be checked in the public code.",
     "anon": {
-      "title": "Models are not told who",
+      "title": "Hidden before a model reads",
       "body": "Before text goes to a model, personal details become placeholders, restored only after the answer returns. Detection is good, not perfect: check what is hidden.",
       "d1": "Found automatically: names, addresses, postcodes, emails, phone numbers, IBANs, AHV numbers, references, birth dates.",
       "d2": "Your own words to hide are always added.",
       "d3": "In the quick check this happens in your browser.",
       "d4": "Web searches go out with placeholders too.",
-      "d5": "The exception is your voice: a recording goes to a speech service and cannot be hidden first. Causius does not store it, and typing never involves it. A PDF is read on our server for its text, not kept; models see it only after hiding."
+      "d5": "The exceptions: a photo goes to a model as you covered it, and a voice recording goes to a speech service unhidden. Causius stores neither. A PDF is read on our server for its text, not kept; models see it only after hiding."
     },
     "sealed": {
       "title": "Sealed at rest",
       "body": "Each matter has its own data key, sealed by a master key that is never in the database.",
       "d1": "AES-256-GCM, a fresh nonce per value, bound to its matter and purpose.",
       "d2": "Titles, messages, facts, deadlines, decisions and document text are sealed; only dates, statuses, sizes and the jurisdiction code are clear.",
-      "d3": "Without the master key, a copy of the database is noise."
+      "d3": "Without the master key, a copied matter is noise."
     },
     "minimal": {
       "title": "Nothing kept that is not needed",
       "body": "An upload is reduced to its text. A letter checked without an account is not stored.",
-      "d1": "No users table, no passwords: only an OrangeCat account id.",
+      "d1": "An account holds a name or pseudonym, an email address and a password hash.",
       "d2": "Logs record which model served a turn, never what was said. No analytics. The only extra script is the optional feedback widget."
     },
     "browser": {
       "title": "A locked-down browser",
       "body": "Every page carries a strict content security policy.",
-      "d1": "Scripts run only with a per-request nonce, and a page may talk to Causius and nothing else.",
+      "d1": "Scripts run only with a per-request nonce; a page may talk to Causius and, for the feedback widget, to Loki.",
       "d2": "No framing, no referrer, HSTS.",
       "d3": "API answers are never cached."
     },
@@ -904,7 +904,7 @@
       "lede": "What each party would hold if the worst happened.",
       "database": {
         "title": "A stolen database",
-        "body": "Ciphertext, account ids and dates. No names, no letters. Deadline dates are readable."
+        "body": "Account names, emails, password hashes, session IP addresses, invite emails. Matters as ciphertext; their dates readable."
       },
       "provider": {
         "title": "A model provider's logs",
@@ -925,7 +925,7 @@
     "metaDescription": "How Causius fits with OrangeCat, Loki and Solon.",
     "kicker": "Ecosystem",
     "title": "One person, a whole fleet",
-    "lede": "Causius is one product in a fleet built to give a single person what used to take an institution. Each product does one job, and one OrangeCat account opens them all.",
+    "lede": "Causius is one product in a fleet built to give a single person what used to take an institution. Each product does one job, and your OrangeCat account signs you in to Causius.",
     "layer": "{layer, select, economic {Economy} execution {Execution} governance {Governance} other {{layer}}}",
     "open": "Open {name}",
     "unavailable": "The list of products could not be loaded just now. Try again in a minute.",
@@ -933,7 +933,7 @@
     "layerBody": "Causius holds the private matter and helps people work toward a resolution. OrangeCat connects people and services, Loki coordinates work, and Solon provides governance and legal sources.",
     "seams": {
       "account": {
-        "title": "Sign in once",
+        "title": "Sign in",
         "body": "A Causius account, or your OrangeCat one, under a pseudonym if you like."
       },
       "pay": {
@@ -951,8 +951,8 @@
     },
     "account": {
       "kicker": "Your account",
-      "title": "One account for all of it",
-      "body": "Create it once at OrangeCat and use it for Causius, OrangeCat, Solon and Loki.",
+      "title": "Sign in with OrangeCat",
+      "body": "An account made at OrangeCat signs you in to Causius too.",
       "signedIn": "Go to your matters"
     }
   },
@@ -1763,7 +1763,7 @@
     "metaDescription": "Verifiable facts, live architecture, and multi-market thesis for Causius AI Settlement.",
     "kicker": "Investor brief",
     "title": "AI settlement as the first line of defense.",
-    "lede": "Every claim below links to live code or a verifiable screen. Written once in English so numbers and wording never drift across translations.",
+    "lede": "Each figure below names where to check it; the market sections are our thesis and say so. Written once in English so numbers and wording never drift across translations.",
     "ctaSettlement": "Open AI settlement",
     "ctaClause": "Get the contract clause",
     "metricsTitle": "Verifiable today",
@@ -1874,7 +1874,7 @@
       },
       "quick": {
         "title": "Quick Letter Check",
-        "desc": "Read an official letter or PDF free with no account and personal details hidden in browser."
+        "desc": "Read an official letter or PDF free with no account; personal details in text are hidden in your browser."
       },
       "cases": {
         "title": "Your Cases",
@@ -1882,7 +1882,7 @@
       },
       "forClients": {
         "title": "For Clients & Founders",
-        "desc": "Resolve contract disputes, decode official letters, and engage counsel on your terms."
+        "desc": "Resolve contract disputes, decode official letters, and prepare a matter to share with counsel."
       },
       "forLawyers": {
         "title": "For Advisors, Firms & Counsel",
@@ -1890,7 +1890,7 @@
       },
       "helpers": {
         "title": "Global Marketplace",
-        "desc": "Browse global advisors, mediators, law firms, AI services, and register-checked lawyers."
+        "desc": "The marketplace for advisors, mediators, law firms, AI services and register-checked lawyers. Opening: nobody is listed yet."
       },
       "helperDesk": {
         "title": "Advisor & Firm Desk",
@@ -1916,7 +1916,7 @@
   },
   "ForClients": {
     "metaTitle": "For Clients & Founders — Causius",
-    "metaDescription": "Resolve contract disputes before billable hours, decode official letters privately, and work with vetted counsel in one encrypted room.",
+    "metaDescription": "Resolve contract disputes before billable hours, read official letters with personal details hidden in text, and keep each matter in one encrypted room.",
     "kicker": "For clients & founders",
     "title": "Resolve disputes before billable hours begin.",
     "lede": "Whether you are facing a stalled milestone payment, a co-founder disagreement, or an official letter with a tight deadline, Causius puts facts, contracts, and law in order before you spend a cent on retainers.",
@@ -1933,12 +1933,12 @@
       },
       "letters": {
         "title": "Official letters & deadlines",
-        "body": "Photograph or upload an official letter. Names, IBANs, and reference numbers are masked in your browser before analysis, giving you the exact deadline, source sentence, and a grounded reply draft.",
+        "body": "Paste, photograph or upload an official letter. In text, names, IBANs and reference numbers are masked in your browser before analysis; on a photo you cover them yourself. You get the deadline, its source sentence and a reply draft.",
         "cta": "Run a quick check"
       },
       "collaborate": {
         "title": "Bring in a lawyer on your terms",
-        "body": "When a matter needs legal advice or court representation, share your already-structured matter anonymised by default with a lawyer, firm, or mediator checked against the public register.",
+        "body": "When a matter needs legal advice or court representation, you can share it, anonymised by default, with a provider from the directory. The directory is opening: nobody is listed yet.",
         "cta": "Browse directory"
       }
     },
@@ -1961,7 +1961,7 @@
     "solon": {
       "kicker": "Grounded in official law",
       "title": "Powered by Solon's verifiable statute library.",
-      "liveBody": "Causius queries Solon's live open-law database ({acts} acts across {authorities} authorities including Switzerland, Liechtenstein, the UK, EU, Germany, Austria, Estonia, and Luxembourg) so statutory citations link back to official texts with SHA-256 hashes.",
+      "liveBody": "Solon's open-law database holds {acts} acts across {authorities} authorities. Today Causius reads Swiss federal law and common Liechtenstein acts from it; those citations carry the publisher's link and a SHA-256 hash.",
       "fallbackBody": "Causius connects to Solon's verifiable open-law library so statutory citations link back to official publishers with cryptographic hashes rather than model memory.",
       "cta": "Explore Solon",
       "clauseCta": "Protect your next contract"
@@ -1972,7 +1972,7 @@
     "metaDescription": "Open global marketplace for pseudonymous specialists anywhere on earth, mediators, AI operators, and register-checked lawyers & firms.",
     "kicker": "For global advisors, firms & counsel",
     "title": "Help anyone, from anywhere.",
-    "lede": "Find qualified help wherever you are. Whether you are a sharp pseudonymous specialist halfway across the world, a mediator, an AI operator, or a register-checked lawyer or firm, Causius connects you to pre-structured matters with verifiable trust.",
+    "lede": "Whether you are a pseudonymous specialist halfway across the world, a mediator, an AI operator, or a register-checked lawyer or firm, you can list on Causius and be asked about matters already put in order. The marketplace is opening: nobody is listed yet.",
     "ctaList": "Join the marketplace",
     "ctaDirectory": "Browse marketplace",
     "ctaSettlement": "Try AI settlement",
@@ -1992,8 +1992,8 @@
         "body": "Anyone worldwide may list under a real name or pseudonym. Bar admissions are checked against public registers as Ed25519 SD-JWT attestations (for court work); open, verifiable reputation signals for all providers are planned next. Bill directly — Causius never takes a cut."
       },
       "solonLaw": {
-        "title": "Verified statute research via Solon",
-        "body": "Every statutory reference is read live from Solon or official publishers (Fedlex, LexFind, gesetze.li) with source URLs and content hashes — eliminating fabricated citations."
+        "title": "Sourced statute research via Solon",
+        "body": "Swiss and Liechtenstein statutes are read live from Solon or the official publishers (Fedlex, LexFind, gesetze.li), each with its source URL. A citation with no source read is labelled unverified; a model can still be wrong."
       }
     },
     "collab": {
@@ -2014,7 +2014,7 @@
       },
       "w4": {
         "title": "4. Direct billing & clean closeout",
-        "body": "You advise, draft, mediate, or represent in court where admitted, and bill directly through your own page or OrangeCat at a transparent flat fee."
+        "body": "You advise, draft, mediate, or represent in court where admitted, and bill your client directly, through the page linked on your profile. <roadmap>Payment through OrangeCat is planned.</roadmap>"
       }
     },
     "solon": {

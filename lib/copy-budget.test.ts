@@ -28,7 +28,11 @@ const BUDGETS: { page: string; namespaces: string[]; budget: number }[] = [
   // labels inside pictures (the worked letter, the two calendars, the
   // comparison table, the anonymisation drawn), which are read at a glance.
   // Do not spend the headroom on sentences.
-  { page: "Home", namespaces: ["Home", "Entry"], budget: 360 },
+  // Raised from 360 on 2026-12-28, knowingly, for ten words of truth: the home
+  // page now says where anonymising stops (photos go as the reader covers them,
+  // a voice recording goes unhidden) and that the marketplace is empty today.
+  // A promise costs fewer words than its limits; the limits stay.
+  { page: "Home", namespaces: ["Home", "Entry"], budget: 370 },
   // The place matters are started from: short by construction.
   { page: "Matters", namespaces: ["Matters"], budget: 190 },
   // The common problems offered on the same page: a name and one line each.

@@ -53,7 +53,7 @@
       "helperDesk": "Espace conseiller & cabinet",
       "solonLaw": "Droit officiel via Solon"
     },
-    "disclaimer": "Bêta : en service, pas encore publié. Ce que Causius écrit lui-même est de l'information juridique, pas du conseil juridique. Pour un conseil, il vous met en relation avec des personnes qui indiquent leurs titres ; la représentation devant un tribunal revient aux avocates et avocats vérifiés dans le registre.",
+    "disclaimer": "Bêta : en service, pas encore publié. Ce que Causius écrit lui-même est de l'information juridique, pas du conseil juridique. Pour un conseil, il tient une place de marché où des personnes indiquent leurs titres, encore vide aujourd'hui ; la représentation devant un tribunal revient aux avocates et avocats vérifiés dans le registre.",
     "openSource": "Open source sous licence MIT. Construit à Zurich.",
     "fleet": "La flotte"
   },
@@ -61,10 +61,10 @@
     "hero": {
       "title": "Comprendre le problème.",
       "titleEm": "Trouver une issue.",
-      "lede": "Apportez une lettre ou racontez ce qui s'est passé. Causius vous donne de l'information juridique, met vos faits au clair et vous met en relation avec la bonne personne.",
+      "lede": "Apportez une lettre ou racontez ce qui s'est passé. Causius vous donne de l'information juridique, met vos faits au clair et tient une place de marché pour conseillers, encore vide aujourd'hui.",
       "quick": "Lire ma lettre, gratuitement",
       "open": "Ouvrir un dossier",
-      "noAccount": "Pas besoin de compte pour lire une lettre."
+      "noAccount": "Sans compte."
     },
     "demo": {
       "label": "Exemple fictif",
@@ -103,7 +103,7 @@
       },
       "c1": {
         "when": "Minute 1",
-        "what": "Photographiée, votre nom masqué"
+        "what": "Photographiée, votre nom couvert"
       },
       "c2": {
         "when": "Minute 2",
@@ -139,7 +139,7 @@
         "private": {
           "label": "Cache votre nom à l'IA",
           "chatbot": "Non",
-          "causius": "Oui",
+          "causius": "Dans le texte",
           "lawyer": "—"
         },
         "advice": {
@@ -157,12 +157,12 @@
       }
     },
     "privacy": {
-      "title": "Le modèle ne sait jamais",
-      "titleEm": "qui vous êtes.",
+      "title": "Les données personnelles sont remplacées",
+      "titleEm": "avant qu'un modèle lise votre texte.",
       "you": "Dans votre navigateur",
       "model": "Ce que lit le modèle",
       "back": "De retour chez vous",
-      "sealed": "Chaque dossier est scellé avec sa propre clé. Les pseudonymes sont les bienvenus.",
+      "sealed": "Les photos partent telles que vous les couvrez ; les enregistrements vocaux, sans masquage. Chaque dossier est scellé avec sa propre clé.",
       "cta": "Comment fonctionne la sécurité"
     },
     "where": {
@@ -179,7 +179,7 @@
     },
     "help": {
       "title": "Des personnes à vos côtés",
-      "assistant": "Une place de marché : les prestataires indiquent leurs titres, chacun marqué « Vérifié dans le registre » ou « Selon le prestataire ». Vous choisissez.",
+      "assistant": "Une place de marché, encore vide aujourd'hui : les prestataires indiquent leurs titres, chacun marqué « Vérifié dans le registre » ou « Selon le prestataire ». Vous choisissez.",
       "lawyer": "Les avocats et les études utilisent le même outil de dossiers. La représentation devant un tribunal revient aux avocates et avocats vérifiés dans le registre.",
       "find": "Trouver de l'aide",
       "offer": "Aider les autres",
@@ -710,7 +710,7 @@
     },
     "models": {
       "name": "N'importe quel modèle, y compris le vôtre",
-      "body": "Des modèles gratuits partagés, ou votre propre clé chez l'un de dix fournisseurs. La clé reste dans votre navigateur."
+      "body": "Des modèles gratuits partagés, ou votre propre clé chez l'un de dix fournisseurs : gardée dans votre navigateur, envoyée avec chaque requête."
     },
     "domains": {
       "name": "Vérifier un nom avant de fonder dessus",
@@ -718,7 +718,7 @@
     },
     "marketplace": {
       "name": "Une place de marché de prestataires",
-      "body": "Chacun s'inscrit sous un nom ou un pseudonyme avec ses titres ; chaque titre porte « Vérifié dans le registre » ou « Selon le prestataire »."
+      "body": "Chacun s'inscrit sous un nom ou un pseudonyme avec ses titres ; chaque titre porte « Vérifié dans le registre » ou « Selon le prestataire ». Personne n'est encore inscrit."
     },
     "formation": {
       "name": "Fonder et enregistrer",
@@ -739,10 +739,10 @@
   },
   "Platform": {
     "metaTitle": "Comment Causius est construit",
-    "metaDescription": "Comment Causius est construit : une place de marché où des personnes restent dans la boucle et un outil de gestion de dossiers, sur un dossier scellé dont les données personnelles restent cachées aux modèles.",
+    "metaDescription": "Comment Causius est construit : une place de marché où des personnes restent dans la boucle et un outil de gestion de dossiers, sur un dossier scellé ; les données personnelles repérées dans le texte sont remplacées avant qu'un modèle le lise.",
     "kicker": "Plateforme",
     "title": "Comment Causius est construit, et pourquoi",
-    "lede": "Causius est une place de marché où des personnes restent dans la boucle, et un outil de gestion de dossiers, pour les particuliers comme pour les avocats et les études. Un agent fait le travail préparatoire, une personne décide, et la bonne personne est à un pas.",
+    "lede": "Causius est une place de marché où des personnes restent dans la boucle, et un outil de gestion de dossiers, pour les particuliers comme pour les avocats et les études. Un agent fait le travail préparatoire, une personne décide.",
     "why": {
       "title": "Pourquoi le construire",
       "p1": "La plupart des ennuis juridiques sont une lettre avec un délai, un formulaire ou un contrat : des règles claires, et un travail lent à la main pour tout le monde.",
@@ -765,8 +765,8 @@
       "kicker": "Architecture",
       "title": "Cinq couches, une tâche chacune",
       "intake": {
-        "title": "La saisie, dans votre navigateur",
-        "body": "Lettres et photos sont lues sur votre appareil. Noms, adresses et numéros deviennent des marqueurs avant tout envoi."
+        "title": "La saisie",
+        "body": "Texte collé : noms, adresses et numéros deviennent des marqueurs dans votre navigateur. Les photos vont à un modèle telles que vous les avez couvertes ; les PDF sont lus sur notre serveur."
       },
       "matter": {
         "title": "Le dossier",
@@ -859,36 +859,36 @@
   },
   "Security": {
     "metaTitle": "Sécurité",
-    "metaDescription": "Comment Causius garde les affaires juridiques privées : anonymisation avant tout modèle, chiffrement par dossier au repos, un navigateur verrouillé et des approbations que seul le propriétaire peut donner.",
+    "metaDescription": "Comment Causius garde les affaires juridiques privées : anonymisation du texte avant tout modèle, chiffrement par dossier au repos, un navigateur verrouillé et des approbations que seul le propriétaire peut donner.",
     "kicker": "Sécurité",
     "title": "Privé par construction",
-    "lede": "Causius traite des lettres officielles. Chaque garantie ci-dessous est une propriété du code public. Aucune ne demande de nous faire confiance.",
+    "lede": "Causius traite des lettres officielles. Chaque affirmation ci-dessous se vérifie dans le code public.",
     "anon": {
-      "title": "Les modèles ne savent pas qui",
+      "title": "Masqué avant qu'un modèle lise",
       "body": "Avant qu'un texte parte vers un modèle, les détails personnels deviennent des marqueurs, remis en place seulement après la réponse. La détection est bonne, pas parfaite : vérifiez ce qui est masqué.",
       "d1": "Trouvés automatiquement : noms, adresses, codes postaux, e-mails, numéros de téléphone, IBAN, numéros AVS, références, dates de naissance.",
       "d2": "Vos propres mots à masquer sont toujours ajoutés.",
       "d3": "Dans la vérification rapide, cela se passe dans votre navigateur.",
       "d4": "Les recherches web partent aussi avec des marqueurs.",
-      "d5": "L'exception est votre voix : l'enregistrement va à un service de reconnaissance vocale et ne peut pas être masqué d'abord. Causius ne le conserve pas, et la saisie au clavier ne l'implique jamais. Un PDF est lu sur notre serveur pour son texte, non conservé ; les modèles ne le voient qu'après masquage."
+      "d5": "Les exceptions : une photo va à un modèle telle que vous l'avez couverte, et un enregistrement vocal va à un service de reconnaissance vocale sans masquage. Causius ne conserve ni l'une ni l'autre. Un PDF est lu sur notre serveur pour son texte, non conservé ; les modèles ne le voient qu'après masquage."
     },
     "sealed": {
       "title": "Scellé au repos",
       "body": "Chaque dossier a sa propre clé de données, scellée par une clé maîtresse qui n'est jamais dans la base de données.",
       "d1": "AES-256-GCM, un nonce neuf par valeur, lié à son dossier et à son usage.",
       "d2": "Titres, messages, faits, délais, décisions et texte des documents sont scellés ; seuls les dates, statuts, tailles et le code de l'ordre juridique sont en clair.",
-      "d3": "Sans la clé maîtresse, une copie de la base de données n'est que du bruit."
+      "d3": "Sans la clé maîtresse, un dossier copié n'est que du bruit."
     },
     "minimal": {
       "title": "Rien de gardé qui ne soit nécessaire",
       "body": "Un fichier téléversé est réduit à son texte. Une lettre vérifiée sans compte n'est pas stockée.",
-      "d1": "Ni table d'utilisateurs ni mots de passe : seulement un identifiant de compte OrangeCat.",
+      "d1": "Un compte contient un nom ou un pseudonyme, une adresse e-mail et l'empreinte d'un mot de passe.",
       "d2": "Les journaux notent quel modèle a servi un tour, jamais ce qui a été dit. Aucune analytique. Le seul script en plus est le widget de retour optionnel."
     },
     "browser": {
       "title": "Un navigateur verrouillé",
       "body": "Chaque page porte une politique de sécurité du contenu stricte.",
-      "d1": "Les scripts ne s'exécutent qu'avec un nonce par requête, et une page ne peut parler qu'à Causius.",
+      "d1": "Les scripts ne s'exécutent qu'avec un nonce par requête ; une page ne peut parler qu'à Causius et, pour le widget de retour, à Loki.",
       "d2": "Aucun encadrement, aucun référent, HSTS.",
       "d3": "Les réponses de l'API ne sont jamais mises en cache."
     },
@@ -904,7 +904,7 @@
       "lede": "Ce que chaque partie détiendrait si le pire arrivait.",
       "database": {
         "title": "Une base de données volée",
-        "body": "Du texte chiffré, des identifiants de compte et des dates. Aucun nom, aucune lettre. Les dates d'échéance sont lisibles."
+        "body": "Noms de compte, adresses e-mail, empreintes de mots de passe, adresses IP des sessions, adresses e-mail invitées. Les dossiers en texte chiffré ; leurs dates lisibles."
       },
       "provider": {
         "title": "Les journaux d'un fournisseur de modèles",
@@ -925,7 +925,7 @@
     "metaDescription": "La place de Causius aux côtés d’OrangeCat, Loki et Solon.",
     "kicker": "Écosystème",
     "title": "Une personne, toute une flotte",
-    "lede": "Causius est un produit d'une flotte conçue pour donner à une seule personne ce qui demandait autrefois une institution. Chaque produit fait une seule chose, et un compte OrangeCat les ouvre tous.",
+    "lede": "Causius est un produit d'une flotte conçue pour donner à une seule personne ce qui demandait autrefois une institution. Chaque produit fait une seule chose, et votre compte OrangeCat vous connecte à Causius.",
     "layer": "{layer, select, economic {Économie} execution {Exécution} governance {Gouvernance} other {{layer}}}",
     "open": "Ouvrir {name}",
     "unavailable": "La liste des produits n'a pas pu être chargée pour l'instant. Réessayez dans une minute.",
@@ -933,7 +933,7 @@
     "layerBody": "Causius conserve le dossier privé et aide à trouver une issue. OrangeCat met en relation personnes et services, Loki coordonne le travail et Solon fournit des règles et des sources juridiques.",
     "seams": {
       "account": {
-        "title": "Se connecter une fois",
+        "title": "Se connecter",
         "body": "Un compte Causius, ou votre compte OrangeCat, sous pseudonyme si vous le souhaitez."
       },
       "pay": {
@@ -951,8 +951,8 @@
     },
     "account": {
       "kicker": "Votre compte",
-      "title": "Un compte pour tout",
-      "body": "Créez-le une fois chez OrangeCat et utilisez-le pour Causius, OrangeCat, Solon et Loki.",
+      "title": "Se connecter avec OrangeCat",
+      "body": "Un compte créé chez OrangeCat vous connecte aussi à Causius.",
       "signedIn": "Aller à vos dossiers"
     }
   },
@@ -1763,7 +1763,7 @@
     "metaDescription": "Faits vérifiables, architecture en direct et thèse multi-marchés pour Causius Règlement IA.",
     "kicker": "Dossier investisseurs",
     "title": "Le règlement IA comme première ligne de défense.",
-    "lede": "Chaque point ci-dessous renvoie au code ou à un écran vérifiable. Rédigé une seule fois en anglais pour éviter toute dérive.",
+    "lede": "Chaque chiffre ci-dessous indique où le vérifier ; les sections sur le marché sont notre thèse et le disent. Rédigé une seule fois en anglais pour éviter toute dérive.",
     "ctaSettlement": "Ouvrir le règlement IA",
     "ctaClause": "Obtenir la clause",
     "metricsTitle": "Vérifiable aujourd'hui",
@@ -1874,7 +1874,7 @@
       },
       "quick": {
         "title": "Vérification rapide",
-        "desc": "Lisez un courrier officiel ou un PDF gratuitement, sans compte et données masquées."
+        "desc": "Lisez un courrier officiel ou un PDF gratuitement, sans compte, les données personnelles du texte masquées dans le navigateur."
       },
       "cases": {
         "title": "Vos cas",
@@ -1882,7 +1882,7 @@
       },
       "forClients": {
         "title": "Pour Clients & Fondateurs",
-        "desc": "Réglez les litiges contractuels, décodez les courriers et choisissez votre conseil."
+        "desc": "Réglez les litiges contractuels, décodez les courriers et préparez un dossier à partager avec un conseil."
       },
       "forLawyers": {
         "title": "Pour Conseillers, Cabinets & Avocats",
@@ -1890,7 +1890,7 @@
       },
       "helpers": {
         "title": "Place de marché mondiale",
-        "desc": "Conseillers mondiaux, médiateurs, cabinets, services IA et avocats vérifiés au registre."
+        "desc": "La place de marché pour conseillers, médiateurs, cabinets, services IA et avocats vérifiés au registre. Elle ouvre : personne n'y est encore inscrit."
       },
       "helperDesk": {
         "title": "Espace Conseiller & Cabinet",
@@ -1916,7 +1916,7 @@
   },
   "ForClients": {
     "metaTitle": "Pour Clients & Fondateurs — Causius",
-    "metaDescription": "Réglez vos litiges avant les heures facturables, décodez les courriers en privé et collaborez avec des avocats vérifiés.",
+    "metaDescription": "Réglez vos litiges avant les heures facturables, décodez les courriers avec les données personnelles masquées dans le texte et gardez chaque dossier dans un espace chiffré.",
     "kicker": "Pour clients & fondateurs",
     "title": "Réglez les litiges avant la première heure facturable.",
     "lede": "Paiement de jalon bloqué, désaccord entre fondateurs ou courrier officiel urgent : Causius structure les faits, le contrat et le droit avant toute procédure coûteuse.",
@@ -1933,12 +1933,12 @@
       },
       "letters": {
         "title": "Courriers officiels & délais",
-        "body": "Photographiez ou importez un PDF. Noms, IBAN et références sont masqués dans le navigateur pour obtenir délai exact, phrase source et projet de réponse.",
+        "body": "Collez, photographiez ou importez un PDF. Dans le texte, noms, IBAN et références sont masqués dans le navigateur ; sur une photo, vous les couvrez vous-même. Vous obtenez le délai, sa phrase source et un projet de réponse.",
         "cta": "Lancer une vérification"
       },
       "collaborate": {
         "title": "Faire appel à un avocat selon vos règles",
-        "body": "Partagez votre dossier déjà organisé, anonymisé par défaut, avec un avocat, cabinet ou médiateur vérifié au registre public.",
+        "body": "Vous pouvez partager votre dossier déjà organisé, anonymisé par défaut, avec un prestataire de l'annuaire. L'annuaire ouvre : personne n'y est encore inscrit.",
         "cta": "Parcourir l'annuaire"
       }
     },
@@ -1961,7 +1961,7 @@
     "solon": {
       "kicker": "Ancré dans le droit officiel",
       "title": "Alimenté par la bibliothèque vérifiable Solon.",
-      "liveBody": "Causius interroge la base ouverte Solon ({acts} textes sur {authorities} autorités dont Suisse, Liechtenstein, Royaume-Uni, UE, Allemagne, Autriche, Estonie et Luxembourg) avec liens officiels et empreintes SHA-256.",
+      "liveBody": "La base ouverte Solon contient {acts} textes sur {authorities} autorités. Aujourd'hui, Causius y lit le droit fédéral suisse et les lois liechtensteinoises courantes ; ces citations portent le lien officiel et une empreinte SHA-256.",
       "fallbackBody": "Causius se connecte à la bibliothèque Solon afin que chaque citation renvoie à la source officielle avec empreinte cryptographique.",
       "cta": "Explorer Solon",
       "clauseCta": "Protéger votre prochain contrat"
@@ -1972,7 +1972,7 @@
     "metaDescription": "Place de marché mondiale ouverte : spécialistes pseudonymes, médiateurs, opérateurs IA et avocats vérifiés.",
     "kicker": "Pour conseillers mondiaux, cabinets & avocats",
     "title": "Aidez partout dans le monde.",
-    "lede": "Trouvez une aide qualifiée, où que vous soyez. Spécialiste pseudonyme à l'autre bout du monde, médiateur, opérateur IA ou cabinet vérifié : Causius vous connecte à des dossiers pré-structurés avec une confiance vérifiable.",
+    "lede": "Spécialiste pseudonyme à l'autre bout du monde, médiateur, opérateur IA ou cabinet vérifié : vous pouvez vous inscrire sur Causius et être sollicité pour des dossiers pré-structurés. La place de marché ouvre : personne n'y est encore inscrit.",
     "ctaList": "Rejoindre la place de marché",
     "ctaDirectory": "Voir la place de marché",
     "ctaSettlement": "Tester le règlement IA",
@@ -1992,8 +1992,8 @@
         "body": "Chacun dans le monde peut s'inscrire sous son nom ou un pseudonyme. Les admissions au barreau sont signées en Ed25519 SD-JWT (pour le tribunal) ; des signaux de réputation ouverts et vérifiables pour tous les prestataires sont prévus ensuite. Facturation directe sans pourcentage."
       },
       "solonLaw": {
-        "title": "Recherche statutaire vérifiée via Solon",
-        "body": "Chaque texte légal est lu en direct depuis Solon ou les éditeurs officiels avec URL et empreinte SHA-256."
+        "title": "Recherche statutaire sourcée via Solon",
+        "body": "Les lois suisses et liechtensteinoises sont lues en direct depuis Solon ou les éditeurs officiels (Fedlex, LexFind, gesetze.li), chacune avec son URL source. Une citation sans source lue est signalée comme non vérifiée ; un modèle peut tout de même se tromper."
       }
     },
     "collab": {
@@ -2014,7 +2014,7 @@
       },
       "w4": {
         "title": "4. Facturation directe & clôture propre",
-        "body": "Vous conseillez, médiez ou représentez au tribunal et facturez directement au forfait."
+        "body": "Vous conseillez, médiez ou représentez au tribunal et facturez directement votre client, via la page liée à votre profil. <roadmap>Le paiement via OrangeCat est prévu.</roadmap>"
       }
     },
     "solon": {
