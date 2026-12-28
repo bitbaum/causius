@@ -6,6 +6,7 @@ document. Causius gives legal information, organises the evidence, checks the
 facts, prepares a reply and keeps track of what happens next, and it connects
 the matter to the right people. Providers list whatever credentials they have;
 the person who owns the matter chooses who helps, and decides what gets shared.
+The marketplace is open; on 2026-12-28 nobody is listed in it yet.
 
 Mission: help more people get the legal help that fits their matter, by giving
 them information, giving lawyers and firms a better tool, and always connecting
@@ -232,7 +233,7 @@ in rather than added:
   matter and purpose, so it cannot be moved. In the clear: ids, the owner's
   actor id, dates, statuses, the jurisdiction code, sizes. The participant row
   holds a role ("Client"), never a name.
-- **Matters: the agent never sees who.** Each turn builds one redaction table
+- **Matters: found details are replaced before the agent reads.** Each turn builds one redaction table
   over everything the model will read, with the owner's hidden words and their
   account name; tool arguments and the answer are restored on the server, and
   only for placeholders the model was actually shown (`lib/matters/agent.ts`).
@@ -245,9 +246,11 @@ in rather than added:
   engagement. A helper sees a matter with or without the owner's details, as
   the owner chose (`lib/matters/anonymise.ts`, applied in the store).
 - **Headers** (`lib/security.ts`, `proxy.ts`): a per-request nonce CSP with
-  `strict-dynamic`, `connect-src 'self'` and `frame-ancestors 'none'`; HSTS for
+  `strict-dynamic`, `connect-src 'self'` (plus Loki's host while the feedback
+  widget is on) and `frame-ancestors 'none'`; HSTS for
   two years; `nosniff`; `Referrer-Policy: no-referrer`; a Permissions-Policy
-  that turns off camera, microphone, location and payment; same-origin
+  that turns off camera, location and payment and keeps the microphone to
+  this origin (dictation); same-origin
   opener and resource policies; `no-store` on every API response.
 - **Abuse limits** per visitor (`lib/limits.ts`), and strict validation of every
   request body and imported file (zod).

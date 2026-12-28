@@ -98,8 +98,8 @@ export const INVESTOR_SECTIONS: readonly InvestorSection[] = [
     id: "wedge",
     title: "The viral distribution wedge: embed AI settlement inside contracts",
     body: [
-      "Most legal-tech products try to sell seats to law firms whose revenue model depends on billable hours. Causius flips the distribution channel: a one-paragraph first-line settlement clause copied directly into VC term sheets, founder agreements, SAFEs, and B2B contracts.",
-      "Every contract carrying the Causius Clause turns both counterparties into Causius users automatically the moment a disagreement occurs — before anyone retains litigators or pays arbitration filing fees.",
+      "Causius does not sell seats to law firms. Its distribution channel is a one-paragraph first-line settlement clause that can be copied into VC term sheets, founder agreements, SAFEs, and B2B contracts.",
+      "The thesis, not yet shown: a contract carrying the Causius Clause would bring both counterparties to Causius when a disagreement occurs, before anyone retains litigators or pays arbitration filing fees.",
     ],
     links: [
       { label: "Open the clause builder", href: ROUTES.clause },
@@ -110,9 +110,9 @@ export const INVESTOR_SECTIONS: readonly InvestorSection[] = [
     id: "product",
     title: "Full offense, full defense, fair settlement — in a sealed two-party room",
     body: [
-      "Earlier online-arbitration attempts struggled because pre-LLM systems could not read messy contracts and evidence cheaply or fairly. Causius runs a symmetric three-step loop: build Party A's strongest grounded offense, build Party B's strongest grounded defense, then step back as a neutral analyst to propose concrete, non-binding settlement options and a ready-to-review term sheet.",
-      "In two-party sealed rooms, Party A and Party B submit privately via capability links stored in URL fragments (#token=..., never in server logs). Neither party sees the other's raw notes. Personal data is redacted before reaching an AI model, and acceptance is double-blind until both parties independently pick the same option.",
-      "When a dispute truly needs a human, Causius hands the already-organised record directly to a law firm, mediator, or lawyer checked against the public register.",
+      "Causius runs a symmetric three-step loop: build Party A's strongest grounded offense, build Party B's strongest grounded defense, then step back as a neutral analyst to propose concrete, non-binding settlement options and a ready-to-review term sheet.",
+      "In two-party sealed rooms, Party A and Party B submit privately via capability links stored in URL fragments (#token=..., never in server logs). Neither party sees the other's raw notes. Personal details found in the text are replaced before it reaches an AI model, and acceptance is double-blind until both parties independently pick the same option.",
+      "When a dispute needs a human, a party can share the already-organised record with a provider from the directory. The directory is open and nobody is listed in it yet.",
     ],
     links: [
       { label: "Inspect the worked startup example", href: ROUTES.settlement },
@@ -124,11 +124,11 @@ export const INVESTOR_SECTIONS: readonly InvestorSection[] = [
     id: "markets",
     title: "Why cross-border and multi-market first",
     body: [
-      "AI-first settlement wins wherever written contract density is high and traditional courts are too expensive, too slow, or in the wrong country.",
-      "1. Cross-border commercial & remote work (stateless #1 wedge): when counterparties sit in different countries, local courts are practically unusable for mid-sized claims. Neutral AI settlement grounded in the written contract fills a vacuum no national court serves well.",
-      "2. Common-law commercial hubs (England & Wales, Singapore, UAE DIFC, US Delaware/CA/NY): high hourly legal costs, massive venture and commercial contract density, and text-of-the-contract interpretation.",
-      "3. Switzerland, Liechtenstein & Continental Europe: live official-statute reading already built in four languages (EN/DE/FR/IT), anchored in neutral arbitration hubs.",
-      "4. High-growth, court-backlogged economies (India, Brazil, Mexico, Nigeria, Kenya): fast private settlement is often the only timely commercial remedy for founders and SMEs.",
+      "Our working assumption, not a measured result: AI-first settlement fits where the contract is written down and going to court costs more than the claim is worth to either side. The order below is where we would test it first.",
+      "1. Cross-border commercial and remote work: the counterparties sit in different countries, so a settlement grounded in the written contract does not start with choosing a court.",
+      "2. Common-law commercial hubs (England & Wales, Singapore, UAE DIFC, US Delaware/CA/NY): the clause builder has presets for them; a reader for their official law is not built yet.",
+      "3. Switzerland and Liechtenstein: live official-statute reading is built, with the interface in four languages (EN/DE/FR/IT).",
+      "4. India, Brazil, Mexico, Nigeria and Kenya: candidate markets we have not tested.",
     ],
     links: [
       { label: "Read how Causius is built", href: ROUTES.platform },
@@ -139,7 +139,7 @@ export const INVESTOR_SECTIONS: readonly InvestorSection[] = [
     id: "moat",
     title: "Why generic chatbots do not replace this",
     body: [
-      "A general chatbot sends unredacted private contracts to third-party vendors, has no contract-embedded viral distribution clause, and routinely invents deadlines, statutes, and dollar penalties.",
+      "What Causius does that a general chat window does not do by itself: it replaces the personal details it finds in a text before a model reads it, ships a contract clause that leads both parties to the same room, and checks its own answers before showing them.",
       "Causius enforces strict grounding (source-backed official law readers, deterministic eval checks catching invented sums and dropped privacy placeholders, envelope encryption at rest, and cryptographic Ed25519 credential attestations).",
     ],
   },
