@@ -14,6 +14,7 @@ const { GET, DELETE: DELETE_MATTER } = await import("./[id]/route");
 const { POST: CREATE } = await import("./route");
 const { POST: WRITE } = await import("./[id]/messages/route");
 const { POST: INVITE, DELETE: REMOVE } = await import("./[id]/room/route");
+const { POST: CONTACT } = await import("./[id]/contacts/route");
 const { POST: ACCEPT } = await import("../room-invites/[id]/route");
 
 const CLIENT = "http-client";
@@ -74,6 +75,15 @@ describe("the room over HTTP", () => {
     expect((await as(ADVISOR, () => ACCEPT(send({}), at(inviteId)))).status).toBe(200);
 
     expect((await as(ADVISOR, () => WRITE(send({ text: "I read the invoice." }), at(id)))).status).toBe(201);
+    // A contact with someone outside: written by the advisor, read by the client, closed to everyone else.
+    const contact = { action: "log", contactId: randomUUID(), entry: { date: "2026-12-01", with: "Example Ltd", kind: "call", line: "Asked for the invoice." } };
+    expect((await as(ADVISOR, () => CONTACT(send(contact), at(id)))).status).toBe(200);
+    expect((await as(ADVISOR, () => CONTACT(send({ ...contact, action: "hide", text: "Not shown" }), at(id)))).status).toBe(403);
+    expect((await as(STRANGER, () => CONTACT(send({ ...contact, contactId: randomUUID() }), at(id)))).status).toBe(404);
+    expect((await as(ADVISOR, () => CONTACT(send({ ...contact, entry: {} }), at(id)))).status).toBe(400);
+    const listed = (await (await as(CLIENT, () => GET(send({}), at(id)))).json()) as { contacts: unknown };
+    expect(listed.contacts).toEqual([expect.objectContaining({ mine: false, shown: expect.objectContaining({ with: "Example Ltd" }) })]);
+
     const seen = (await (await as(CLIENT, () => GET(send({}), at(id)))).json()) as { matter: { events: { text?: string }[] }; room: unknown };
     expect(seen.matter.events.some((e) => e.text === "I read the invoice.")).toBe(true);
     expect(seen.room).toMatchObject({ shared: true, member: { role: "advisor", badge: { badge: "stated" } } });

@@ -1480,6 +1480,49 @@
       "failed": "Die Anfrage ist fehlgeschlagen. Versuchen Sie es erneut."
     }
   },
+  "RoomContacts": {
+    "title": "Kontakte ausserhalb dieses Raums",
+    "lead": "Wem die Beteiligten in diesem Fall geschrieben oder mit wem sie gesprochen haben.",
+    "empty": "Noch nichts festgehalten. Briefe, Anrufe und Treffen zu diesem Fall kommen hierher, damit alle im Raum davon wissen.",
+    "add": "Kontakt festhalten",
+    "failed": "Das wurde nicht gespeichert. Versuchen Sie es erneut.",
+    "showAll": "Alle {count} anzeigen",
+    "member": "{role} {alias}",
+    "hidden": "Wird Ihnen nicht gezeigt. Grund: {reason}",
+    "hiddenByYou": "Für die Klientin oder den Klienten verborgen. Lesbar ist dort Ihr Grund: {reason}",
+    "earlier": "Frühere Fassungen ({count})",
+    "waiting": "Wartet auf eine Antwort.",
+    "edit": "Korrigieren",
+    "hide": "Verbergen",
+    "show": "Wieder zeigen",
+    "ask": "Dazu etwas fragen",
+    "answer": "Antworten",
+    "hideLabel": "Warum darf die Klientin oder der Klient das nicht sehen? Was Sie hier schreiben, ist dort lesbar.",
+    "askLabel": "Was möchten Sie wissen?",
+    "answerLabel": "Ihre Antwort",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "date": "Datum",
+    "how": "Wie",
+    "with": "Mit wem",
+    "line": "Worum es ging, in einer Zeile",
+    "document": "Dokument",
+    "noDocument": "Keines",
+    "kind": {
+      "letter": "Brief",
+      "email": "E-Mail",
+      "call": "Anruf",
+      "meeting": "Treffen",
+      "filing": "Eingabe",
+      "other": "Anderes"
+    },
+    "role": {
+      "client": "Klientin oder Klient",
+      "advisor": "Juristische Fachperson",
+      "counsel": "Rechtsvertretung",
+      "observer": "Beobachtende Person"
+    }
+  },
   "MatterFromCase": {
     "deadline": "Antworten bis",
     "letter": "Der Brief",

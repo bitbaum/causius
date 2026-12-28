@@ -43,6 +43,13 @@
       "when": 1798022559731,
       "tag": "0005_case_space",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798452287450,
+      "tag": "0006_room_contacts",
+      "breakpoints": true
     }
   ]
 }

@@ -1480,6 +1480,49 @@
       "failed": "The request did not go through. Try again."
     }
   },
+  "RoomContacts": {
+    "title": "Contacts outside this room",
+    "lead": "Whom the people here wrote to or spoke with about this case.",
+    "empty": "Nothing written down yet. Letters, calls and meetings about this case go here, so that everyone in the room knows about them.",
+    "add": "Write down a contact",
+    "failed": "That was not saved. Try again.",
+    "showAll": "Show all {count}",
+    "member": "{role} {alias}",
+    "hidden": "Not shown to you. Reason: {reason}",
+    "hiddenByYou": "Hidden from the client. They read your reason: {reason}",
+    "earlier": "Earlier versions ({count})",
+    "waiting": "Waiting for an answer.",
+    "edit": "Correct",
+    "hide": "Hide from the client",
+    "show": "Show to the client",
+    "ask": "Ask about this",
+    "answer": "Answer",
+    "hideLabel": "Why can the client not see this? They read what you write here.",
+    "askLabel": "What would you like to know?",
+    "answerLabel": "Your answer",
+    "cancel": "Cancel",
+    "save": "Save",
+    "date": "Date",
+    "how": "How",
+    "with": "With whom",
+    "line": "What it was about, in one line",
+    "document": "Document",
+    "noDocument": "None",
+    "kind": {
+      "letter": "Letter",
+      "email": "Email",
+      "call": "Call",
+      "meeting": "Meeting",
+      "filing": "Filing",
+      "other": "Other"
+    },
+    "role": {
+      "client": "Client",
+      "advisor": "Legal advisor",
+      "counsel": "Counsel",
+      "observer": "Observer"
+    }
+  },
   "MatterFromCase": {
     "deadline": "Reply by",
     "letter": "The letter",

@@ -1480,6 +1480,49 @@
       "failed": "La demande a échoué. Réessayez."
     }
   },
+  "RoomContacts": {
+    "title": "Contacts hors de cet espace",
+    "lead": "À qui les personnes présentes ont écrit ou parlé dans cette affaire.",
+    "empty": "Rien n’est encore noté. Les lettres, appels et rencontres de cette affaire se notent ici, pour que chacun soit au courant.",
+    "add": "Noter un contact",
+    "failed": "Ce n’est pas enregistré. Réessayez.",
+    "showAll": "Tout afficher ({count})",
+    "member": "{role} {alias}",
+    "hidden": "Ne vous est pas montré. Motif : {reason}",
+    "hiddenByYou": "Caché à la cliente ou au client, qui lit votre motif : {reason}",
+    "earlier": "Versions précédentes ({count})",
+    "waiting": "En attente d’une réponse.",
+    "edit": "Corriger",
+    "hide": "Cacher",
+    "show": "Montrer à nouveau",
+    "ask": "Poser une question",
+    "answer": "Répondre",
+    "hideLabel": "Pourquoi la cliente ou le client ne peut-il pas le voir ? Ce que vous écrivez ici lui est montré.",
+    "askLabel": "Que souhaitez-vous savoir ?",
+    "answerLabel": "Votre réponse",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "date": "Date",
+    "how": "Moyen",
+    "with": "Avec qui",
+    "line": "De quoi il s’agissait, en une ligne",
+    "document": "Document",
+    "noDocument": "Aucun",
+    "kind": {
+      "letter": "Lettre",
+      "email": "E-mail",
+      "call": "Appel",
+      "meeting": "Rencontre",
+      "filing": "Dépôt",
+      "other": "Autre"
+    },
+    "role": {
+      "client": "Cliente ou client",
+      "advisor": "Conseiller juridique",
+      "counsel": "Avocat mandaté",
+      "observer": "Observateur"
+    }
+  },
   "MatterFromCase": {
     "deadline": "Répondre avant le",
     "letter": "La lettre",

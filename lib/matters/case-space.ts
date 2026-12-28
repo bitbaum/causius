@@ -7,8 +7,8 @@ import type { Db } from "../db";
 import { credentials, engagements, events, helpers, matters, participants, roomAudit, roomInvites, turns, user } from "../db/schema";
 import { badgeOf } from "../helpers/badges";
 import { disclosureFor, Refused } from "../helpers/store";
-import { caseSpaceEnabled, ROOM_RIGHTS, type InvitedRole } from "./room-policy";
-import { appendMessage, asRoomRole, lockMatter, openMatter } from "./store";
+import { asRoomRole, caseSpaceEnabled, ROOM_RIGHTS, type InvitedRole } from "./room-policy";
+import { appendMessage, lockMatter, openMatter } from "./store";
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 const CONSENT_VERSION = "shared-room-v1";

@@ -374,3 +374,17 @@ export const roomAudit = pgTable("room_audit", {
   detail: text("detail"),
   at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("room_audit_invite_idx").on(t.inviteId, t.action)]);
+
+/**
+ * Contacts with people outside a shared room (lib/matters/contacts.ts). Append-only:
+ * an entry is what its rows add up to. What a row says is sealed; the action is not.
+ */
+export const roomContactLog = pgTable("room_contact_log", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  matterId: uuid("matter_id").notNull().references(() => matters.id, { onDelete: "cascade" }),
+  contactId: uuid("contact_id").notNull(),
+  actor: text("actor").notNull(),
+  action: text("action", { enum: ["log", "edit", "hide", "show", "ask", "answer"] }).notNull(),
+  sealedBody: text("sealed_body").notNull(),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("room_contact_log_matter_idx").on(t.matterId, t.contactId)]);

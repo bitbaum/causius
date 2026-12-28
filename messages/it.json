@@ -1480,6 +1480,49 @@
       "failed": "La richiesta non è riuscita. Riprova."
     }
   },
+  "RoomContacts": {
+    "title": "Contatti fuori da questo spazio",
+    "lead": "A chi hanno scritto o con chi hanno parlato le persone presenti in questo caso.",
+    "empty": "Non c’è ancora nulla. Lettere, telefonate e incontri su questo caso si annotano qui, così tutti ne sono al corrente.",
+    "add": "Annota un contatto",
+    "failed": "Non è stato salvato. Riprovi.",
+    "showAll": "Mostra tutti ({count})",
+    "member": "{role} {alias}",
+    "hidden": "Non le viene mostrato. Motivo: {reason}",
+    "hiddenByYou": "Nascosto alla o al cliente, che legge il suo motivo: {reason}",
+    "earlier": "Versioni precedenti ({count})",
+    "waiting": "In attesa di una risposta.",
+    "edit": "Correggi",
+    "hide": "Nascondi",
+    "show": "Mostra di nuovo",
+    "ask": "Fai una domanda",
+    "answer": "Rispondi",
+    "hideLabel": "Perché la o il cliente non può vederlo? Ciò che scrive qui è visibile al cliente.",
+    "askLabel": "Che cosa vuole sapere?",
+    "answerLabel": "La sua risposta",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "date": "Data",
+    "how": "Come",
+    "with": "Con chi",
+    "line": "Di che cosa si trattava, in una riga",
+    "document": "Documento",
+    "noDocument": "Nessuno",
+    "kind": {
+      "letter": "Lettera",
+      "email": "E-mail",
+      "call": "Telefonata",
+      "meeting": "Incontro",
+      "filing": "Deposito",
+      "other": "Altro"
+    },
+    "role": {
+      "client": "Cliente",
+      "advisor": "Consulente legale",
+      "counsel": "Avvocato incaricato",
+      "observer": "Osservatore"
+    }
+  },
   "MatterFromCase": {
     "deadline": "Rispondere entro",
     "letter": "La lettera",
