@@ -43,6 +43,9 @@ need.
 - [x] An anonymised case file to hand to a helper {#anonymise-export}
 - [x] A strict content security policy and security headers {#security}
 - [ ] Read the text of a photographed page in the browser, so photos are anonymised automatically too
+- [x] The invite to a settlement room works once: opening it gives the other side a key the sender never sees {#settlement-invite}
+- [ ] A delete button and an end date for settlement rooms
+- [ ] A privacy policy, terms and an imprint, with the operator's legal name and address
 - [ ] Model providers that contractually do not train on or retain what they are sent
 - [ ] An independent security review before the first real users
 

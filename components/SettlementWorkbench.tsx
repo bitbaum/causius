@@ -93,10 +93,10 @@ export function SettlementWorkbench() {
       const data = (await res.json().catch(() => ({}))) as {
         id?: string;
         partyAToken?: string;
-        partyBToken?: string;
+        partyBInvite?: string;
         error?: string;
       };
-      if (!res.ok || !data.id || !data.partyAToken || !data.partyBToken) {
+      if (!res.ok || !data.id || !data.partyAToken || !data.partyBInvite) {
         setError(data.error === "not_configured" ? tr("errors.notConfigured") : tr("create.failed"));
         return;
       }
@@ -105,7 +105,7 @@ export function SettlementWorkbench() {
       setCreatedRoom({
         id: data.id,
         partyAUrl: `${base}#token=${encodeURIComponent(data.partyAToken)}`,
-        partyBUrl: `${base}#token=${encodeURIComponent(data.partyBToken)}`,
+        partyBUrl: `${base}#invite=${encodeURIComponent(data.partyBInvite)}`,
       });
     } catch {
       setError(t("errors.offline"));

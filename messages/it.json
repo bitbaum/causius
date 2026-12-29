@@ -1696,7 +1696,7 @@
     "refresh": "Aggiorna stato",
     "backToSettlement": "Torna all'accordo IA",
     "youAre": "Accesso tramite link privato come {me}. Controparte: {other}.",
-    "privacyGuarantee": "La dichiarazione privata di ciascuna parte è cifrata a riposo e non viene mai mostrata all'altra parte. I dati personali vengono oscurati prima di ogni chiamata a un modello IA.",
+    "privacyGuarantee": "La tua dichiarazione viene inviata al nostro server, conservata cifrata e mai mostrata all'altra parte. Entrambe le parti vedono l'analisi che ne deriva. I dati personali che riconosciamo vengono oscurati prima che un modello IA la legga.",
     "sharedContract": "Contratto e condizioni condivisi",
     "yourPrivateStatement": "{party} — la tua dichiarazione privata, prove e risultato atteso",
     "yourPrivatePlaceholder": "Descrivi cosa è successo dal tuo punto di vista, le prove disponibili e quale accordo sarebbe equo. L'altra parte non vede mai questa nota grezza.",
@@ -1738,11 +1738,11 @@
       "failed": "Impossibile creare la stanza di accordo. Riprova.",
       "createdKicker": "Stanza sigillata",
       "createdTitle": "Salva il tuo link e invia l'invito alla Parte B.",
-      "createdHint": "Ogni link contiene una chiave segreta nel frammento URL (mai registrata nei log del server). Salva ora il link della Parte A.",
+      "createdHint": "Le chiavi stanno nel frammento URL e non finiscono mai nei log del server. Salva ora il link della Parte A: non verrà più mostrato. L'invito per la Parte B funziona una sola volta.",
       "partyALinkLabel": "Il tuo link privato (Parte A)",
       "partyALinkHint": "Conservalo riservato. Chi possiede questo link vede il tuo lato e può registrare la decisione della Parte A.",
       "partyBLinkLabel": "Link di invito per la Parte B",
-      "partyBLinkHint": "Invialo all'altra parte. Vedrà solo il contratto condiviso e invierà la propria versione in privato.",
+      "partyBLinkHint": "Invialo all'altra parte e non aprirlo tu. Chi lo apre per primo riceve una propria chiave, che tu non vedi mai, e l'invito smette di funzionare.",
       "openMyRoom": "Apri la mia stanza",
       "copyLink": "Copia il mio link",
       "copyInvite": "Copia invito Parte B",
@@ -1755,7 +1755,13 @@
       "notConfigured": "Le stanze sigillate richiedono database e chiave di cifratura su questo server.",
       "shortFacts": "Scrivi almeno 10 caratteri per la tua dichiarazione.",
       "submitFailed": "Impossibile salvare la dichiarazione al momento.",
-      "decideFailed": "Impossibile registrare la decisione al momento."
+      "decideFailed": "Impossibile registrare la decisione al momento.",
+      "inviteUsed": "Questo invito è già stato usato o non è valido. Se l'hai già aperto, usa il link salvato allora. Se no, l'ha fatto qualcun altro: chiedi una nuova stanza."
+    },
+    "otherLockedOut": "Questa stanza risale a prima degli inviti monouso, quando entrambi potevate avere il link di {other}. Quel link non apre più nulla. Per continuare insieme, crea una nuova stanza e invia il suo invito.",
+    "claimed": {
+      "kicker": "Questo lato ora è solo tuo",
+      "body": "L'invito è stato usato e non funziona più, neanche per chi l'ha inviato. Salva ora il tuo link: resta in questo browser ed è l'unico accesso da un altro dispositivo."
     }
   },
   "Investors": {

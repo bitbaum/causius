@@ -5,8 +5,8 @@ import { CreateRoomSchema, createSettlementRoom } from "@/lib/settlement-rooms";
 
 /**
  * POST /api/settlement/rooms — create a sealed two-party settlement room.
- * Returns distinct capability tokens for Party A and Party B; tokens are only
- * shown once and stored in Postgres as SHA-256 hashes.
+ * Returns Party A's token and a single-use invite for Party B, never Party B's
+ * token. Both are shown once and stored in Postgres as SHA-256 hashes.
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -1696,7 +1696,7 @@
     "refresh": "Status aktualisieren",
     "backToSettlement": "Zurück zur KI-Einigung",
     "youAre": "Über privaten Link angemeldet als {me}. Gegenseite: {other}.",
-    "privacyGuarantee": "Die private Darstellung jeder Partei wird verschlüsselt gespeichert und der Gegenseite nie gezeigt. Persönliche Angaben werden vor jedem KI-Aufruf unkenntlich gemacht.",
+    "privacyGuarantee": "Ihre Darstellung geht an unseren Server, wird verschlüsselt gespeichert und der Gegenseite nie gezeigt. Beide Seiten sehen die Analyse, die daraus entsteht. Persönliche Angaben, die wir erkennen, werden unkenntlich gemacht, bevor ein KI-Modell sie liest.",
     "sharedContract": "Gemeinsamer Vertrag und Bedingungen",
     "yourPrivateStatement": "{party} — Ihre private Darstellung, Belege und gewünschtes Ergebnis",
     "yourPrivatePlaceholder": "Beschreiben Sie den Sachverhalt aus Ihrer Sicht, vorhandene Belege und eine faire Lösung. Die Gegenseite sieht diesen Rohtext nie.",
@@ -1738,11 +1738,11 @@
       "failed": "Der Einigungsraum konnte nicht erstellt werden. Bitte erneut versuchen.",
       "createdKicker": "Raum versiegelt",
       "createdTitle": "Speichern Sie Ihren Link und senden Sie die Einladung an Partei B.",
-      "createdHint": "Jeder Link trägt einen einmaligen geheimen Schlüssel im URL-Fragment (nie in Server-Logs). Speichern Sie Ihren Link für Partei A jetzt — er wird nicht erneut angezeigt.",
+      "createdHint": "Die Schlüssel stehen im URL-Fragment und erscheinen nie in Server-Logs. Speichern Sie Ihren Link für Partei A jetzt: Er wird nicht erneut angezeigt. Die Einladung für Partei B funktioniert einmal.",
       "partyALinkLabel": "Ihr privater Link (Partei A)",
       "partyALinkHint": "Vertraulich aufbewahren. Wer diesen Link hat, sieht Ihre Seite und kann für Partei A entscheiden.",
       "partyBLinkLabel": "Einladungslink für Partei B",
-      "partyBLinkHint": "An die Gegenseite senden. Sie sieht nur den gemeinsamen Vertrag und reicht ihre eigene Sicht vertraulich ein.",
+      "partyBLinkHint": "Senden Sie das der Gegenseite und öffnen Sie es nicht selbst. Wer es zuerst öffnet, erhält einen eigenen Schlüssel, den Sie nie sehen, und die Einladung funktioniert nicht mehr.",
       "openMyRoom": "Meinen Raum öffnen",
       "copyLink": "Meinen Link kopieren",
       "copyInvite": "Einladung für Partei B kopieren",
@@ -1755,7 +1755,13 @@
       "notConfigured": "Versiegelte Räume benötigen Datenbank- und Verschlüsselungsschlüssel auf diesem Server.",
       "shortFacts": "Bitte schreiben Sie mindestens 10 Zeichen für Ihre Darstellung.",
       "submitFailed": "Ihre Darstellung konnte gerade nicht gespeichert werden.",
-      "decideFailed": "Ihre Entscheidung konnte gerade nicht gespeichert werden."
+      "decideFailed": "Ihre Entscheidung konnte gerade nicht gespeichert werden.",
+      "inviteUsed": "Diese Einladung wurde bereits verwendet oder ist ungültig. Haben Sie sie schon geöffnet, nutzen Sie den damals gespeicherten Link. Falls nicht, war es jemand anderes: Bitten Sie um einen neuen Raum."
+    },
+    "otherLockedOut": "Dieser Raum stammt aus der Zeit, als Einladungen mehrfach funktionierten und Sie beide den Link von {other} haben konnten. Dieser Link öffnet nichts mehr. Um gemeinsam weiterzumachen, erstellen Sie einen neuen Raum und senden Sie dessen Einladung.",
+    "claimed": {
+      "kicker": "Diese Seite gehört jetzt nur Ihnen",
+      "body": "Die Einladung ist verbraucht und funktioniert nicht mehr, auch nicht für die Person, die sie gesendet hat. Speichern Sie jetzt Ihren eigenen Link: Er bleibt in diesem Browser und ist der einzige Zugang von einem anderen Gerät."
     }
   },
   "Investors": {

@@ -1696,7 +1696,7 @@
     "refresh": "Refresh status",
     "backToSettlement": "Back to AI settlement",
     "youAre": "Signed in via private link as {me}. Counterparty: {other}.",
-    "privacyGuarantee": "Each party's raw private statement is encrypted at rest and never shown to the other side. Personal details are masked before anything reaches an AI model.",
+    "privacyGuarantee": "Your statement is sent to our server, stored encrypted and never shown to the other side. Both sides see the analysis built from it. Personal details we recognise are masked before an AI model reads it.",
     "sharedContract": "Shared contract & terms",
     "yourPrivateStatement": "{party} — your private statement, evidence & desired outcome",
     "yourPrivatePlaceholder": "Describe what happened from your side, what records exist, and what settlement would be fair. The other side never sees this raw note.",
@@ -1738,11 +1738,11 @@
       "failed": "Could not create the settlement room. Try again.",
       "createdKicker": "Room sealed",
       "createdTitle": "Save your link and send the invite to Party B.",
-      "createdHint": "Each link holds a one-time secret key in the URL fragment (never logged on the server). Save your Party A link now — it is not shown again.",
+      "createdHint": "The keys sit in the URL fragment and are never logged on the server. Save your Party A link now: it is not shown again. The invite for Party B works once.",
       "partyALinkLabel": "Your private link (Party A)",
       "partyALinkHint": "Keep this private. Anyone with this link can view your side and record Party A's decision.",
       "partyBLinkLabel": "Invite link for Party B",
-      "partyBLinkHint": "Send this to the other party. They see only the shared contract and submit their own private side.",
+      "partyBLinkHint": "Send this to the other party and do not open it yourself. Whoever opens it first gets a key of their own that you never see, and the invite stops working.",
       "openMyRoom": "Open my room",
       "copyLink": "Copy my link",
       "copyInvite": "Copy Party B invite",
@@ -1755,7 +1755,13 @@
       "notConfigured": "Sealed rooms require database and encryption keys on this host.",
       "shortFacts": "Please write at least 10 characters for your statement.",
       "submitFailed": "Could not save your statement right now.",
-      "decideFailed": "Could not record your decision right now."
+      "decideFailed": "Could not record your decision right now.",
+      "inviteUsed": "This invite was already used or is not valid. If you opened it before, use the link you saved then. If you did not, somebody else did: ask for a new room."
+    },
+    "otherLockedOut": "This room is from before invites worked only once, when both of you could hold {other}'s link. That link no longer opens anything. To continue together, create a new room and send its invite.",
+    "claimed": {
+      "kicker": "This side is now yours alone",
+      "body": "The invite has been used and no longer works, also for whoever sent it. Save your own link now: it is kept in this browser, and it is the only way in from another device."
     }
   },
   "Investors": {

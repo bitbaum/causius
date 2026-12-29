@@ -50,6 +50,13 @@
       "when": 1798452287450,
       "tag": "0006_room_contacts",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798527544527,
+      "tag": "0007_settlement_invite_claim",
+      "breakpoints": true
     }
   ]
 }

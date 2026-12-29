@@ -1696,7 +1696,7 @@
     "refresh": "Actualiser le statut",
     "backToSettlement": "Retour au règlement IA",
     "youAre": "Connecté via lien privé en tant que {me}. Autre partie : {other}.",
-    "privacyGuarantee": "La déclaration privée de chaque partie est chiffrée au repos et n'est jamais montrée à l'autre côté. Les données personnelles sont masquées avant tout appel à un modèle IA.",
+    "privacyGuarantee": "Votre déclaration est envoyée à notre serveur, stockée chiffrée et jamais montrée à l'autre partie. Les deux parties voient l'analyse qui en est tirée. Les données personnelles que nous reconnaissons sont masquées avant qu'un modèle IA ne la lise.",
     "sharedContract": "Contrat et conditions partagés",
     "yourPrivateStatement": "{party} — votre déclaration privée, preuves et résultat souhaité",
     "yourPrivatePlaceholder": "Décrivez ce qui s'est passé de votre point de vue, vos pièces et une issue juste. L'autre partie ne voit jamais ce texte brut.",
@@ -1738,11 +1738,11 @@
       "failed": "Impossible de créer la salle de règlement. Veuillez réessayer.",
       "createdKicker": "Salle scellée",
       "createdTitle": "Enregistrez votre lien et envoyez l'invitation à la partie B.",
-      "createdHint": "Chaque lien contient une clé secrète unique dans le fragment d'URL (jamais journalisée côté serveur). Enregistrez votre lien Partie A maintenant.",
+      "createdHint": "Les clés se trouvent dans le fragment d'URL et ne sont jamais journalisées côté serveur. Enregistrez votre lien Partie A maintenant : il ne sera plus affiché. L'invitation de la partie B fonctionne une seule fois.",
       "partyALinkLabel": "Votre lien privé (Partie A)",
       "partyALinkHint": "Gardez-le confidentiel. Toute personne disposant de ce lien peut voir votre côté et enregistrer la décision de la partie A.",
       "partyBLinkLabel": "Lien d'invitation pour la partie B",
-      "partyBLinkHint": "Envoyez-le à l'autre partie. Elle voit uniquement le contrat partagé et soumet sa version en privé.",
+      "partyBLinkHint": "Envoyez-le à l'autre partie et ne l'ouvrez pas vous-même. La première personne qui l'ouvre reçoit sa propre clé, que vous ne voyez jamais, et l'invitation cesse de fonctionner.",
       "openMyRoom": "Ouvrir ma salle",
       "copyLink": "Copier mon lien",
       "copyInvite": "Copier l'invitation Partie B",
@@ -1755,7 +1755,13 @@
       "notConfigured": "Les salles scellées nécessitent une base de données et une clé de chiffrement sur ce serveur.",
       "shortFacts": "Veuillez rédiger au moins 10 caractères pour votre déclaration.",
       "submitFailed": "Impossible d'enregistrer votre déclaration pour l'instant.",
-      "decideFailed": "Impossible d'enregistrer votre décision pour l'instant."
+      "decideFailed": "Impossible d'enregistrer votre décision pour l'instant.",
+      "inviteUsed": "Cette invitation a déjà été utilisée ou n'est pas valable. Si vous l'avez déjà ouverte, utilisez le lien enregistré alors. Sinon, quelqu'un d'autre l'a fait : demandez une nouvelle salle."
+    },
+    "otherLockedOut": "Cette salle date d'avant les invitations à usage unique, quand vous pouviez tous deux détenir le lien de {other}. Ce lien n'ouvre plus rien. Pour continuer ensemble, créez une nouvelle salle et envoyez son invitation.",
+    "claimed": {
+      "kicker": "Ce côté n'appartient plus qu'à vous",
+      "body": "L'invitation a été utilisée et ne fonctionne plus, même pour la personne qui l'a envoyée. Enregistrez maintenant votre propre lien : il est conservé dans ce navigateur et reste le seul accès depuis un autre appareil."
     }
   },
   "Investors": {

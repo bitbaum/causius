@@ -1,0 +1,1 @@
+ALTER TABLE "settlement_rooms" ADD COLUMN "party_b_claimed_at" timestamp with time zone;
