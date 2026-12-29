@@ -18,7 +18,7 @@ export const CAPABILITIES = {
   marketplace: "available",
   formation: "planned",
   contracts: "planned",
-  law: "planned",
+  law: "inDevelopment",
   firms: "planned",
 } as const satisfies Record<string, CapabilityStatus>;
 

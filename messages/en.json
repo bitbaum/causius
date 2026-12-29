@@ -416,7 +416,7 @@
   },
   "Redact": {
     "title": "Anonymise before sending",
-    "lead": "Names, addresses and numbers that identify you are replaced with placeholders in your browser before the letter is sent. The model never sees them; your browser puts them back into the result.",
+    "lead": "Names, addresses and numbers we recognise are replaced with placeholders in your browser before the letter is sent; your browser puts them back into the result. Detection is good, not perfect: check the preview.",
     "toggle": "Anonymise",
     "ownWords": "Also hide these words",
     "ownWordsPlaceholder": "Your name, your employer, a family member…",
@@ -730,7 +730,7 @@
     },
     "law": {
       "name": "Law as data, from Solon",
-      "body": "Statutes and procedures as citable data, so every answer points at its rule."
+      "body": "Live for Swiss federal acts and ten Liechtenstein acts; cantonal acts still come from LexFind."
     },
     "firms": {
       "name": "Firms on their own models",
@@ -759,14 +759,15 @@
       "problem": "The problem",
       "solution": "What Causius does about it",
       "mission": "Mission",
-      "vision": "Vision"
+      "vision": "Vision",
+      "note": "This part is in English."
     },
     "architecture": {
       "kicker": "Architecture",
       "title": "Five layers, one job each",
       "intake": {
         "title": "Intake",
-        "body": "Pasted text: names, addresses and numbers become placeholders in your browser. Photos go to a model as you covered them; PDFs are read on our server."
+        "body": "Pasted text: names, addresses and numbers we recognise become placeholders in your browser. Photos go to a model as you covered them; PDFs are read on our server and not kept. Planned: reading a photographed page's text in the browser."
       },
       "matter": {
         "title": "The matter",
@@ -881,7 +882,7 @@
     },
     "minimal": {
       "title": "Nothing kept that is not needed",
-      "body": "An upload is reduced to its text. A letter checked without an account is not stored.",
+      "body": "An upload is reduced to its text. A letter checked without an account is not stored. A settlement room is stored encrypted until we delete it; a delete button and an end date are planned.",
       "d1": "An account holds a name or pseudonym, an email address and a password hash.",
       "d2": "Logs record which model served a turn, never what was said. No analytics. The only extra script is the optional feedback widget."
     },
@@ -904,7 +905,7 @@
       "lede": "What each party would hold if the worst happened.",
       "database": {
         "title": "A stolen database",
-        "body": "Account names, emails, password hashes, session IP addresses, invite emails. Matters as ciphertext; their dates readable."
+        "body": "Account names, emails, password hashes, session IP addresses, invite emails, providers' public names. Matters and settlement rooms as ciphertext; their dates readable."
       },
       "provider": {
         "title": "A model provider's logs",
@@ -946,7 +947,7 @@
       },
       "law": {
         "title": "The law, from Solon",
-        "body": "Solon keeps rules as versioned data and decisions as signed votes. Causius will cite the law from it, rule by rule."
+        "body": "Solon keeps rules as versioned data and decisions as signed votes. Causius cites Swiss federal acts and ten Liechtenstein acts from it; cantonal acts still come from LexFind."
       }
     },
     "account": {
@@ -1679,7 +1680,7 @@
       },
       "s2": {
         "title": "Both sides submit privately",
-        "body": "Each party submits the contract, key records, and their side of what happened. Personal details are redacted before leaving the browser."
+        "body": "Each party submits the contract, key records, and their side of what happened. The text is sent to our server and stored encrypted. Personal details we recognise are masked before an AI model reads it."
       },
       "s3": {
         "title": "Offense, defense & fair settlement",
@@ -1769,7 +1770,7 @@
     "metaDescription": "Verifiable facts, live architecture, and multi-market thesis for Causius AI Settlement.",
     "kicker": "Investor brief",
     "title": "AI settlement as the first line of defense.",
-    "lede": "Each figure below names where to check it; the market sections are our thesis and say so. Written once in English so numbers and wording never drift across translations.",
+    "lede": "Each figure below names where to check it; the market sections are our thesis and say so. The body is in English only.",
     "ctaSettlement": "Open AI settlement",
     "ctaClause": "Get the contract clause",
     "metricsTitle": "Verifiable today",
@@ -1968,7 +1969,7 @@
       "kicker": "Grounded in official law",
       "title": "Powered by Solon's verifiable statute library.",
       "liveBody": "Solon's open-law database holds {acts} acts across {authorities} authorities. Today Causius reads Swiss federal law and common Liechtenstein acts from it; those citations carry the publisher's link and a SHA-256 hash.",
-      "fallbackBody": "Causius connects to Solon's verifiable open-law library so statutory citations link back to official publishers with cryptographic hashes rather than model memory.",
+      "fallbackBody": "Causius reads Swiss federal law and common Liechtenstein acts from Solon's open-law library; those citations carry the publisher's link and a SHA-256 hash.",
       "cta": "Explore Solon",
       "clauseCta": "Protect your next contract"
     }
@@ -1995,11 +1996,11 @@
       },
       "credentials": {
         "title": "Open entry + verifiable trust, zero fee-splitting",
-        "body": "Anyone worldwide may list under a real name or pseudonym. Bar admissions are checked against public registers as Ed25519 SD-JWT attestations (for court work); open, verifiable reputation signals for all providers are planned next. Bill directly — Causius never takes a cut."
+        "body": "Anyone worldwide may list under a real name or pseudonym. Bar admissions are checked against public registers as Ed25519 SD-JWT attestations (for court work). Bill directly — Causius never takes a cut."
       },
       "solonLaw": {
         "title": "Sourced statute research via Solon",
-        "body": "Swiss and Liechtenstein statutes are read live from Solon or the official publishers (Fedlex, LexFind, gesetze.li), each with its source URL. A citation with no source read is labelled unverified; a model can still be wrong."
+        "body": "Swiss and Liechtenstein statutes are read live from Solon or the official publishers (Fedlex, LexFind, gesetze.li), each with its source URL. A citation with no source read is labelled unverified; a model can still be wrong. Planned: the same check for other countries' ways of citing law."
       }
     },
     "collab": {

@@ -3,7 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { btnPrimary, btnQuiet, card } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
-import { INVESTOR_METRICS, INVESTOR_SECTIONS, METRICS_READ_ON } from "@/lib/investors";
+import { INVESTOR_SECTIONS, investorMetrics, METRICS_READ_ON } from "@/lib/investors";
+import { loadSolonCoverage } from "@/lib/law/solon";
 import { ROUTES } from "@/lib/routes";
 
 type Params = { params: Promise<{ locale: string }> };
@@ -16,6 +17,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function InvestorsPage({ params }: Params) {
   setRequestLocale(toLocale((await params).locale));
   const t = await getTranslations("Investors");
+  const metrics = investorMetrics(await loadSolonCoverage());
 
   return (
     <main>
@@ -42,11 +44,25 @@ export default async function InvestorsPage({ params }: Params) {
             </span>
           </div>
           <dl className="mt-6 divide-y divide-border-subtle border-y border-border-subtle">
-            {INVESTOR_METRICS.map((m) => (
+            {metrics.map((m) => (
               <div key={m.label} className="grid gap-2 py-4 md:grid-cols-[16rem_1fr_16rem] md:gap-6">
                 <dt className="text-sm font-medium text-fg-primary">{m.label}</dt>
                 <dd className="text-sm text-fg-secondary">{m.value}</dd>
-                <dd className="font-mono text-xs text-fg-tertiary md:text-right">{m.verify}</dd>
+                <dd className="font-mono text-xs text-fg-tertiary md:text-right">
+                  {!m.links
+                    ? m.verify
+                    : m.links.map((href) =>
+                        href.startsWith("/") ? (
+                          <Link key={href} href={href} className="text-link block break-all">
+                            {href}
+                          </Link>
+                        ) : (
+                          <a key={href} href={href} className="text-link block break-all">
+                            {href.replace("https://", "")}
+                          </a>
+                        ),
+                      )}
+                </dd>
               </div>
             ))}
           </dl>

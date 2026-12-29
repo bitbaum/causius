@@ -416,7 +416,7 @@
   },
   "Redact": {
     "title": "Vor dem Senden anonymisieren",
-    "lead": "Namen, Adressen und Nummern, die Sie erkennbar machen, werden in Ihrem Browser durch Platzhalter ersetzt, bevor der Brief gesendet wird. Das Modell sieht sie nie; Ihr Browser setzt sie im Ergebnis wieder ein.",
+    "lead": "Namen, Adressen und Nummern, die wir erkennen, werden in Ihrem Browser durch Platzhalter ersetzt, bevor der Brief gesendet wird; Ihr Browser setzt sie im Ergebnis wieder ein. Die Erkennung ist gut, nicht perfekt: Prüfen Sie die Vorschau.",
     "toggle": "Anonymisieren",
     "ownWords": "Auch diese Wörter verbergen",
     "ownWordsPlaceholder": "Ihr Name, Ihr Arbeitgeber, ein Familienmitglied…",
@@ -730,7 +730,7 @@
     },
     "law": {
       "name": "Recht als Daten, aus Solon",
-      "body": "Gesetze und Verfahren als zitierbare Daten, sodass jede Antwort auf ihre Regel zeigt."
+      "body": "Verfügbar für Bundeserlasse der Schweiz und zehn liechtensteinische Erlasse; kantonale Erlasse kommen noch von LexFind."
     },
     "firms": {
       "name": "Kanzleien mit eigenen Modellen",
@@ -759,14 +759,15 @@
       "problem": "Das Problem",
       "solution": "Was Causius dagegen tut",
       "mission": "Auftrag",
-      "vision": "Vision"
+      "vision": "Vision",
+      "note": "Dieser Teil ist auf Englisch."
     },
     "architecture": {
       "kicker": "Architektur",
       "title": "Fünf Ebenen, jede mit einer Aufgabe",
       "intake": {
         "title": "Erfassung",
-        "body": "Eingefügter Text: Namen, Adressen und Nummern werden in Ihrem Browser zu Platzhaltern. Fotos gehen so an ein Modell, wie Sie sie abgedeckt haben; PDFs werden auf unserem Server gelesen."
+        "body": "Eingefügter Text: Namen, Adressen und Nummern, die wir erkennen, werden in Ihrem Browser zu Platzhaltern. Fotos gehen so an ein Modell, wie Sie sie abgedeckt haben; PDFs werden auf unserem Server gelesen und nicht behalten. Geplant: den Text einer fotografierten Seite im Browser lesen."
       },
       "matter": {
         "title": "Die Angelegenheit",
@@ -881,7 +882,7 @@
     },
     "minimal": {
       "title": "Nichts behalten, was nicht nötig ist",
-      "body": "Ein Upload wird auf seinen Text reduziert. Ein ohne Konto geprüfter Brief wird nicht gespeichert.",
+      "body": "Ein Upload wird auf seinen Text reduziert. Ein ohne Konto geprüfter Brief wird nicht gespeichert. Ein Einigungsraum bleibt verschlüsselt gespeichert, bis wir ihn löschen; ein Löschknopf und ein Ablaufdatum sind geplant.",
       "d1": "Ein Konto enthält einen Namen oder ein Pseudonym, eine E-Mail-Adresse und einen Passwort-Hash.",
       "d2": "Protokolle halten fest, welches Modell einen Durchgang bedient hat, nie was gesagt wurde. Keine Analytik. Das einzige zusätzliche Skript ist das optionale Feedback-Widget."
     },
@@ -904,7 +905,7 @@
       "lede": "Was jede Seite in der Hand hätte, wenn das Schlimmste passierte.",
       "database": {
         "title": "Eine gestohlene Datenbank",
-        "body": "Kontonamen, E-Mail-Adressen, Passwort-Hashes, IP-Adressen der Sitzungen, eingeladene E-Mail-Adressen. Angelegenheiten als Chiffretext; ihre Datumsangaben lesbar."
+        "body": "Kontonamen, E-Mail-Adressen, Passwort-Hashes, IP-Adressen der Sitzungen, eingeladene E-Mail-Adressen, öffentliche Namen der Anbieter. Angelegenheiten und Einigungsräume als Chiffretext; ihre Datumsangaben lesbar."
       },
       "provider": {
         "title": "Die Protokolle eines Modellanbieters",
@@ -946,7 +947,7 @@
       },
       "law": {
         "title": "Das Recht, aus Solon",
-        "body": "Solon hält Regeln als versionierte Daten und Entscheide als signierte Abstimmungen. Causius wird das Recht daraus zitieren, Regel für Regel."
+        "body": "Solon hält Regeln als versionierte Daten und Entscheide als signierte Abstimmungen. Causius zitiert daraus Bundeserlasse der Schweiz und zehn liechtensteinische Erlasse; kantonale Erlasse kommen noch von LexFind."
       }
     },
     "account": {
@@ -1679,7 +1680,7 @@
       },
       "s2": {
         "title": "Beide Seiten reichen getrennt ein",
-        "body": "Jede Partei bringt Vertrag, Belege und ihre Darstellung ein. Persönliche Daten werden im Browser vor dem Senden unkenntlich gemacht."
+        "body": "Jede Partei bringt Vertrag, Belege und ihre Darstellung ein. Der Text geht an unseren Server und wird verschlüsselt gespeichert. Persönliche Angaben, die wir erkennen, werden unkenntlich gemacht, bevor ein KI-Modell ihn liest."
       },
       "s3": {
         "title": "Offensive, Defensive und faire Einigung",
@@ -1769,7 +1770,7 @@
     "metaDescription": "Prüfbare Fakten, Live-Architektur und Marktstrategie für Causius KI-Einigung.",
     "kicker": "Investoren-Kurzprofil",
     "title": "KI-Einigung als erste Verteidigungslinie.",
-    "lede": "Jede Zahl unten nennt, wo sie sich prüfen lässt; die Abschnitte zum Markt sind unsere These und sagen das. Einmal auf Englisch verfasst, damit Zahlen und Aussagen nicht auseinanderlaufen.",
+    "lede": "Jede Zahl unten nennt, wo sie sich prüfen lässt; die Abschnitte zum Markt sind unsere These und sagen das. Der Inhalt ist nur auf Englisch.",
     "ctaSettlement": "KI-Einigung öffnen",
     "ctaClause": "Vertragsklausel holen",
     "metricsTitle": "Heute prüfbar",
@@ -1968,7 +1969,7 @@
       "kicker": "Auf amtlichem Recht aufgebaut",
       "title": "Gestützt auf Solons prüfbare Gesetzesbibliothek.",
       "liveBody": "Solons offene Gesetzesdatenbank hält {acts} Erlasse aus {authorities} Behörden. Heute liest Causius daraus Schweizer Bundesrecht und gängige liechtensteinische Erlasse; diese Zitate tragen den amtlichen Link und einen SHA-256-Hash.",
-      "fallbackBody": "Causius nutzt Solons prüfbare Gesetzesbibliothek, damit Zitate auf amtliche Quellen mit kryptografischen Hashes verweisen.",
+      "fallbackBody": "Causius liest Schweizer Bundesrecht und gängige liechtensteinische Erlasse aus Solons offener Gesetzesbibliothek; diese Zitate tragen den amtlichen Link und einen SHA-256-Hash.",
       "cta": "Solon entdecken",
       "clauseCta": "Nächsten Vertrag absichern"
     }
@@ -1995,11 +1996,11 @@
       },
       "credentials": {
         "title": "Offener Zugang + prüfbares Vertrauen, keine Honorarteilung",
-        "body": "Weltweit kann sich jeder mit Klarnamen oder Pseudonym eintragen. Anwaltszulassungen werden per Ed25519-SD-JWT im Register geprüft (für Gericht); offene, prüfbare Reputationssignale für alle Anbieter folgen als Nächstes. Direkte Abrechnung ohne Prozente."
+        "body": "Weltweit kann sich jeder mit Klarnamen oder Pseudonym eintragen. Anwaltszulassungen werden per Ed25519-SD-JWT im Register geprüft (für Gericht). Direkte Abrechnung ohne Prozente."
       },
       "solonLaw": {
         "title": "Gesetzesrecherche mit Quelle, über Solon",
-        "body": "Schweizer und liechtensteinische Gesetze werden live aus Solon oder amtlichen Quellen (Fedlex, LexFind, gesetze.li) gelesen, jeweils mit Quell-URL. Ein Zitat ohne gelesene Quelle wird als ungeprüft markiert; ein Modell kann trotzdem irren."
+        "body": "Schweizer und liechtensteinische Gesetze werden live aus Solon oder amtlichen Quellen (Fedlex, LexFind, gesetze.li) gelesen, jeweils mit Quell-URL. Ein Zitat ohne gelesene Quelle wird als ungeprüft markiert; ein Modell kann trotzdem irren. Geplant: dieselbe Prüfung für die Zitierweisen anderer Länder."
       }
     },
     "collab": {
