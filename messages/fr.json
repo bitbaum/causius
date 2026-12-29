@@ -416,7 +416,7 @@
   },
   "Redact": {
     "title": "Anonymiser avant l'envoi",
-    "lead": "Les noms, adresses et numéros qui permettent de vous identifier sont remplacés par des repères dans votre navigateur avant l'envoi du courrier. Le modèle ne les voit jamais ; votre navigateur les remet dans le résultat.",
+    "lead": "Les noms, adresses et numéros que nous reconnaissons sont remplacés par des repères dans votre navigateur avant l'envoi du courrier ; votre navigateur les remet dans le résultat. La détection est bonne, pas parfaite : vérifiez l'aperçu.",
     "toggle": "Anonymiser",
     "ownWords": "Masquer aussi ces mots",
     "ownWordsPlaceholder": "Votre nom, votre employeur, un membre de votre famille…",
@@ -730,7 +730,7 @@
     },
     "law": {
       "name": "Le droit en données, depuis Solon",
-      "body": "Lois et procédures en données citables, pour que chaque réponse renvoie à sa règle."
+      "body": "En service pour les actes fédéraux suisses et dix actes liechtensteinois ; les actes cantonaux viennent encore de LexFind."
     },
     "firms": {
       "name": "Des études sur leurs propres modèles",
@@ -759,14 +759,15 @@
       "problem": "Le problème",
       "solution": "Ce que Causius y fait",
       "mission": "Mission",
-      "vision": "Vision"
+      "vision": "Vision",
+      "note": "Cette partie est en anglais."
     },
     "architecture": {
       "kicker": "Architecture",
       "title": "Cinq couches, une tâche chacune",
       "intake": {
         "title": "La saisie",
-        "body": "Texte collé : noms, adresses et numéros deviennent des marqueurs dans votre navigateur. Les photos vont à un modèle telles que vous les avez couvertes ; les PDF sont lus sur notre serveur."
+        "body": "Texte collé : les noms, adresses et numéros que nous reconnaissons deviennent des marqueurs dans votre navigateur. Les photos vont à un modèle telles que vous les avez couvertes ; les PDF sont lus sur notre serveur et non conservés. Prévu : lire le texte d'une page photographiée dans le navigateur."
       },
       "matter": {
         "title": "Le dossier",
@@ -881,7 +882,7 @@
     },
     "minimal": {
       "title": "Rien de gardé qui ne soit nécessaire",
-      "body": "Un fichier téléversé est réduit à son texte. Une lettre vérifiée sans compte n'est pas stockée.",
+      "body": "Un fichier téléversé est réduit à son texte. Une lettre vérifiée sans compte n'est pas stockée. Une salle de règlement reste stockée chiffrée jusqu'à ce que nous la supprimions ; un bouton de suppression et une date de fin sont prévus.",
       "d1": "Un compte contient un nom ou un pseudonyme, une adresse e-mail et l'empreinte d'un mot de passe.",
       "d2": "Les journaux notent quel modèle a servi un tour, jamais ce qui a été dit. Aucune analytique. Le seul script en plus est le widget de retour optionnel."
     },
@@ -904,7 +905,7 @@
       "lede": "Ce que chaque partie détiendrait si le pire arrivait.",
       "database": {
         "title": "Une base de données volée",
-        "body": "Noms de compte, adresses e-mail, empreintes de mots de passe, adresses IP des sessions, adresses e-mail invitées. Les dossiers en texte chiffré ; leurs dates lisibles."
+        "body": "Noms de compte, adresses e-mail, empreintes de mots de passe, adresses IP des sessions, adresses e-mail invitées, noms publics des prestataires. Les dossiers et salles de règlement en texte chiffré ; leurs dates lisibles."
       },
       "provider": {
         "title": "Les journaux d'un fournisseur de modèles",
@@ -946,7 +947,7 @@
       },
       "law": {
         "title": "Le droit, depuis Solon",
-        "body": "Solon tient les règles en données versionnées et les décisions en votes signés. Causius y citera le droit, règle par règle."
+        "body": "Solon tient les règles en données versionnées et les décisions en votes signés. Causius y cite les actes fédéraux suisses et dix actes liechtensteinois ; les actes cantonaux viennent encore de LexFind."
       }
     },
     "account": {
@@ -1679,7 +1680,7 @@
       },
       "s2": {
         "title": "Chaque partie soumet son dossier",
-        "body": "Chacune transmet le contrat, les pièces et sa version. Les données personnelles sont masquées dans le navigateur avant l'envoi."
+        "body": "Chacune transmet le contrat, les pièces et sa version. Le texte est envoyé à notre serveur et stocké chiffré. Les données personnelles que nous reconnaissons sont masquées avant qu'un modèle IA ne le lise."
       },
       "s3": {
         "title": "Offensive, défense et règlement équitable",
@@ -1696,7 +1697,7 @@
     "refresh": "Actualiser le statut",
     "backToSettlement": "Retour au règlement IA",
     "youAre": "Connecté via lien privé en tant que {me}. Autre partie : {other}.",
-    "privacyGuarantee": "La déclaration privée de chaque partie est chiffrée au repos et n'est jamais montrée à l'autre côté. Les données personnelles sont masquées avant tout appel à un modèle IA.",
+    "privacyGuarantee": "Votre déclaration est envoyée à notre serveur, stockée chiffrée et jamais montrée à l'autre partie. Les deux parties voient l'analyse qui en est tirée. Les données personnelles que nous reconnaissons sont masquées avant qu'un modèle IA ne la lise.",
     "sharedContract": "Contrat et conditions partagés",
     "yourPrivateStatement": "{party} — votre déclaration privée, preuves et résultat souhaité",
     "yourPrivatePlaceholder": "Décrivez ce qui s'est passé de votre point de vue, vos pièces et une issue juste. L'autre partie ne voit jamais ce texte brut.",
@@ -1738,11 +1739,11 @@
       "failed": "Impossible de créer la salle de règlement. Veuillez réessayer.",
       "createdKicker": "Salle scellée",
       "createdTitle": "Enregistrez votre lien et envoyez l'invitation à la partie B.",
-      "createdHint": "Chaque lien contient une clé secrète unique dans le fragment d'URL (jamais journalisée côté serveur). Enregistrez votre lien Partie A maintenant.",
+      "createdHint": "Les clés se trouvent dans le fragment d'URL et ne sont jamais journalisées côté serveur. Enregistrez votre lien Partie A maintenant : il ne sera plus affiché. L'invitation de la partie B fonctionne une seule fois.",
       "partyALinkLabel": "Votre lien privé (Partie A)",
       "partyALinkHint": "Gardez-le confidentiel. Toute personne disposant de ce lien peut voir votre côté et enregistrer la décision de la partie A.",
       "partyBLinkLabel": "Lien d'invitation pour la partie B",
-      "partyBLinkHint": "Envoyez-le à l'autre partie. Elle voit uniquement le contrat partagé et soumet sa version en privé.",
+      "partyBLinkHint": "Envoyez-le à l'autre partie et ne l'ouvrez pas vous-même. La première personne qui l'ouvre reçoit sa propre clé, que vous ne voyez jamais, et l'invitation cesse de fonctionner.",
       "openMyRoom": "Ouvrir ma salle",
       "copyLink": "Copier mon lien",
       "copyInvite": "Copier l'invitation Partie B",
@@ -1755,7 +1756,13 @@
       "notConfigured": "Les salles scellées nécessitent une base de données et une clé de chiffrement sur ce serveur.",
       "shortFacts": "Veuillez rédiger au moins 10 caractères pour votre déclaration.",
       "submitFailed": "Impossible d'enregistrer votre déclaration pour l'instant.",
-      "decideFailed": "Impossible d'enregistrer votre décision pour l'instant."
+      "decideFailed": "Impossible d'enregistrer votre décision pour l'instant.",
+      "inviteUsed": "Cette invitation a déjà été utilisée ou n'est pas valable. Si vous l'avez déjà ouverte, utilisez le lien enregistré alors. Sinon, quelqu'un d'autre l'a fait : demandez une nouvelle salle."
+    },
+    "otherLockedOut": "Cette salle date d'avant les invitations à usage unique, quand vous pouviez tous deux détenir le lien de {other}. Ce lien n'ouvre plus rien. Pour continuer ensemble, créez une nouvelle salle et envoyez son invitation.",
+    "claimed": {
+      "kicker": "Ce côté n'appartient plus qu'à vous",
+      "body": "L'invitation a été utilisée et ne fonctionne plus, même pour la personne qui l'a envoyée. Enregistrez maintenant votre propre lien : il est conservé dans ce navigateur et reste le seul accès depuis un autre appareil."
     }
   },
   "Investors": {
@@ -1763,7 +1770,7 @@
     "metaDescription": "Faits vérifiables, architecture en direct et thèse multi-marchés pour Causius Règlement IA.",
     "kicker": "Dossier investisseurs",
     "title": "Le règlement IA comme première ligne de défense.",
-    "lede": "Chaque chiffre ci-dessous indique où le vérifier ; les sections sur le marché sont notre thèse et le disent. Rédigé une seule fois en anglais pour éviter toute dérive.",
+    "lede": "Chaque chiffre ci-dessous indique où le vérifier ; les sections sur le marché sont notre thèse et le disent. Le contenu est en anglais uniquement.",
     "ctaSettlement": "Ouvrir le règlement IA",
     "ctaClause": "Obtenir la clause",
     "metricsTitle": "Vérifiable aujourd'hui",
@@ -1962,7 +1969,7 @@
       "kicker": "Ancré dans le droit officiel",
       "title": "Alimenté par la bibliothèque vérifiable Solon.",
       "liveBody": "La base ouverte Solon contient {acts} textes sur {authorities} autorités. Aujourd'hui, Causius y lit le droit fédéral suisse et les lois liechtensteinoises courantes ; ces citations portent le lien officiel et une empreinte SHA-256.",
-      "fallbackBody": "Causius se connecte à la bibliothèque Solon afin que chaque citation renvoie à la source officielle avec empreinte cryptographique.",
+      "fallbackBody": "Causius lit le droit fédéral suisse et les lois liechtensteinoises courantes dans la bibliothèque ouverte Solon ; ces citations portent le lien officiel et une empreinte SHA-256.",
       "cta": "Explorer Solon",
       "clauseCta": "Protéger votre prochain contrat"
     }
@@ -1989,11 +1996,11 @@
       },
       "credentials": {
         "title": "Accès ouvert + confiance vérifiable, zéro commission",
-        "body": "Chacun dans le monde peut s'inscrire sous son nom ou un pseudonyme. Les admissions au barreau sont signées en Ed25519 SD-JWT (pour le tribunal) ; des signaux de réputation ouverts et vérifiables pour tous les prestataires sont prévus ensuite. Facturation directe sans pourcentage."
+        "body": "Chacun dans le monde peut s'inscrire sous son nom ou un pseudonyme. Les admissions au barreau sont signées en Ed25519 SD-JWT (pour le tribunal). Facturation directe sans pourcentage."
       },
       "solonLaw": {
         "title": "Recherche statutaire sourcée via Solon",
-        "body": "Les lois suisses et liechtensteinoises sont lues en direct depuis Solon ou les éditeurs officiels (Fedlex, LexFind, gesetze.li), chacune avec son URL source. Une citation sans source lue est signalée comme non vérifiée ; un modèle peut tout de même se tromper."
+        "body": "Les lois suisses et liechtensteinoises sont lues en direct depuis Solon ou les éditeurs officiels (Fedlex, LexFind, gesetze.li), chacune avec son URL source. Une citation sans source lue est signalée comme non vérifiée ; un modèle peut tout de même se tromper. Prévu : le même contrôle pour les façons de citer d'autres pays."
       }
     },
     "collab": {

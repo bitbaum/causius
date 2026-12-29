@@ -26,7 +26,8 @@ const STACK = ["framework", "data", "models", "signin", "chat", "design", "recor
  * today; where it is going is labelled as such and points at the roadmap.
  */
 export default async function PlatformPage({ params }: Params) {
-  setRequestLocale(toLocale((await params).locale));
+  const locale = toLocale((await params).locale);
+  setRequestLocale(locale);
   const t = await getTranslations("Platform");
   const { identity } = await loadFleetPresence();
   // Rendered from the Loki project profile, never authored here (fleet
@@ -117,6 +118,9 @@ export default async function PlatformPage({ params }: Params) {
 
       {stated.length > 0 && (
         <section className="border-t border-border-subtle py-section-tight">
+          {locale !== "en" && (
+            <p className="section-shell mb-8 text-sm text-fg-tertiary">{t("identity.note")}</p>
+          )}
           <dl className="section-shell grid gap-x-16 gap-y-12 sm:grid-cols-2">
             {stated.map((key) => (
               <div key={key}>

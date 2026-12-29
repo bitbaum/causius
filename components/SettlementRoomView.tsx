@@ -8,17 +8,26 @@ import { btnPrimary, btnQuiet, card, chip, errorText, link, notice, summaryText 
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
 import { API, ROUTES } from "@/lib/routes";
+import { openRoom, readRoom, type RoomAccess } from "@/lib/settlement-access";
 import type { SettlementBrief } from "@/lib/settlement";
 import type { RoomView } from "@/lib/settlement-rooms";
 import { useOwnModel } from "@/lib/store";
 
 type ResultTab = "settlement" | "offense" | "defense" | "overview";
 
-function readHashToken(): string {
-  if (typeof window === "undefined") return "";
-  const hash = window.location.hash.replace(/^#/, "");
-  const params = new URLSearchParams(hash);
-  return params.get("token")?.trim() ?? "";
+const ACCESS_ERROR = {
+  missing: "missingToken",
+  not_found: "notFound",
+  invite_used: "inviteUsed",
+  not_configured: "notConfigured",
+} as const;
+
+function browserStore(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }
 
 export function SettlementRoomView({ roomId }: { roomId: string }) {
@@ -39,56 +48,61 @@ export function SettlementRoomView({ roomId }: { roomId: string }) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [tab, setTab] = useState<ResultTab>("settlement");
   const [copiedDraft, setCopiedDraft] = useState(false);
+  /** Set once, right after this browser claimed Party B's invite. */
+  const [ownLink, setOwnLink] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
 
-  const fetchRoom = useCallback(
-    async (tok: string): Promise<{ room: RoomView | null; error: string | null }> => {
-      if (!tok) return { room: null, error: tr("errors.missingToken") };
-      try {
-        const res = await fetch(API.settlementRoom(roomId), {
-          headers: { "X-Settlement-Token": tok },
-          cache: "no-store",
-        });
-        const data = (await res.json().catch(() => ({}))) as { room?: RoomView; error?: string };
-        if (!res.ok || !data.room) {
-          return {
-            room: null,
-            error:
-              data.error === "not_configured" ? tr("errors.notConfigured") : tr("errors.notFound"),
-          };
-        }
-        return { room: data.room, error: null };
-      } catch {
-        return { room: null, error: t("errors.offline") };
+  const show = useCallback(
+    (access: RoomAccess) => {
+      if (access.ok) {
+        tokenRef.current = access.token;
+        setRoom(access.room);
+        setLoadError(null);
+        if (access.room.myFacts) setFactsDraft(access.room.myFacts);
+      } else {
+        setRoom(null);
+        setLoadError(
+          access.error === "offline" || access.error === "rate_limited"
+            ? t(`errors.${access.error}`)
+            : tr(`errors.${ACCESS_ERROR[access.error]}`),
+        );
       }
+      setLoading(false);
     },
-    [roomId, t, tr],
+    [t, tr],
   );
 
   const reloadRoom = useCallback(async () => {
     setLoading(true);
-    setLoadError(null);
-    const result = await fetchRoom(tokenRef.current);
-    setRoom(result.room);
-    setLoadError(result.error);
-    if (result.room?.myFacts) setFactsDraft(result.room.myFacts);
-    setLoading(false);
-  }, [fetchRoom]);
+    show(await readRoom(roomId, tokenRef.current));
+  }, [roomId, show]);
 
   useEffect(() => {
     let stale = false;
-    const tok = readHashToken();
-    tokenRef.current = tok;
-    void fetchRoom(tok).then((result) => {
+    void openRoom(roomId, window.location.hash, browserStore()).then((access) => {
       if (stale) return;
-      setRoom(result.room);
-      setLoadError(result.error);
-      if (result.room?.myFacts) setFactsDraft(result.room.myFacts);
-      setLoading(false);
+      if (access.ok) {
+        // The address bar carries the reader's own key from here on, never the used invite.
+        window.history.replaceState(null, "", `#token=${encodeURIComponent(access.token)}`);
+        if (access.claimed) setOwnLink(window.location.href);
+      }
+      show(access);
     });
     return () => {
       stale = true;
     };
-  }, [fetchRoom]);
+  }, [roomId, show]);
+
+  async function copyOwnLink() {
+    if (!ownLink) return;
+    try {
+      await navigator.clipboard.writeText(ownLink);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      setCopiedLink(false);
+    }
+  }
 
   async function handleSubmitFacts(e: React.FormEvent) {
     e.preventDefault();
@@ -251,7 +265,20 @@ export function SettlementRoomView({ roomId }: { roomId: string }) {
           {tr("youAre", { me: myLabel, other: otherLabel })}
         </p>
         <p className={notice}>{tr("privacyGuarantee")}</p>
+        {room.otherLockedOut && <p className={notice}>{tr("otherLockedOut", { other: otherLabel })}</p>}
       </div>
+
+      {ownLink && (
+        <div role="status" className={`${card} border-accent grid gap-3`}>
+          <span className="kicker">{tr("claimed.kicker")}</span>
+          <p className="text-sm text-fg-secondary">{tr("claimed.body")}</p>
+          <div>
+            <button type="button" onClick={() => void copyOwnLink()} className={btnPrimary}>
+              {copiedLink ? tr("create.copied") : tr("create.copyLink")}
+            </button>
+          </div>
+        </div>
+      )}
 
       {room.shared.contract.trim() && (
         <details className={card} open={!room.analysis}>

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { INVESTOR_METRICS, INVESTOR_SECTIONS, METRICS_READ_ON } from "./investors";
+import { INVESTOR_SECTIONS, investorMetrics, METRICS_READ_ON } from "./investors";
+
+const INVESTOR_METRICS = investorMetrics({ totalActs: 12345, authoritiesWithText: 67, featured: [] });
 
 describe("Causius investor data room", () => {
   it("dates its metrics and pairs every metric with a verification pointer", () => {
@@ -10,6 +12,12 @@ describe("Causius investor data room", () => {
       expect(metric.value.trim().length).toBeGreaterThan(0);
       expect(metric.verify.trim().length).toBeGreaterThan(0);
     }
+  });
+
+  it("takes Solon's numbers from Solon, and gives none when it does not answer", () => {
+    const row = (metrics: typeof INVESTOR_METRICS) => metrics.find((m) => m.label === "Official statute backbone")!.value;
+    expect(row(INVESTOR_METRICS)).toContain("12,345 acts from 67 authorities");
+    expect(row(investorMetrics(null))).not.toMatch(/\d/);
   });
 
   it("never uses forbidden vouching or certification claims", () => {

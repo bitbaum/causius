@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import type { Env } from "@bitbaum/ai-kit";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { locales } from "../i18n/routing";
 import { matterSealer, newMatterKey, openMatterKey } from "./crypto";
@@ -20,8 +20,15 @@ import {
  *
  * Security model:
  * - Party A and Party B each hold a distinct 32-byte capability token sent via
- *   `X-Settlement-Token` (and shared in URL fragments `#token=...`, never query
+ *   `X-Settlement-Token` (and kept in URL fragments `#token=...`, never query
  *   strings, so tokens stay out of server logs and Referer headers).
+ * - Whoever creates the room gets Party A's token and an INVITE for Party B
+ *   (`#invite=...`), never Party B's token. The invite reads nothing: it can only
+ *   be claimed, once (`claimPartyBInvite`). The claim mints Party B's token,
+ *   returns it to the claimer alone and overwrites the invite's hash.
+ * - Rooms from before the claim step gave Party A a working Party B link. Where
+ *   Party B has not written anything yet, that link is treated as an invite;
+ *   where they have, it opens nothing, because we cannot tell who holds it.
  * - Only SHA-256 hex hashes of tokens are stored in Postgres.
  * - Every content field is encrypted at rest under a per-room AES-256-GCM key
  *   with field-specific AAD (`roomId:shared`, `roomId:party_a`, `roomId:party_b`,
@@ -66,6 +73,8 @@ export interface RoomView {
   myDecision: PartyDecision;
   myOptionId: string | null;
   otherDecided: boolean;
+  /** An older room whose Party B link was shared with Party A, so it no longer opens. */
+  otherLockedOut: boolean;
   /** Set when both accepted different options so either side can align. */
   decisionMismatch: boolean;
   /** Set only once both parties accept the exact same option. */
@@ -121,14 +130,15 @@ function newToken(): string {
 }
 
 function resolveRole(
-  row: { partyATokenHash: string; partyBTokenHash: string },
+  row: { partyATokenHash: string; partyBTokenHash: string; partyBClaimedAt: Date | null },
   token: string | null | undefined,
 ): RoomRole | null {
   const trimmed = token?.trim();
   if (!trimmed || trimmed.length < 16) return null;
   const digest = hashToken(trimmed);
   if (sameHash(digest, row.partyATokenHash)) return "a";
-  if (sameHash(digest, row.partyBTokenHash)) return "b";
+  // Unclaimed, the hash is the invite's, which Party A also holds: it is nobody's token.
+  if (row.partyBClaimedAt && sameHash(digest, row.partyBTokenHash)) return "b";
   return null;
 }
 
@@ -168,6 +178,7 @@ function buildView(
     myDecision,
     myOptionId,
     otherDecided: otherDecision !== "pending",
+    otherLockedOut: role === "a" && Boolean(row.sealedPartyB) && !row.partyBClaimedAt,
     decisionMismatch,
     agreedOptionId: sameOption ? row.partyAOptionId : null,
     createdAt: row.createdAt.toISOString(),
@@ -179,12 +190,12 @@ export async function createSettlementRoom(
   db: Db,
   master: Buffer,
   input: CreateRoomInput,
-): Promise<{ id: string; partyAToken: string; partyBToken: string; room: RoomView }> {
+): Promise<{ id: string; partyAToken: string; partyBInvite: string; room: RoomView }> {
   const id = randomUUID();
   const { key, sealed: sealedKey } = newMatterKey(master, id);
   const sealer = matterSealer(key, id);
   const partyAToken = newToken();
-  const partyBToken = newToken();
+  const partyBInvite = newToken();
   const now = new Date();
 
   const shared: RoomShared = {
@@ -205,7 +216,8 @@ export async function createSettlementRoom(
       id,
       sealedKey,
       partyATokenHash: hashToken(partyAToken),
-      partyBTokenHash: hashToken(partyBToken),
+      partyBTokenHash: hashToken(partyBInvite),
+      partyBClaimedAt: null,
       status: "waiting_b",
       sealedShared: sealer.seal("shared", shared),
       sealedPartyA: sealer.seal("party_a", partyA),
@@ -223,9 +235,42 @@ export async function createSettlementRoom(
   return {
     id,
     partyAToken,
-    partyBToken,
+    partyBInvite,
     room: buildView(row!, "a", master),
   };
+}
+
+/**
+ * Exchanges the invite for Party B's own token, once.
+ *
+ * One conditional UPDATE does all of it, so two people opening the invite at the
+ * same moment cannot both win: the second finds the hash already replaced.
+ * Null covers a wrong, used or withdrawn invite alike.
+ */
+export async function claimPartyBInvite(
+  db: Db,
+  master: Buffer,
+  id: string,
+  invite: string | null | undefined,
+): Promise<{ partyBToken: string; room: RoomView } | null> {
+  const trimmed = invite?.trim();
+  if (!UUID_RE.test(id) || !trimmed || trimmed.length < 16) return null;
+  const partyBToken = newToken();
+  const now = new Date();
+  const [row] = await db
+    .update(settlementRooms)
+    .set({ partyBTokenHash: hashToken(partyBToken), partyBClaimedAt: now, updatedAt: now })
+    .where(
+      and(
+        eq(settlementRooms.id, id),
+        eq(settlementRooms.partyBTokenHash, hashToken(trimmed)),
+        isNull(settlementRooms.partyBClaimedAt),
+        // An older room where Party B already wrote: Party A holds this link too.
+        isNull(settlementRooms.sealedPartyB),
+      ),
+    )
+    .returning();
+  return row ? { partyBToken, room: buildView(row, "b", master) } : null;
 }
 
 async function loadAuthenticatedRow(

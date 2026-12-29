@@ -310,9 +310,15 @@ export const settlementRooms = pgTable(
     id: uuid("id").primaryKey(),
     /** The room's data key, sealed with CAUSIUS_MASTER_KEY. */
     sealedKey: text("sealed_key").notNull(),
-    /** SHA-256 hex hashes of the two capability tokens (plaintext never stored). */
+    /** SHA-256 hex hash of Party A's capability token (plaintext never stored). */
     partyATokenHash: text("party_a_token_hash").notNull(),
+    /**
+     * SHA-256 hex hash of the invite while `partyBClaimedAt` is null, and of
+     * Party B's own token afterwards. Claiming overwrites the invite's hash.
+     */
     partyBTokenHash: text("party_b_token_hash").notNull(),
+    /** When Party B exchanged the invite for a token of their own. Until then nothing opens Party B's side. */
+    partyBClaimedAt: timestamp("party_b_claimed_at", { withTimezone: true }),
     /** Plain lifecycle status: waiting_b -> ready -> proposed -> settled | declined. */
     status: text("status", {
       enum: ["waiting_b", "ready", "proposed", "settled", "declined"],

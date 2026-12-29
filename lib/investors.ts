@@ -3,7 +3,8 @@ import { locales } from "../i18n/routing";
 import { JURISDICTION_PRESETS } from "./clause";
 import { COUNTRIES, MARKETS } from "./jurisdictions";
 import { TRANSLATION_LANGUAGES } from "./languages";
-import { ROUTES } from "./routes";
+import type { SolonCoverageSummary } from "./law/solon";
+import { EXTERNAL, ROUTES } from "./routes";
 import { WORKFLOWS } from "./workflows";
 
 /**
@@ -21,6 +22,8 @@ export interface InvestorMetric {
   label: string;
   value: string;
   verify: string;
+  /** Where the reader can check it on the web. Absent for a file: the repository link is hidden (see EXTERNAL.repo). */
+  links?: readonly string[];
 }
 
 export interface InvestorSection {
@@ -30,11 +33,14 @@ export interface InvestorSection {
   links?: readonly { label: string; href: string }[];
 }
 
-export const INVESTOR_METRICS: readonly InvestorMetric[] = [
+/** `coverage` is Solon's live count; without it the row says so and gives no number. */
+export function investorMetrics(coverage: SolonCoverageSummary | null): readonly InvestorMetric[] {
+  return [
   {
     label: "Live at",
     value: "causius.orangecat.ch",
-    verify: "Open /en/settlement and /en/clause",
+    verify: "/settlement and /clause",
+    links: [ROUTES.settlement, ROUTES.clause],
   },
   {
     label: "Built since",
@@ -44,22 +50,27 @@ export const INVESTOR_METRICS: readonly InvestorMetric[] = [
   {
     label: "Flagship settlement wedge",
     value: "Symmetric Offense + Defense -> Fair Settlement + drop-in contract clause",
-    verify: "/en/settlement and /en/clause",
+    verify: "/settlement and /clause",
+    links: [ROUTES.settlement, ROUTES.clause],
   },
   {
     label: "Confidentiality architecture",
-    value: "Per-room & per-matter AES-256-GCM vault isolation, #token= fragment links, PII redaction before AI",
+    value: "Per-room & per-matter AES-256-GCM vault isolation, single-use invites, recognised personal details masked before an AI model reads the text",
     verify: "lib/settlement-rooms.ts, lib/redact.ts and lib/crypto.ts",
   },
   {
     label: "Global commercial hub presets",
     value: `${JURISDICTION_PRESETS.length} global hubs (CISG/UNCITRAL, CH, UK, SG, US, HK, UAE DIFC, EU, LatAm, IN) + custom`,
-    verify: "/en/clause",
+    verify: "/clause",
+    links: [ROUTES.clause],
   },
   {
     label: "Official statute backbone",
-    value: "Live Solon API integration (75,110 acts across 92 authorities incl. CH, LI, UK, EU, DE, AT, EE, LUX)",
-    verify: "https://solon.orangecat.ch/api/v1/law/coverage",
+    value: coverage
+      ? `Solon API integration: ${coverage.totalActs.toLocaleString("en-US")} acts from ${coverage.authoritiesWithText} authorities, counted by Solon now`
+      : "Solon API integration; Solon's count could not be read just now",
+    verify: "Solon coverage",
+    links: [`${EXTERNAL.solon}/api/v1/law/coverage`],
   },
   {
     label: "Jurisdiction coverage",
@@ -84,14 +95,17 @@ export const INVESTOR_METRICS: readonly InvestorMetric[] = [
   {
     label: "Model spend today",
     value: "CHF 0 on shared free chain (plus bring-your-own-key)",
-    verify: "/en/settings",
+    verify: "/settings",
+    links: [ROUTES.settings],
   },
   {
     label: "Commercial stage",
     value: "Pre-revenue: settlement workbench, sealed two-party rooms, clause builder, profile hub, and matter engine live",
-    verify: "/en/roadmap",
+    verify: "/roadmap",
+    links: [ROUTES.roadmap],
   },
-];
+  ];
+}
 
 export const INVESTOR_SECTIONS: readonly InvestorSection[] = [
   {
@@ -111,7 +125,7 @@ export const INVESTOR_SECTIONS: readonly InvestorSection[] = [
     title: "Full offense, full defense, fair settlement — in a sealed two-party room",
     body: [
       "Causius runs a symmetric three-step loop: build Party A's strongest grounded offense, build Party B's strongest grounded defense, then step back as a neutral analyst to propose concrete, non-binding settlement options and a ready-to-review term sheet.",
-      "In two-party sealed rooms, Party A and Party B submit privately via capability links stored in URL fragments (#token=..., never in server logs). Neither party sees the other's raw notes. Personal details found in the text are replaced before it reaches an AI model, and acceptance is double-blind until both parties independently pick the same option.",
+      "In two-party sealed rooms, Party A and Party B submit privately via keys kept in URL fragments (never in server logs). Party B's invite works once: opening it creates a key Party A never sees. Neither party sees the other's raw notes. Personal details we recognise are masked before the text reaches an AI model, and acceptance is double-blind until both parties independently pick the same option.",
       "When a dispute needs a human, a party can share the already-organised record with a provider from the directory. The directory is open and nobody is listed in it yet.",
     ],
     links: [
@@ -148,7 +162,7 @@ export const INVESTOR_SECTIONS: readonly InvestorSection[] = [
     title: "What early capital unlocks",
     body: [
       "1. Distribution partnerships: embed the Causius Clause into VC term-sheet stacks, startup incorporation templates, freelance marketplaces, and cross-border B2B platforms.",
-      "2. Settlement execution & escrow: pair mutual double-blind sign-off with optional neutral escrow release (fiat and Bitcoin via OrangeCat) so agreed settlements actually close in minutes.",
+      "2. Settlement execution & escrow: pair mutual double-blind sign-off with optional neutral escrow release (fiat and Bitcoin via OrangeCat) so an agreed settlement can also be paid there.",
       "3. Priority jurisdiction packs & independent security review: wire official commercial statute/precedent readers for England & Wales, Singapore, US Delaware/CA, and EU hubs, alongside a third-party security audit.",
     ],
   },

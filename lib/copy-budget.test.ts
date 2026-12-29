@@ -55,8 +55,11 @@ const BUDGETS: { page: string; namespaces: string[]; budget: number }[] = [
   { page: "Matter", namespaces: ["Matter"], budget: 380 },
   // Explains a choice; reference rather than landing.
   { page: "Helpers", namespaces: ["Helpers"], budget: 280 },
-  { page: "Platform", namespaces: ["Platform", "Capabilities"], budget: 650 },
-  { page: "Security", namespaces: ["Security"], budget: 420 },
+  // Both raised on 2026-12-29 (from 650 and 420), knowingly, for limits that were
+  // missing: what anonymising recognises, where photo reading and the law stand,
+  // and that a settlement room has no delete button or end date yet.
+  { page: "Platform", namespaces: ["Platform", "Capabilities"], budget: 675 },
+  { page: "Security", namespaces: ["Security"], budget: 445 },
 ];
 
 describe("copy budget", () => {

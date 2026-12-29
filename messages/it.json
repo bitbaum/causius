@@ -416,7 +416,7 @@
   },
   "Redact": {
     "title": "Anonimizzare prima dell'invio",
-    "lead": "Nomi, indirizzi e numeri che la identificano vengono sostituiti nel suo browser con segnaposto prima che la lettera venga inviata. Il modello non li vede mai; il suo browser li reinserisce nel risultato.",
+    "lead": "Nomi, indirizzi e numeri che riconosciamo vengono sostituiti nel suo browser con segnaposto prima che la lettera venga inviata; il suo browser li reinserisce nel risultato. Il riconoscimento è buono, non perfetto: controlli l'anteprima.",
     "toggle": "Anonimizzare",
     "ownWords": "Nascondere anche queste parole",
     "ownWordsPlaceholder": "Il suo nome, il suo datore di lavoro, un familiare…",
@@ -730,7 +730,7 @@
     },
     "law": {
       "name": "Il diritto come dati, da Solon",
-      "body": "Leggi e procedure come dati citabili, perché ogni risposta rimandi alla sua norma."
+      "body": "Attivo per gli atti federali svizzeri e dieci atti del Liechtenstein; gli atti cantonali vengono ancora da LexFind."
     },
     "firms": {
       "name": "Studi legali con i propri modelli",
@@ -759,14 +759,15 @@
       "problem": "Il problema",
       "solution": "Che cosa fa Causius al riguardo",
       "mission": "Missione",
-      "vision": "Visione"
+      "vision": "Visione",
+      "note": "Questa parte è in inglese."
     },
     "architecture": {
       "kicker": "Architettura",
       "title": "Cinque livelli, un compito ciascuno",
       "intake": {
         "title": "Acquisizione",
-        "body": "Testo incollato: nomi, indirizzi e numeri diventano segnaposto nel suo browser. Le foto vanno a un modello così come lei le ha coperte; i PDF vengono letti sul nostro server."
+        "body": "Testo incollato: nomi, indirizzi e numeri che riconosciamo diventano segnaposto nel suo browser. Le foto vanno a un modello così come lei le ha coperte; i PDF vengono letti sul nostro server e non conservati. Previsto: leggere nel browser il testo di una pagina fotografata."
       },
       "matter": {
         "title": "La pratica",
@@ -881,7 +882,7 @@
     },
     "minimal": {
       "title": "Nulla di conservato che non serva",
-      "body": "Un documento caricato viene ridotto al suo testo. Una lettera verificata senza account non viene conservata.",
+      "body": "Un documento caricato viene ridotto al suo testo. Una lettera verificata senza account non viene conservata. Una stanza di accordo resta conservata cifrata finché non la cancelliamo; un pulsante per cancellarla e una data di scadenza sono previsti.",
       "d1": "Un account contiene un nome o uno pseudonimo, un indirizzo e-mail e l'hash di una password.",
       "d2": "I log registrano quale modello ha servito un passaggio, mai che cosa è stato detto. Nessuna analisi statistica. L'unico script aggiuntivo è il widget facoltativo per i riscontri."
     },
@@ -904,7 +905,7 @@
       "lede": "Che cosa avrebbe in mano ciascuna parte nel caso peggiore.",
       "database": {
         "title": "Una banca dati rubata",
-        "body": "Nomi degli account, indirizzi e-mail, hash delle password, indirizzi IP delle sessioni, indirizzi e-mail invitati. Le pratiche come testo cifrato; le loro date leggibili."
+        "body": "Nomi degli account, indirizzi e-mail, hash delle password, indirizzi IP delle sessioni, indirizzi e-mail invitati, nomi pubblici dei fornitori. Le pratiche e le stanze di accordo come testo cifrato; le loro date leggibili."
       },
       "provider": {
         "title": "I log di un fornitore di modelli",
@@ -946,7 +947,7 @@
       },
       "law": {
         "title": "Il diritto, da Solon",
-        "body": "Solon conserva le regole come dati versionati e le decisioni come voti firmati. Causius ne citerà il diritto, norma per norma."
+        "body": "Solon conserva le regole come dati versionati e le decisioni come voti firmati. Causius ne cita gli atti federali svizzeri e dieci atti del Liechtenstein; gli atti cantonali vengono ancora da LexFind."
       }
     },
     "account": {
@@ -1679,7 +1680,7 @@
       },
       "s2": {
         "title": "Invio riservato di entrambe le parti",
-        "body": "Ogni parte fornisce contratto, documenti e fatti. I dati personali vengono oscurati nel browser prima dell'invio."
+        "body": "Ogni parte fornisce contratto, documenti e fatti. Il testo viene inviato al nostro server e conservato cifrato. I dati personali che riconosciamo vengono oscurati prima che un modello IA lo legga."
       },
       "s3": {
         "title": "Accusa, difesa e accordo equo",
@@ -1696,7 +1697,7 @@
     "refresh": "Aggiorna stato",
     "backToSettlement": "Torna all'accordo IA",
     "youAre": "Accesso tramite link privato come {me}. Controparte: {other}.",
-    "privacyGuarantee": "La dichiarazione privata di ciascuna parte è cifrata a riposo e non viene mai mostrata all'altra parte. I dati personali vengono oscurati prima di ogni chiamata a un modello IA.",
+    "privacyGuarantee": "La tua dichiarazione viene inviata al nostro server, conservata cifrata e mai mostrata all'altra parte. Entrambe le parti vedono l'analisi che ne deriva. I dati personali che riconosciamo vengono oscurati prima che un modello IA la legga.",
     "sharedContract": "Contratto e condizioni condivisi",
     "yourPrivateStatement": "{party} — la tua dichiarazione privata, prove e risultato atteso",
     "yourPrivatePlaceholder": "Descrivi cosa è successo dal tuo punto di vista, le prove disponibili e quale accordo sarebbe equo. L'altra parte non vede mai questa nota grezza.",
@@ -1738,11 +1739,11 @@
       "failed": "Impossibile creare la stanza di accordo. Riprova.",
       "createdKicker": "Stanza sigillata",
       "createdTitle": "Salva il tuo link e invia l'invito alla Parte B.",
-      "createdHint": "Ogni link contiene una chiave segreta nel frammento URL (mai registrata nei log del server). Salva ora il link della Parte A.",
+      "createdHint": "Le chiavi stanno nel frammento URL e non finiscono mai nei log del server. Salva ora il link della Parte A: non verrà più mostrato. L'invito per la Parte B funziona una sola volta.",
       "partyALinkLabel": "Il tuo link privato (Parte A)",
       "partyALinkHint": "Conservalo riservato. Chi possiede questo link vede il tuo lato e può registrare la decisione della Parte A.",
       "partyBLinkLabel": "Link di invito per la Parte B",
-      "partyBLinkHint": "Invialo all'altra parte. Vedrà solo il contratto condiviso e invierà la propria versione in privato.",
+      "partyBLinkHint": "Invialo all'altra parte e non aprirlo tu. Chi lo apre per primo riceve una propria chiave, che tu non vedi mai, e l'invito smette di funzionare.",
       "openMyRoom": "Apri la mia stanza",
       "copyLink": "Copia il mio link",
       "copyInvite": "Copia invito Parte B",
@@ -1755,7 +1756,13 @@
       "notConfigured": "Le stanze sigillate richiedono database e chiave di cifratura su questo server.",
       "shortFacts": "Scrivi almeno 10 caratteri per la tua dichiarazione.",
       "submitFailed": "Impossibile salvare la dichiarazione al momento.",
-      "decideFailed": "Impossibile registrare la decisione al momento."
+      "decideFailed": "Impossibile registrare la decisione al momento.",
+      "inviteUsed": "Questo invito è già stato usato o non è valido. Se l'hai già aperto, usa il link salvato allora. Se no, l'ha fatto qualcun altro: chiedi una nuova stanza."
+    },
+    "otherLockedOut": "Questa stanza risale a prima degli inviti monouso, quando entrambi potevate avere il link di {other}. Quel link non apre più nulla. Per continuare insieme, crea una nuova stanza e invia il suo invito.",
+    "claimed": {
+      "kicker": "Questo lato ora è solo tuo",
+      "body": "L'invito è stato usato e non funziona più, neanche per chi l'ha inviato. Salva ora il tuo link: resta in questo browser ed è l'unico accesso da un altro dispositivo."
     }
   },
   "Investors": {
@@ -1763,7 +1770,7 @@
     "metaDescription": "Fatti verificabili, architettura dal vivo e tesi multi-mercato per Causius Accordo IA.",
     "kicker": "Profilo investitori",
     "title": "Accordo IA come prima linea di difesa.",
-    "lede": "Ogni dato qui sotto indica dove verificarlo; le sezioni sul mercato sono la nostra tesi e lo dicono. Scritto una sola volta in inglese per evitare scostamenti tra traduzioni.",
+    "lede": "Ogni dato qui sotto indica dove verificarlo; le sezioni sul mercato sono la nostra tesi e lo dicono. Il contenuto è solo in inglese.",
     "ctaSettlement": "Apri accordo IA",
     "ctaClause": "Ottieni la clausola",
     "metricsTitle": "Verificabile oggi",
@@ -1962,7 +1969,7 @@
       "kicker": "Ancorato alla legge ufficiale",
       "title": "Collegato alla biblioteca verificabile Solon.",
       "liveBody": "La banca dati aperta Solon contiene {acts} atti su {authorities} autorità. Oggi Causius vi legge il diritto federale svizzero e le leggi liechtensteinesi più comuni; queste citazioni riportano il link ufficiale e un hash SHA-256.",
-      "fallbackBody": "Causius si collega a Solon affinché ogni citazione rimandi all'editore ufficiale con hash crittografico.",
+      "fallbackBody": "Causius legge il diritto federale svizzero e le leggi liechtensteinesi più comuni dalla biblioteca aperta Solon; queste citazioni riportano il link ufficiale e un hash SHA-256.",
       "cta": "Esplora Solon",
       "clauseCta": "Proteggi il prossimo contratto"
     }
@@ -1989,11 +1996,11 @@
       },
       "credentials": {
         "title": "Accesso aperto + fiducia verificabile, zero commissioni",
-        "body": "Chiunque nel mondo può registrarsi con nome o pseudonimo. Le iscrizioni all'albo sono verificate con Ed25519 SD-JWT (per il tribunale); segnali di reputazione aperti e verificabili per tutti i fornitori sono previsti nel prossimo rilascio. Fatturazione diretta senza percentuali."
+        "body": "Chiunque nel mondo può registrarsi con nome o pseudonimo. Le iscrizioni all'albo sono verificate con Ed25519 SD-JWT (per il tribunale). Fatturazione diretta senza percentuali."
       },
       "solonLaw": {
         "title": "Ricerca normativa con fonte via Solon",
-        "body": "Le leggi svizzere e liechtensteinesi vengono lette in tempo reale da Solon o dagli editori ufficiali (Fedlex, LexFind, gesetze.li), ciascuna con il suo URL di origine. Una citazione senza fonte letta è segnalata come non verificata; un modello può comunque sbagliare."
+        "body": "Le leggi svizzere e liechtensteinesi vengono lette in tempo reale da Solon o dagli editori ufficiali (Fedlex, LexFind, gesetze.li), ciascuna con il suo URL di origine. Una citazione senza fonte letta è segnalata come non verificata; un modello può comunque sbagliare. Previsto: lo stesso controllo per i modi di citare di altri paesi."
       }
     },
     "collab": {

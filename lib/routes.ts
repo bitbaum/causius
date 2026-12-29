@@ -58,6 +58,7 @@ export const API = {
   settlement: "/api/settlement",
   settlementRooms: "/api/settlement/rooms",
   settlementRoom: (id: string) => `/api/settlement/rooms/${id}`,
+  settlementRoomClaim: (id: string) => `/api/settlement/rooms/${id}/claim`,
   settlementRoomSubmit: (id: string) => `/api/settlement/rooms/${id}/submit`,
   settlementRoomRun: (id: string) => `/api/settlement/rooms/${id}/run`,
   settlementRoomDecide: (id: string) => `/api/settlement/rooms/${id}/decide`,
