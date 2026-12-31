@@ -139,7 +139,7 @@ export function DraftView({
       )}
       </div>
       {expanded && (
-        <div className="fab-gutter mb-2 grid gap-2 border-l-2 border-border-subtle pl-3">
+        <div className="mb-2 grid gap-2 border-l-2 border-border-subtle pl-3">
           {text === null ? (
             <p className="text-sm text-fg-secondary">{failed ? labels.loadFailed : labels.loading}</p>
           ) : (

@@ -137,6 +137,46 @@ function inventedReasons(body: string, known: readonly string[]): string[] {
   return bad;
 }
 
+/**
+ * What the letter says the person did or holds (QA, 31 Dec 2026: "I have
+ * retained the original invoice for my records", which nobody had said). One
+ * row per deed: the first person claiming it, and the words, in any of the
+ * four languages, with which the person's own texts support it.
+ */
+const FIRST = "(?:\\b(?:I|we)\\b(?:\\s+(?:have|had|did|also|already|since|never|not|always|have\\s+not|haven't|didn't))*|\\b(?:ich\\s+habe|habe\\s+ich|wir\\s+haben|haben\\s+wir)\\b[^.,;!?\\n]{0,80}?|\\b(?:j['’]ai|je\\s+n['’]ai|nous\\s+avons|nous\\s+n['’]avons)\\b(?:\\s+(?:déjà|pas|jamais|aussi|également|toujours|bien))*|\\b(?:ho|abbiamo)\\b(?:\\s+(?:già|mai|anche|sempre|regolarmente))*)\\s*";
+const DEEDS: readonly { deed: string; says: string; known: RegExp }[] = [
+  { deed: "kept", says: "retained|kept|archived|aufbewahrt|behalten|aufgehoben|conservé|gardé|conservato|tenuto", known: /original|still\s+have|retain|\bke(?:ep|pt)\b|archiv|aufbewahr|behalt|aufgehoben|conserv|gard[ée]|tenut/i },
+  { deed: "paid", says: "paid|settled|transferred|bezahlt|überwiesen|beglichen|payé|réglé|versé|pagato|versato|saldato", known: /\bpaid\b|settled|transferred|(?:made|sent|did)\b[^.\n]{0,20}\bpayment|bezahlt|überwiesen|beglichen|Zahlung[^.\n]{0,20}(?:gemacht|getätigt|ausgeführt)|payé|réglé|versé|paiement[^.\n]{0,20}(?:fait|effectué)|pagat|versat|saldat/i },
+  { deed: "cancelled", says: "cancell?ed|terminated|gekündigt|storniert|widerrufen|résilié|annulé|disdetto|annullato", known: /cancel|terminat|kündig|stornier|widerruf|résili|annul|disdett/i },
+  { deed: "returned", says: "returned|sent\\s+back|zurückgeschickt|zurückgesandt|zurückgegeben|retourné|renvoyé|restituito|rispedito", known: /return|sen[td]\s+back|zurück|retourn|renvoy|restitu|rispedit/i },
+  { deed: "contacted", says: "contacted|called|phoned|telephoned|kontaktiert|angerufen|telefoniert|contacté|appelé|téléphoné|contattato|chiamato|telefonato", known: /contact|call|phon|kontakt|anruf|angerufen|telefon|appel|téléphon|contatt|chiam/i },
+  { deed: "ordered", says: "ordered|subscribed|signed|bestellt|abonniert|unterschrieben|unterzeichnet|commandé|souscrit|signé|ordinato|sottoscritto|firmato", known: /order|subscri|sign|bestell|abonn|abo\b|unterschr|unterzeich|command|souscri|sottoscri|firmat|ordinat/i },
+];
+const CLAIMS = DEEDS.map((d) => ({ ...d, claim: new RegExp(`${FIRST}(?:${d.says})(?!\\p{L})`, "iu") }));
+/** "The original invoice is in my possession", "liegt mir vor". */
+const HOLDS = /\bin\s+(?:my|our)\s+(?:possession|records|files)\b|\bfor\s+(?:my|our)\s+records\b|\bliegt\s+(?:mir|uns)\b[^.!?\n]{0,60}\bvor\b|\ben\s+(?:ma|notre)\s+possession\b|\bin\s+(?:mio|nostro)\s+possesso\b/iu;
+
+/** The sentences of `body` that claim a deed of the person's that their texts do not hold. */
+export function inventedClaims(body: string, own: readonly string[]): string[] {
+  const known = own.join("\n");
+  return withoutPlaceholders(body)
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((s) => s.trim())
+    .filter((s) => s && (CLAIMS.some((d) => d.claim.test(s) && !d.known.test(known)) || (HOLDS.test(s) && !HOLDS.test(known) && !CLAIMS[0]!.known.test(known))));
+}
+
+/** `body` without those sentences: the last resort when the model writes them again. */
+export function withoutClaims(body: string, own: readonly string[]): string {
+  let text = body;
+  for (const claim of inventedClaims(body, own)) text = text.replace(claim, "").replace(/[ \t]{2,}/g, " ");
+  return text.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
+}
+
+/** Said to the model once when its letter claims such a deed. */
+export function claimsRefusal(claims: readonly string[]): string {
+  return `not stored: the person never said this: ${claims.slice(0, 3).map((c) => `"${c}"`).join(", ")}. State only what their words or documents say. Leave the sentence out and call draft_document again.`;
+}
+
 /** A referenced document and the date that follows it (en/de/fr/it). */
 const DOCUMENT_DATE =
   /(?<![\p{L}])(?:(?:your|our|my|the)\s+(?:letter|e-?mail|invoice|message|notice|bill|statement|reminder)\s+(?:of|dated|from)|(?:Ihr(?:e|em|en)?|mein(?:e|em|en)?|unser(?:e|em|en)?)\s+(?:Schreiben|Brief|E-Mail|Rechnung|Nachricht|Mitteilung|Mahnung)\s+vom|(?:votre|ma|notre|la)\s+(?:lettre|courrier|facture|e-?mail|courriel|message|rappel)\s+du|(?:la\s+(?:sua|vostra|mia)|sua|vostra|mia)\s+(?:lettera|fattura|e-?mail|comunicazione|sollecito)\s+del)\s+([^\n]{4,40})/giu;

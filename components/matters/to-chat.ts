@@ -1,5 +1,7 @@
 import type { ChatMessageData, Thinking } from "@bitbaum/chatkit/react";
 import type { MatterEvent, MatterView, MessageEvent, StepEvent } from "@/lib/matters/store";
+import { withDocumentNames } from "@/lib/matters/doc-names";
+import { takeReplies } from "@/lib/matters/suggestions";
 import { stripMarkup } from "@/lib/matters/tool-markup";
 import { unfence } from "@/lib/matters/unfence";
 
@@ -43,6 +45,9 @@ export function toChat(events: MatterEvent[], t: T, m: MatterView, me: string): 
   const alias = new Map(m.participants.map((p) => [p.sub, p.alias]));
   const shared = m.participants.length > 1;
   const agentName = t("agentName");
+  // Internal ids and raw suggestions are taken out where an answer is stored; this catches what was stored before.
+  const own = events.flatMap((e) => (e.kind === "message" && e.role === "user" ? [e.text] : []));
+  const named = (text: string) => withDocumentNames(text, m.documents ?? [], own);
   let steps: StepEvent[] = [];
   return events.flatMap((e): ChatMessageData[] => {
     if (e.kind === "step") {
@@ -59,15 +64,17 @@ export function toChat(events: MatterEvent[], t: T, m: MatterView, me: string): 
     const citations = e.sources?.length
       ? Object.fromEntries(e.sources.map((s) => [s.id, { label: s.title, detail: s.url }]))
       : undefined;
+    const shown = e.role === "assistant" ? takeReplies(named(shownText(e.text))) : { text: shownText(e.text), replies: [] };
+    const replies = e.replies?.length ? e.replies.map(named) : shown.replies;
     return [
       {
         id: String(e.id),
         role: e.role,
         content: e.sources?.length
-          ? `${shownText(e.text)}\n\n${e.sources.map((s) => `[${s.id}] [${s.title}](${s.url})`).join("  \n")}`
-          : shownText(e.text),
+          ? `${shown.text}\n\n${e.sources.map((s) => `[${s.id}] [${s.title}](${s.url})`).join("  \n")}`
+          : shown.text,
         citations,
-        replies: e.replies,
+        replies: replies.length ? replies : undefined,
         thinking,
         speaker:
           e.role === "assistant"

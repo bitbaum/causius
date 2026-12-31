@@ -4,7 +4,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { languageHref, Link, usePathname } from "@/i18n/navigation";
 import { localeNames, locales } from "@/i18n/routing";
+import { widgetAllowed } from "@/lib/police-contact/widget";
 import { EXTERNAL, ROUTES } from "@/lib/routes";
+
+/** What the Loki feedback widget puts on the page (components/site/FeedbackWidget.tsx). */
+const feedbackWidget = () => (window as { Loki?: { report(): void } }).Loki;
 
 type MenuId = "product" | "solutions" | "trust";
 
@@ -52,14 +56,21 @@ const triggerClass =
  * Main navigation megamenu + mobile drawer + language switcher.
  * Keeps top-level chrome to 4 scannable slots (Product, Solutions, Trust & Law,
  * Investors) while putting every product workflow and audience path one click away.
+ *
+ * On a phone the feedback button is a line in the menu: the widget's own tab lay
+ * over the ends of lines (QA, 31 Dec 2026). `data-fc-place="host"` on the menu
+ * button tells the widget so, for as long as that button is on screen.
  */
-export function SiteNav() {
+export function SiteNav({ feedback = false }: { feedback?: boolean }) {
   const t = useTranslations("Nav");
   const m = useTranslations("MegaNav");
   const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState<MenuId | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
   const mobileMenu = useRef<HTMLDetailsElement>(null);
+
+  const hostsFeedback = feedback && widgetAllowed(pathname);
+  const [widgetHere, setWidgetHere] = useState(false);
 
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -169,13 +180,14 @@ export function SiteNav() {
         <Languages />
       </div>
 
-      <details ref={mobileMenu} className="relative lg:hidden">
+      <details ref={mobileMenu} className="relative lg:hidden" onToggle={() => setWidgetHere(!!feedbackWidget())}>
         <summary className="inline-flex min-h-11 cursor-pointer list-none items-center px-2 text-sm font-semibold text-fg-primary sm:px-3 [&::-webkit-details-marker]:hidden">
+          {hostsFeedback && <span data-fc-place="host" className="h-px w-px sm:hidden" />}
           {t("menu")}
         </summary>
         <nav
           aria-label={t("main")}
-          className="absolute right-0 top-full z-50 mt-2 grid max-h-[80vh] w-72 gap-4 overflow-y-auto rounded-surface border border-border bg-surface-overlay p-4 shadow-lg"
+          className="absolute right-0 top-full z-50 mt-2 grid max-h-[80vh] w-72 gap-4 max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:mt-0 max-sm:w-auto overflow-y-auto rounded-surface border border-border bg-surface-overlay p-4 shadow-lg"
         >
           {MENUS.map((group) => (
             <div key={group.id} className="grid gap-1">
@@ -214,6 +226,20 @@ export function SiteNav() {
               {m("investors")}
             </Link>
           </div>
+          {hostsFeedback && widgetHere && (
+            <div className="border-t border-border-subtle pt-2 sm:hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  closeAll();
+                  feedbackWidget()?.report();
+                }}
+                className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-fg-primary"
+              >
+                {t("feedback")}
+              </button>
+            </div>
+          )}
           <div className="border-t border-border-subtle pt-2 sm:hidden">
             <Languages />
           </div>
