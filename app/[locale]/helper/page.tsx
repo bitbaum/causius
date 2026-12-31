@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HelperDesk } from "@/components/helpers/desk/HelperDesk";
 import { EntryLinks } from "@/components/site/EntryLinks";
+import { ComplianceNotice } from "@/components/site/ComplianceNotice";
 import { card, eyebrow, shell } from "@/components/ui";
 import { toLocale } from "@/i18n/routing";
 import { auth } from "@/lib/auth";
@@ -23,6 +24,7 @@ export default async function HelperDeskPage({ params }: Params) {
     <main className={`${shell} py-10 sm:py-14`}>
       <p className={eyebrow}>{t("metaTitle")}</p>
       <h1 className="mt-4 headline text-4xl sm:text-5xl">{t("title")}</h1>
+      <ComplianceNotice screen="helper" />
       <p className="mt-5 max-w-prose text-lg leading-relaxed text-fg-secondary">{t("lead")}</p>
       <div className="mt-10">
         {session?.actorId ? (

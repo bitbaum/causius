@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ComplianceNotice } from "@/components/site/ComplianceNotice";
 import { SettlementRoomView } from "@/components/SettlementRoomView";
 import { toLocale } from "@/i18n/routing";
 
@@ -20,6 +21,7 @@ export default async function SettlementRoomPage({ params }: Params) {
       <section className="section-shell pb-10 pt-section-tight">
         <div className="kicker">{t("kicker")}</div>
         <h1 className="headline-caps mt-4 max-w-4xl text-3xl sm:text-5xl">{t("title")}</h1>
+        <ComplianceNotice screen="settlement/room/[id]" />
       </section>
 
       <section className="section-shell border-t border-border-subtle py-10">

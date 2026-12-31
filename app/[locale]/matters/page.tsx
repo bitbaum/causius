@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { MattersHome } from "@/components/matters/MattersHome";
 import { EntryLinks } from "@/components/site/EntryLinks";
+import { ComplianceNotice } from "@/components/site/ComplianceNotice";
 import { btnQuiet, card, link, shell } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
@@ -39,6 +40,7 @@ export default async function MattersPage({ params, searchParams }: Props) {
           <div className="kicker">{t("kicker")}</div>
           <h1 className="headline mt-5 text-4xl sm:text-5xl lg:text-6xl">{t("title")}</h1>
           <p className="mt-6 max-w-2xl text-lg text-fg-secondary">{t("lead")}</p>
+          <ComplianceNotice screen="matters" />
         </div>
         {session?.actorId && (
           <nav aria-label={nav("groups.product")} className="flex flex-wrap gap-2">

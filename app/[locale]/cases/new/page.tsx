@@ -5,6 +5,7 @@ import { byokLabel } from "@bitbaum/ai-kit/byok";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { PhotoRedactor } from "@/components/PhotoRedactor";
+import { ComplianceNotice } from "@/components/site/ComplianceNotice";
 import { btnPrimary, btnQuiet, card, field, link, shell } from "@/components/ui";
 import { Link, useRouter } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
@@ -270,6 +271,7 @@ export default function NewCasePage() {
       )}
       <h1 className="headline text-4xl sm:text-5xl">{t("title")}</h1>
       <p className="mt-3 max-w-prose leading-relaxed text-fg-secondary">{t("lead")}</p>
+      <ComplianceNotice screen="cases/new" />
 
       <div className="mt-5 max-w-prose rounded-control border border-border-subtle px-4 pt-3 text-sm text-fg-secondary">
         <p>{modelLine}</p>

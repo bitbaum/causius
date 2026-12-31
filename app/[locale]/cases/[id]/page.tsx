@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { use } from "react";
 import { CaseView } from "@/components/CaseView";
 import { OpenAsMatter } from "@/components/matters/OpenAsMatter";
+import { ComplianceNotice } from "@/components/site/ComplianceNotice";
 import { link, shell } from "@/components/ui";
 import { Link, useRouter } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
@@ -42,6 +43,7 @@ export default function CasePage({ params }: { params: Promise<{ id: string }> }
   const data = cases.find((c) => c.id === id);
   return (
     <main className={`${shell} py-10 sm:py-14`}>
+      <ComplianceNotice screen="cases/[id]" className="mb-6" />
       {data ? (
         <CaseView
           data={data}

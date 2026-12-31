@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { z } from "zod";
 import { RoomInviteAcceptance } from "@/components/matters/CaseSpace";
 import { EntryLinks } from "@/components/site/EntryLinks";
+import { ComplianceNotice } from "@/components/site/ComplianceNotice";
 import { shell } from "@/components/ui";
 import { toLocale } from "@/i18n/routing";
 import { auth } from "@/lib/auth";
@@ -25,6 +26,7 @@ export default async function RoomInvitePage({ params }: { params: Promise<{ loc
       <main className={`${shell} grid gap-4 py-10`}>
         <h1 className="headline text-3xl">{t("invitation")}</h1>
         <p>{t("signIn")}</p>
+        <ComplianceNotice screen="matters/invite/[id]" className="" />
         <EntryLinks from={ROUTES.roomInvite(id)} />
       </main>
     );
@@ -34,6 +36,7 @@ export default async function RoomInvitePage({ params }: { params: Promise<{ loc
   return (
     <main className={`${shell} py-10`}>
       <RoomInviteAcceptance id={id} role={invite.role} badge={invite.badge} />
+      <ComplianceNotice screen="matters/invite/[id]" className="mt-8" />
     </main>
   );
 }

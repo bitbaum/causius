@@ -11,6 +11,7 @@ import { MatterWorkspace } from "@/components/matters/MatterWorkspace";
 import { card, shell } from "@/components/ui";
 import { toLocale } from "@/i18n/routing";
 import { auth } from "@/lib/auth";
+import { ComplianceNotice } from "@/components/site/ComplianceNotice";
 import { EntryLinks } from "@/components/site/EntryLinks";
 import { ROUTES } from "@/lib/routes";
 
@@ -51,6 +52,7 @@ export default async function MatterPage({ params, searchParams }: Params) {
           <EntryLinks from={ROUTES.matterById(id)} />
         </div>
       )}
+      <ComplianceNotice screen="matters/[id]" className="mt-8" />
     </main>
   );
 }

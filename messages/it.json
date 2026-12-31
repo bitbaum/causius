@@ -1779,6 +1779,7 @@
   "AccountHub": {
     "kicker": "Profilo personale",
     "staffReview": "Coda di verifica",
+    "manage": "Amministrazione",
     "securityScore": "Sicurezza {done}/{total}",
     "calm": {
       "all_clear": {
@@ -2030,6 +2031,16 @@
       "liveBody": "Solon serve attualmente {acts} atti ufficiali completi su {authorities} autorità con link ufficiali e hash SHA-256.",
       "fallbackBody": "Solon mantiene le leggi ufficiali come dati verificabili con hash per Causius.",
       "cta": "Ispeziona Solon"
+    }
+  },
+  "Compliance": {
+    "notYet": "Non ancora conforme: {gap}.",
+    "gap": {
+      "model-providers": "i contratti con i fornitori di IA non sono confermati",
+      "hosting": "la valutazione d’impatto sulla protezione dei dati non è conclusa",
+      "settlement-rooms": "mancano le regole per condividere dati di terzi",
+      "dispute-rooms": "la separazione tra le persone in uno spazio non è verificata",
+      "invitations": "i contratti dei fornitori e i limiti di ruolo delle persone invitate non sono confermati"
     }
   }
 }

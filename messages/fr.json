@@ -1779,6 +1779,7 @@
   "AccountHub": {
     "kicker": "Profil personnel",
     "staffReview": "File de vérification",
+    "manage": "Administration",
     "securityScore": "Sécurité {done}/{total}",
     "calm": {
       "all_clear": {
@@ -2030,6 +2031,16 @@
       "liveBody": "Solon sert actuellement {acts} textes officiels complets sur {authorities} autorités avec liens officiels et empreintes SHA-256.",
       "fallbackBody": "Solon maintient les lois officielles comme données hachées et vérifiables pour Causius.",
       "cta": "Inspecter Solon"
+    }
+  },
+  "Compliance": {
+    "notYet": "Pas encore conforme : {gap}.",
+    "gap": {
+      "model-providers": "les contrats avec les fournisseurs d’IA ne sont pas confirmés",
+      "hosting": "l’analyse d’impact relative à la protection des données n’est pas terminée",
+      "settlement-rooms": "les règles de partage des données de tiers ne sont pas en place",
+      "dispute-rooms": "la séparation entre les personnes d’un espace n’est pas vérifiée",
+      "invitations": "les contrats des fournisseurs et les limites de rôle des personnes invitées ne sont pas confirmés"
     }
   }
 }
