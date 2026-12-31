@@ -44,6 +44,8 @@ need.
 - [x] A strict content security policy and security headers {#security}
 - [ ] Read the text of a photographed page in the browser, so photos are anonymised automatically too
 - [x] The invite to a settlement room works once: opening it gives the other side a key the sender never sees {#settlement-invite}
+- [x] One list of where each feature stands under Swiss law, checked in CI, with the gap shown on every page that is not yet compliant {#compliance-status}
+- [ ] A licensed Swiss lawyer (and one from Liechtenstein) confirms that list
 - [ ] A delete button and an end date for settlement rooms
 - [ ] A privacy policy, terms and an imprint, with the operator's legal name and address
 - [ ] Model providers that contractually do not train on or retain what they are sent
@@ -89,6 +91,12 @@ shared workspace infrastructure. The current matter engine is domain-neutral
 and becomes a package when a second specialist product adopts it; Causius stays
 responsible for legal rules and safety. Cross-agent dispatch through Loki is
 not implemented yet.
+
+### Run by one person {#back-office}
+
+- [x] A back office for the owner: counts, revenue against AI cost per customer, sales, partners, posts and compliance {#back-office-screens}
+- [x] A model call that costs money is paid out of the customer's own payments, at most 30% after fees and VAT {#money-rule}
+- [ ] A subscription people can buy; its payments fill the money screens
 
 ### The fleet's design and a technical narrative {#site}
 
