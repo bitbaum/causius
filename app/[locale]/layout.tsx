@@ -94,7 +94,7 @@ export default async function LocaleLayout({
                 </span>
               </div>
               <div className="flex items-center gap-1 sm:gap-2">
-                <SiteNav />
+                <SiteNav feedback={!!process.env.NEXT_PUBLIC_FC_WIDGET_TOKEN} />
                 <ThemeToggle />
                 <AccountControl
                   user={session?.actorId ? { name: session.user?.name } : null}
@@ -106,7 +106,7 @@ export default async function LocaleLayout({
             </div>
           </header>
 
-          {/* The feedback button stays on the right, the side .fab-gutter keeps free. */}
+          {/* The feedback button stays on the right; on a phone it is a line in the menu (SiteNav). */}
           <div id="main" className="flex-1" data-fc-place="right">
             {children}
           </div>
