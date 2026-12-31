@@ -22,3 +22,19 @@ describe("toChat and old fenced letters (round 3, item 4)", () => {
     expect(msg!.content).toContain("> Dear Sir or Madam,");
   });
 });
+
+describe("toChat is the last guard (QA, 31 Dec 2026)", () => {
+  const id = "edff969a-c3d9-4c62-80ed-6569785009a5";
+  const withDraft = { participants: [], documents: [{ id, name: "Reply to Muster" }] } as unknown as MatterView;
+  it("shows an old answer without its id and with its raw suggestions as replies", () => {
+    const [msg] = toChat([answer(`The draft (id ${id.replaceAll("-", "\u2011")}) is ready.\n\n["Send it"]\n["Not now"]`)], t, withDraft, "me");
+    expect(msg!.content).toBe("The draft (“Reply to Muster”) is ready.");
+    expect(msg!.replies).toEqual(["Send it", "Not now"]);
+  });
+  it("keeps the replies stored with the answer, and the person's own message as written", () => {
+    const stored = { ...answer("Ready."), replies: ["Yes"] } as MatterEvent;
+    expect(toChat([stored], t, withDraft, "me")[0]!.replies).toEqual(["Yes"]);
+    const mine = { ...answer('My list:\n["a", "b"]'), role: "user", actor: "me" } as MatterEvent;
+    expect(toChat([mine], t, withDraft, "me")[0]!.content).toBe('My list:\n["a", "b"]');
+  });
+});

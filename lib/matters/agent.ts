@@ -9,7 +9,6 @@ import {
 } from "@bitbaum/ai-kit";
 import { byokChain, isByokConfig } from "@bitbaum/ai-kit/byok";
 import {
-  extractReplies,
   REPLIES_INSTRUCTION,
   RICH_ANSWERS_INSTRUCTION,
 } from "@bitbaum/chatkit";
@@ -55,8 +54,9 @@ import type { LawLanguage } from "../law/fedlex";
 import { samePurpose } from "./draft-match";
 import { DRAFT_ASK } from "./answer-check";
 import { withDraftReply } from "./draft-reply";
+import { takeReplies } from "./suggestions";
 import { unfence } from "./unfence";
-import { factsRefusal, inventedFacts } from "./draft-facts";
+import { claimsRefusal, factsRefusal, inventedClaims, inventedFacts, withoutClaims } from "./draft-facts";
 import { citedProvisions, highestSourceNumber, provisionsRead, ungroundedCitations, type ProvisionRead } from "./draft-grounding";
 import { admitsNoSource, answerLanguage, answerProblems, chipsLanguage, messageLanguage, ASKS_LAW, makesLegalClaim, withoutInventedDates, answerTone, answerToneRepair, datesIn, draftLanguageProblem, draftLanguageRewrite, missingDates, repairPrompt, withoutNarration } from "./answer-check";
 import { calendarTable, dayLabel, daysBetween, statedDeadlineDates, weekdayOf, withCorrectWeekdays, type DateLocale } from "../dates";
@@ -64,9 +64,9 @@ import { locateQuote } from "../deadline";
 import { jurisdictionFromText } from "../jurisdictions";
 import { draftLanguage, rewriteTarget } from "./draft-language";
 import { withDocumentNames } from "./doc-names";
-import { asProvisionsRead, hasLegalBasis, legalBasisRewrite, restsOn, verifiedLaw, verifiedLawNote, withLegalBasis, withoutContradiction } from "./legal-basis";
-import { letterSpans } from "./letters";
-import { placeholdersHeld, truePlaceholders, withSender } from "./sender";
+import { asProvisionsRead, citedLaw, hasLegalBasis, lawInChat, leadWithLaw, legalBasisRewrite, restsOn, verifiedLaw, verifiedLawNote, withLegalBasis, withoutBasisLabels, withoutContradiction } from "./legal-basis";
+import { letterSpans, withoutLetters } from "./letters";
+import { localPlaceholders, placeholdersHeld, truePlaceholders, withSender } from "./sender";
 import { amountRoleProblems, amountRoleRewrite, amountsLineProblem, closingProblem, lacksAmountsLine, letterShapeProblem, needsCallOffer, toneProblems, toneRewrite, type LetterTo } from "./tone";
 import { forModel, toneFiltered, withoutToneSentences } from "./history";
 import { fillSender, todayInLetterHead } from "../letter-head";
@@ -127,8 +127,10 @@ How you work:
 - Write documents (letters, submissions, contracts, objections) with draft_document, complete and ready to use, with [square-bracket placeholders] only for facts you do not have.
 - DRAFT WHEN ASKED. When the person asks for a letter or an email (or taps "Draft reply"), call draft_document in that same turn, from the facts already in their documents and messages. Never answer with questions first and never wait for details: a fact you do not have becomes a visible placeholder such as [your name], [your address], [your reason]; never invent one. After the draft, ask at most ONE question, the single fact that would improve it most. Salutation: address the company or recipient named in the document, never the person you write for.
 - TONE. A letter to a company (the default when unsure) is polite and factual: the facts, what the person asks, a reasonable date, and a closing with thanks and an offer of a call or a reply. No threat, no consumer-protection talk, no hint of further steps, rights, a regulator, an ombudsman, a court or a card dispute inside the letter. If escalation is worth considering, suggest it to the person in your chat answer, as a separate next step. A letter to an authority may cite the law and the procedure; a letter to a person stays courteous. Never accuse anyone of breach, fraud, sanctions or bad faith unless the person's own documents state it.
-- LEGAL BASIS. Every letter names, near the start and in one plain neutral sentence, the provision it rests on by article and act ("Art. 102 OR (SR 220)"), the same one your answer cites; naming it is not a threat. If none was verified, the letter says its legal basis is unverified. When the matter has no jurisdiction, the letter says which country's law it assumes. A rewrite keeps the legal basis of the letter it rewrites.
+- LEGAL BASIS FIRST. Your answer opens with the provision it rests on. Every letter names, directly after the salutation and in one plain neutral sentence, the provision it rests on by article and act ("Art. 102 OR (SR 220)"), the same one your answer cites; naming it is not a threat. If none was verified, the letter says its legal basis is unverified. When the matter has no jurisdiction, the letter says which country's law it assumes. A rewrite keeps the legal basis of the letter it rewrites.
 - SENDER. Sign only with a name the person gave you themselves, else [your name]; the name an incoming letter greets is not one they gave. The same holds for their address and every other detail. Say a draft holds a placeholder only when it does.
+- A letter lives in the draft only. Never write it out in your answer, not in part and not in another version: name the draft by its title.
+- A letter says only what the person said or their documents show. Never state that they kept, paid, sent, cancelled or did something they did not mention, and never set a time limit they did not give.
 - Call a document by its title in your answer. Its id is for tool calls only and is never shown.
 - Anything that leaves the matter — sending, filing, signing, sharing, paying — you may only propose with request_approval. Never claim something was sent or filed.
 - Where the law of this jurisdiction reserves a step to a licensed professional (for example representation before a court), say so plainly and suggest bringing one in. Otherwise, do the work.
@@ -410,6 +412,15 @@ const COULD_NOT_LOOK: Record<Locale, string> = {
   de: "Ich konnte das nicht nachschlagen: Die Suche war nicht erreichbar, daher ist dies nicht an einer Quelle geprüft.",
   fr: "Je n'ai pas pu vérifier cela : la recherche n'était pas disponible, ce n'est donc pas confronté à une source.",
   it: "Non ho potuto verificarlo: la ricerca non era disponibile, quindi questo non è confrontato con una fonte.",
+};
+
+const ASKS_TRANSLATION = /\btranslat|übersetz|\btradu/i;
+/** Stands where an answer wrote out the letter that Documents holds. */
+const IN_DOCUMENTS: Record<Locale, (title: string) => string> = {
+  en: (t) => `The letter is under Documents: “${t}”.`,
+  de: (t) => `Der Brief liegt unter Dokumente: «${t}».`,
+  fr: (t) => `La lettre se trouve sous Documents : « ${t} ».`,
+  it: (t) => `La lettera è in Documenti: «${t}».`,
 };
 
 /** What a tool call says about where the work is, for the status line. */
@@ -900,6 +911,12 @@ async function runTurnLocked(input: {
   const provisionsSeen: ProvisionRead[] = asProvisionsRead(law);
   // A letter without its legal basis is refused once per turn, then completed by the server.
   let basisRefused = false;
+  // A deed the person never mentioned is refused once per turn, then taken out by the server.
+  let claimsRefused = false;
+  // The sources that are law read from its collection, this turn or earlier: only these verify a citation.
+  const lawUrls = new Set(law.map((l) => l.url));
+  const lawSources = () => sources.filter((s) => lawUrls.has(s.url));
+  const chatAnswers = view.events.flatMap((e) => (e.kind === "message" && e.role === "assistant" ? [e.text] : []));
   // The letter stored last this turn: what the answer says of it is checked against it.
   let lastDraft: { id: string; title: string; to: LetterTo; text: string } | undefined;
   let drafted = 0;
@@ -1035,7 +1052,7 @@ async function runTurnLocked(input: {
         acted: drafted + recorded > 0,
         draftAsked: DRAFT_ASK.test(message),
         drafted: drafted > 0,
-        replies: extractReplies(turn.text).replies,
+        replies: takeReplies(turn.text).replies,
         canResearch: canSearch || canReadLaw,
         own: ownTexts,
         ownMessage: message,
@@ -1249,6 +1266,7 @@ async function runTurnLocked(input: {
           return hits
             .map((hit) => {
               const url = `${SOLON_URL}/law/${hit.actId}#${hit.path}`;
+              lawUrls.add(url);
               const title = `${hit.heading}, ${hit.title ?? hit.systematicNumber ?? hit.authority} (${hit.authority.toUpperCase()})`;
               let n = sources.findIndex((s) => s.url === url);
               if (n < 0) {
@@ -1283,6 +1301,7 @@ async function runTurnLocked(input: {
           }
           const a = result.article;
           const title = `${a.heading} ${cite}`;
+          lawUrls.add(a.url);
           let n = sources.findIndex((s) => s.url === a.url);
           if (n < 0) {
             sources.push({ id: String(sources.length + 1), title, url: a.url });
@@ -1468,11 +1487,17 @@ async function runTurnLocked(input: {
               return draftLanguageRewrite(found, localeEnglishNames[rewriteTo ?? input.locale]);
             }
           }
-          const unread = ungroundedCitations(args.body!, provisionsSeen);
+          // A label that itself says "not verified" claims nothing; the server writes it anew below.
+          const unread = ungroundedCitations(withoutBasisLabels(args.body!), provisionsSeen);
           if (unread.length)
             return `not stored: cites ${unread.join(", ")}, which was not read; read it with read_law or remove the citation`;
           const invented = inventedFacts(args.body!, { own: ownTexts, tools: toolTexts, recordedDates: [...deadlineDates], today });
           if (invented.length) return factsRefusal(invented);
+          const claims = inventedClaims(args.body!, ownTexts);
+          if (claims.length && !claimsRefused) {
+            claimsRefused = true;
+            return claimsRefusal(claims);
+          }
           const highest = highestSourceNumber(args.body!);
           if (highest > sources.length)
             return `not stored: the draft cites [${highest}], but only ${sources.length} source${sources.length === 1 ? " was" : "s were"} read this turn; read it first or remove the reference`;
@@ -1481,7 +1506,14 @@ async function runTurnLocked(input: {
             basisRefused = true;
             return legalBasisRewrite(sources.map((s) => s.title).filter((t) => citedProvisions(t).length), !!jurisdiction);
           }
-          const complete = withLegalBasis(withDocumentNames(args.body!, view.documents, ownTexts), { lang, jurisdiction, law, sources, drafts: rewriteTo ? draftTexts : [] });
+          const complete = withLegalBasis(localPlaceholders(withDocumentNames(withoutClaims(args.body!, ownTexts), view.documents, ownTexts), lang), {
+            lang,
+            jurisdiction,
+            law,
+            sources: lawSources(),
+            drafts: rewriteTo ? draftTexts : [],
+            chat: lawInChat(chatAnswers, lawSources()),
+          });
           // Signed only with what the person gave (D2): never a name from the other side's letter.
           const signed = withSender(
             complete,
@@ -1557,16 +1589,35 @@ async function runTurnLocked(input: {
   // The one-tap replies come off the answer before it is stored: history,
   // copies and exports carry the words, never the block.
   // The "[written …]" prefix is for the model only; a model that copies it does not store it.
-  const parsed = extractReplies(unfence(fixDays(unhide(stripMarkup(finalText).replace(/^\s*\[written [^\]\n]{1,40}\]\s*/, "")))));
+  const parsed = takeReplies(unfence(fixDays(unhide(stripMarkup(finalText).replace(/^\s*\[written [^\]\n]{1,40}\]\s*/, "")))));
   let answer =
     parsed.text.trim() || "I could not finish this turn. Please try again.";
-  // What the answer says of the letter's placeholders is made true (D2).
+  const answerLang = replyLocale ?? "en";
+  // The law the answer cites, a letter written out in it included: the saved letter opens with the same.
+  const chatLaw = citedLaw(answer, lawSources());
+  // One letter, in Documents: one written out in the answer is stored when none was, and never shown twice.
+  const saved = () => lastDraft?.title ?? currentDraft;
+  const printed = withoutLetters(answer, IN_DOCUMENTS[answerLang]("\u0001"), ownTexts);
+  // A letter the person received, translated or explained for them, is no draft of theirs.
+  const received =
+    !lastDraft && !rewriteTo && !DRAFT_ASK.test(message) && !!printed.found &&
+    (ASKS_TRANSLATION.test(message) || salutationProblem(printed.found, { owner: [input.ownerName ?? "", ...view.core.hide].filter(Boolean), own: ownTexts }) !== null);
+  if (printed.found && !received) {
+    // Twice: a rule that refuses once lets the second one through, completed by the server.
+    for (let i = 0; i < 2 && !lastDraft; i++)
+      await runTool("draft_document", JSON.stringify({ title: currentDraft ?? view.core.title, to: "company", body: printed.found }));
+    if (saved()) answer = printed.text.replaceAll("\u0001", saved()!);
+  }
   if (lastDraft) {
-    const answerLang = replyLocale ?? "en";
-    const checked = truePlaceholders(answer, lastDraft.text, { lang: draftLanguage(lastDraft.text) ?? answerLang, answerLang });
+    const lang = draftLanguage(lastDraft.text) ?? answerLang;
+    const based = withLegalBasis(lastDraft.text, { lang, jurisdiction, law, sources: lawSources(), chat: chatLaw });
+    // What the answer says of the letter's placeholders is made true (D2).
+    const checked = truePlaceholders(answer, based, { lang, answerLang });
     if (checked.draft !== lastDraft.text) await updateDocument(db, m, lastDraft.id, { name: lastDraft.title, text: checked.draft, to: lastDraft.to });
     answer = checked.answer.trim() || `“${lastDraft.title}”`;
+    lastDraft = { ...lastDraft, text: checked.draft };
   }
+  answer = leadWithLaw(answer, { lang: answerLang, read: lawSources(), letter: lastDraft && citedLaw(lastDraft.text, lawSources()) });
   // Documents go by their title, never by an id (D3).
   const named = lastDraft ? [...view.documents, { id: lastDraft.id, name: lastDraft.title }] : view.documents;
   answer = withDocumentNames(answer, named, ownTexts);

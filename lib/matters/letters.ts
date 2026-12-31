@@ -93,3 +93,49 @@ export function replaceLetters(text: string, by: (block: LetterBlock) => string)
   }
   return out + text.slice(at);
 }
+
+const SUBJECT_LINE = /^[\s>*_#]*(?:Re|Subject|Betreff|Objet|Oggetto)[\s*_]*:/iu;
+/** Openings only a letter has; "Hello" and "Guten Tag" may also greet the reader. */
+const FORMAL = /^[ \t>*_]*(?:Dear\b|To whom it may concern|Sehr geehrte|Madame|Monsieur|Mesdames|Gentil[ei]\b|Egregi[oa]\b|Spettabile\b)/i;
+/** What follows a letter without a closing: a heading, a rule, a bold label. */
+const NEXT_PART = /^\s*(?:#{1,6}\s|-{3,}\s*$|\*{3,}\s*$|\*\*[^*\n]+\*\*:?\s*$)/;
+const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+
+/**
+ * An answer without the letters written out in it: the saved draft is the one
+ * version there is, and `pointer` says where (QA, 31 Dec 2026: the chat
+ * printed a second letter, to another person and in the other side's voice).
+ * A passage of the person's own documents that the answer quotes stays.
+ * `found` is the first letter taken out, or undefined.
+ */
+export function withoutLetters(answer: string, pointer: string, own: readonly string[] = []): { text: string; found?: string } {
+  const documents = plain(own.join("\n"));
+  const quoted = (s: string) => {
+    const sentences = s.split(/(?<=[.!?])\s+|\n+/).map(plain).filter((x) => x.length > 20);
+    return sentences.length > 0 && sentences.every((x) => documents.includes(x));
+  };
+  let found: string | undefined;
+  const put = () => (found === undefined ? `\n\n${pointer}\n\n` : "");
+  let text = replaceLetters(answer, (b) => {
+    const whole = answer.slice(b.start, b.end);
+    if (quoted(b.text) || !b.text.split("\n").some((l) => SALUTATION.test(l) || CLOSING.test(l))) return whole;
+    const shown = put();
+    found ??= b.text;
+    return shown;
+  });
+  // One that never closes runs to the next part of the answer.
+  const lines = text.split("\n");
+  const from = lines.findIndex((l) => FORMAL.test(l) && /[,:!]?[\s*_]*$/.test(l) && l.trim().length < 90);
+  if (from >= 0 && !quoted(lines.slice(from).join("\n"))) {
+    const next = lines.findIndex((l, i) => i > from && NEXT_PART.test(l));
+    const letter = lines.splice(from, (next < 0 ? lines.length : next) - from, put(), "").slice(0);
+    found ??= letter.join("\n");
+    text = lines.join("\n");
+  }
+  if (found === undefined) return { text: answer };
+  // The subject line that stood above it goes too.
+  const kept = text.split("\n");
+  const at = kept.findIndex((l) => l.includes(pointer));
+  for (let i = at - 1; i >= 0 && (!kept[i]!.trim() || SUBJECT_LINE.test(kept[i]!)); i--) if (kept[i]!.trim()) kept.splice(i, 1);
+  return { text: kept.join("\n").replace(/\n{3,}/g, "\n\n").trim(), found };
+}

@@ -94,8 +94,8 @@ describe("a draft request in a matter", () => {
     expect(drafts).toHaveLength(1);
     const matter = (await openMatter(db, MASTER, id, "o"))!;
     const draft = await readDocument(db, matter, drafts[0]!.id);
-    expect(draft?.text).toContain("[your name]");
-    expect(draft?.text).toContain("[your address]");
+    expect(draft?.text).toContain("[Your name]");
+    expect(draft?.text).toContain("[Your address]");
     expect(draft?.text).toContain("Thank you, and I am happy to discuss this in a short call.");
     const last = v.events.filter((e) => e.kind === "message" && e.role === "assistant").at(-1)!;
     const text = last.kind === "message" ? last.text : "";

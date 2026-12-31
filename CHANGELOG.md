@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Drafting puts the law first. A letter and its rewrites open with the provision the chat names, marked once as not verified when nobody read it, and the chat's answer opens with it too. A letter no longer says you kept, paid or cancelled something you never mentioned, and its placeholders are in its own language. The chat points to the saved letter instead of printing a second one, never shows an internal id, and shows suggested replies as buttons. On a phone, feedback is a line in the menu and covers no text, and the menu no longer runs off the left edge.
 - Pages say where Causius is not yet compliant with Swiss law, in one small line that names the gap: the letter check, matters, settlement rooms, the directory, provider pages and the account. It comes from one list of every feature, its status, its legal basis and what closes the gap. The list is our own assessment of 31 December 2026; no licensed lawyer has reviewed it, so nothing in it is marked compliant.
 - A model call that costs Causius money now takes its cost from the customer's own payments first: at most 30% of what they paid after fees and VAT. Somebody who pays nothing costs nothing. No subscription is on sale yet.
 - A back office for the owner's account: users and disputes as counts, revenue against AI cost per customer, the AI spending limits, sales and partner lists with drafts a person sends, posts to copy, and the compliance list. It never shows who somebody is or anything from a matter; anybody else gets a 404.

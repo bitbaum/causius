@@ -136,6 +136,32 @@ export function withSender(body: string, given: Given, lang: Locale): string {
   return lines.join("\n");
 }
 
+/** Other facts a letter often leaves open. */
+const OTHERS: readonly { is: RegExp; says: Record<Locale, string> }[] = [
+  { is: /^(?:(?:your|ihr|votre|(?:il )?suo) )?(?:signature|unterschrift|firma)$/i, says: { en: "[Your signature]", de: "[Ihre Unterschrift]", fr: "[Votre signature]", it: "[La sua firma]" } },
+  { is: /^(?:(?:your|ihr|votre|(?:il )?suo) )?(?:reason|grund|begründung|motif|raison|motivo)$/i, says: { en: "[Your reason]", de: "[Ihr Grund]", fr: "[Votre motif]", it: "[Il suo motivo]" } },
+  { is: /^(?:date|datum|data)$/i, says: { en: "[Date]", de: "[Datum]", fr: "[Date]", it: "[Data]" } },
+  { is: /^(?:place|ort|lieu|luogo)$/i, says: { en: "[Place]", de: "[Ort]", fr: "[Lieu]", it: "[Luogo]" } },
+  { is: /^(?:reply (?:date|deadline)|antwortfrist|antwortdatum|date de réponse|data di risposta)$/i, says: { en: "[Reply date]", de: "[Antwortdatum]", fr: "[Date de réponse]", it: "[Data di risposta]" } },
+  { is: /^(?:invoice (?:number|no\.?)|rechnungsnummer|numéro de (?:la )?facture|numero (?:di|della) fattura)$/i, says: { en: "[Invoice number]", de: "[Rechnungsnummer]", fr: "[Numéro de facture]", it: "[Numero di fattura]" } },
+  { is: /^(?:(?:your )?(?:postal code|postcode|zip code|zip)(?:,? (?:and )?city)?|plz(?:,? (?:und )?ort)?|npa(?:,? (?:et )?localité)?|cap(?:,? (?:e )?località)?)$/i, says: { en: "[Postal code, city]", de: "[PLZ, Ort]", fr: "[NPA, localité]", it: "[CAP, località]" } },
+];
+/** "your name", "Ihre vollständige Adresse", "Votre nom": the sender's own detail, not "name of the contact". */
+const SENDERS_OWN =
+  /^(?:(?:my|your|meine?|ihre?|mon|ma|votre|vos|il (?:mio|suo)|la (?:mia|sua)|mio|mia|suo|sua)\s+)?(?:(?:full|complete|postal|vollständige[rs]?|complète?|postale|completo)\s+)?(?:name|address|e-?mail(?:\s+address)?|phone(?:\s+number)?|telephone(?:\s+number)?|customer\s+(?:number|no\.?)|adresse|e-?mail-?adresse|telefon(?:nummer)?|kundennummer|nom|courriel|téléphone|numéro\s+de\s+(?:téléphone|client)|nome|indirizzo|telefono|numero\s+(?:di\s+telefono|(?:di\s+)?cliente))(?:\s+(?:complet|complète|postale|completo))?$/iu;
+
+/** The placeholders the letter holds, in the letter's own language (QA, 31 Dec 2026: "[Your name]" under a German letter). */
+export function localPlaceholders(body: string, lang: Locale): string {
+  return body.replace(/\[([^\]\n]{2,60})\](?!\()/g, (whole, inner: string) => {
+    const text = inner.trim().replace(/[\s_]+/g, " ");
+    if (SENDERS_OWN.test(text)) {
+      const kind = KINDS.find((k) => KIND[k].test(text));
+      if (kind) return PLACEHOLDERS[lang][kind];
+    }
+    return OTHERS.find((o) => o.is.test(text))?.says[lang] ?? whole;
+  });
+}
+
 /** `kinds` added as placeholders at the end of the signature. */
 function addPlaceholders(body: string, kinds: readonly Missing[], lang: Locale): string {
   const lines = body.split("\n");
