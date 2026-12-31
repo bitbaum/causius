@@ -97,10 +97,36 @@
           ]
         }
       ]
+    },
+    "admin": {
+      "package": "@bitbaum/adminkit",
+      "status": "adopted",
+      "bindings": [
+        {
+          "file": "app/[locale]/manage/[[...screen]]/page.tsx",
+          "symbols": [
+            "BackOfficeFrame"
+          ]
+        },
+        {
+          "file": "lib/spend/ledger.ts",
+          "symbols": [
+            "aiRoute",
+            "paidBudget"
+          ]
+        },
+        {
+          "file": "lib/growth/store.ts",
+          "symbols": [
+            "growthToday"
+          ]
+        }
+      ]
     }
   },
   "productOwned": {
     "legal": "Legal-information safeguards, professions/attestation policy, matter encryption and legacy matter ownership remain product-owned. Shared account UI retains localized product role labels and route links.",
-    "mail": "Product mail templates remain localized in messages/*.json. Delivery uses mail-kit; no shared renderer owns legal/product email copy."
+    "mail": "Product mail templates remain localized in messages/*.json. Delivery uses mail-kit; no shared renderer owns legal/product email copy.",
+    "admin": "Causius owns the prospect and event tables, the wording of drafts and the compliance registry. adminkit has pipeline rules but no pipeline list or compliance screen yet; both screens are written on its classes."
   }
 }
