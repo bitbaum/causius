@@ -1779,6 +1779,7 @@
   "AccountHub": {
     "kicker": "Personal profile",
     "staffReview": "Admissions review queue",
+    "manage": "Back office",
     "securityScore": "Security {done}/{total}",
     "calm": {
       "all_clear": {
@@ -2030,6 +2031,16 @@
       "liveBody": "Solon currently serves {acts} full official acts across {authorities} authorities with publisher links and SHA-256 hashes.",
       "fallbackBody": "Solon keeps official statutes as hashed, verifiable public data for Causius's research and settlement workflows.",
       "cta": "Inspect Solon"
+    }
+  },
+  "Compliance": {
+    "notYet": "Not yet compliant: {gap}.",
+    "gap": {
+      "model-providers": "contracts with the AI providers are not confirmed",
+      "hosting": "the data protection impact assessment is not finished",
+      "settlement-rooms": "rules for sharing other people's data are not built",
+      "dispute-rooms": "separation between the people in a room is not verified",
+      "invitations": "provider contracts and role limits for invited people are not confirmed"
     }
   }
 }

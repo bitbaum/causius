@@ -22,6 +22,7 @@ export const ROUTES = {
   helperById: (id: string) => `/helpers/${id}`,
   helperDesk: "/helper",
   review: "/review",
+  manage: "/manage",
   verify: "/verify",
   settings: "/settings",
   ownModel: "/settings#ai",

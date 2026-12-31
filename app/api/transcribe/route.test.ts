@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => vi.fn());
-const subscribed = vi.hoisted(() => vi.fn());
+const reserve = vi.hoisted(() => vi.fn());
+const release = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/auth", () => ({ auth }));
-vi.mock("@/lib/subscription", () => ({ hasActiveSubscription: subscribed }));
+vi.mock("@/lib/db", () => ({ dbConfigured: () => true, getDb: () => "db" }));
+vi.mock("@/lib/spend/ledger", () => ({ reserve, release }));
 
 import { POST } from "./route";
 
@@ -26,7 +28,8 @@ beforeEach(() => {
   vi.spyOn(console, "info").mockImplementation(() => {});
   vendor.mockReset().mockImplementation(async () => Response.json({ text: " Guten Tag Causius " }));
   auth.mockReset().mockResolvedValue({ actorId: "user-1" });
-  subscribed.mockReset().mockResolvedValue(false);
+  reserve.mockReset().mockResolvedValue(null);
+  release.mockReset();
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -39,7 +42,7 @@ describe("POST /api/transcribe: who pays for a take", () => {
     const res = await take();
     expect(res.status).toBe(402);
     expect(await res.json()).toEqual({ error: "subscribe_or_own_key" });
-    expect(subscribed).toHaveBeenCalledWith("user-1");
+    expect(reserve).toHaveBeenCalledWith("db", "user-1", "transcribe", expect.any(Number));
     expect(vendor).not.toHaveBeenCalled();
   });
 
@@ -50,13 +53,21 @@ describe("POST /api/transcribe: who pays for a take", () => {
   });
 
   it("serves a subscriber on Causius's key", async () => {
-    subscribed.mockResolvedValue(true);
+    reserve.mockResolvedValue("hold-1");
     const res = await take();
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ text: "Guten Tag Causius" });
     expect(vendor).toHaveBeenCalledTimes(1);
     expect(vendor.mock.calls[0][0]).toContain("api.groq.com");
     expect(keyUsed()).toBe("Bearer causius-key");
+    expect(release).not.toHaveBeenCalled();
+  });
+
+  it("gives the money back when no vendor answered", async () => {
+    reserve.mockResolvedValue("hold-1");
+    vendor.mockImplementation(async () => new Response("down", { status: 500 }));
+    expect((await take()).status).toBe(503);
+    expect(release).toHaveBeenCalledWith("db", "hold-1");
   });
 
   it("serves a person's own Groq key on that key, even when Causius has none", async () => {
@@ -64,10 +75,11 @@ describe("POST /api/transcribe: who pays for a take", () => {
     const res = await take({ byok: own("groq") });
     expect(res.status).toBe(200);
     expect(keyUsed()).toBe("Bearer persons-own-key");
+    expect(reserve).not.toHaveBeenCalled();
   });
 
   it("never falls back to Causius's key when the own key fails, even for a subscriber", async () => {
-    subscribed.mockResolvedValue(true);
+    reserve.mockResolvedValue("hold-1");
     vendor.mockImplementation(async () => new Response("invalid key", { status: 401 }));
     expect((await take({ byok: own("groq") })).status).toBe(503);
     expect(vendor).toHaveBeenCalled();
@@ -90,9 +102,4 @@ describe("POST /api/transcribe: who pays for a take", () => {
   it("refuses an oversized upload before reading it", async () => {
     expect((await take({}, { "content-length": String(20 * 1024 * 1024) })).status).toBe(413);
   });
-});
-
-it("nobody has a subscription while none is sold", async () => {
-  const real = await vi.importActual<typeof import("@/lib/subscription")>("@/lib/subscription");
-  expect(await real.hasActiveSubscription("user-1")).toBe(false);
 });

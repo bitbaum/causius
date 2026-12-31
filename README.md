@@ -117,14 +117,15 @@ does, in the grammar Solon uses (`kicker`, `headline-caps`, `btn-frame`).
 - `/helper` your own provider profile, credentials and requests; `/review` the
   staff queue of admissions; `/verify` check any attestation
 - `GET /.well-known/jwks.json` the key attestations are signed with
+- `/manage` the owner's back office (404 for anyone else): counts, money, growth, compliance
 - `/roadmap`, `/changelog` the public record
 - `POST /api/analyze` letter in, case file out
 - `POST /api/extract-pdf` a PDF in (multipart `file`, 10 MB, 10 pages), its text out; no model, nothing stored or logged. A scan answers `scanned_pdf`
 - `POST /api/model/check` does this key work, and which models can it use
 - `GET /api/health` is the site up, and can it analyse text and photos without a reader's key
 - `POST /api/transcribe` a spoken take to text, on the caller's own Groq key or
-  for an account with an active subscription (`lib/subscription.ts`: none is
-  sold yet); anyone else gets `402 subscribe_or_own_key`
+  when the caller's payments leave room for its cost (`lib/spend/ledger.ts`;
+  no subscription is sold yet); anyone else gets `402 subscribe_or_own_key`
 - `GET /api/models` the free models the picker may offer (signed in)
 - `/api/helpers`, `/api/helper/…`, `/api/review/…`, `/api/credentials/verify`,
   `/api/matters/[id]/engagements` and `/leave`: the helper side

@@ -57,6 +57,13 @@
       "when": 1798527544527,
       "tag": "0007_settlement_invite_claim",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798704791271,
+      "tag": "0008_admin_money_growth",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { HelperDirectory } from "@/components/helpers/HelperDirectory";
 import { Pillars } from "@/components/helpers/Pillars";
+import { ComplianceNotice } from "@/components/site/ComplianceNotice";
 import { btnPrimary, btnQuiet, card, eyebrow, shell } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
@@ -57,6 +58,7 @@ export default async function HelpersPage({ params }: Params) {
     <main className={`${shell} py-10 sm:py-14`}>
       <p className={eyebrow}>{t("eyebrow")}</p>
       <h1 className="mt-4 max-w-[22ch] headline text-4xl sm:text-5xl">{t("title")}</h1>
+      <ComplianceNotice screen="helpers" />
       <p className="mt-5 max-w-prose text-lg leading-relaxed text-fg-secondary">{t("lead")}</p>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">

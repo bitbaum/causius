@@ -1779,6 +1779,7 @@
   "AccountHub": {
     "kicker": "Persönliches Profil",
     "staffReview": "Prüfwarteschlange",
+    "manage": "Verwaltung",
     "securityScore": "Sicherheit {done}/{total}",
     "calm": {
       "all_clear": {
@@ -2030,6 +2031,16 @@
       "liveBody": "Solon stellt aktuell {acts} vollständige Erlasse aus {authorities} Behörden mit amtlichen Links und SHA-256-Hashes bereit.",
       "fallbackBody": "Solon hält amtliche Erlasse als gehashte, prüfbare Daten für Causius bereit.",
       "cta": "Solon ansehen"
+    }
+  },
+  "Compliance": {
+    "notYet": "Noch nicht rechtskonform: {gap}.",
+    "gap": {
+      "model-providers": "die Verträge mit den KI-Anbietern sind nicht bestätigt",
+      "hosting": "die Datenschutz-Folgenabschätzung ist nicht abgeschlossen",
+      "settlement-rooms": "Regeln für das Teilen von Daten Dritter fehlen",
+      "dispute-rooms": "die Trennung zwischen den Personen in einem Raum ist nicht geprüft",
+      "invitations": "Anbieterverträge und Rollengrenzen für eingeladene Personen sind nicht bestätigt"
     }
   }
 }

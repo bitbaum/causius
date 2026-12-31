@@ -5,10 +5,12 @@ import { isDeliverable, isStaff, signInMethods } from "@bitbaum/accountkit/auth"
 import { ProfilePrivacyCard } from "@/components/account/ProfilePrivacyCard";
 import { AccountPanel } from "@/components/auth/AccountPanel";
 import { OwnModelSettings } from "@/components/OwnModelSettings";
+import { ComplianceNotice } from "@/components/site/ComplianceNotice";
 import { btnPrimary, btnQuiet, card, link, shell } from "@/components/ui";
 import { Link, redirect } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
 import { summarizeUserProfile } from "@/lib/account-profile";
+import { isOwner } from "@/lib/admin/owner";
 import { getAuth, getSession } from "@/lib/auth";
 import { encryptionConfigured, masterKey } from "@/lib/crypto";
 import { zurichToday } from "@/lib/dates";
@@ -91,6 +93,7 @@ export default async function AccountPage({ params }: Props) {
 
   return (
     <main className={`${shell} grid gap-10 py-10 sm:py-14`}>
+      <ComplianceNotice screen="account" className="" />
       {/* Identity & calm daily status */}
       <section className={`${card} bg-surface-public grid gap-6`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -113,6 +116,11 @@ export default async function AccountPage({ params }: Props) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {isOwner(user) && (
+              <Link href={ROUTES.manage} className={btnQuiet}>
+                {hub("manage")}
+              </Link>
+            )}
             {staff && (
               <Link href={ROUTES.review} className={btnQuiet}>
                 {hub("staffReview")}

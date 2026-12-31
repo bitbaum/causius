@@ -6,6 +6,7 @@ import { AskForHelp } from "@/components/helpers/AskForHelp";
 import { CredentialBadges } from "@/components/helpers/CredentialBadges";
 import { hostOf, languageList, placeList } from "@/components/helpers/labels";
 import { EntryLinks } from "@/components/site/EntryLinks";
+import { ComplianceNotice } from "@/components/site/ComplianceNotice";
 import { btnPrimary, card, eyebrow, link, shell } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
@@ -69,6 +70,7 @@ export default async function HelperPage({ params, searchParams }: Props) {
       <p className={`${eyebrow} mt-6`}>{p(`label.${kindLabel(helper.kind, helper)}`)}</p>
       <h1 className="mt-3 headline text-4xl sm:text-5xl">{helper.name}</h1>
       {helper.headline && <p className="mt-4 max-w-prose text-lg text-fg-secondary">{helper.headline}</p>}
+      <ComplianceNotice screen="helpers/[id]" />
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[3fr_2fr]">
         <div className="grid content-start gap-8">

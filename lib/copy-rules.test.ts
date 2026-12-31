@@ -58,7 +58,10 @@ describe("what Causius says about itself", () => {
 
   it("is never called certified, accredited, approved or compliant", () => {
     const claim = /\b(certified|accredited|approved|compliant|zertifiziert|akkreditiert|certifié|accrédité|agréé|certificat[oa]|accreditat[oa])\b/i;
-    for (const [key, value] of all) expect(value, key).not.toMatch(claim);
+    // The one line that says the opposite (components/site/ComplianceNotice.tsx).
+    const denial = /^\w+ Compliance\.notYet$/;
+    for (const [key, value] of all) if (!denial.test(key)) expect(value, key).not.toMatch(claim);
+    expect(at(en, "Compliance.notYet")).toMatch(/^Not yet compliant: /);
   });
 
   it("says its own output is legal information, not legal advice", () => {

@@ -83,14 +83,14 @@ host, a name, or a page. Do not copy those facts into this file.
 
 Repo-only notes live below this line.
 
-- **Finish to production without bypassing the fleet merge policy.** Let the
-  Fleet auto-merge sweep merge only after the exact required CI and policy
-  checks pass. Do not call the GitHub merge API or merge by hand to accelerate
-  a PR. After merge, watch the Deploy run and check the live site. The external
-  `live-check.yml` verifies every language, security headers and analysis
-  availability; a red Live check means the product is not working, regardless
-  of the Deploy result. If the fleet merge path is unavailable, record the
-  blocker and continue independent work rather than bypassing it.
+- **GitHub Actions does CI and deploy.** `ci.yml` checks a pull request
+  (type-check, lint, tests, build); `deploy.yml` ships `main`. Open a non-draft
+  pull request and leave it: do not merge by hand, through the merge API, with
+  `--auto` or around a red check. After a merge, watch the Deploy run and check
+  the live site. The external `live-check.yml` verifies every language,
+  security headers and analysis availability; a red Live check means the
+  product is not working, whatever the Deploy result says. If the pull request
+  cannot land, record the blocker and continue independent work.
 
 - Run: `pnpm install`, `pnpm dev`. Check before pushing: `pnpm run verify`
   (type-check, lint, tests). CI also builds.
@@ -158,6 +158,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   accounts with the `staff` or `admin` role, granted only by the "Grant role"
   workflow or `pnpm run role:grant`. An attestation never carries a legal name
   in clear; keep `lib/helpers/attest.test.ts` proving it.
+- The back office is `/manage` (`@bitbaum/adminkit`), for the owner's account
+  only (`lib/admin/owner.ts`); anybody else gets 404. It shows counts, money and
+  account ids, never anything from a matter.
+- Where a feature stands under Swiss law is decided only in
+  `lib/compliance/registry.ts`. A new flag, capability or page needs a line
+  there (a test fails without it); a page with a `not_yet` feature renders
+  `ComplianceNotice`. Only a licensed lawyer's review makes a line `compliant`.
+- A call that costs us money goes through `reserve` in `lib/spend/ledger.ts`
+  first, and only runs when it answers with a reservation.
 - `pnpm dev` signs in on localhost only with `CAUSIUS_DEV_URL=http://localhost:3000`
   (accounts pin their origin; ignored in production). An explicit
   `NEXT_PUBLIC_SITE_URL` configures a deployment/test origin; requests never select it.
