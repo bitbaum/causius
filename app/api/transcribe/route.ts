@@ -11,7 +11,9 @@ import { DICTATION_GATE, speechKey } from "@/lib/dictation";
 import { callerKey, limits, tooMany } from "@/lib/limits";
 import { json } from "@/lib/matters/http";
 import { auth } from "@/lib/auth";
-import { hasActiveSubscription } from "@/lib/subscription";
+import { dbConfigured, getDb } from "@/lib/db";
+import { release, reserve } from "@/lib/spend/ledger";
+import { takeCostMicro } from "@/lib/spend/price";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,8 +37,9 @@ function ownKey(form: FormData): ByokConfig | null {
 /**
  * POST /api/transcribe — the server leg of the microphone.
  *
- * The money rule: a take runs on the caller's own Groq key, or on ours for an
- * account with an active subscription. Everyone else gets 402, whatever the
+ * The money rule: a take runs on the caller's own Groq key, or on ours when
+ * the caller's payments leave room for its cost (lib/spend/ledger.ts), which is
+ * taken before the vendor is called. Everyone else gets 402, whatever the
  * vendor charges us today; the browser's own recognition is the free path. An
  * own key that fails is never retried on ours. The key is used for this one
  * call, never stored or logged.
@@ -64,15 +67,20 @@ export async function POST(request: Request) {
     return json({ error: "bad_request" }, 400);
   }
   const own = ownKey(form);
-  if (!own) {
-    if (!session?.actorId || !(await hasActiveSubscription(session.actorId))) {
-      return json({ error: DICTATION_GATE }, 402);
-    }
-    if (!speechConfigured(process.env)) return json({ error: "not_configured" }, 503);
-  }
+  if (!own && !session) return json({ error: DICTATION_GATE }, 402);
   const audio = form.get("audio");
   if (!(audio instanceof Blob) || audio.size === 0) return json({ error: "bad_request" }, 400);
   if (audio.size > MAX_BYTES) return json({ error: "too_large" }, 413);
+
+  let reservation: string | null = null;
+  if (!own) {
+    reservation = session && dbConfigured() ? await reserve(getDb(), session.actorId, "transcribe", takeCostMicro(audio.size)) : null;
+    if (!reservation) return json({ error: DICTATION_GATE }, 402);
+    if (!speechConfigured(process.env)) {
+      await release(getDb(), reservation);
+      return json({ error: "not_configured" }, 503);
+    }
+  }
 
   const chain = speechChain();
   try {
@@ -91,7 +99,10 @@ export async function POST(request: Request) {
     const said = result.text.trim();
     return json({ text: looksLikeSilence(said) ? "" : said });
   } catch (error) {
-    if (error instanceof ChainExhaustedError) return json({ error: "busy" }, 503);
+    if (error instanceof ChainExhaustedError) {
+      if (reservation) await release(getDb(), reservation);
+      return json({ error: "busy" }, 503);
+    }
     throw error;
   }
 }

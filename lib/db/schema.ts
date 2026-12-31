@@ -394,3 +394,71 @@ export const roomContactLog = pgTable("room_contact_log", {
   sealedBody: text("sealed_body").notNull(),
   at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("room_contact_log_matter_idx").on(t.matterId, t.contactId)]);
+
+/**
+ * MONEY AND THE BACK OFFICE (lib/spend, lib/admin). None of these tables knows
+ * a matter: an account id, an amount, a date. No foreign keys: a payment stays
+ * on the books when the account behind it is gone.
+ */
+
+/** What a customer paid, one row per payment, keyed by the payment provider's own id. Amounts in millionths of a franc. */
+export const customerPayments = pgTable("customer_payments", {
+  id: text("id").primaryKey(),
+  sub: text("sub").notNull(),
+  grossMicro: bigint("gross_micro", { mode: "number" }).notNull(),
+  /** What the provider kept, and the VAT owed on it. Net is gross less both. */
+  feesMicro: bigint("fees_micro", { mode: "number" }).notNull(),
+  vatMicro: bigint("vat_micro", { mode: "number" }).notNull(),
+  coversFrom: timestamp("covers_from", { withTimezone: true }).notNull(),
+  coversUntil: timestamp("covers_until", { withTimezone: true }).notNull(),
+  refundedAt: timestamp("refunded_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("customer_payments_sub_idx").on(t.sub, t.coversUntil)]);
+
+/** What billed model calls cost us, one row per call, written BEFORE the call (lib/spend/ledger.ts). */
+export const aiSpend = pgTable("ai_spend", {
+  id: uuid("id").primaryKey(),
+  sub: text("sub").notNull(),
+  /** Whose money: the customer's own payments, or the owner's loss budget. */
+  source: text("source", { enum: ["paid", "subsidised"] }).notNull(),
+  kind: text("kind").notNull(),
+  micro: bigint("micro", { mode: "number" }).notNull(),
+  state: text("state", { enum: ["spent", "released"] }).notNull().default("spent"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("ai_spend_sub_idx").on(t.sub, t.createdAt), index("ai_spend_at_idx").on(t.createdAt)]);
+
+/** The owner's settings: a name and one line of text. Never a secret. */
+export const ownerSettings = pgTable("owner_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** An organisation the owner wants to talk to. Kept here and never in the repository, which is public. */
+export const growthProspects = pgTable("growth_prospects", {
+  id: uuid("id").primaryKey(),
+  segment: text("segment", { enum: ["sales", "partners"] }).notNull(),
+  organisation: text("organisation").notNull(),
+  region: text("region").notNull(),
+  language: text("language", { enum: ["de", "en"] }).notNull(),
+  /** The role first; a name is optional. */
+  role: text("role").notNull(),
+  name: text("name"),
+  email: text("email"),
+  /** What was read in public, and where. */
+  signal: text("signal").notNull(),
+  signalUrl: text("signal_url").notNull(),
+  hook: text("hook").notNull(),
+  ask: text("ask").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** What happened with a prospect or a post, append-only. Where one stands is a fold over it (@bitbaum/adminkit/growth). */
+export const growthEvents = pgTable("growth_events", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  subject: text("subject").notNull(),
+  kind: text("kind").notNull(),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  actor: text("actor").notNull(),
+}, (t) => [index("growth_events_subject_idx").on(t.subject, t.id)]);
